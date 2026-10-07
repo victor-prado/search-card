@@ -33,6 +33,25 @@ As tabelas vêm das migrações Flyway em `src/main/resources/db/migration/`, ap
 
 Não crie tabelas à mão com `psql`: o Flyway não saberia delas e falharia ao subir.
 
+## Carregar as cartas (sync do Scryfall)
+
+```bash
+SYNC_RUN_ON_STARTUP=true ./gradlew bootRun   # baixa o bulk Oracle Cards e grava ~35 mil cartas (~15 s)
+```
+
+Rodar de novo só baixa algo se o Scryfall publicou um bulk novo (o último sync fica em `sync_runs`).
+Sem a variável, o sync roda só no horário de `SYNC_CRON` (padrão: 6h).
+
+## Banco de testes
+
+`./gradlew test` usa o banco `searchcard_test`, no mesmo container, para nunca mexer no catálogo de
+desenvolvimento. Ele é criado automaticamente quando o volume é novo (`docker/postgres/create-test-db.sql`).
+Se o seu volume é anterior a isso (o teste falha com `database "searchcard_test" does not exist`):
+
+```bash
+docker compose exec postgres psql -U searchcard -d searchcard -c 'CREATE DATABASE searchcard_test'
+```
+
 ## Consultar o banco
 
 ```bash
@@ -41,7 +60,7 @@ docker compose exec postgres psql -U searchcard -d searchcard -c '\dt'  # lista 
 docker compose exec postgres psql -U searchcard -d searchcard -c 'SELECT version, description, success FROM flyway_schema_history'
 ```
 
-Esperado após a V1: `cached_cards`, `card_faces`, `price_history` e `flyway_schema_history`.
+Esperado após as migrações: `cached_cards`, `card_faces`, `price_history`, `sync_runs` e `flyway_schema_history`.
 
 De um cliente gráfico (DBeaver, IntelliJ): `jdbc:postgresql://localhost:5432/searchcard`, usuário e senha `searchcard`.
 

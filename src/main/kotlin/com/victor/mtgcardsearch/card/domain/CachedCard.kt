@@ -36,7 +36,7 @@ class CachedCard(
 
     var manaCost: String? = null,
 
-    @Column(precision = 5, scale = 2)
+    @Column(precision = 10, scale = 2)
     var cmc: BigDecimal? = null,
 
     var typeLine: String? = null,

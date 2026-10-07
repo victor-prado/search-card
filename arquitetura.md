@@ -154,12 +154,20 @@ Notas:
   └─ log de resultado (cartas processadas, duração, erro)
 ```
 
-Pontos em aberto / propostas:
+Decisões (implementadas na tarefa 6 — `sync/service/ScryfallSyncService.kt`, migração `V2__sync.sql`):
 
-- **Controle de execução:** o PRD não tem tabela `sync_runs`. Proposta: adicioná-la (início, fim, status, `source_updated_at`, contagem) para impedir execuções concorrentes e saber quando foi o último sync bem-sucedido. Alternativa mínima: um advisory lock do Postgres + logs.
-- **Mudança de impressão representativa:** a PK de `cached_cards` é o Scryfall ID da impressão, e o Scryfall pode trocar a impressão canônica de uma carta. Como `oracle_id` é `UNIQUE`, o upsert deve resolver por `oracle_id` e atualizar o `id` (com cuidado com as FKs de `card_faces` e `price_history`, que hoje apontam para `id`). Alternativa mais simples, a decidir na Fase 1: usar `oracle_id` como chave de referência de `card_faces`/`price_history`.
+- **Controle de execução:** tabela `sync_runs` (início, fim, status, `source_updated_at`, contagens, erro). O sync é pulado quando o `updated_at` do bulk não é mais novo que o do último sync com `SUCCESS` — isso sobrevive a reinícios. Execuções concorrentes são barradas por `pg_try_advisory_xact_lock`.
+- **Transação única:** o sync inteiro (download, upserts, snapshot de preço, registro em `sync_runs`) roda numa transação; uma falha deixa o catálogo anterior intacto e grava uma linha `FAILED`. Com o volume real (~35 mil cartas) leva ~11 s.
+- **Mudança de impressão representativa:** upsert por `oracle_id` (`ON CONFLICT (oracle_id)`), que atualiza `id`; as FKs de `card_faces` e `price_history` têm `ON UPDATE CASCADE` (V2), então o histórico de preço acompanha a nova impressão.
+- **Extras fora do catálogo:** objetos que não são cartas de jogo — layouts `art_series`, `token`, `double_faced_token`, `emblem`, `planar`, `scheme`, `vanguard`, `front_card` (~4 mil no bulk) — são ignorados, como a busca padrão do Scryfall faz. Nenhum é legal em formato algum.
+- **Campos de cartas com faces:** quando faltam no nível da carta (transform / modal DFC), `mana_cost`, `oracle_text` (faces unidas por `\n//\n`), `colors` (união das faces), imagem e artista vêm das faces.
+- **Faces:** substituídas a cada lote (delete + insert).
+- **`cmc` = `NUMERIC(10,2)`** (V2): Gleemax tem mana value 1.000.000.
+- **Snapshot de preço:** data = `updated_at` do bulk (UTC); só cartas com `price_usd`; idempotente no mesmo dia.
+
+Em aberto:
+
 - **Cartas que somem do bulk** (raro): o upsert não remove nada. Definir se ficam como estão ou se são apagadas ao fim do sync.
-- **Faces:** substituir as faces da carta a cada sync (delete + insert dentro do lote) é mais simples do que diff.
 
 ### 4.6 Configuração
 
@@ -170,6 +178,7 @@ Variáveis de ambiente (todas no `.env.example`; o `application.properties` lê 
 | `DATABASE_URL` / `SPRING_DATASOURCE_*` | Conexão com o Postgres (Render fornece a URL) |
 | `SCRYFALL_USER_AGENT` | Identificação exigida pelo Scryfall, ex.: `mtg-card-search/0.1 (+contato)` |
 | `SYNC_CRON` | Horário do job (padrão: uma vez por dia) |
+| `SYNC_RUN_ON_STARTUP` | `true` roda o sync também ao subir a aplicação (padrão `false`) |
 | `CORS_ALLOWED_ORIGINS` | Origem do frontend |
 
 HikariCP com ~10 conexões (PRD §7).
@@ -240,7 +249,7 @@ Convenções:
 
 - Deploy a partir do GitHub (build Gradle ou Dockerfile); auto-deploy fixado em um único branch estável (`main`); trabalho diário em feature branches.
 - Observabilidade: logs e métricas do Render + logs do job de sync.
-- O primeiro sync em um banco vazio deve poder ser disparado manualmente (ex.: na inicialização se `cached_cards` estiver vazia, ou por um endpoint/flag de administração protegido por config) — proposta.
+- Primeiro sync em um banco vazio: `SYNC_RUN_ON_STARTUP=true` dispara o sync logo após a inicialização, fora da thread principal (a aplicação já responde ao health check enquanto baixa). Se o bulk não mudou desde o último sync, não faz nada.
 
 ---
 

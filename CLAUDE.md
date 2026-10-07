@@ -18,6 +18,13 @@ Consulte esses dois documentos antes de implementar qualquer funcionalidade. O P
 - **Migrações:** SQL versionado em `src/main/resources/db/migration/`. Nunca edite uma migração já aplicada; `git pull` antes de criar uma nova.
 - **Scryfall:** a busca do usuário nunca chama o Scryfall — só o job de sync. Toda requisição leva `User-Agent` e `Accept`. A UI precisa de atribuição ao Scryfall, crédito do artista e imagens sem alteração; preço é sempre estimativa.
 
+## Fluxo de git
+
+- O Render faz deploy automático da `main` (PRD §7): nunca trabalhe direto nela. Cada tarefa vai numa branch `feat/...`.
+- Um commit por tarefa do Taskmaster. Commit, merge e push só quando o usuário pedir.
+- Ao integrar: `git fetch`, merge *fast-forward* na `main` (`git merge --ff-only`), `git push origin main`.
+- Depois do merge e do push, apague a branch de feature local e remotamente (`git branch -d <branch>` + `git push origin --delete <branch>`), sem precisar perguntar.
+
 ## Documentação de bibliotecas (Context7)
 
 Use o MCP do Context7 para buscar documentação atual sempre que o assunto for uma biblioteca, framework, SDK, API, CLI ou serviço de nuvem — inclusive os conhecidos (Spring Boot, Kotlin, Flyway, Quasar, Vue, Postgres, Render, Taskmaster…). Vale para sintaxe de API, configuração, migração de versão, debug específico de biblioteca, setup e uso de CLI. Use mesmo quando achar que sabe a resposta: o treinamento pode não refletir mudanças recentes (ex.: Spring Boot 4). Prefira o Context7 a busca na web para docs.
@@ -33,4 +40,4 @@ Se o MCP do Context7 não estiver disponível (ele é configurado por usuário �
 
 ## Estado atual
 
-Bootstrap do Spring + `build.gradle.kts` (Spring Boot 4.1.1, Kotlin 2.3, Java 21) e `gradlew` — o projeto compila (`./gradlew build`). Há `docker-compose.yml` (Postgres local) e a migração `V1__catalog.sql`. O datasource está configurado (tarefa 2): com o Postgres no ar, `./gradlew test` passa e o Flyway aplica a V1. Ver `arquitetura.md` §3.
+Fase 1 (data pipeline) pronta: entidades e repositórios (`card`, `price`), cliente do Scryfall e job de sync (`sync`), migrações V1 e V2. Com o Postgres do compose no ar, `./gradlew test` passa — os testes usam o banco `searchcard_test`, separado do catálogo de desenvolvimento (`searchcard`). Para carregar o catálogo local: `SYNC_RUN_ON_STARTUP=true ./gradlew bootRun`. Próximo: serviços e API de busca (tarefas 7–11). Ver `arquitetura.md` §3 e §4.5.

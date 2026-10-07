@@ -7,7 +7,7 @@ Busca e consulta de cartas de Magic: The Gathering — oracle text, imagem e pre
 
 Requisitos em [PRD.md](PRD.md) · arquitetura em [arquitetura.md](arquitetura.md).
 
-> **Em desenvolvimento:** o backend já compila, mas ainda não tem funcionalidades. Os passos marcados com 🚧 dependem de arquivos que ainda não foram criados (`frontend/`).
+> **Em desenvolvimento:** o pipeline de dados está pronto — o backend baixa o catálogo do Scryfall para o Postgres local (passo 9). A API de busca e o frontend ainda não existem; os passos marcados com 🚧 dependem de arquivos que ainda não foram criados (`frontend/`).
 
 ---
 
@@ -93,6 +93,7 @@ cp .env.example .env
 Abra o `.env` e preencha:
 
 - **Postgres (`POSTGRES_*`):** os valores padrão já funcionam para desenvolvimento local.
+- **Aplicação (`SCRYFALL_USER_AGENT`, `SYNC_*`, `CORS_ALLOWED_ORIGINS`):** os valores padrão também funcionam; veja o passo 9 para o sync.
 - **Chaves de IA (`*_API_KEY`):** usadas só pelo Taskmaster. Basta preencher as dos provedores configurados em `.taskmaster/config.json` (no mínimo `ANTHROPIC_API_KEY`, obtida em [console.anthropic.com](https://console.anthropic.com)). As demais podem ficar vazias.
 
 > Peça os valores reais a quem mantém o projeto ou guarde os seus num gerenciador de senhas. Nunca cole chaves em issues, commits ou chats.
@@ -107,6 +108,8 @@ docker compose ps        # confere se está "running"
 docker compose down      # para (os dados ficam salvos no volume)
 ```
 
+Na primeira vez, o container cria dois bancos: `searchcard` (o da aplicação) e `searchcard_test` (usado só pelo `./gradlew test`, para os testes nunca mexerem nos seus dados).
+
 O banco é só um cache dos dados do Scryfall: se algo der errado, `docker compose down -v` apaga tudo e o próximo sync reconstrói.
 
 ### 8. Backend
@@ -116,9 +119,35 @@ O banco é só um cache dos dados do Scryfall: se algo der errado, `docker compo
 ./gradlew test           # roda os testes
 ```
 
-As migrações do banco (Flyway, em `src/main/resources/db/migration/`) são aplicadas automaticamente quando a aplicação sobe.
+As migrações do banco (Flyway, em `src/main/resources/db/migration/`) são aplicadas automaticamente quando a aplicação sobe. Os testes precisam do Postgres no ar (passo 7).
 
-### 9. Frontend 🚧
+### 9. Carregar as cartas (sync do Scryfall)
+
+O banco começa vazio. As cartas vêm do arquivo *Oracle Cards* que o Scryfall publica diariamente — uma linha por carta, cerca de 35 mil. Com o Postgres no ar:
+
+```bash
+SYNC_RUN_ON_STARTUP=true ./gradlew bootRun
+```
+
+A aplicação sobe, baixa o arquivo (~25 MB) e grava as cartas, faces e o preço do dia em uns 15 segundos. Acompanhe no log:
+
+```text
+Syncing Oracle Cards updated at 2026-10-07T09:01:59.955Z from https://data.scryfall.io/...
+Oracle Cards sync finished: Completed(cardsUpserted=34665, cardsSkipped=4043, pricesCaptured=31903, ...)
+```
+
+Depois disso a aplicação continua rodando; pare com `Ctrl+C`. Para conferir:
+
+```bash
+docker compose exec postgres psql -U searchcard -d searchcard -c 'SELECT count(*) FROM cached_cards'
+```
+
+- Precisa de acesso à internet (`api.scryfall.com` e `data.scryfall.io`); a busca do usuário nunca chama o Scryfall, só o sync.
+- Rodar de novo só baixa algo se o Scryfall publicou um arquivo novo; o último sync fica registrado na tabela `sync_runs`.
+- Sem `SYNC_RUN_ON_STARTUP=true`, o sync roda sozinho uma vez por dia, no horário de `SYNC_CRON` (padrão: 6h), enquanto a aplicação estiver no ar.
+- `cardsSkipped` são objetos que não são cartas de jogo (tokens, art series, emblemas…), deixados de fora de propósito.
+
+### 10. Frontend 🚧
 
 ```bash
 cd frontend
@@ -126,7 +155,7 @@ npm install
 npx quasar dev           # abre o app no navegador com recarga automática
 ```
 
-### 10. IDE (IntelliJ IDEA)
+### 11. IDE (IntelliJ IDEA)
 
 1. Instale o [IntelliJ IDEA](https://www.jetbrains.com/idea/download/) (a [JetBrains Toolbox](https://www.jetbrains.com/toolbox-app/) facilita atualizações).
 2. **File → Open** e escolha a pasta `search-card`. O IntelliJ detecta o projeto Gradle e baixa as dependências.
@@ -189,7 +218,7 @@ A chave é gratuita em [context7.com](https://context7.com). O `CLAUDE.md` já i
 
 ## Fluxo de trabalho
 
-- **`main` é o branch estável** (é dele que o Render faz deploy). Trabalhe em branches: `git checkout -b feature/nome-da-feature`.
+- **`main` é o branch estável** (é dele que o Render faz deploy). Trabalhe em branches: `git switch -c feat/nome-da-feature`. Depois do merge na `main`, apague a branch (local e no GitHub).
 - **Antes de criar uma migração** do Flyway, faça `git pull` — os números de versão (`V1__`, `V2__`…) são compartilhados e não podem colidir.
 - **Nunca edite uma migração que já foi aplicada**; crie uma nova.
 - **Nunca commite o `.env`** (o `.gitignore` já impede).
