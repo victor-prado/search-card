@@ -1,8 +1,8 @@
 package com.victor.mtgcardsearch.price.api
 
+import com.victor.mtgcardsearch.common.api.NotFoundException
 import com.victor.mtgcardsearch.price.domain.PricePoint
 import com.victor.mtgcardsearch.price.service.PriceHistoryService
-import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestParam
@@ -16,6 +16,6 @@ class PriceController(private val priceService: PriceHistoryService) {
     fun prices(
         @PathVariable id: String,
         @RequestParam(defaultValue = "${PriceHistoryService.DEFAULT_DAYS}") days: Int,
-    ): ResponseEntity<List<PricePoint>> =
-        priceService.getPriceTrend(id, days)?.let { ResponseEntity.ok(it) } ?: ResponseEntity.notFound().build()
+    ): List<PricePoint> =
+        priceService.getPriceTrend(id, days) ?: throw NotFoundException("Card '$id' not found")
 }

@@ -5,8 +5,8 @@ import com.victor.mtgcardsearch.card.domain.CardSummary
 import com.victor.mtgcardsearch.card.domain.SearchCriteria
 import com.victor.mtgcardsearch.card.service.CardDetailService
 import com.victor.mtgcardsearch.card.service.CardSearchService
+import com.victor.mtgcardsearch.common.api.NotFoundException
 import com.victor.mtgcardsearch.common.api.PageResponse
-import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
@@ -62,8 +62,8 @@ class CardController(
 
     /** Card detail by Scryfall ID (or oracle ID); 404 if unknown. */
     @GetMapping("/{id}")
-    fun detail(@PathVariable id: String): ResponseEntity<CardDetail> =
-        detailService.getCardDetail(id)?.let { ResponseEntity.ok(it) } ?: ResponseEntity.notFound().build()
+    fun detail(@PathVariable id: String): CardDetail =
+        detailService.getCardDetail(id) ?: throw NotFoundException("Card '$id' not found")
 }
 
 /** One autocomplete suggestion. */

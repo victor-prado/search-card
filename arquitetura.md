@@ -128,6 +128,8 @@ Somente leitura, sem autenticação. Prefixo `/api`.
 
 Notas:
 
+- **Erros** no formato RFC 9457 (`application/problem+json`: `type`, `title`, `status`, `detail`, `instance`): 400 para filtro, paginação ou parâmetro inválido (o `detail` diz o que corrigir), 404 para carta ou rota inexistente, 500 genérico (detalhes só no log). Ver `common/api/ApiExceptionHandler.kt`.
+- **CORS** só em `/api/**`, para as origens de `CORS_ALLOWED_ORIGINS` (separadas por vírgula), métodos `GET`/`HEAD`/`OPTIONS`, sem credenciais.
 - **Resposta paginada** da busca: `{content, page, size, totalElements, totalPages}` (`page` começa em 0). Datas em ISO (`2026-10-07`), preços como número.
 - **Sem filtro por edição** (PRD §3.1): com uma impressão por carta, filtrar por set não significaria o que o jogador espera.
 - Filtro de legalidade usa o índice GIN em `legalities`, ex.: `legalities @> '{"commander":"legal"}'`.
