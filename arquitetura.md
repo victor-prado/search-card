@@ -40,7 +40,7 @@ Princípios centrais:
 | Build | Gradle (wrapper 9.7.1) |
 | Banco | PostgreSQL 16+, extensão `pg_trgm` (nome e oracle text) |
 | Migrações | Flyway (SQL versionado em `src/main/resources/db/migration/`, aplicado no deploy) |
-| Ingestão | Job `@Scheduled` diário, bulk **Oracle Cards** do Scryfall, parse JSON em streaming (Jackson), upserts em lote |
+| Ingestão | Job `@Scheduled` diário, bulk **Oracle Cards** do Scryfall (JSON Lines com gzip), parse linha a linha em streaming (Jackson), upserts em lote |
 | Hospedagem | Render (web service + Postgres gerenciado no mesmo projeto) |
 | Dev local | Docker Compose com Postgres de versão fixada |
 | Tarefas | GitHub Issues (PRD §7) + Taskmaster (`.taskmaster/`) |
@@ -146,7 +146,7 @@ Notas:
   ├─ GET https://api.scryfall.com/bulk-data  (User-Agent + Accept)
   │    └─ pega a entrada type = "oracle_cards"
   ├─ se updated_at não mudou desde o último sync → encerra
-  ├─ stream do download_uri (centenas de MB — nunca carregar inteiro em memória)
+  ├─ stream do jsonl_download_uri (.jsonl.gz, ~25 MB compactado; uma carta por linha — nunca carregar inteiro em memória)
   │    └─ para cada carta:
   │         mapear campos → cached_cards; card_faces[] → card_faces
   │         acumular lote → upsert a cada ~1.000 (ON CONFLICT (id) DO UPDATE)
