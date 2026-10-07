@@ -28,7 +28,10 @@ class CardRepositoryTests(
 
     @BeforeEach
     fun seed() {
-        listOf("Black Lotus", "Lotus Petal", "Lightning Bolt", "Lightning Helix", "Blacker Lotus", "Bolt Bend", "100% Raw Deal")
+        listOf(
+            "Black Lotus", "Lotus Petal", "Lotus Bloom", "Lotus Blossom", "Lightning Bolt", "Lightning Blast",
+            "Lightning Helix", "Chain Lightning", "Blacker Lotus", "Bolt Bend", "100% Raw Deal",
+        )
             .forEachIndexed { i, name -> em.persist(card("id-$i", name)) }
 
         delver = card("id-delver", "Delver of Secrets // Insectile Aberration", layout = "transform")
@@ -53,6 +56,22 @@ class CardRepositoryTests(
     }
 
     @Test
+    fun `fuzzy name search ranks the closest whole name above names sharing one word`() {
+        // On the real catalog, plain word similarity put "Lotus Bloom" above "Black Lotus"
+        assertThat(cards.findByNameFuzzy("blak lotus", PageRequest.of(0, 3)).content.map { it.name })
+            .startsWith("Black Lotus")
+    }
+
+    @Test
+    fun `fuzzy name search ranks the exact name first, then names starting with the query`() {
+        assertThat(cards.findByNameFuzzy("lightning bolt", PageRequest.of(0, 1)).content.map { it.name })
+            .containsExactly("Lightning Bolt")
+        val lightnin = cards.findByNameFuzzy("lightnin", PageRequest.of(0, 10)).content.map { it.name }
+        assertThat(lightnin.take(3)).containsExactlyInAnyOrder("Lightning Blast", "Lightning Bolt", "Lightning Helix")
+        assertThat(lightnin.last()).isEqualTo("Chain Lightning")
+    }
+
+    @Test
     fun `fuzzy name search matches a word inside a longer name`() {
         val names = cards.findByNameFuzzy("bolt", PageRequest.of(0, 10)).content.map { it.name }
 
@@ -64,13 +83,13 @@ class CardRepositoryTests(
         val page = cards.findByNameFuzzy("lotus", PageRequest.of(0, 2))
 
         assertThat(page.content).hasSize(2)
-        assertThat(page.totalElements).isEqualTo(3)
+        assertThat(page.totalElements).isEqualTo(5)
     }
 
     @Test
     fun `prefix search is case-insensitive, alphabetical and limited`() {
         assertThat(cards.findByNamePrefix("light", 10).map { it.name })
-            .containsExactly("Lightning Bolt", "Lightning Helix")
+            .containsExactly("Lightning Blast", "Lightning Bolt", "Lightning Helix")
         assertThat(cards.findByNamePrefix("l", 1)).hasSize(1)
     }
 

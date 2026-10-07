@@ -12,13 +12,18 @@ interface CachedCardRepository : JpaRepository<CachedCard, String>, JpaSpecifica
     /**
      * Typo-tolerant name search with pg_trgm word similarity (`<%`, default threshold 0.6), so a query
      * matches a word inside a longer name ("bolt" → "Lightning Bolt", "blak lotus" → "Black Lotus").
-     * Served by idx_cards_name_trgm. Best matches first; the pageable's sort is ignored.
+     * Served by idx_cards_name_trgm. The pageable's sort is ignored; ranking, tuned on the real catalog:
+     * exact name, then names starting with the query, then whole-name similarity, then word similarity.
      */
     @NativeQuery(
         value = """
             SELECT * FROM cached_cards
             WHERE :query <% name
-            ORDER BY word_similarity(:query, name) DESC, similarity(:query, name) DESC, name
+            ORDER BY lower(name) = lower(:query) DESC,
+                starts_with(lower(name), lower(:query)) DESC,
+                similarity(:query, name) DESC,
+                word_similarity(:query, name) DESC,
+                name
         """,
         countQuery = "SELECT count(*) FROM cached_cards WHERE :query <% name",
     )
