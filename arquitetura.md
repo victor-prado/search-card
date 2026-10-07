@@ -205,10 +205,10 @@ O PRD define **duas telas**:
 | Busca com autocompletar — mobile | Sugestões com tipo e custo; "Ver todos os resultados para …"; lista em cartões com preço; filtros e ordenação em gaveta ("Ver N resultados") |
 | Detalhe da carta — mobile | O detalhe do desktop em uma coluna, com tendência de 90 dias |
 
-Lacunas do backend em relação ao mockup (resolver na tarefa 8 / API):
+Campos que o mockup pede além do schema do PRD — adicionados na migração `V3__card_stats.sql` (tarefa 8) e preenchidos pelo sync:
 
-- **Poder/resistência** (e lealdade, para planeswalkers) aparecem nas faces, mas não estão no schema do PRD — proposta: migração nova com `power`, `toughness`, `loyalty` em `cached_cards` e `card_faces`, preenchidos pelo sync.
-- **Indicador de cor por face** — o Scryfall envia `colors` por face; hoje o sync só guarda a união no nível da carta.
+- **Poder/resistência, lealdade e defesa** (battles) em `cached_cards` e `card_faces`, como texto (o Scryfall usa `*`, `1+*`, `X`…).
+- **Cores e indicador de cor por face** (`card_faces.colors`, `card_faces.color_indicator`) e `cached_cards.color_indicator` (ex.: Dryad Arbor).
 
 Se algo do mockup contrariar o PRD, o PRD vence.
 

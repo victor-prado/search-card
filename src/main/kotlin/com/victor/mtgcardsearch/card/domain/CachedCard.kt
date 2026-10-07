@@ -41,6 +41,15 @@ class CachedCard(
 
     var typeLine: String? = null,
 
+    var power: String? = null,
+
+    var toughness: String? = null,
+
+    var loyalty: String? = null,
+
+    /** Battles. */
+    var defense: String? = null,
+
     /** For multi-face cards, the faces' text concatenated by the sync, so search finds them (arquitetura §4.4). */
     @Column(columnDefinition = "text")
     var oracleText: String? = null,
@@ -48,6 +57,10 @@ class CachedCard(
     /** Scryfall color letters, e.g. ["W", "U"]. Null when Scryfall only gives colors per face. */
     @JdbcTypeCode(SqlTypes.JSON)
     var colors: List<String>? = null,
+
+    /** Color of a card with no mana cost that still has a color (e.g. Dryad Arbor). */
+    @JdbcTypeCode(SqlTypes.JSON)
+    var colorIndicator: List<String>? = null,
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(nullable = false)

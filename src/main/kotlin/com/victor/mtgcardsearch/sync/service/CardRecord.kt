@@ -14,7 +14,12 @@ data class CardRecord(
     val cmc: BigDecimal?,
     val typeLine: String?,
     val oracleText: String?,
+    val power: String?,
+    val toughness: String?,
+    val loyalty: String?,
+    val defense: String?,
     val colors: List<String>?,
+    val colorIndicator: List<String>?,
     val colorIdentity: List<String>,
     val rarity: String?,
     val setCode: String?,
@@ -31,6 +36,12 @@ data class CardRecord(
         val manaCost: String?,
         val typeLine: String?,
         val oracleText: String?,
+        val power: String?,
+        val toughness: String?,
+        val loyalty: String?,
+        val defense: String?,
+        val colors: List<String>?,
+        val colorIndicator: List<String>?,
         val imageUrl: String?,
     )
 
@@ -65,9 +76,15 @@ data class CardRecord(
                 // Multi-face cards keep their text on the faces; concatenate it so text search finds them (arquitetura §4.4)
                 oracleText = card.oracleText?.ifBlank { null }
                     ?: faces.mapNotNull { it.oracleText?.ifBlank { null } }.joinOrNull(FACE_TEXT_SEPARATOR),
+                // Multi-face cards keep these on the faces only
+                power = card.power,
+                toughness = card.toughness,
+                loyalty = card.loyalty,
+                defense = card.defense,
                 // Transform / modal DFCs only have colors per face: use the union, so color filters find them
                 colors = card.colors ?: faces.mapNotNull { it.colors }.takeIf { it.isNotEmpty() }
                     ?.flatten()?.toSet()?.sortedBy { COLOR_ORDER.indexOf(it) },
+                colorIndicator = card.colorIndicator,
                 colorIdentity = card.colorIdentity,
                 rarity = card.rarity,
                 setCode = card.set,
@@ -83,6 +100,12 @@ data class CardRecord(
                         manaCost = face.manaCost?.ifBlank { null },
                         typeLine = face.typeLine,
                         oracleText = face.oracleText?.ifBlank { null },
+                        power = face.power,
+                        toughness = face.toughness,
+                        loyalty = face.loyalty,
+                        defense = face.defense,
+                        colors = face.colors,
+                        colorIndicator = face.colorIndicator,
                         imageUrl = face.imageUris?.normal,
                     )
                 },

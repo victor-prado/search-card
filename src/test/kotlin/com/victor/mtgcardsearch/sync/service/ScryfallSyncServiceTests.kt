@@ -66,6 +66,23 @@ class ScryfallSyncServiceTests(
     }
 
     @Test
+    fun `stores power, toughness and the color indicator of each face`() {
+        sync.sync()
+
+        assertThat(
+            jdbc.queryForList(
+                """
+                SELECT f.power || '/' || f.toughness AS pt, f.color_indicator::text AS indicator
+                FROM card_faces f JOIN cached_cards c ON c.id = f.card_id
+                WHERE c.name LIKE 'Delver%' ORDER BY f.face_index
+                """.trimIndent(),
+            ),
+        ).containsExactly(mapOf("pt" to "1/1", "indicator" to null), mapOf("pt" to "3/2", "indicator" to "[\"U\"]"))
+        assertThat(jdbc.queryForObject("SELECT power || '/' || toughness FROM cached_cards WHERE name LIKE 'Bonecrusher%'", String::class.java))
+            .isEqualTo("4/3")
+    }
+
+    @Test
     fun `skips the download when the bulk file has not changed`() {
         sync.sync()
         scryfall.downloads = 0

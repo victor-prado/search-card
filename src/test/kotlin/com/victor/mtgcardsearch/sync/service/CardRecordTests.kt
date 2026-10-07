@@ -73,6 +73,25 @@ class CardRecordTests {
     }
 
     @Test
+    fun `keeps power, toughness and colors per face`() {
+        val delver = record("Delver of Secrets // Insectile Aberration")
+
+        assertThat(delver.power).isNull() // only on the faces
+        assertThat(delver.faces.map { Triple(it.power, it.toughness, it.colors) })
+            .containsExactly(Triple("1", "1", listOf("U")), Triple("3", "2", listOf("U")))
+        assertThat(delver.faces.map { it.colorIndicator }).containsExactly(null, listOf("U")) // back face has no cost
+    }
+
+    @Test
+    fun `keeps power and toughness on single-faced and adventure cards`() {
+        val giant = record("Bonecrusher Giant // Stomp")
+
+        assertThat(giant.power to giant.toughness).isEqualTo("4" to "3")
+        assertThat(giant.faces.map { it.power }).containsExactly("4", null)
+        assertThat(record("Black Lotus").let { listOf(it.power, it.toughness, it.loyalty, it.defense) }).containsOnlyNulls()
+    }
+
+    @Test
     fun `keeps Gleemax's huge mana value`() {
         assertThat(record("Gleemax").cmc).isEqualByComparingTo("1000000")
     }
