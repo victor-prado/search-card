@@ -1,6 +1,8 @@
 package com.victor.mtgcardsearch.card.repository
 
 import com.victor.mtgcardsearch.card.domain.CachedCard
+import com.victor.mtgcardsearch.common.NameMatch
+import com.victor.mtgcardsearch.common.escapeLike
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
@@ -10,22 +12,12 @@ import org.springframework.data.jpa.repository.NativeQuery
 interface CachedCardRepository : JpaRepository<CachedCard, String>, JpaSpecificationExecutor<CachedCard> {
 
     /**
-     * Typo-tolerant name search with pg_trgm word similarity (`<%`, default threshold 0.6), so a query
-     * matches a word inside a longer name ("bolt" → "Lightning Bolt", "blak lotus" → "Black Lotus").
-     * Served by idx_cards_name_trgm. The pageable's sort is ignored; ranking, tuned on the real catalog:
-     * exact name, then names starting with the query, then whole-name similarity, then word similarity.
+     * Typo-tolerant name search ("bolt" → "Lightning Bolt", "blak lotus" → "Black Lotus"), best matches
+     * first (see [NameMatch]). The pageable's sort is ignored.
      */
     @NativeQuery(
-        value = """
-            SELECT * FROM cached_cards
-            WHERE :query <% name
-            ORDER BY lower(name) = lower(:query) DESC,
-                starts_with(lower(name), lower(:query)) DESC,
-                similarity(:query, name) DESC,
-                word_similarity(:query, name) DESC,
-                name
-        """,
-        countQuery = "SELECT count(*) FROM cached_cards WHERE :query <% name",
+        value = "SELECT * FROM cached_cards WHERE ${NameMatch.WHERE} ORDER BY ${NameMatch.ORDER_BY}",
+        countQuery = "SELECT count(*) FROM cached_cards WHERE ${NameMatch.WHERE}",
     )
     fun findByNameFuzzy(query: String, pageable: Pageable): Page<CachedCard>
 
@@ -36,10 +28,11 @@ interface CachedCardRepository : JpaRepository<CachedCard, String>, JpaSpecifica
     @NativeQuery("SELECT id, name FROM cached_cards WHERE name ILIKE :pattern ORDER BY name LIMIT :limit")
     fun findByNameLikePattern(pattern: String, limit: Int): List<CardNameView>
 
-    fun findByOracleId(oracleId: String): CachedCard?
+    /** Like [findByNameFuzzy], but only ids and names — for autocomplete. */
+    @NativeQuery("SELECT id, name FROM cached_cards WHERE ${NameMatch.WHERE} ORDER BY ${NameMatch.ORDER_BY} LIMIT :limit")
+    fun findNamesByFuzzy(query: String, limit: Int): List<CardNameView>
 
-    private fun escapeLike(value: String): String =
-        value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    fun findByOracleId(oracleId: String): CachedCard?
 }
 
 /** Just what autocomplete needs — avoids loading the whole row. */
