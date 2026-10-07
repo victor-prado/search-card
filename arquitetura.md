@@ -61,7 +61,7 @@ search-card/
 ├── src/test/kotlin/…/MtgCardSearchApplicationTests.kt
 ├── settings.gradle.kts                 # rootProject.name = "mtg-card-search"
 ├── gradle/wrapper/                     # jar + properties
-├── docs/mockup/                        # mockup "Cairn" (feito para o escopo v2 — ver §5.1)
+├── docs/mockup/mockup.html             # mockup do frontend: 4 telas (busca e detalhe, desktop e mobile) — ver §5.1
 ├── .taskmaster/
 ├── .env.example
 ├── PRD.md · arquitetura.md · CLAUDE.md · README.md
@@ -121,7 +121,7 @@ Somente leitura, sem autenticação. Prefixo `/api`.
 | Método e rota | Descrição |
 |---|---|
 | `GET /api/cards/autocomplete?q=` | Até ~10 nomes por similaridade trigram. Alvo < 200 ms; o frontend faz debounce. |
-| `GET /api/cards/search` | Busca paginada. Parâmetros: `q` (nome, fuzzy), `text` (oracle text), `colors`, `identity`, `type`, `cmcMin`, `cmcMax`, `rarity`, `format` (+ `legality`, padrão `legal`), `sort` (`name` \| `cmc` \| `price` \| `released`), `dir`, `page`, `size`. |
+| `GET /api/cards/search` | Busca paginada. Parâmetros: `q` (nome, fuzzy), `text` (oracle text; todos os termos, `"frase entre aspas"`), `colors` + `colorMatch`, `identity` + `identityMatch`, `type` (todos os termos), `cmcMin`, `cmcMax`, `rarity` (uma ou mais), `format` (+ `legality`, padrão `legal`), `sort` (`relevance` — padrão com `q` \| `name` — padrão sem `q` \| `cmc` \| `price` \| `released`), `dir`, `page`, `size` (1–100, padrão 20). |
 | `GET /api/cards/{id}` | Detalhe: campos da carta, faces ordenadas por `face_index`, `legalities`, imagem, preço, `set_code`. |
 | `GET /api/cards/{id}/prices?days=` | Pontos `(captured_at, price_usd)` de `price_history`. |
 | `GET /actuator/health` | Health check do Render. |
@@ -130,7 +130,7 @@ Notas:
 
 - **Sem filtro por edição** (PRD §3.1): com uma impressão por carta, filtrar por set não significaria o que o jogador espera.
 - Filtro de legalidade usa o índice GIN em `legalities`, ex.: `legalities @> '{"commander":"legal"}'`.
-- Filtros de cor/identidade operam sobre os arrays JSONB (`colors`, `color_identity`) — contém/está contido, conforme a semântica escolhida na UI.
+- Filtros de cor/identidade operam sobre os arrays JSONB (`colors`, `color_identity`), com três modos (`colorMatch` / `identityMatch`): `exact`, `at_least` (`@>`) e `at_most` (`<@`). Padrões como no Scryfall: cores = `at_least` (`c:`), identidade = `at_most` (`id:` — o que cabe num deck de Commander). `C` = incolor.
 - **Ordenar por data de lançamento** exige a data da impressão representativa, que não está no schema do PRD. Proposta: coluna `released_at DATE` em `cached_cards` (vem no próprio objeto do Oracle Cards).
 
 ### 4.4 Busca
@@ -196,7 +196,21 @@ O PRD define **duas telas**:
 | `/` | Busca | Campo com autocomplete debounced, filtros (cor, identidade de cor, tipo, faixa de CMC, raridade, formato/legalidade), ordenação, lista de resultados |
 | `/cards/:id` | Detalhe | Imagem representativa, mana cost, type line, oracle text de todas as faces (flip para DFC), tabela de legalidade, preço atual e gráfico de tendência |
 
-O mockup em `docs/mockup/` ("Cairn") foi desenhado para o escopo v2. **Só as telas `Cards.dc.html` / `CardsMobile.dc.html` continuam relevantes**, e mesmo nelas é preciso ignorar indicadores de posse e o botão "Add to Collection". Decks, Collection e Wishlist estão fora do escopo; a identidade visual (cores, fontes, raios) pode ser reaproveitada.
+**O frontend segue o mockup `docs/mockup/mockup.html`** — um bundle autocontido (abra no navegador; precisa de JavaScript) com quatro telas, já no escopo do PRD v4 e com a interface em português:
+
+| Tela do mockup | Elementos principais |
+|---|---|
+| Busca de cartas — desktop | Cabeçalho ("Sobre", "Apoie o projeto"); um campo de busca com alternância **Nome da carta** / **Texto Oracle** (→ `q` / `text`); painel de filtros (cor, identidade de cor *Qualquer / No máximo / Exatamente*, linha de tipo, CMC mín./máx., raridade, legal no formato); chips dos filtros ativos; ordenação (nome, valor de mana, preço, lançamento); resultados em tabela (carta + tipo + selo DFC, custo, raridade, preço USD); aviso de preço estimado; rodapé com atribuição |
+| Detalhe da carta — desktop | "Voltar aos resultados"; imagem sem cortes com botão de virar a face; crédito do artista; impressão representativa (set · raridade); layout (ex.: Transform · DFC), CMC e identidade; cada face (Frente / Verso) com custo, tipo, texto, **poder/resistência** e indicador de cor; preço estimado com seletor de período e gráfico de tendência ("não é preço de venda"); tabela de legalidade por formato; atribuição ao Scryfall e aviso de projeto não oficial |
+| Busca com autocompletar — mobile | Sugestões com tipo e custo; "Ver todos os resultados para …"; lista em cartões com preço; filtros e ordenação em gaveta ("Ver N resultados") |
+| Detalhe da carta — mobile | O detalhe do desktop em uma coluna, com tendência de 90 dias |
+
+Lacunas do backend em relação ao mockup (resolver na tarefa 8 / API):
+
+- **Poder/resistência** (e lealdade, para planeswalkers) aparecem nas faces, mas não estão no schema do PRD — proposta: migração nova com `power`, `toughness`, `loyalty` em `cached_cards` e `card_faces`, preenchidos pelo sync.
+- **Indicador de cor por face** — o Scryfall envia `colors` por face; hoje o sync só guarda a união no nível da carta.
+
+Se algo do mockup contrariar o PRD, o PRD vence.
 
 Requisitos transversais de UI (PRD §8): atribuição ao Scryfall visível (rodapé ou detalhe), imagem sem corte/recolor/marca d'água, crédito do artista visível, preço sempre apresentado como estimativa.
 
