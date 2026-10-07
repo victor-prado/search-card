@@ -1,0 +1,29 @@
+# Postgres local para desenvolvimento (PRD §7 — versão fixada, checada no repo).
+# Variáveis vêm do .env (copie de .env.example); os defaults abaixo batem com ele.
+# A extensão pg_trgm já vem na imagem oficial; quem a habilita é a migração Flyway V1.
+#
+#   docker compose up -d      # sobe o banco
+#   docker compose down       # para (os dados ficam no volume)
+#   docker compose down -v    # apaga o volume — o banco é reconstruível pelo sync
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: mtg-card-search-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-searchcard}
+      POSTGRES_USER: ${POSTGRES_USER:-searchcard}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-searchcard}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:

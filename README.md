@@ -7,7 +7,7 @@ Busca e consulta de cartas de Magic: The Gathering — oracle text, imagem e pre
 
 Requisitos em [PRD.md](PRD.md) · arquitetura em [arquitetura.md](arquitetura.md).
 
-> **Em desenvolvimento:** por enquanto só existe o bootstrap do backend. Os passos marcados com 🚧 dependem de arquivos que ainda não foram criados (`build.gradle.kts`, `gradlew`, `docker-compose.yml`, `frontend/`).
+> **Em desenvolvimento:** o backend já compila, mas ainda não tem funcionalidades. Os passos marcados com 🚧 dependem de arquivos que ainda não foram criados (`frontend/`).
 
 ---
 
@@ -97,7 +97,9 @@ Abra o `.env` e preencha:
 
 > Peça os valores reais a quem mantém o projeto ou guarde os seus num gerenciador de senhas. Nunca cole chaves em issues, commits ou chats.
 
-### 7. Banco de dados 🚧
+### 7. Banco de dados
+
+> Cola completa de comandos (preparar a máquina, consultar, zerar, problemas comuns): [`docs/banco-local.md`](docs/banco-local.md).
 
 ```bash
 docker compose up -d     # sobe o Postgres em segundo plano
@@ -107,7 +109,7 @@ docker compose down      # para (os dados ficam salvos no volume)
 
 O banco é só um cache dos dados do Scryfall: se algo der errado, `docker compose down -v` apaga tudo e o próximo sync reconstrói.
 
-### 8. Backend 🚧
+### 8. Backend
 
 ```bash
 ./gradlew bootRun        # sobe a API em http://localhost:8080

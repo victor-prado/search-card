@@ -33,4 +33,4 @@ Se o MCP do Context7 não estiver disponível (ele é configurado por usuário �
 
 ## Estado atual
 
-Só o bootstrap do Spring existe. Faltam `build.gradle.kts`, `gradlew` e `docker-compose.yml` — o projeto ainda não compila. Ver `arquitetura.md` §3.
+Bootstrap do Spring + `build.gradle.kts` (Spring Boot 4.1.1, Kotlin 2.3, Java 21) e `gradlew` — o projeto compila (`./gradlew build`). Há `docker-compose.yml` (Postgres local) e a migração `V1__catalog.sql`. O datasource está configurado (tarefa 2): com o Postgres no ar, `./gradlew test` passa e o Flyway aplica a V1. Ver `arquitetura.md` §3.

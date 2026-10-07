@@ -69,8 +69,8 @@ search-card/
 
 Lacunas conhecidas no estado atual:
 
-- **Faltam `build.gradle.kts` e os scripts `gradlew`/`gradlew.bat`** — o projeto ainda não compila. Precisam ser (re)gerados (ex.: Spring Initializr com Kotlin + Gradle Kotlin DSL, Spring Web, Spring Data JPA, Flyway, PostgreSQL Driver, Actuator).
-- **`docker-compose.yml` não existe**, embora o `.env.example` já tenha as variáveis `POSTGRES_*` dele.
+- ~~Faltam `build.gradle.kts` e `gradlew`~~ — gerados pelo Spring Initializr (Boot 4.1.1, Kotlin 2.3, Java 21; Web MVC, Data JPA, Flyway, PostgreSQL, Actuator).
+- ~~`docker-compose.yml` não existe~~ — criado (Postgres 17, lê as variáveis `POSTGRES_*` do `.env`).
 
 Convenção de nomes: o repositório se chama `search-card`, mas o nome canônico do projeto é **`mtg-card-search`** — usado em `rootProject.name`, `spring.application.name` e no serviço do Render. O package Kotlin é `com.victor.mtgcardsearch` (só minúsculas, sem `_`, conforme a convenção do Kotlin).
 
@@ -163,7 +163,7 @@ Pontos em aberto / propostas:
 
 ### 4.6 Configuração
 
-Variáveis de ambiente previstas (ainda não estão no `.env.example`, que hoje só tem chaves do Taskmaster e `POSTGRES_*`):
+Variáveis de ambiente (todas no `.env.example`; o `application.properties` lê o `.env` local via `spring.config.import`):
 
 | Variável | Uso |
 |---|---|

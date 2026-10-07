@@ -1,0 +1,241 @@
+{
+  "master": {
+    "tasks": [
+      {
+        "id": "1",
+        "title": "Create build.gradle.kts and Gradle wrapper",
+        "description": "Set up Gradle build configuration with Spring Boot 4.x, Kotlin, and all required dependencies",
+        "details": "Create build.gradle.kts with:\n- Spring Boot 4.1.x (latest 4.x line)\n- Kotlin 2.x with Spring plugin\n- Dependencies: spring-boot-starter-web, spring-boot-starter-data-jpa, postgresql driver, flyway-core, spring-boot-starter-actuator, jackson-module-kotlin\n- Test dependencies: spring-boot-starter-test, kotlin-test-junit5\n- Configure Kotlin JVM target 21 (Spring Boot 4 requirement)\n- Generate Gradle wrapper using `gradle wrapper --gradle-version 9.7.1`\n\nPseudo-code:\nplugins {\n  kotlin(\"jvm\") version \"2.0.0\"\n  kotlin(\"plugin.spring\") version \"2.0.0\"\n  id(\"org.springframework.boot\") version \"4.1.x\"\n  id(\"io.spring.dependency-management\") version \"1.1.x\"\n}\njava.sourceCompatibility = JavaVersion.VERSION_21\ndependencies {\n  implementation(\"org.springframework.boot:spring-boot-starter-web\")\n  implementation(\"org.springframework.boot:spring-boot-starter-data-jpa\")\n  implementation(\"org.postgresql:postgresql\")\n  implementation(\"org.flywaydb:flyway-core\")\n  implementation(\"org.flywaydb:flyway-database-postgresql\")\n  implementation(\"org.springframework.boot:spring-boot-starter-actuator\")\n  implementation(\"com.fasterxml.jackson.module:jackson-module-kotlin\")\n  implementation(\"org.jetbrains.kotlin:kotlin-reflect\")\n}",
+        "testStrategy": "Verify build compilation: `./gradlew clean build`. Ensure all dependencies resolve correctly. Run bootRun to confirm Spring Boot starts (should fail on DB connection initially, which is expected).",
+        "priority": "high",
+        "dependencies": [],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-10-07T11:36:14.612Z"
+      },
+      {
+        "id": "2",
+        "title": "Configure application properties for database and Scryfall",
+        "description": "Set up Spring Boot configuration for database connection, Flyway, and Scryfall API client settings",
+        "details": "Update src/main/resources/application.properties:\nspring.datasource.url=jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/${POSTGRES_DB:searchcard}\nspring.datasource.username=${POSTGRES_USER:searchcard}\nspring.datasource.password=${POSTGRES_PASSWORD:searchcard}\nspring.jpa.hibernate.ddl-auto=none\nspring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect\nspring.flyway.enabled=true\nspring.flyway.locations=classpath:db/migration\nscryfall.user-agent=${SCRYFALL_USER_AGENT:mtg-card-search/0.1 (+https://github.com/yourrepo)}\nscryfall.bulk-data-url=https://api.scryfall.com/bulk-data\nscryfall.accept-header=application/json\nsync.cron=${SYNC_CRON:0 0 2 * * *}\nmanagement.endpoints.web.exposure.include=health\n\nUpdate .env.example to include SCRYFALL_USER_AGENT, SYNC_CRON, and app database variables.",
+        "testStrategy": "Start docker-compose: `docker compose up -d`. Run `./gradlew bootRun` and verify: (1) Application connects to database successfully, (2) Flyway migration V1 executes, (3) Tables cached_cards, card_faces, price_history are created, (4) pg_trgm extension is enabled.",
+        "priority": "high",
+        "dependencies": [
+          "1"
+        ],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-10-07T12:17:29.030Z"
+      },
+      {
+        "id": "3",
+        "title": "Implement domain entities for cards",
+        "description": "Create JPA entity classes for CachedCard, CardFace, and PriceHistory with proper relationships",
+        "details": "Create in com.victor.mtgcardsearch.card.domain:\n\n@Entity\n@Table(name = \"cached_cards\")\ndata class CachedCard(\n  @Id val id: String,\n  @Column(unique = true, nullable = false) val oracleId: String,\n  @Column(nullable = false) val name: String,\n  @Column(nullable = false) val layout: String = \"normal\",\n  val manaCost: String?,\n  val cmc: BigDecimal?,\n  val typeLine: String?,\n  @Column(columnDefinition = \"TEXT\") val oracleText: String?,\n  @Type(JsonBinaryType::class) @Column(columnDefinition = \"jsonb\") val colors: String?,\n  @Type(JsonBinaryType::class) @Column(columnDefinition = \"jsonb\", nullable = false) val colorIdentity: String,\n  val rarity: String?,\n  val setCode: String?,\n  val releasedAt: LocalDate?,\n  val imageUrl: String?,\n  val artist: String?,\n  val priceUsd: BigDecimal?,\n  @Type(JsonBinaryType::class) @Column(columnDefinition = \"jsonb\", nullable = false) val legalities: String,\n  val updatedAt: OffsetDateTime?,\n  @OneToMany(mappedBy = \"card\", cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.LAZY)\n  val faces: List<CardFace> = emptyList(),\n  @OneToMany(mappedBy = \"card\", cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.LAZY)\n  val priceHistory: List<PriceHistory> = emptyList()\n)\n\n@Entity @Table(name = \"card_faces\")\ndata class CardFace(\n  @Id @GeneratedValue val id: UUID = UUID.randomUUID(),\n  @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = \"card_id\") val card: CachedCard,\n  val faceIndex: Int,\n  val name: String,\n  val manaCost: String?,\n  val typeLine: String?,\n  @Column(columnDefinition = \"TEXT\") val oracleText: String?,\n  val imageUrl: String?\n)\n\n@Entity @Table(name = \"price_history\")\ndata class PriceHistory(\n  @Id @GeneratedValue(strategy = GenerationType.IDENTITY) val id: Long? = null,\n  @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = \"card_id\") val card: CachedCard,\n  val priceUsd: BigDecimal?,\n  val capturedAt: LocalDate\n)\n\nUse Hibernate JSONB type handling for JSONB columns.",
+        "testStrategy": "Create a simple integration test that: (1) Creates a CachedCard entity with faces and price history, (2) Persists to database via EntityManager, (3) Retrieves and verifies all fields and relationships load correctly, (4) Verifies JSONB fields serialize/deserialize properly.",
+        "priority": "high",
+        "dependencies": [
+          "2"
+        ],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-10-07T13:16:16.789Z"
+      },
+      {
+        "id": "4",
+        "title": "Implement Spring Data JPA repositories",
+        "description": "Create repository interfaces for CachedCard, CardFace, and PriceHistory with custom query methods",
+        "details": "Create in com.victor.mtgcardsearch.card.repository:\n\ninterface CachedCardRepository : JpaRepository<CachedCard, String>, JpaSpecificationExecutor<CachedCard> {\n  @Query(\"\"\"\n    SELECT c FROM CachedCard c \n    WHERE similarity(c.name, :query) > 0.3 \n    ORDER BY similarity(c.name, :query) DESC\n  \"\"\")\n  fun findByNameFuzzy(query: String, pageable: Pageable): Page<CachedCard>\n  \n  @Query(\"SELECT c FROM CachedCard c WHERE c.name ILIKE :prefix% ORDER BY c.name\")\n  fun findByNamePrefix(prefix: String, pageable: Pageable): List<CachedCard>\n  \n  fun findByOracleId(oracleId: String): CachedCard?\n}\n\ninterface CardFaceRepository : JpaRepository<CardFace, UUID> {\n  fun findByCardIdOrderByFaceIndex(cardId: String): List<CardFace>\n}\n\ninterface PriceHistoryRepository : JpaRepository<PriceHistory, Long> {\n  @Query(\"\"\"\n    SELECT ph FROM PriceHistory ph \n    WHERE ph.card.id = :cardId \n    AND ph.capturedAt >= :since \n    ORDER BY ph.capturedAt\n  \"\"\")\n  fun findRecentByCardId(cardId: String, since: LocalDate): List<PriceHistory>\n  \n  fun existsByCardIdAndCapturedAt(cardId: String, capturedAt: LocalDate): Boolean\n}\n\nNote: pg_trgm similarity() function requires native query or custom function registration.",
+        "testStrategy": "Write repository tests using @DataJpaTest: (1) Test findByNameFuzzy with typos (\"Blak Lotus\" should find \"Black Lotus\"), (2) Test findByNamePrefix for autocomplete, (3) Test findByCardIdOrderByFaceIndex returns faces in correct order, (4) Test findRecentByCardId filters by date correctly.",
+        "priority": "high",
+        "dependencies": [
+          "3"
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": "5",
+        "title": "Implement Scryfall API client",
+        "description": "Create HTTP client for Scryfall bulk-data API with proper headers and error handling",
+        "details": "Create in com.victor.mtgcardsearch.sync.client:\n\n@Component\nclass ScryfallClient(\n  @Value(\"\\${scryfall.user-agent}\") private val userAgent: String,\n  @Value(\"\\${scryfall.accept-header}\") private val acceptHeader: String,\n  @Value(\"\\${scryfall.bulk-data-url}\") private val bulkDataUrl: String\n) {\n  private val restClient = RestClient.builder()\n    .defaultHeader(HttpHeaders.USER_AGENT, userAgent)\n    .defaultHeader(HttpHeaders.ACCEPT, acceptHeader)\n    .build()\n  \n  fun getBulkDataManifest(): BulkDataManifest {\n    return restClient.get()\n      .uri(bulkDataUrl)\n      .retrieve()\n      .body(BulkDataManifest::class.java)\n      ?: throw ScryfallApiException(\"Failed to fetch bulk data manifest\")\n  }\n  \n  fun downloadOracleCards(downloadUri: String): InputStream {\n    return restClient.get()\n      .uri(downloadUri)\n      .retrieve()\n      .body(InputStream::class.java)\n      ?: throw ScryfallApiException(\"Failed to download Oracle Cards\")\n  }\n}\n\ndata class BulkDataManifest(val data: List<BulkDataEntry>)\ndata class BulkDataEntry(\n  val type: String,\n  val downloadUri: String,\n  val updatedAt: OffsetDateTime\n)\n\nclass ScryfallApiException(message: String) : RuntimeException(message)",
+        "testStrategy": "Manual integration test (disabled by default with @Disabled): (1) Call getBulkDataManifest() and verify response structure, (2) Find oracle_cards entry, (3) Call downloadOracleCards() and verify stream is readable and contains JSON array. Mock for unit tests using WireMock or similar.",
+        "priority": "high",
+        "dependencies": [
+          "2"
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": "6",
+        "title": "Implement Scryfall data sync service",
+        "description": "Create scheduled job to download Oracle Cards bulk file, parse JSON stream, and upsert to database",
+        "details": "Create in com.victor.mtgcardsearch.sync.service:\n\n@Service\nclass ScryfallSyncService(\n  private val scryfallClient: ScryfallClient,\n  private val cardRepository: CachedCardRepository,\n  private val priceHistoryRepository: PriceHistoryRepository,\n  private val objectMapper: ObjectMapper\n) {\n  private val logger = LoggerFactory.getLogger(javaClass)\n  private var lastSyncUpdatedAt: OffsetDateTime? = null\n  \n  @Scheduled(cron = \"\\${sync.cron}\")\n  @Transactional\n  fun syncOracleCards() {\n    logger.info(\"Starting Scryfall Oracle Cards sync...\")\n    val manifest = scryfallClient.getBulkDataManifest()\n    val oracleCardsEntry = manifest.data.find { it.type == \"oracle_cards\" }\n      ?: throw IllegalStateException(\"oracle_cards entry not found\")\n    \n    if (oracleCardsEntry.updatedAt == lastSyncUpdatedAt) {\n      logger.info(\"No updates since last sync. Skipping.\")\n      return\n    }\n    \n    val inputStream = scryfallClient.downloadOracleCards(oracleCardsEntry.downloadUri)\n    val parser = objectMapper.factory.createParser(inputStream)\n    parser.nextToken() // START_ARRAY\n    \n    val batchSize = 1000\n    val batch = mutableListOf<CachedCard>()\n    var processedCount = 0\n    \n    while (parser.nextToken() != null) {\n      val scryfallCard = objectMapper.readValue(parser, ScryfallCard::class.java)\n      batch.add(mapToEntity(scryfallCard))\n      \n      if (batch.size >= batchSize) {\n        cardRepository.saveAll(batch)\n        processedCount += batch.size\n        batch.clear()\n        logger.debug(\"Processed {} cards\", processedCount)\n      }\n    }\n    if (batch.isNotEmpty()) {\n      cardRepository.saveAll(batch)\n      processedCount += batch.size\n    }\n    \n    capturePriceSnapshots()\n    lastSyncUpdatedAt = oracleCardsEntry.updatedAt\n    logger.info(\"Sync completed. Processed {} cards\", processedCount)\n  }\n  \n  private fun mapToEntity(sc: ScryfallCard): CachedCard {\n    // Map Scryfall JSON to CachedCard entity\n    // Concatenate face oracle texts for search\n    // Handle multi-face cards\n  }\n  \n  private fun capturePriceSnapshots() {\n    // Insert today's price for all cards with non-null price_usd\n  }\n}\n\ndata class ScryfallCard(val id: String, val oracleId: String, ...)\n\nMap Scryfall's `artist` field to cached_cards.artist (artist credit must be visible in the UI — PRD §8).",
+        "testStrategy": "Integration test with small sample JSON file: (1) Parse 5-10 cards including normal, transform, and split layouts, (2) Verify all cards are saved to database, (3) Verify faces are correctly created for multi-face cards, (4) Verify oracle_text concatenation works, (5) Verify price snapshots are created. Test idempotency by running twice and checking counts.",
+        "priority": "high",
+        "dependencies": [
+          "4",
+          "5"
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": "7",
+        "title": "Implement card search service with filters",
+        "description": "Create service layer for card search with name fuzzy matching, oracle text search, and structured filters",
+        "details": "Create in com.victor.mtgcardsearch.card.service:\n\n@Service\nclass CardSearchService(\n  private val cardRepository: CachedCardRepository\n) {\n  fun search(criteria: SearchCriteria, pageable: Pageable): Page<CachedCard> {\n    val spec = buildSpecification(criteria)\n    return cardRepository.findAll(spec, pageable)\n  }\n  \n  fun autocomplete(query: String): List<String> {\n    return cardRepository.findByNamePrefix(query, PageRequest.of(0, 10))\n      .map { it.name }\n  }\n  \n  private fun buildSpecification(criteria: SearchCriteria): Specification<CachedCard> {\n    return Specification.where(null)\n      .and(nameMatches(criteria.query))\n      .and(oracleTextContains(criteria.text))\n      .and(colorsMatch(criteria.colors, criteria.colorMatchType))\n      .and(colorIdentityMatches(criteria.colorIdentity, criteria.identityMatchType))\n      .and(typeContains(criteria.type))\n      .and(cmcBetween(criteria.cmcMin, criteria.cmcMax))\n      .and(rarityEquals(criteria.rarity))\n      .and(legalInFormat(criteria.format, criteria.legality))\n  }\n  \n  private fun nameMatches(query: String?): Specification<CachedCard>? {\n    // Use pg_trgm similarity or ILIKE\n  }\n  \n  private fun legalInFormat(format: String?, legality: String?): Specification<CachedCard>? {\n    if (format == null) return null\n    val legalityValue = legality ?: \"legal\"\n    return Specification { root, _, cb ->\n      cb.equal(\n        cb.function(\"jsonb_extract_path_text\", String::class.java, \n          root.get<String>(\"legalities\"), cb.literal(format)\n        ),\n        legalityValue\n      )\n    }\n  }\n  // ... other filter specifications\n}\n\ndata class SearchCriteria(\n  val query: String?,\n  val text: String?,\n  val colors: List<String>?,\n  val colorMatchType: ColorMatchType?,\n  val colorIdentity: List<String>?,\n  val identityMatchType: ColorMatchType?,\n  val type: String?,\n  val cmcMin: BigDecimal?,\n  val cmcMax: BigDecimal?,\n  val rarity: String?,\n  val format: String?,\n  val legality: String?\n)\n\nenum class ColorMatchType { EXACT, AT_LEAST, AT_MOST }",
+        "testStrategy": "Service layer tests with test database: (1) Test fuzzy name search finds similar names, (2) Test oracle text search with phrases, (3) Test color filters (exact, at-least, at-most), (4) Test CMC range filtering, (5) Test format legality filtering (use known cards), (6) Test combined filters, (7) Test autocomplete returns max 10 results ordered by similarity.",
+        "priority": "high",
+        "dependencies": [
+          "4"
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": "8",
+        "title": "Implement card detail service",
+        "description": "Create service to retrieve card details with faces, legalities, and associated data",
+        "details": "Create in com.victor.mtgcardsearch.card.service:\n\n@Service\nclass CardDetailService(\n  private val cardRepository: CachedCardRepository,\n  private val cardFaceRepository: CardFaceRepository\n) {\n  @Transactional(readOnly = true)\n  fun getCardDetail(id: String): CardDetail? {\n    val card = cardRepository.findById(id).orElse(null) ?: return null\n    val faces = cardFaceRepository.findByCardIdOrderByFaceIndex(id)\n    \n    return CardDetail(\n      id = card.id,\n      oracleId = card.oracleId,\n      name = card.name,\n      layout = card.layout,\n      manaCost = card.manaCost,\n      cmc = card.cmc,\n      typeLine = card.typeLine,\n      oracleText = card.oracleText,\n      colors = parseJsonArray(card.colors),\n      colorIdentity = parseJsonArray(card.colorIdentity),\n      rarity = card.rarity,\n      setCode = card.setCode,\n      releasedAt = card.releasedAt,\n      imageUrl = card.imageUrl,\n      priceUsd = card.priceUsd,\n      legalities = parseJsonObject(card.legalities),\n      faces = faces.map { mapFaceToDto(it) },\n      updatedAt = card.updatedAt\n    )\n  }\n  \n  private fun mapFaceToDto(face: CardFace): CardFaceDto {\n    return CardFaceDto(\n      index = face.faceIndex,\n      name = face.name,\n      manaCost = face.manaCost,\n      typeLine = face.typeLine,\n      oracleText = face.oracleText,\n      imageUrl = face.imageUrl\n    )\n  }\n}\n\ndata class CardDetail(...)\ndata class CardFaceDto(...)",
+        "testStrategy": "Service tests: (1) Test getCardDetail for normal card returns all fields, (2) Test multi-face card returns faces in correct order, (3) Test legalities JSON is properly deserialized to map, (4) Test null handling for non-existent card ID, (5) Test colors and colorIdentity arrays are correctly parsed.",
+        "priority": "medium",
+        "dependencies": [
+          "4"
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": "9",
+        "title": "Implement price history service",
+        "description": "Create service to retrieve price trend data for a card over time",
+        "details": "Create in com.victor.mtgcardsearch.price.service:\n\n@Service\nclass PriceHistoryService(\n  private val priceHistoryRepository: PriceHistoryRepository\n) {\n  fun getPriceTrend(cardId: String, days: Int = 90): List<PricePoint> {\n    val since = LocalDate.now().minusDays(days.toLong())\n    return priceHistoryRepository.findRecentByCardId(cardId, since)\n      .map { PricePoint(it.capturedAt, it.priceUsd) }\n  }\n}\n\ndata class PricePoint(\n  val date: LocalDate,\n  val priceUsd: BigDecimal?\n)",
+        "testStrategy": "Service test: (1) Insert 100 days of price history for test card, (2) Call getPriceTrend with days=30, verify returns 30 points, (3) Verify points are ordered by date ascending, (4) Test with card that has no price history returns empty list, (5) Test null prices are preserved in response.",
+        "priority": "medium",
+        "dependencies": [
+          "4"
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": "10",
+        "title": "Implement REST API controllers for search and card detail",
+        "description": "Create REST endpoints for card search, autocomplete, detail view, and price trends",
+        "details": "Create in com.victor.mtgcardsearch.card.api:\n\n@RestController\n@RequestMapping(\"/api/cards\")\nclass CardController(\n  private val searchService: CardSearchService,\n  private val detailService: CardDetailService,\n  private val priceService: PriceHistoryService\n) {\n  @GetMapping(\"/autocomplete\")\n  fun autocomplete(@RequestParam q: String): List<String> {\n    return searchService.autocomplete(q)\n  }\n  \n  @GetMapping(\"/search\")\n  fun search(\n    @RequestParam(required = false) q: String?,\n    @RequestParam(required = false) text: String?,\n    @RequestParam(required = false) colors: List<String>?,\n    @RequestParam(required = false) identity: List<String>?,\n    @RequestParam(required = false) type: String?,\n    @RequestParam(required = false) cmcMin: BigDecimal?,\n    @RequestParam(required = false) cmcMax: BigDecimal?,\n    @RequestParam(required = false) rarity: String?,\n    @RequestParam(required = false) format: String?,\n    @RequestParam(required = false) legality: String?,\n    @RequestParam(defaultValue = \"name\") sort: String,\n    @RequestParam(defaultValue = \"asc\") dir: String,\n    @RequestParam(defaultValue = \"0\") page: Int,\n    @RequestParam(defaultValue = \"20\") size: Int\n  ): Page<CardSummaryDto> {\n    val criteria = SearchCriteria(...)\n    val pageable = PageRequest.of(page, size, \n      Sort.by(if (dir == \"asc\") Sort.Direction.ASC else Sort.Direction.DESC, sort))\n    return searchService.search(criteria, pageable).map { mapToSummary(it) }\n  }\n  \n  @GetMapping(\"/{id}\")\n  fun getDetail(@PathVariable id: String): ResponseEntity<CardDetail> {\n    val detail = detailService.getCardDetail(id)\n    return if (detail != null) ResponseEntity.ok(detail) \n           else ResponseEntity.notFound().build()\n  }\n  \n  @GetMapping(\"/{id}/prices\")\n  fun getPriceTrend(\n    @PathVariable id: String,\n    @RequestParam(defaultValue = \"90\") days: Int\n  ): List<PricePoint> {\n    return priceService.getPriceTrend(id, days)\n  }\n}\n\ndata class CardSummaryDto(...)",
+        "testStrategy": "Integration tests with @SpringBootTest and TestRestTemplate: (1) Test /api/cards/autocomplete?q=Black returns card names starting with Black, (2) Test /api/cards/search with various filter combinations returns paginated results, (3) Test sort and pagination work correctly, (4) Test /api/cards/{id} returns 404 for non-existent card, (5) Test /api/cards/{id} returns full detail for existing card, (6) Test /api/cards/{id}/prices returns price history points.",
+        "priority": "high",
+        "dependencies": [
+          "7",
+          "8",
+          "9"
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": "11",
+        "title": "Configure CORS and error handling",
+        "description": "Set up CORS configuration for frontend origin and global exception handling",
+        "details": "Create in com.victor.mtgcardsearch.common.config:\n\n@Configuration\nclass WebConfig : WebMvcConfigurer {\n  @Value(\"\\${cors.allowed-origins:http://localhost:9000}\")\n  private lateinit var allowedOrigins: String\n  \n  override fun addCorsMappings(registry: CorsRegistry) {\n    registry.addMapping(\"/api/**\")\n      .allowedOrigins(*allowedOrigins.split(\",\").toTypedArray())\n      .allowedMethods(\"GET\", \"POST\", \"PUT\", \"DELETE\", \"OPTIONS\")\n      .allowedHeaders(\"*\")\n      .allowCredentials(true)\n  }\n}\n\n@RestControllerAdvice\nclass GlobalExceptionHandler {\n  @ExceptionHandler(IllegalArgumentException::class)\n  fun handleIllegalArgument(ex: IllegalArgumentException): ResponseEntity<ErrorResponse> {\n    return ResponseEntity.badRequest().body(ErrorResponse(ex.message ?: \"Invalid request\"))\n  }\n  \n  @ExceptionHandler(Exception::class)\n  fun handleGeneral(ex: Exception): ResponseEntity<ErrorResponse> {\n    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)\n      .body(ErrorResponse(\"An error occurred\"))\n  }\n}\n\ndata class ErrorResponse(val message: String)\n\nAdd to application.properties:\ncors.allowed-origins=${CORS_ALLOWED_ORIGINS:http://localhost:9000}",
+        "testStrategy": "Test with curl or Postman: (1) Send OPTIONS preflight request from allowed origin, verify CORS headers are present, (2) Send GET request from disallowed origin, verify it's blocked, (3) Trigger validation error and verify 400 response with ErrorResponse body, (4) Trigger server error and verify 500 response.",
+        "priority": "medium",
+        "dependencies": [
+          "10"
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": "12",
+        "title": "Initialize Quasar frontend project",
+        "description": "Create Quasar Framework project structure with TypeScript, Vue 3, and PWA mode",
+        "details": "In project root, create frontend:\n\ncd search-card\nnpm init quasar\n# Choose:\n# - App with Quasar CLI\n# - Project folder: frontend\n# - Quasar v2\n# - TypeScript: Yes\n# - Vue 3 composition API: Yes\n# - ESLint: Yes\n# - Prettier: Yes\n# Mode: PWA\n\nUpdate frontend/quasar.config.js:\npwa: {\n  workboxMode: 'generateSW',\n  manifest: {\n    name: 'MTG Card Search',\n    short_name: 'MTG Search',\n    description: 'Magic: The Gathering card database',\n    theme_color: '#1976D2',\n    icons: [/* generate icons */]\n  }\n}\n\nInstall axios for API calls:\ncd frontend && npm install axios\n\nCreate .env in frontend/:\nVITE_API_BASE_URL=http://localhost:8080/api",
+        "testStrategy": "Verify frontend setup: (1) cd frontend && npm install succeeds, (2) npm run dev starts dev server on port 9000, (3) Navigate to localhost:9000 and see default Quasar welcome page, (4) Verify TypeScript compilation works, (5) Build for production with npm run build:pwa succeeds.",
+        "priority": "high",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": "13",
+        "title": "Implement frontend API service layer",
+        "description": "Create TypeScript API client for all backend endpoints with proper typing",
+        "details": "Create frontend/src/services/api/:\n\n// types.ts\nexport interface CardSummary {\n  id: string;\n  name: string;\n  manaCost?: string;\n  typeLine?: string;\n  imageUrl?: string;\n  priceUsd?: number;\n  rarity?: string;\n}\n\nexport interface CardDetail extends CardSummary {\n  oracleId: string;\n  layout: string;\n  cmc?: number;\n  oracleText?: string;\n  colors?: string[];\n  colorIdentity: string[];\n  setCode?: string;\n  releasedAt?: string;\n  legalities: Record<string, string>;\n  faces: CardFace[];\n  updatedAt?: string;\n}\n\nexport interface CardFace {\n  index: number;\n  name: string;\n  manaCost?: string;\n  typeLine?: string;\n  oracleText?: string;\n  imageUrl?: string;\n}\n\nexport interface PricePoint {\n  date: string;\n  priceUsd?: number;\n}\n\nexport interface SearchParams {\n  q?: string;\n  text?: string;\n  colors?: string[];\n  identity?: string[];\n  type?: string;\n  cmcMin?: number;\n  cmcMax?: number;\n  rarity?: string;\n  format?: string;\n  legality?: string;\n  sort?: string;\n  dir?: 'asc' | 'desc';\n  page?: number;\n  size?: number;\n}\n\nexport interface Page<T> {\n  content: T[];\n  totalElements: number;\n  totalPages: number;\n  number: number;\n  size: number;\n}\n\n// client.ts\nimport axios from 'axios';\nimport type { CardSummary, CardDetail, PricePoint, SearchParams, Page } from './types';\n\nconst apiClient = axios.create({\n  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api',\n  timeout: 10000\n});\n\nexport const cardApi = {\n  autocomplete(query: string): Promise<string[]> {\n    return apiClient.get('/cards/autocomplete', { params: { q: query } })\n      .then(res => res.data);\n  },\n  \n  search(params: SearchParams): Promise<Page<CardSummary>> {\n    return apiClient.get('/cards/search', { params })\n      .then(res => res.data);\n  },\n  \n  getDetail(id: string): Promise<CardDetail> {\n    return apiClient.get(`/cards/${id}`)\n      .then(res => res.data);\n  },\n  \n  getPriceTrend(id: string, days = 90): Promise<PricePoint[]> {\n    return apiClient.get(`/cards/${id}/prices`, { params: { days } })\n      .then(res => res.data);\n  }\n};\n\nexport default cardApi;",
+        "testStrategy": "Create mock tests: (1) Mock axios responses and verify API client methods return correctly typed data, (2) Test error handling when API returns 404/500, (3) Test query parameter serialization for search with various filter combinations, (4) Integration test with real backend running: call all endpoints and verify responses.",
+        "priority": "high",
+        "dependencies": [
+          "12"
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": "14",
+        "title": "Implement card search page with filters",
+        "description": "Create main search UI with autocomplete, filters panel, and paginated results list",
+        "details": "Create frontend/src/pages/CardSearchPage.vue:\n\n<template>\n  <q-page padding>\n    <div class=\"q-mb-md\">\n      <q-input\n        v-model=\"searchQuery\"\n        @update:model-value=\"onSearchInput\"\n        label=\"Search cards\"\n        outlined\n        clearable\n      >\n        <template v-slot:append>\n          <q-icon name=\"search\" />\n        </template>\n      </q-input>\n      <q-list v-if=\"autocompleteResults.length > 0\" bordered>\n        <q-item\n          v-for=\"name in autocompleteResults\"\n          :key=\"name\"\n          clickable\n          @click=\"selectCard(name)\"\n        >\n          {{ name }}\n        </q-item>\n      </q-list>\n    </div>\n    \n    <q-expansion-item label=\"Filters\" icon=\"filter_list\">\n      <q-card>\n        <q-card-section>\n          <!-- Color filter checkboxes -->\n          <!-- CMC range inputs -->\n          <!-- Type text input -->\n          <!-- Rarity select -->\n          <!-- Format legality select -->\n        </q-card-section>\n      </q-expansion-item>\n    </q-expansion-item>\n    \n    <div class=\"q-mt-md\">\n      <q-select v-model=\"sortBy\" :options=\"sortOptions\" label=\"Sort by\" />\n    </div>\n    \n    <q-list v-if=\"results.content.length > 0\">\n      <q-item\n        v-for=\"card in results.content\"\n        :key=\"card.id\"\n        clickable\n        @click=\"$router.push(`/cards/${card.id}`)\"\n      >\n        <q-item-section avatar>\n          <q-img :src=\"card.imageUrl\" width=\"50px\" />\n        </q-item-section>\n        <q-item-section>\n          <q-item-label>{{ card.name }}</q-item-label>\n          <q-item-label caption>{{ card.typeLine }}</q-item-label>\n        </q-item-section>\n        <q-item-section side>\n          <q-chip v-if=\"card.priceUsd\">\\${{ card.priceUsd }}</q-chip>\n        </q-item-section>\n      </q-item>\n    </q-list>\n    \n    <q-pagination\n      v-model=\"currentPage\"\n      :max=\"results.totalPages\"\n      @update:model-value=\"loadPage\"\n    />\n  </q-page>\n</template>\n\n<script setup lang=\"ts\">\nimport { ref, watch } from 'vue';\nimport { useDebounceFn } from '@vueuse/core';\nimport cardApi from 'src/services/api/client';\n\nconst searchQuery = ref('');\nconst autocompleteResults = ref<string[]>([]);\nconst results = ref({ content: [], totalPages: 0 });\nconst currentPage = ref(1);\nconst filters = ref({...});\n\nconst onSearchInput = useDebounceFn(async () => {\n  if (searchQuery.value.length >= 2) {\n    autocompleteResults.value = await cardApi.autocomplete(searchQuery.value);\n  }\n}, 200);\n\nconst performSearch = async () => {\n  results.value = await cardApi.search({\n    q: searchQuery.value,\n    ...filters.value,\n    page: currentPage.value - 1\n  });\n};\n\nwatch([filters, currentPage], performSearch, { deep: true });\n</script>\n\nInstall @vueuse/core: cd frontend && npm install @vueuse/core\n\nUpdate router to include this page at /",
+        "testStrategy": "Manual testing: (1) Type in search box, verify autocomplete appears after 200ms debounce, (2) Select autocomplete result, verify search executes, (3) Apply filters and verify results update, (4) Test pagination by clicking through pages, (5) Click card to verify navigation to detail page, (6) Test on mobile viewport for responsiveness.",
+        "priority": "high",
+        "dependencies": [
+          "13"
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": "15",
+        "title": "Implement card detail page with faces and price chart",
+        "description": "Create card detail view showing all faces, legality table, and price trend chart",
+        "details": "Create frontend/src/pages/CardDetailPage.vue:\n\n<template>\n  <q-page padding>\n    <q-btn flat icon=\"arrow_back\" label=\"Back\" @click=\"$router.back()\" />\n    \n    <div v-if=\"card\" class=\"row q-col-gutter-md\">\n      <div class=\"col-12 col-md-6\">\n        <q-card>\n          <q-img :src=\"card.imageUrl\" />\n          <q-card-section>\n            <div class=\"text-h5\">{{ card.name }}</div>\n            <div class=\"text-subtitle2\">{{ card.typeLine }}</div>\n            <div v-if=\"card.manaCost\" class=\"q-mt-sm\">\n              <mana-symbols :cost=\"card.manaCost\" />\n            </div>\n            <div v-if=\"card.oracleText\" class=\"q-mt-md\">\n              {{ card.oracleText }}\n            </div>\n          </q-card-section>\n        </q-card>\n        \n        <!-- Multi-face cards -->\n        <q-card v-for=\"face in card.faces\" :key=\"face.index\" class=\"q-mt-md\">\n          <q-img :src=\"face.imageUrl\" />\n          <q-card-section>\n            <div class=\"text-h6\">{{ face.name }}</div>\n            <div>{{ face.oracleText }}</div>\n          </q-card-section>\n        </q-card>\n      </div>\n      \n      <div class=\"col-12 col-md-6\">\n        <q-card class=\"q-mb-md\">\n          <q-card-section>\n            <div class=\"text-h6\">Format Legality</div>\n            <q-list>\n              <q-item v-for=\"(status, format) in card.legalities\" :key=\"format\">\n                <q-item-section>\n                  <q-item-label>{{ format }}</q-item-label>\n                </q-item-section>\n                <q-item-section side>\n                  <q-badge :color=\"legalityColor(status)\">{{ status }}</q-badge>\n                </q-item-section>\n              </q-item>\n            </q-list>\n          </q-card-section>\n        </q-card>\n        \n        <q-card>\n          <q-card-section>\n            <div class=\"text-h6\">Price Trend</div>\n            <div v-if=\"card.priceUsd\" class=\"text-h5 text-primary q-mb-md\">\n              \\${{ card.priceUsd }}\n            </div>\n            <canvas ref=\"chartCanvas\"></canvas>\n          </q-card-section>\n        </q-card>\n      </div>\n    </div>\n    \n    <div class=\"text-caption q-mt-lg\">\n      Data from <a href=\"https://scryfall.com\" target=\"_blank\">Scryfall</a>.\n      Prices are estimates only.\n    </div>\n  </q-page>\n</template>\n\n<script setup lang=\"ts\">\nimport { ref, onMounted } from 'vue';\nimport { useRoute } from 'vue-router';\nimport cardApi from 'src/services/api/client';\nimport { Chart } from 'chart.js/auto';\n\nconst route = useRoute();\nconst card = ref(null);\nconst chartCanvas = ref(null);\n\nonMounted(async () => {\n  const id = route.params.id as string;\n  card.value = await cardApi.getDetail(id);\n  const priceData = await cardApi.getPriceTrend(id, 90);\n  \n  if (chartCanvas.value) {\n    new Chart(chartCanvas.value, {\n      type: 'line',\n      data: {\n        labels: priceData.map(p => p.date),\n        datasets: [{\n          label: 'Price (USD)',\n          data: priceData.map(p => p.priceUsd),\n          borderColor: '#1976D2',\n          fill: false\n        }]\n      },\n      options: {\n        responsive: true,\n        scales: {\n          y: { beginAtZero: false }\n        }\n      }\n    });\n  }\n});\n\nconst legalityColor = (status: string) => {\n  return status === 'legal' ? 'positive' : \n         status === 'banned' ? 'negative' : 'grey';\n};\n</script>\n\nInstall Chart.js: cd frontend && npm install chart.js\n\nCreate ManaCost component to render mana symbols.\nUpdate router to add /cards/:id route.\n\nShow the artist credit (card.artist) next to the image — required by Scryfall (PRD §8).",
+        "testStrategy": "Manual testing: (1) Navigate to card detail page from search, verify all card data displays, (2) Test multi-face card shows all faces with flip/transform layout, (3) Verify legality table shows all formats with correct colors, (4) Verify price chart renders with data points, (5) Test back button returns to search, (6) Verify Scryfall attribution is visible, (7) Test on mobile for responsive layout.",
+        "priority": "high",
+        "dependencies": [
+          "13"
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": "16",
+        "title": "Add comprehensive integration tests and performance tuning",
+        "description": "Create end-to-end test suite and optimize search performance with full Scryfall dataset",
+        "details": "Backend integration tests in src/test/kotlin:\n\n@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)\nclass FullIntegrationTest(\n  @Autowired val restTemplate: TestRestTemplate,\n  @Autowired val syncService: ScryfallSyncService\n) {\n  @Test\n  fun `full sync and search workflow`() {\n    // Run sync job\n    syncService.syncOracleCards()\n    \n    // Test autocomplete\n    val autocomplete = restTemplate.getForEntity(\"/api/cards/autocomplete?q=Black\", ...)\n    assertThat(autocomplete.body).isNotEmpty()\n    \n    // Test search with various filters\n    val searchResults = restTemplate.getForEntity(\"/api/cards/search?q=Lightning Bolt\", ...)\n    assertThat(searchResults.body.content).isNotEmpty()\n    \n    // Test DFC card rendering\n    val dfcCard = restTemplate.getForEntity(\"/api/cards/{id}\", ..., \"<dfc-card-id>\")\n    assertThat(dfcCard.body.faces).hasSize(2)\n    \n    // Test price history\n    val prices = restTemplate.getForEntity(\"/api/cards/{id}/prices\", ...)\n    assertThat(prices.body).isNotEmpty()\n  }\n}\n\nPerformance optimization:\n1. Run EXPLAIN ANALYZE on search queries with various filter combinations\n2. Add composite indexes if needed for common filter combinations:\n   CREATE INDEX idx_cards_color_cmc ON cached_cards(colors, cmc);\n3. Verify pg_trgm similarity queries complete in <200ms with full dataset (~30k cards)\n4. Tune HikariCP pool size based on load testing\n5. Add database query logging and identify slow queries\n6. Consider materialized view for complex aggregations if needed\n\nLoad testing:\n- Use Apache Bench or k6 to simulate 100 concurrent users\n- Test autocomplete latency under load\n- Verify search response times stay under 500ms at p95\n- Monitor database connection pool exhaustion\n\nFrontend E2E tests (Cypress or Playwright):\ntest('search flow', async () => {\n  await page.goto('/');\n  await page.fill('input[label=\"Search cards\"]', 'Lightning');\n  await page.waitForSelector('.q-list q-item'); // autocomplete\n  await page.click('.q-list q-item:first-child');\n  await page.waitForSelector('.q-page .q-list'); // results\n  await page.click('.q-list .q-item:first-child');\n  await page.waitForSelector('canvas'); // price chart\n  expect(await page.textContent('.text-h5')).toContain('Lightning');\n});",
+        "testStrategy": "Test suite execution: (1) Run full backend integration test suite with ./gradlew test, verify all pass, (2) Run load test with 100 concurrent users, verify p95 < 500ms and no errors, (3) Run frontend E2E tests covering search, filters, pagination, and detail view, (4) Profile database with pg_stat_statements to identify slow queries, (5) Verify search relevance with known card queries (typos, partial matches, oracle text phrases).",
+        "priority": "medium",
+        "dependencies": [
+          "6",
+          "10",
+          "14",
+          "15"
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": "17",
+        "title": "Deploy to Render and configure production environment",
+        "description": "Set up Render web service and PostgreSQL, configure environment variables, and deploy application",
+        "details": "Render setup:\n\n1. Create PostgreSQL instance:\n   - Log into Render dashboard\n   - Create new PostgreSQL Basic (1GB) instance\n   - Name: mtg-card-search-db\n   - Region: Choose closest to target users\n   - PostgreSQL version: 16\n   - Save internal database URL\n\n2. Create Web Service:\n   - New Web Service from GitHub repo\n   - Name: mtg-card-search\n   - Environment: Docker or Gradle\n   - Build command: `./gradlew build -x test`\n   - Start command: `java -jar build/libs/mtg-card-search-0.0.1-SNAPSHOT.jar`\n   - Instance type: Starter ($7/mo)\n   - Add environment variables:\n     * DATABASE_URL (from PostgreSQL instance)\n     * SPRING_DATASOURCE_URL (constructed from DATABASE_URL)\n     * SPRING_DATASOURCE_USERNAME\n     * SPRING_DATASOURCE_PASSWORD\n     * SCRYFALL_USER_AGENT=mtg-card-search/1.0 (+YOUR_CONTACT)\n     * SYNC_CRON=0 0 2 * * *\n     * CORS_ALLOWED_ORIGINS=https://your-frontend-domain.com\n\n3. Deploy frontend:\n   - cd frontend && npm run build:pwa\n   - Deploy dist/pwa to Render Static Site or Netlify/Vercel\n   - Update VITE_API_BASE_URL to production backend URL\n   - Configure custom domain if desired\n\n4. Initial data load:\n   - After first deploy, manually trigger sync or wait for scheduled cron\n   - Monitor logs to ensure sync completes successfully\n   - Verify database tables are populated\n\n5. Set up monitoring:\n   - Configure Render health checks on /actuator/health\n   - Set up log retention and alerting\n   - Monitor database size approaching 1GB limit\n\nDockerfile (alternative to Gradle command):\nFROM eclipse-temurin:21-jdk-alpine AS build\nWORKDIR /app\nCOPY . .\nRUN ./gradlew build -x test\n\nFROM eclipse-temurin:21-jre-alpine\nWORKDIR /app\nCOPY --from=build /app/build/libs/*.jar app.jar\nEXPOSE 8080\nENTRYPOINT [\"java\", \"-jar\", \"app.jar\"]",
+        "testStrategy": "Production verification: (1) Deploy to Render and verify service starts successfully, (2) Check /actuator/health returns 200 OK, (3) Verify Flyway migration runs and creates tables, (4) Test API endpoints from production URL, (5) Trigger manual sync and verify cards are ingested, (6) Test frontend on production URL with real API calls, (7) Monitor logs for errors during first 24 hours, (8) Verify scheduled cron job runs at configured time.",
+        "priority": "high",
+        "dependencies": [
+          "16"
+        ],
+        "status": "pending",
+        "subtasks": []
+      }
+    ],
+    "metadata": {
+      "version": "1.0.0",
+      "lastModified": "2026-10-07T13:16:16.789Z",
+      "taskCount": 17,
+      "completedCount": 3,
+      "tags": [
+        "master"
+      ]
+    }
+  }
+}
