@@ -120,14 +120,15 @@ Somente leitura, sem autenticação. Prefixo `/api`.
 
 | Método e rota | Descrição |
 |---|---|
-| `GET /api/cards/autocomplete?q=` | Até ~10 nomes por similaridade trigram. Alvo < 200 ms; o frontend faz debounce. |
+| `GET /api/cards/autocomplete?q=&limit=` | `[{id, name}]`: primeiro os nomes que começam com `q`, depois os parecidos (trigram); `limit` padrão 10, máx. 25. Alvo < 200 ms; o frontend faz debounce. |
 | `GET /api/cards/search` | Busca paginada. Parâmetros: `q` (nome, fuzzy), `text` (oracle text; todos os termos, `"frase entre aspas"`), `colors` + `colorMatch`, `identity` + `identityMatch`, `type` (todos os termos), `cmcMin`, `cmcMax`, `rarity` (uma ou mais), `format` (+ `legality`, padrão `legal`), `sort` (`relevance` — padrão com `q` \| `name` — padrão sem `q` \| `cmc` \| `price` \| `released`), `dir`, `page`, `size` (1–100, padrão 20). |
-| `GET /api/cards/{id}` | Detalhe: campos da carta, faces ordenadas por `face_index`, `legalities`, imagem, preço, `set_code`. |
-| `GET /api/cards/{id}/prices?days=` | Pontos `(captured_at, price_usd)` de `price_history`. |
+| `GET /api/cards/{id}` | Detalhe: campos da carta (incl. poder/resistência, lealdade, defesa), faces ordenadas por `face_index`, `legalities` na ordem de formatos do Scryfall, imagem, artista, preço, `setCode`. Aceita também o `oracle_id`. 404 se não existir. |
+| `GET /api/cards/{id}/prices?days=` | `[{date, priceUsd}]` dos últimos `days` dias (padrão 90, máx. 3650), hoje incluído (UTC), do mais antigo ao mais novo. Aceita também o `oracle_id`. 404 se a carta não existir; `[]` se não houver histórico. |
 | `GET /actuator/health` | Health check do Render. |
 
 Notas:
 
+- **Resposta paginada** da busca: `{content, page, size, totalElements, totalPages}` (`page` começa em 0). Datas em ISO (`2026-10-07`), preços como número.
 - **Sem filtro por edição** (PRD §3.1): com uma impressão por carta, filtrar por set não significaria o que o jogador espera.
 - Filtro de legalidade usa o índice GIN em `legalities`, ex.: `legalities @> '{"commander":"legal"}'`.
 - Filtros de cor/identidade operam sobre os arrays JSONB (`colors`, `color_identity`), com três modos (`colorMatch` / `identityMatch`): `exact`, `at_least` (`@>`) e `at_most` (`<@`). Padrões como no Scryfall: cores = `at_least` (`c:`), identidade = `at_most` (`id:` — o que cabe num deck de Commander). `C` = incolor.
