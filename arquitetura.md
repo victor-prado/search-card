@@ -58,7 +58,7 @@ search-card/
 │   ├── application.properties
 │   └── db/migration/                   # V1__catalog.sql · V2__sync.sql · V3__card_stats.sql
 ├── src/test/kotlin/…                   # testes (banco searchcard_test)
-├── frontend/                           # Quasar (ver §5): base montada, telas provisórias
+├── frontend/                           # Quasar (ver §5): telas de busca e de detalhe
 │   ├── src/ · src-pwa/ · public/icons/
 │   ├── quasar.config.ts                # modo PWA (GenerateSW), router history, porta 9000
 │   └── .env.example                    # QCLI_API_BASE_URL, QCLI_SUPPORT_URL
@@ -223,7 +223,7 @@ frontend/src/
 ├── boot/          # expõe o cliente HTTP como $api
 ├── router/        # duas rotas, sem guarda de autenticação
 ├── layouts/       # MainLayout (cabeçalho com busca + rodapé com atribuição Scryfall)
-├── pages/         # CardSearchPage (tarefa 14), CardDetailPage
+├── pages/         # CardSearchPage (tarefa 14), CardDetailPage (tarefa 15)
 ├── components/    # SearchBox, FilterPanel, CardResults, CardName, CardThumb, ManaCost (tarefa 14); CardFaces, LegalityTable, PriceTrendChart (15)
 ├── utils/         # search-state (busca ↔ query string ↔ API), mana, format, debounce
 ├── services/api/  # http.ts (axios, ApiError) · cards.ts (cardApi) — feito na tarefa 13
@@ -244,6 +244,15 @@ Tela de busca (tarefa 14) — decisões onde o mockup não é explícito:
 - **Quando busca:** texto e campos digitados aplicam após uma pausa (500 ms na busca, 400 ms nos filtros); botões, caixas e selects, na hora. Sugestões no modo nome a partir de 2 letras (200 ms de debounce, requisição anterior cancelada); escolher uma abre o detalhe.
 - **Mobile (< 1024 px):** lista em cartões, barra fixa com Filtros + ordenação; os filtros abrem numa gaveta e só valem em "Ver N resultados" (contagem ao vivo).
 - **Miniaturas:** versão `small` da mesma imagem do Scryfall (12 KB contra 88 KB), sem corte.
+
+Tela de detalhe (tarefa 15) — decisões onde o mockup não é explícito:
+
+- **Gráfico sem biblioteca:** SVG desenhado à mão (`utils/price-chart.ts` calcula a geometria, com testes; `PriceTrendChart.vue` desenha). Uma série só, então sem legenda; eixo de tempo cobrindo o período inteiro (um histórico curto começa no meio, não é esticado); dia sem preço quebra a linha; ticks redondos no eixo y. Crosshair com tooltip ao passar o mouse, e setas/Home/End com o gráfico em foco.
+- **Período:** 30d / 90d / 1a (`days` = 30 / 90 / 365), padrão 90d, também no mobile. Ao trocar, o gráfico anterior fica esmaecido até chegar o novo.
+- **Faces:** um painel por face (Frente / Verso, Carta / Aventura, Normal / Invertida, Face N) com custo, tipo, texto e P/R, lealdade ou defesa; sem custo, mostra o indicador de cor. Carta de uma face só = um painel sem título, com o custo ao lado do nome. Imagem por face só nas DFC (o botão vira a imagem e destaca o painel); split e aventura usam a imagem única da carta.
+- **Legalidade:** todos os formatos que o Scryfall informa, na ordem dele (`formatName` dá os nomes); Legal azul, Restrita dourado, Banida vermelho, Não legal contorno.
+- **Voltar:** se a página veio da busca, "Voltar aos resultados" (mobile: "Busca") faz `router.back()` e a busca volta como estava; aberta por link direto, vira "Buscar cartas" e vai para `/`.
+- **Imagem:** a versão `normal` do Scryfall, só com os cantos arredondados como o próprio Scryfall exibe; crédito do artista e impressão representativa (set · raridade) logo abaixo. O título da aba passa a ser o nome da carta.
 
 ---
 

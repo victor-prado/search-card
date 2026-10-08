@@ -1,0 +1,125 @@
+<template>
+  <section :aria-labelledby="`${uid}-title`">
+    <h2 :id="`${uid}-title`" class="legal__title font-display">Legalidade por formato</h2>
+    <ul class="legal__grid">
+      <li v-for="row in rows" :key="row.key" class="legal__row">
+        <span class="legal__format">{{ row.name }}</span>
+        <span class="legal__badge" :class="`legal__badge--${row.status}`">{{ row.label }}</span>
+      </li>
+    </ul>
+    <p class="legal__note">Legalidade exibida exatamente como informada pelo Scryfall.</p>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { computed, useId } from 'vue';
+import type { Legality } from '@/types/api';
+import { LEGALITY_LABELS, formatName } from '@/utils/format';
+
+/** Every format Scryfall reports, in its order (mockup: "Legalidade por formato"). */
+const props = defineProps<{ legalities: Record<string, Legality> }>();
+
+const uid = useId();
+
+const rows = computed(() =>
+  Object.entries(props.legalities).map(([key, status]) => ({
+    key,
+    status,
+    name: formatName(key),
+    label: LEGALITY_LABELS[status] ?? status,
+  })),
+);
+</script>
+
+<style scoped lang="scss">
+.legal__title {
+  margin: 0 0 12px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+
+  @media (max-width: 599px) {
+    margin-bottom: 10px;
+    font-size: 20px;
+  }
+}
+
+.legal__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (max-width: 1279px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @media (max-width: 767px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.legal__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 14px;
+  background: var(--surface);
+  border-radius: var(--radius);
+
+  @media (max-width: 599px) {
+    gap: 6px;
+    padding: 10px 12px;
+  }
+}
+
+.legal__format {
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.legal__badge {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+
+  @media (max-width: 599px) {
+    padding: 2px 7px;
+    font-size: 11px;
+  }
+
+  &--legal {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+
+  &--restricted {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  &--banned {
+    background: var(--mana-r);
+    color: var(--on-mana-r);
+  }
+
+  &--not_legal {
+    border: 1px solid var(--border-strong);
+    color: var(--text-muted);
+  }
+}
+
+.legal__note {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+</style>

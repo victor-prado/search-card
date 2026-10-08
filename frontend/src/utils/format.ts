@@ -1,4 +1,4 @@
-import type { Color, ColorFilterValue, Rarity } from '@/types/api';
+import type { Color, ColorFilterValue, Legality, Rarity } from '@/types/api';
 
 export const RARITY_LABELS: Record<Rarity, string> = {
   common: 'Comum',
@@ -81,4 +81,77 @@ export function colorList(colors: readonly (Color | 'C')[]): string {
  */
 export function thumbnailUrl(imageUrl: string | null): string | null {
   return imageUrl?.replace('cards.scryfall.io/normal/', 'cards.scryfall.io/small/') ?? null;
+}
+
+/** Scryfall format keys → names, for the legality table. */
+const FORMAT_NAMES: Record<string, string> = {
+  standard: 'Standard',
+  future: 'Future',
+  historic: 'Historic',
+  timeless: 'Timeless',
+  gladiator: 'Gladiator',
+  pioneer: 'Pioneer',
+  modern: 'Modern',
+  legacy: 'Legacy',
+  pauper: 'Pauper',
+  vintage: 'Vintage',
+  penny: 'Penny Dreadful',
+  commander: 'Commander',
+  oathbreaker: 'Oathbreaker',
+  standardbrawl: 'Standard Brawl',
+  brawl: 'Brawl',
+  competitivebrawl: 'Competitive Brawl',
+  alchemy: 'Alchemy',
+  paupercommander: 'Pauper Commander',
+  duel: 'Duel Commander',
+  oldschool: 'Old School',
+  premodern: 'Premodern',
+  predh: 'PreDH',
+  tlr: 'TLR',
+};
+
+export function formatName(key: string): string {
+  return FORMAT_NAMES[key] ?? formatLabel(key);
+}
+
+export const LEGALITY_LABELS: Record<Legality, string> = {
+  legal: 'Legal',
+  not_legal: 'Não legal',
+  restricted: 'Restrita',
+  banned: 'Banida',
+};
+
+/** The layout chip of the detail page, e.g. `Transform · DFC`; null for plain single-faced cards. */
+const LAYOUT_LABELS: Record<string, string> = {
+  transform: 'Transform · DFC',
+  modal_dfc: 'Modal · DFC',
+  reversible_card: 'Reversível · DFC',
+  split: 'Split',
+  adventure: 'Aventura',
+  flip: 'Flip',
+  meld: 'Meld',
+};
+
+export function layoutLabel(layout: string): string | null {
+  if (layout === 'normal') return null;
+  return (
+    LAYOUT_LABELS[layout] ?? layout.charAt(0).toUpperCase() + layout.slice(1).replace(/_/g, ' ')
+  );
+}
+
+const shortDate = new Intl.DateTimeFormat('pt-BR', {
+  day: '2-digit',
+  month: 'short',
+  timeZone: 'UTC',
+});
+const longDate = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeZone: 'UTC' });
+
+/** `2026-10-07` → `07 de out.` */
+export function formatShortDate(date: string): string {
+  return shortDate.format(new Date(`${date}T00:00:00Z`));
+}
+
+/** `2026-10-07` → `07/10/2026` */
+export function formatDate(date: string): string {
+  return longDate.format(new Date(`${date}T00:00:00Z`));
 }

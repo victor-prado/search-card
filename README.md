@@ -7,7 +7,7 @@ Busca e consulta de cartas de Magic: The Gathering — oracle text, imagem e pre
 
 Requisitos em [PRD.md](PRD.md) · arquitetura em [arquitetura.md](arquitetura.md).
 
-> **Em desenvolvimento:** o backend está pronto — baixa o catálogo do Scryfall para o Postgres local (passo 9) e serve a API de busca. O frontend tem a base montada (passo 10), mas as telas de busca e de detalhe ainda são provisórias.
+> **Em desenvolvimento:** o backend está pronto — baixa o catálogo do Scryfall para o Postgres local (passo 9) e serve a API de busca. O frontend (passo 10) já tem as telas de busca e de detalhe; falta a Fase 4 (testes, tuning e deploy).
 
 ---
 

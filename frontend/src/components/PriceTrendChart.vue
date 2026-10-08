@@ -1,0 +1,425 @@
+<template>
+  <section :aria-labelledby="`${uid}-title`" class="price">
+    <div class="price__head">
+      <div>
+        <h2 :id="`${uid}-title`" class="price__title">Preço estimado (USD)</h2>
+        <div class="price__value font-mono">{{ formatPriceUsd(price) }}</div>
+        <div class="price__note">
+          Impressão representativa · atualizado diariamente · não é preço de venda
+        </div>
+      </div>
+      <div role="group" aria-label="Período" class="price__ranges">
+        <button
+          v-for="r in RANGES"
+          :key="r.days"
+          type="button"
+          class="price__range font-mono"
+          :aria-pressed="days === r.days"
+          :aria-label="r.label"
+          @click="days = r.days"
+        >
+          {{ r.short }}
+        </button>
+      </div>
+    </div>
+
+    <div
+      ref="plotEl"
+      class="chart"
+      :class="{ 'chart--stale': loading && series.length > 0 }"
+      :style="{ height: `${height}px` }"
+    >
+      <p v-if="error" class="chart__message" role="alert">
+        Não foi possível carregar o histórico de preço.
+        <button type="button" class="chart__retry" @click="load">Tentar de novo</button>
+      </p>
+      <p v-else-if="!loading && layout.points.length === 0" class="chart__message">
+        Ainda não há histórico de preço para esta carta neste período.
+      </p>
+      <template v-else-if="width > 0 && layout.points.length > 0">
+        <svg
+          class="chart__svg"
+          :width="width"
+          :height="height"
+          :aria-labelledby="`${uid}-summary`"
+          role="img"
+          tabindex="0"
+          @pointermove="onPointer"
+          @pointerleave="active = -1"
+          @focus="active = layout.points.length - 1"
+          @blur="active = -1"
+          @keydown="onKey"
+        >
+          <g aria-hidden="true">
+            <template v-for="t in layout.yTicks" :key="t.value">
+              <line :x1="padLeft" :x2="width - PAD.right" :y1="t.y" :y2="t.y" class="chart__grid" />
+              <text :x="padLeft - 8" :y="t.y" class="chart__tick font-mono">
+                {{ formatPrice(t.value) }}
+              </text>
+            </template>
+            <polyline v-for="(s, i) in layout.segments" :key="i" :points="s" class="chart__line" />
+            <line
+              v-if="hovered"
+              :x1="hovered.x"
+              :x2="hovered.x"
+              :y1="PAD.top"
+              :y2="height - PAD.bottom"
+              class="chart__crosshair"
+            />
+            <circle v-if="marker" :cx="marker.x" :cy="marker.y" r="4" class="chart__dot" />
+          </g>
+        </svg>
+        <div
+          v-if="hovered"
+          class="chart__tip"
+          :class="{ 'chart__tip--below': hovered.y < TIP_HEIGHT }"
+          :style="{ left: `${tipLeft}px`, top: `${hovered.y}px` }"
+          aria-hidden="true"
+        >
+          <strong class="font-mono">{{ formatPriceUsd(hovered.price) }}</strong>
+          <span>{{ formatShortDate(hovered.date) }}</span>
+        </div>
+      </template>
+    </div>
+
+    <div class="chart__axis font-mono" :style="{ paddingLeft: `${padLeft}px` }" aria-hidden="true">
+      <span>{{ currentRange.since }}</span
+      ><span>hoje</span>
+    </div>
+    <p :id="`${uid}-summary`" class="sr-only" aria-live="polite">{{ summary }}</p>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
+import { cardApi, isCanceled } from '@/services/api';
+import type { PricePoint } from '@/types/api';
+import { formatPrice, formatPriceUsd, formatShortDate } from '@/utils/format';
+import { layoutChart, nearestPoint, priceChange, todayUtc } from '@/utils/price-chart';
+
+/**
+ * The price section of the detail page (mockup: "Preço estimado"): the current estimate, a period
+ * selector and the trend line of the representative printing. One series, so no legend; a
+ * crosshair snaps to the nearest day on hover, and the arrow keys move it when the chart has focus.
+ */
+const props = withDefaults(
+  defineProps<{ cardId: string; price: number | null; height?: number }>(),
+  { height: 150 },
+);
+
+const RANGES = [
+  { days: 30, short: '30d', label: 'Últimos 30 dias', since: 'há 30 dias' },
+  { days: 90, short: '90d', label: 'Últimos 90 dias', since: 'há 90 dias' },
+  { days: 365, short: '1a', label: 'Último ano', since: 'há 1 ano' },
+] as const;
+
+/** The dot and line caps need a few pixels on each side; the left side also holds the y labels. */
+const PAD = { top: 8, right: 8, bottom: 8 };
+/** Width of a tick label character (11px IBM Plex Mono) and the gap before the plot. */
+const CHAR_WIDTH = 6.7;
+const LABEL_GAP = 10;
+
+const uid = useId();
+const days = ref<number>(90);
+const currentRange = computed(() => RANGES.find((r) => r.days === days.value) ?? RANGES[1]);
+
+// ─── data ────────────────────────────────────────────────
+
+const series = ref<PricePoint[]>([]);
+const loading = ref(false);
+const error = ref(false);
+let request: AbortController | undefined;
+
+async function load() {
+  request?.abort();
+  const controller = (request = new AbortController());
+  loading.value = true;
+  error.value = false;
+  try {
+    series.value = await cardApi.getPriceTrend(props.cardId, days.value, {
+      signal: controller.signal,
+    });
+  } catch (e) {
+    if (isCanceled(e)) return;
+    series.value = [];
+    error.value = true;
+  } finally {
+    if (!controller.signal.aborted) loading.value = false;
+  }
+}
+
+watch([() => props.cardId, days], load, { immediate: true });
+
+// ─── geometry ────────────────────────────────────────────
+
+const plotEl = ref<HTMLElement>();
+const width = ref(0);
+let observer: ResizeObserver | undefined;
+
+onMounted(() => {
+  observer = new ResizeObserver(([entry]) => {
+    if (entry) width.value = Math.floor(entry.contentRect.width);
+  });
+  if (plotEl.value) observer.observe(plotEl.value);
+});
+
+const layoutWith = (left: number) =>
+  layoutChart(
+    series.value,
+    { width: width.value, height: props.height, padding: { ...PAD, left } },
+    days.value,
+    todayUtc(),
+  );
+
+/** The ticks do not depend on the padding, so a first pass sizes the left side to its labels. */
+const padLeft = computed(() => {
+  const labels = layoutWith(0).yTicks.map((t) => formatPrice(t.value).length);
+  return Math.ceil(Math.max(4, ...labels) * CHAR_WIDTH) + LABEL_GAP;
+});
+const layout = computed(() => layoutWith(padLeft.value));
+
+// ─── hover / keyboard ────────────────────────────────────
+
+const active = ref(-1);
+const hovered = computed(() => layout.value.points[active.value] ?? null);
+/** The highlighted point, or the latest one when nothing is hovered. */
+const marker = computed(() => hovered.value ?? layout.value.points.at(-1) ?? null);
+
+watch(layout, () => (active.value = -1));
+
+function onPointer(e: PointerEvent) {
+  active.value = nearestPoint(layout.value.points, e.offsetX);
+}
+
+function onKey(e: KeyboardEvent) {
+  const last = layout.value.points.length - 1;
+  const moves: Record<string, number> = {
+    ArrowLeft: Math.max(0, active.value - 1),
+    ArrowRight: Math.min(last, active.value + 1),
+    Home: 0,
+    End: last,
+  };
+  const next = moves[e.key];
+  if (next === undefined) return;
+  e.preventDefault();
+  active.value = next;
+}
+
+/** Keeps the tooltip inside the chart: beside the edges it shifts in, near the top it goes below. */
+const TIP_HALF = 64;
+const TIP_HEIGHT = 56;
+const tipLeft = computed(() => {
+  const x = hovered.value?.x ?? 0;
+  return Math.min(Math.max(x, TIP_HALF), width.value - TIP_HALF);
+});
+
+/** What a screen reader hears: the period's range and change, or the focused day. */
+const summary = computed(() => {
+  if (hovered.value) {
+    return `${formatShortDate(hovered.value.date)}: ${formatPriceUsd(hovered.value.price)}`;
+  }
+  const prices = layout.value.points.map((p) => p.price);
+  if (prices.length === 0) return '';
+  const change = priceChange(series.value);
+  const changeText =
+    change == null ? '' : `, variação de ${Math.round(change * 100).toLocaleString('pt-BR')} %`;
+  return (
+    `Tendência de preço, ${currentRange.value.label.toLowerCase()}: ` +
+    `mínimo ${formatPriceUsd(Math.min(...prices))}, máximo ${formatPriceUsd(Math.max(...prices))}` +
+    changeText
+  );
+});
+
+onBeforeUnmount(() => {
+  request?.abort();
+  observer?.disconnect();
+});
+</script>
+
+<style scoped lang="scss">
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.price {
+  padding: 22px;
+  background: var(--surface);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-lg);
+
+  @media (max-width: 599px) {
+    padding: 18px;
+  }
+}
+
+.price__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.price__title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.price__value {
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.2;
+
+  @media (max-width: 599px) {
+    font-size: 28px;
+  }
+}
+
+.price__note {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.price__ranges {
+  display: flex;
+  gap: 6px;
+}
+
+.price__range {
+  min-width: 52px;
+  min-height: 40px;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &[aria-pressed='true'] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+}
+
+.chart {
+  position: relative;
+  margin-top: 16px;
+  transition: opacity 0.15s;
+}
+
+.chart--stale {
+  opacity: 0.5;
+}
+
+.chart__svg {
+  display: block;
+  overflow: visible;
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+}
+
+.chart__grid {
+  stroke: var(--divider);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.chart__tick {
+  fill: var(--text-muted);
+  font-size: 11px;
+  text-anchor: end;
+  dominant-baseline: middle;
+}
+
+.chart__line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chart__crosshair {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.chart__dot {
+  fill: var(--accent);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.chart__tip {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 12px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 10px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  pointer-events: none;
+
+  &--below {
+    transform: translate(-50%, 12px);
+  }
+
+  strong {
+    font-size: 14px;
+    color: var(--text);
+  }
+}
+
+.chart__message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  height: 100%;
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.chart__retry {
+  min-height: 44px;
+  background: none;
+  border: 0;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.chart__axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+</style>
