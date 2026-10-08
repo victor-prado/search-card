@@ -1,0 +1,94 @@
+// Global styles and design tokens, from the mockup (docs/mockup/mockup.html).
+
+:root {
+  // Surfaces
+  --bg: #111318;
+  --surface: #1a1d24;
+  --surface-hover: #20242d;
+  --surface-raised: #232731;
+  --surface-active: #2c3240;
+
+  // Lines
+  --divider: #2a2e38;
+  --border: #3a3f4c;
+  --border-strong: #4a5060;
+
+  // Text
+  --text: #edeae3;
+  --text-secondary: #c9c6c0;
+  --text-muted: #a9a6a0;
+
+  // Accents
+  --accent: #e9b44c;
+  --accent-hover: #f5cd7a;
+  --on-accent: #1a1406;
+  --primary: #7fb2e5;
+  --on-primary: #0e1a26;
+
+  // Mana colors: background / text of the color chips
+  --mana-w: #f3e9c6;
+  --on-mana-w: #2a2412;
+  --mana-u: #7fb2e5;
+  --on-mana-u: #0e1a26;
+  --mana-b: #b8aec2;
+  --on-mana-b: #1c1622;
+  --mana-r: #ee8a62;
+  --on-mana-r: #2a120a;
+  --mana-g: #7cc59a;
+  --on-mana-g: #0d2116;
+  --mana-c: #c9c6c0;
+  --on-mana-c: #1a1a1a;
+
+  // Type
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-display: 'Bricolage Grotesque', 'IBM Plex Sans', sans-serif;
+
+  // Shape and layout
+  --radius-sm: 5px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 20px;
+  --content-width: 1280px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--accent);
+
+  &:hover {
+    color: var(--accent-hover);
+  }
+}
+
+// Centered content column, as in the mockup (max 1280px, 32px gutters; 16px on phones)
+.page-container {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding-left: 32px;
+  padding-right: 32px;
+
+  @media (max-width: 599px) {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+.text-muted {
+  color: var(--text-muted);
+}

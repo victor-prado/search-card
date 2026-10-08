@@ -7,7 +7,7 @@ Busca e consulta de cartas de Magic: The Gathering — oracle text, imagem e pre
 
 Requisitos em [PRD.md](PRD.md) · arquitetura em [arquitetura.md](arquitetura.md).
 
-> **Em desenvolvimento:** o pipeline de dados está pronto — o backend baixa o catálogo do Scryfall para o Postgres local (passo 9). A API de busca e o frontend ainda não existem; os passos marcados com 🚧 dependem de arquivos que ainda não foram criados (`frontend/`).
+> **Em desenvolvimento:** o backend está pronto — baixa o catálogo do Scryfall para o Postgres local (passo 9) e serve a API de busca. O frontend tem a base montada (passo 10), mas as telas de busca e de detalhe ainda são provisórias.
 
 ---
 
@@ -147,13 +147,17 @@ docker compose exec postgres psql -U searchcard -d searchcard -c 'SELECT count(*
 - Sem `SYNC_RUN_ON_STARTUP=true`, o sync roda sozinho uma vez por dia, no horário de `SYNC_CRON` (padrão: 6h), enquanto a aplicação estiver no ar.
 - `cardsSkipped` são objetos que não são cartas de jogo (tokens, art series, emblemas…), deixados de fora de propósito.
 
-### 10. Frontend 🚧
+### 10. Frontend
+
+Com o backend no ar (passo 8):
 
 ```bash
 cd frontend
 npm install
-npx quasar dev           # abre o app no navegador com recarga automática
+npm run dev              # abre o app em http://localhost:9000 com recarga automática
 ```
+
+Scripts, variáveis e build da PWA: [`frontend/README.md`](frontend/README.md).
 
 ### 11. IDE (IntelliJ IDEA)
 

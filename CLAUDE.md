@@ -41,4 +41,6 @@ Se o MCP do Context7 não estiver disponível (ele é configurado por usuário �
 
 ## Estado atual
 
-Fase 1 (data pipeline) pronta: entidades e repositórios (`card`, `price`), cliente do Scryfall e job de sync (`sync`), migrações V1 e V2. Com o Postgres do compose no ar, `./gradlew test` passa — os testes usam o banco `searchcard_test`, separado do catálogo de desenvolvimento (`searchcard`). Para carregar o catálogo local: `SYNC_RUN_ON_STARTUP=true ./gradlew bootRun`. Próximo: serviços e API de busca (tarefas 7–11). Ver `arquitetura.md` §3 e §4.5.
+Fases 1 (data pipeline) e 2 (API de busca) prontas: sync do Scryfall, busca, detalhe, preços, erros RFC 9457 e CORS. Com o Postgres do compose no ar, `./gradlew test` passa — os testes usam o banco `searchcard_test`, separado do catálogo de desenvolvimento (`searchcard`). Para carregar o catálogo local: `SYNC_RUN_ON_STARTUP=true ./gradlew bootRun`.
+
+Fase 3 em andamento: o projeto Quasar em `frontend/` está montado (tarefa 12) — PWA, tema escuro e fontes do mockup, layout com cabeçalho e rodapé de atribuição, rotas `/` e `/cards/:id` com páginas provisórias, axios em `boot/axios.ts` (`QCLI_API_BASE_URL`). Verificação: `npm run lint:check`, `npm run typecheck` e `npm run build:pwa` dentro de `frontend/`. Próximo: cliente tipado da API (tarefa 13), depois as telas de busca e detalhe (14 e 15). Ver `arquitetura.md` §3 e §5.

@@ -53,24 +53,23 @@ Princípios centrais:
 
 ```text
 search-card/
-├── src/main/kotlin/com/victor/mtgcardsearch/
-│   └── MtgCardSearchApplication.kt     # só o bootstrap do Spring
+├── src/main/kotlin/com/victor/mtgcardsearch/   # card · price · sync · common (ver §4)
 ├── src/main/resources/
-│   ├── application.properties          # só spring.application.name
-│   └── db/migration/                   # vazio
-├── src/test/kotlin/…/MtgCardSearchApplicationTests.kt
-├── settings.gradle.kts                 # rootProject.name = "mtg-card-search"
-├── gradle/wrapper/                     # jar + properties
+│   ├── application.properties
+│   └── db/migration/                   # V1__catalog.sql · V2__sync.sql · V3__card_stats.sql
+├── src/test/kotlin/…                   # testes (banco searchcard_test)
+├── frontend/                           # Quasar (ver §5): base montada, telas provisórias
+│   ├── src/ · src-pwa/ · public/icons/
+│   ├── quasar.config.ts                # modo PWA (GenerateSW), router history, porta 9000
+│   └── .env.example                    # QCLI_API_BASE_URL, QCLI_SUPPORT_URL
+├── docker-compose.yml                  # Postgres 17 (lê POSTGRES_* do .env)
+├── build.gradle.kts · settings.gradle.kts · gradlew
 ├── docs/mockup/mockup.html             # mockup do frontend: 4 telas (busca e detalhe, desktop e mobile) — ver §5.1
+├── docs/banco-local.md
 ├── .taskmaster/
 ├── .env.example
 ├── PRD.md · arquitetura.md · CLAUDE.md · README.md
 ```
-
-Lacunas conhecidas no estado atual:
-
-- ~~Faltam `build.gradle.kts` e `gradlew`~~ — gerados pelo Spring Initializr (Boot 4.1.1, Kotlin 2.3, Java 21; Web MVC, Data JPA, Flyway, PostgreSQL, Actuator).
-- ~~`docker-compose.yml` não existe~~ — criado (Postgres 17, lê as variáveis `POSTGRES_*` do `.env`).
 
 Convenção de nomes: o repositório se chama `search-card`, mas o nome canônico do projeto é **`mtg-card-search`** — usado em `rootProject.name`, `spring.application.name` e no serviço do Render. O package Kotlin é `com.victor.mtgcardsearch` (só minúsculas, sem `_`, conforme a convenção do Kotlin).
 
