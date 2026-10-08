@@ -1,0 +1,110 @@
+import { expect, test } from '@playwright/test';
+import { CARDS, mockApi } from './mock-api';
+
+// Detail screen for each way a card can have faces (PRD §3.2), on desktop and mobile.
+
+test.beforeEach(async ({ page }) => {
+  await mockApi(page);
+});
+
+test('single-faced card: image, artist credit, price trend and legality', async ({ page }) => {
+  await page.goto(`/cards/${CARDS.bolt.id}`);
+
+  await expect(page).toHaveTitle(/Lightning Bolt/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lightning Bolt');
+  await expect(page.getByRole('img', { name: /Lightning Bolt/ }).first()).toHaveAttribute(
+    'src',
+    CARDS.bolt.imageUrl,
+  );
+  await expect(page.getByText(`Ilustração: ${CARDS.bolt.artist}`)).toBeVisible();
+  // One face only: no "Frente" / "Face 1" panels
+  await expect(page.locator('article[aria-label]')).toHaveCount(0);
+
+  await expect(page.getByText('não é preço de venda')).toBeVisible();
+  const chart = page.locator('svg[role="img"]');
+  await expect(chart).toBeVisible();
+  await expect(chart.locator('polyline')).not.toHaveCount(0);
+
+  const yearRequest = page.waitForRequest((r) => r.url().includes('/prices?days=365'));
+  await page.getByRole('button', { name: 'Último ano' }).click();
+  await yearRequest;
+  await expect(page.getByRole('button', { name: 'Último ano' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+
+  const legality = page.getByRole('region', { name: 'Legalidade por formato' });
+  await expect(legality.getByRole('listitem')).toHaveCount(
+    Object.keys(CARDS.bolt.legalities).length,
+  );
+  await expect(
+    legality.getByRole('listitem').filter({ has: page.getByText('Modern', { exact: true }) }),
+  ).toContainText('Legal');
+});
+
+test('transform DFC: front and back panels, and the image flips', async ({ page }) => {
+  const [front, back] = CARDS.delver.faces;
+  await page.goto(`/cards/${CARDS.delver.id}`);
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Delver of Secrets // Insectile Aberration',
+  );
+  await expect(page.getByRole('article', { name: 'Frente: Delver of Secrets' })).toContainText(
+    '1/1',
+  );
+  await expect(page.getByRole('article', { name: 'Verso: Insectile Aberration' })).toContainText(
+    'Indicador de cor: azul',
+  );
+
+  const image = page.locator('img.detail__image');
+  await expect(image).toHaveAttribute('src', front!.imageUrl!);
+  await page.getByRole('button', { name: 'Ver verso' }).click();
+  await expect(image).toHaveAttribute('src', back!.imageUrl!);
+  await expect(page.getByRole('button', { name: 'Ver frente' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});
+
+test('flip card: normal and flipped halves share one image', async ({ page }) => {
+  await page.goto(`/cards/${CARDS.akki.id}`);
+
+  await expect(page.getByRole('article', { name: 'Normal: Akki Lavarunner' })).toBeVisible();
+  await expect(
+    page.getByRole('article', { name: 'Invertida: Tok-Tok, Volcano Born' }),
+  ).toBeVisible();
+  await expect(page.locator('img.detail__image')).toHaveAttribute('src', CARDS.akki.imageUrl);
+  await expect(page.getByRole('button', { name: 'Ver verso' })).toHaveCount(0);
+});
+
+test('adventure: the creature and its adventure', async ({ page }) => {
+  await page.goto(`/cards/${CARDS.bonecrusher.id}`);
+
+  await expect(page.getByRole('article', { name: 'Carta: Bonecrusher Giant' })).toContainText(
+    '4/3',
+  );
+  await expect(page.getByRole('article', { name: 'Aventura: Stomp' })).toContainText(
+    'Instant — Adventure',
+  );
+  await expect(page.getByRole('button', { name: 'Ver verso' })).toHaveCount(0);
+});
+
+test('split cards: one panel per part, even five of them', async ({ page }) => {
+  await page.goto(`/cards/${CARDS.fireIce.id}`);
+  await expect(page.getByRole('article', { name: 'Face 1: Fire' })).toBeVisible();
+  await expect(page.getByRole('article', { name: 'Face 2: Ice' })).toContainText('Draw a card.');
+
+  await page.goto(`/cards/${CARDS.whoWhat.id}`);
+  const faces = page.locator('article[aria-label^="Face "]');
+  await expect(faces).toHaveCount(5);
+  await expect(faces.nth(4)).toHaveAccessibleName('Face 5: Why');
+  await expect(page.getByRole('button', { name: 'Ver verso' })).toHaveCount(0);
+});
+
+test('unknown card: a not-found message and a way back to search', async ({ page }) => {
+  await page.goto('/cards/does-not-exist');
+
+  await expect(page.getByRole('alert')).toContainText('Carta não encontrada.');
+  await page.getByRole('main').getByRole('link', { name: 'Buscar cartas' }).last().click();
+  await expect(page).toHaveURL('/');
+});

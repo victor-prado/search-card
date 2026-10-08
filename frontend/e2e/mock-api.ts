@@ -1,0 +1,104 @@
+import type { Page, Route } from '@playwright/test';
+import autocomplete from './fixtures/autocomplete-lightning.json' with { type: 'json' };
+import searchPage from './fixtures/search-lightning.json' with { type: 'json' };
+import akki from './fixtures/card-akki-lavarunner.json' with { type: 'json' };
+import bonecrusher from './fixtures/card-bonecrusher-giant.json' with { type: 'json' };
+import delver from './fixtures/card-delver-of-secrets.json' with { type: 'json' };
+import fireIce from './fixtures/card-fire-ice.json' with { type: 'json' };
+import bolt from './fixtures/card-lightning-bolt.json' with { type: 'json' };
+import whoWhat from './fixtures/card-who-what.json' with { type: 'json' };
+
+/**
+ * Fake backend for the E2E tests: answers every `/api/...` call in the browser from fixtures captured
+ * from the real API (full catalog), so the tests need neither the backend nor the database and never
+ * call Scryfall. Card images become a 1×1 PNG.
+ */
+export const CARDS = { akki, bonecrusher, delver, fireIce, bolt, whoWhat };
+
+const byId = new Map<string, unknown>(Object.values(CARDS).map((c) => [c.id, c]));
+
+// The app (localhost:9100) and the API base URL (localhost:8080) are different origins
+const CORS = { 'access-control-allow-origin': '*' };
+
+const PIXEL = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+  'base64',
+);
+
+export interface MockApi {
+  /** Query params of each search request the page made, in order. */
+  searches: URLSearchParams[];
+}
+
+export async function mockApi(page: Page): Promise<MockApi> {
+  const api: MockApi = { searches: [] };
+
+  await page.route('https://cards.scryfall.io/**', (route) =>
+    route.fulfill({ contentType: 'image/png', body: PIXEL }),
+  );
+
+  // Only the API: the dev server also serves modules under /src/services/api/
+  await page.route(
+    (url) => url.pathname.startsWith('/api/'),
+    (route) => {
+      const url = new URL(route.request().url());
+      const params = url.searchParams;
+      const path = url.pathname.slice('/api'.length);
+
+      if (path === '/cards/autocomplete') {
+        const q = (params.get('q') ?? '').toLowerCase();
+        return json(
+          route,
+          autocomplete.filter((s) => s.name.toLowerCase().startsWith(q)),
+        );
+      }
+      if (path === '/cards/search') {
+        api.searches.push(params);
+        return json(route, search(params));
+      }
+      const [, id, prices] = path.match(/^\/cards\/([^/]+)(\/prices)?$/) ?? [];
+      if (id && byId.has(id)) {
+        return json(route, prices ? priceTrend(Number(params.get('days') ?? 90)) : byId.get(id));
+      }
+      return route.fulfill({
+        status: 404,
+        headers: CORS,
+        contentType: 'application/problem+json',
+        body: JSON.stringify({ type: 'about:blank', title: 'Not Found', status: 404 }),
+      });
+    },
+  );
+
+  return api;
+}
+
+function json(route: Route, body: unknown) {
+  return route.fulfill({
+    headers: CORS,
+    contentType: 'application/json',
+    body: JSON.stringify(body),
+  });
+}
+
+/** The captured "lightning" page; a color filter keeps only the cards with those colors. */
+function search(params: URLSearchParams) {
+  const colors = params.getAll('colors');
+  const content = searchPage.content.filter((c) =>
+    colors.every((color) => c.colors?.includes(color)),
+  );
+  if (colors.length === 0) return { ...searchPage, page: Number(params.get('page') ?? 0) };
+  return { content, page: 0, size: 20, totalElements: content.length, totalPages: 1 };
+}
+
+/** One point a day up to today (UTC), a gentle wave around US$ 1.40. */
+function priceTrend(days: number) {
+  const today = Date.UTC(
+    new Date().getUTCFullYear(),
+    new Date().getUTCMonth(),
+    new Date().getUTCDate(),
+  );
+  return Array.from({ length: days }, (_, i) => ({
+    date: new Date(today - (days - 1 - i) * 86_400_000).toISOString().slice(0, 10),
+    priceUsd: Math.round((1.4 + 0.3 * Math.sin(i / 7)) * 100) / 100,
+  }));
+}

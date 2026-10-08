@@ -7,7 +7,7 @@ Busca e consulta de cartas de Magic: The Gathering — oracle text, imagem e pre
 
 Requisitos em [PRD.md](PRD.md) · arquitetura em [arquitetura.md](arquitetura.md).
 
-> **Em desenvolvimento:** o backend está pronto — baixa o catálogo do Scryfall para o Postgres local (passo 9) e serve a API de busca. O frontend (passo 10) já tem as telas de busca e de detalhe; falta a Fase 4 (testes, tuning e deploy).
+> **Em desenvolvimento:** o backend está pronto — baixa o catálogo do Scryfall para o Postgres local (passo 9) e serve a API de busca. O frontend (passo 10) tem as telas de busca e de detalhe. Da Fase 4, os testes e o tuning estão feitos ([`docs/performance.md`](docs/performance.md)); falta o deploy.
 
 ---
 
@@ -121,6 +121,8 @@ O banco é só um cache dos dados do Scryfall: se algo der errado, `docker compo
 
 As migrações do banco (Flyway, em `src/main/resources/db/migration/`) são aplicadas automaticamente quando a aplicação sobe. Os testes precisam do Postgres no ar (passo 7).
 
+Teste de carga (k6 via Docker, com o catálogo carregado — passo 9): `docker run --rm -i --network host -e API=http://localhost:8080 grafana/k6:1.3.0 run - < perf/search-load.js`. Medições e metas em [`docs/performance.md`](docs/performance.md).
+
 ### 9. Carregar as cartas (sync do Scryfall)
 
 O banco começa vazio. As cartas vêm do arquivo *Oracle Cards* que o Scryfall publica diariamente — uma linha por carta, cerca de 35 mil. Com o Postgres no ar:
@@ -155,6 +157,7 @@ Com o backend no ar (passo 8):
 cd frontend
 npm install
 npm run dev              # abre o app em http://localhost:9000 com recarga automática
+npm run test:e2e         # testes E2E no navegador (API simulada; não precisa do backend)
 ```
 
 Scripts, variáveis e build da PWA: [`frontend/README.md`](frontend/README.md).

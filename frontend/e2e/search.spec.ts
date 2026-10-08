@@ -1,0 +1,95 @@
+import { expect, test } from '@playwright/test';
+import { CARDS, mockApi } from './mock-api';
+
+// Search screen, desktop layout (table + filter sidebar). Mobile: mobile.spec.ts.
+
+test('autocomplete suggests while typing and opens the chosen card', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/');
+
+  await page
+    .getByRole('combobox', { name: 'Buscar pelo nome da carta' })
+    .pressSequentially('lightning b', { delay: 30 });
+  const suggestions = page.getByRole('listbox', { name: 'Sugestões' });
+  await expect(suggestions.getByRole('option', { name: /^Lightning Bolt/ })).toBeVisible();
+  await expect(suggestions.getByRole('option', { name: /^Lightning Bolt/ })).toContainText(
+    'Instant',
+  );
+
+  await suggestions.getByRole('option', { name: /^Lightning Bolt/ }).click();
+
+  await expect(page).toHaveURL(`/cards/${CARDS.bolt.id}`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lightning Bolt');
+});
+
+test('a search, its filters and its sort live in the URL', async ({ page }) => {
+  const api = await mockApi(page);
+  await page.goto('/');
+
+  await page.getByRole('combobox', { name: 'Buscar pelo nome da carta' }).fill('lightning');
+  await page.getByRole('combobox', { name: 'Buscar pelo nome da carta' }).press('Enter');
+  await expect(page).toHaveURL(/[?&]q=lightning/);
+  await expect(page.getByText('81 cartas')).toBeVisible();
+  await expect(page.getByRole('row', { name: /^Lightning Bolt/ })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Vermelho' }).click();
+  await expect(page).toHaveURL(/[?&]colors=R/);
+  await expect(page.getByText('18 cartas')).toBeVisible();
+  expect(api.searches.at(-1)?.getAll('colors')).toEqual(['R']);
+
+  await page.getByLabel('Ordenar por').selectOption({ label: 'Preço' });
+  await expect(page).toHaveURL(/[?&]sort=price/);
+  expect(api.searches.at(-1)?.get('sort')).toBe('price');
+  expect(api.searches.at(-1)?.get('dir')).toBe('desc');
+
+  // The link alone restores the whole search
+  await page.reload();
+  await expect(page.getByRole('combobox', { name: 'Buscar pelo nome da carta' })).toHaveValue(
+    'lightning',
+  );
+  await expect(page.getByRole('button', { name: 'Vermelho' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.getByLabel('Ordenar por')).toHaveValue('price');
+  await expect(page.getByText('18 cartas')).toBeVisible();
+});
+
+test('pages through the results', async ({ page }) => {
+  const api = await mockApi(page);
+  await page.goto('/?q=lightning');
+  await expect(page.getByText('81 cartas')).toBeVisible();
+
+  await page
+    .getByLabel('Páginas de resultados')
+    .getByRole('button', { name: '2', exact: true })
+    .click();
+
+  await expect(page).toHaveURL(/[?&]page=2/);
+  expect(api.searches.at(-1)?.get('page')).toBe('1');
+});
+
+test('goes back to the same results from a card', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/?q=lightning&colors=R');
+  await page.getByRole('row', { name: /^Lightning Bolt/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lightning Bolt');
+
+  await page.getByRole('link', { name: 'Voltar aos resultados' }).click();
+
+  await expect(page).toHaveURL(/\?q=lightning&colors=R/);
+  await expect(page.getByRole('row', { name: /^Lightning Bolt/ })).toBeVisible();
+});
+
+test('shows the Scryfall attribution and the price disclaimer', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/?q=lightning');
+
+  await expect(page.getByRole('contentinfo')).toContainText(
+    'Dados e imagens de cartas fornecidos por',
+  );
+  await expect(
+    page.getByRole('contentinfo').getByRole('link', { name: 'Scryfall' }),
+  ).toHaveAttribute('href', 'https://scryfall.com');
+  await expect(page.getByText(/Preços são estimativas/)).toBeVisible();
+});

@@ -1,0 +1,38 @@
+import { expect, test } from '@playwright/test';
+import { CARDS, mockApi } from './mock-api';
+
+// Search screen, mobile layout: card list, bottom bar, filters in a sheet that apply on "Ver N resultados".
+
+test('filters in the sheet only apply on "Ver N resultados"', async ({ page }) => {
+  const api = await mockApi(page);
+  await page.goto('/?q=lightning');
+  await expect(
+    page.getByRole('list', { name: 'Cartas encontradas' }).getByRole('listitem'),
+  ).toHaveCount(20);
+
+  await page.getByRole('button', { name: /^Filtros/ }).click();
+  const sheet = page.getByRole('dialog');
+  await sheet.getByRole('button', { name: 'Vermelho' }).click();
+
+  // Live count of the draft, without touching the URL yet
+  await expect(sheet.getByRole('button', { name: 'Ver 18 resultados' })).toBeVisible();
+  await expect(page).not.toHaveURL(/colors=/);
+
+  await sheet.getByRole('button', { name: 'Ver 18 resultados' }).click();
+
+  await expect(sheet).toBeHidden();
+  await expect(page).toHaveURL(/[?&]colors=R/);
+  await expect(page.getByText('18 cartas')).toBeVisible();
+  expect(api.searches.at(-1)?.getAll('colors')).toEqual(['R']);
+});
+
+test('opens a card from the list and comes back with "Busca"', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/?q=lightning');
+
+  await page.getByRole('link', { name: /^Lightning Bolt/ }).click();
+  await expect(page).toHaveURL(`/cards/${CARDS.bolt.id}`);
+  await page.getByRole('link', { name: 'Busca' }).click();
+
+  await expect(page).toHaveURL(/\?q=lightning/);
+});

@@ -22,9 +22,16 @@ A porta 9000 é a origem que o backend libera por padrão no CORS (`CORS_ALLOWED
 | `npm run build:pwa`           | Build de produção da PWA em `dist/pwa` (`npm run build` gera a versão SPA, sem service worker) |
 | `npm run typecheck`           | Checagem de tipos (`vue-tsc`)                                                                  |
 | `npm test`                    | Testes unitários (Vitest), sem navegador nem backend                                           |
+| `npm run test:e2e`            | Testes E2E (Playwright) das duas telas, desktop e mobile, com a API simulada (ver abaixo)      |
 | `npm run lint` / `lint:check` | Prettier + ESLint, corrigindo / só conferindo                                                  |
 
 O router usa o modo `history` (URLs como `/cards/<id>`), então o servidor de produção precisa devolver o `index.html` para qualquer rota: `npx quasar serve dist/pwa --history` para testar localmente.
+
+## Testes E2E
+
+`npm run test:e2e` sobe o `quasar dev` na porta 9100 e roda os testes de `e2e/` no Chromium, em dois projetos: `desktop` (1280×900) e `mobile` (Pixel 7). A API é simulada no próprio navegador (`e2e/mock-api.ts`) com respostas capturadas da API real, em `e2e/fixtures/`. Não precisa de backend nem de banco, e nenhuma imagem vem do Scryfall. Cobrem autocomplete, filtros e ordenação na URL, paginação, voltar aos resultados, a gaveta de filtros do mobile e o detalhe de cada layout (uma face, transform, flip, aventura, split de 2 e de 5 partes, carta inexistente).
+
+Na primeira vez, se o Chromium não estiver instalado: `npx playwright install chromium`. Em caso de falha, o trace fica em `test-results/` (`npx playwright show-trace <arquivo>`).
 
 ## Cliente da API
 

@@ -136,16 +136,18 @@ class ScryfallSyncServiceTests(
 
     private fun names(sql: String): List<String?> = jdbc.queryForList(sql, String::class.java)
 
-    /** Serves the sample bulk file instead of calling Scryfall. */
+    /** Serves the sample bulk file (or [bulkFiles], concatenated) instead of calling Scryfall. */
     class FakeScryfallClient :
         ScryfallClient(RestClient.builder(), ScryfallProperties("http://scryfall.invalid", "test", "application/json")) {
         var updatedAt: OffsetDateTime = UPDATED_AT
+        var bulkFiles = listOf(SAMPLE)
         var transform: (String) -> String = { it }
         var failDownload = false
         var downloads = 0
 
         fun reset() {
             updatedAt = UPDATED_AT
+            bulkFiles = listOf(SAMPLE)
             transform = { it }
             failDownload = false
             downloads = 0
@@ -157,7 +159,7 @@ class ScryfallSyncServiceTests(
         override fun <T> downloadBulkFile(downloadUri: String, reader: (InputStream) -> T): T {
             if (failDownload) throw ScryfallApiException("GET $downloadUri download failed with 503")
             downloads++
-            val text = javaClass.getResource("/scryfall/oracle-cards-sample.jsonl")!!.readText()
+            val text = bulkFiles.joinToString("") { javaClass.getResource("/scryfall/$it")!!.readText() }
             return transform(text).byteInputStream().use(reader)
         }
     }
@@ -169,8 +171,9 @@ class ScryfallSyncServiceTests(
         fun fakeScryfallClient() = FakeScryfallClient()
     }
 
-    private companion object {
+    companion object {
+        const val SAMPLE = "oracle-cards-sample.jsonl"
         val UPDATED_AT: OffsetDateTime = OffsetDateTime.of(2026, 10, 7, 9, 1, 59, 0, ZoneOffset.UTC)
-        const val DELVER_ID = "6904ea20-e504-47da-95a0-08739fdde260"
+        private const val DELVER_ID = "6904ea20-e504-47da-95a0-08739fdde260"
     }
 }

@@ -27,3 +27,5 @@ yarn-error.log*
 
 # .env.example is the template (no secrets) and is versioned
 !.env.example
+test-results
+playwright-report

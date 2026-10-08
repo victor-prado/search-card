@@ -56,16 +56,18 @@ search-card/
 ├── src/main/kotlin/com/victor/mtgcardsearch/   # card · price · sync · common (ver §4)
 ├── src/main/resources/
 │   ├── application.properties
-│   └── db/migration/                   # V1__catalog.sql · V2__sync.sql · V3__card_stats.sql
-├── src/test/kotlin/…                   # testes (banco searchcard_test)
+│   └── db/migration/                   # V1__catalog.sql · V2__sync.sql · V3__card_stats.sql · V4__search_indexes.sql
+├── src/test/kotlin/…                   # testes (banco searchcard_test), incl. ponta a ponta e relevância
+├── perf/search-load.js                 # teste de carga (k6) — ver docs/performance.md
 ├── frontend/                           # Quasar (ver §5): telas de busca e de detalhe
 │   ├── src/ · src-pwa/ · public/icons/
 │   ├── quasar.config.ts                # modo PWA (GenerateSW), router history, porta 9000
+│   ├── e2e/ · playwright.config.ts     # testes E2E (Playwright, API simulada), desktop e mobile
 │   └── .env.example                    # QCLI_API_BASE_URL, QCLI_SUPPORT_URL
 ├── docker-compose.yml                  # Postgres 17 (lê POSTGRES_* do .env)
 ├── build.gradle.kts · settings.gradle.kts · gradlew
 ├── docs/mockup/mockup.html             # mockup do frontend: 4 telas (busca e detalhe, desktop e mobile) — ver §5.1
-├── docs/banco-local.md
+├── docs/banco-local.md · docs/performance.md   # banco local · medições e relevância da busca (Fase 4)
 ├── .taskmaster/
 ├── .env.example
 ├── PRD.md · arquitetura.md · CLAUDE.md · README.md
@@ -137,8 +139,9 @@ Notas:
 
 ### 4.4 Busca
 
-- **Nome:** `pg_trgm` (`similarity` / operador `%`, ou `ILIKE` para prefixo) sobre `idx_cards_name_trgm`. Tolerante a erro de digitação.
-- **Oracle text:** o schema do PRD indexa `oracle_text` com trigram (`idx_cards_oracle_text_trgm`), o que atende buscas por trecho (`ILIKE '%draw a card%'`). Se a relevância de frases em linguagem natural ("cartas que compram ao entrar") se mostrar insuficiente na Fase 4, adicionar em nova migração uma coluna `tsvector` gerada + índice GIN — sem mudar a API.
+- **Nome:** `pg_trgm` (similaridade de palavra `<%`, ou `ILIKE` para prefixo) sobre `idx_cards_name_trgm`. Tolerante a erro de digitação. A ordenação por relevância trata cada face (partes do nome separadas por ` // `) como um nome: "stomp" traz Bonecrusher Giant // Stomp primeiro (`NameMatch` em `common/Sql.kt`; casos em `docs/performance.md`).
+- **Ordenação e legalidade** (V4, Fase 4): `idx_cards_name_sort (name, id)` serve a busca sem filtro e qualquer busca por nome; `idx_cards_legalities` usa `jsonb_path_ops`. Medições em [`docs/performance.md`](docs/performance.md).
+- **Oracle text:** o schema do PRD indexa `oracle_text` com trigram (`idx_cards_oracle_text_trgm`), o que atende buscas por trecho (`ILIKE '%draw a card%'`). Se a relevância de frases em linguagem natural ("cartas que compram ao entrar") se mostrar insuficiente (na Fase 4 o trigram respondeu em ~12 ms e as frases funcionaram), adicionar em nova migração uma coluna `tsvector` gerada + índice GIN — sem mudar a API.
 - **Faces:** cartas DFC/split/adventure podem ter `oracle_text` nulo no nível da carta (o texto fica nas faces). O sync deve preencher `cached_cards.oracle_text` com a concatenação dos textos das faces para que a busca as encontre; o detalhe continua lendo `card_faces`.
 
 ### 4.5 Fluxo de sincronização
@@ -231,7 +234,7 @@ frontend/src/
 └── css/           # tokens do design
 ```
 
-Cliente da API (tarefa 13): arrays vão como parâmetros repetidos (`colors=U&colors=R`), que é o que o Spring aceita; filtros vazios são omitidos; erros RFC 9457 viram `ApiError`; cada chamada aceita um `AbortSignal`. Testes unitários com Vitest (`npm test`).
+Cliente da API (tarefa 13): arrays vão como parâmetros repetidos (`colors=U&colors=R`), que é o que o Spring aceita; filtros vazios são omitidos; erros RFC 9457 viram `ApiError`; cada chamada aceita um `AbortSignal`. Testes unitários com Vitest (`npm test`); testes E2E das duas telas com Playwright (`npm run test:e2e`, API simulada com respostas capturadas da API real — ver `frontend/README.md`).
 
 Busca e filtros vivem na **query string** da rota (sem Pinia), para que uma busca seja compartilhável por link e o botão "voltar" funcione — substitui a necessidade de "saved searches" sem conta.
 
