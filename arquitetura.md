@@ -119,7 +119,7 @@ Somente leitura, sem autenticação. Prefixo `/api`.
 
 | Método e rota | Descrição |
 |---|---|
-| `GET /api/cards/autocomplete?q=&limit=` | `[{id, name}]`: primeiro os nomes que começam com `q`, depois os parecidos (trigram); `limit` padrão 10, máx. 25. Alvo < 200 ms; o frontend faz debounce. |
+| `GET /api/cards/autocomplete?q=&limit=` | `[{id, name, typeLine, manaCost}]` (tipo e custo aparecem na sugestão, como no mockup): primeiro os nomes que começam com `q`, depois os parecidos (trigram); `limit` padrão 10, máx. 25. Alvo < 200 ms; o frontend faz debounce. |
 | `GET /api/cards/search` | Busca paginada. Parâmetros: `q` (nome, fuzzy), `text` (oracle text; todos os termos, `"frase entre aspas"`), `colors` + `colorMatch`, `identity` + `identityMatch`, `type` (todos os termos), `cmcMin`, `cmcMax`, `rarity` (uma ou mais), `format` (+ `legality`, padrão `legal`), `sort` (`relevance` — padrão com `q` \| `name` — padrão sem `q` \| `cmc` \| `price` \| `released`), `dir`, `page`, `size` (1–100, padrão 20). |
 | `GET /api/cards/{id}` | Detalhe: campos da carta (incl. poder/resistência, lealdade, defesa), faces ordenadas por `face_index`, `legalities` na ordem de formatos do Scryfall, imagem, artista, preço, `setCode`. Aceita também o `oracle_id`. 404 se não existir. |
 | `GET /api/cards/{id}/prices?days=` | `[{date, priceUsd}]` dos últimos `days` dias (padrão 90, máx. 3650), hoje incluído (UTC), do mais antigo ao mais novo. Aceita também o `oracle_id`. 404 se a carta não existir; `[]` se não houver histórico. |
@@ -129,7 +129,7 @@ Notas:
 
 - **Erros** no formato RFC 9457 (`application/problem+json`: `type`, `title`, `status`, `detail`, `instance`): 400 para filtro, paginação ou parâmetro inválido (o `detail` diz o que corrigir), 404 para carta ou rota inexistente, 500 genérico (detalhes só no log). Ver `common/api/ApiExceptionHandler.kt`.
 - **CORS** só em `/api/**`, para as origens de `CORS_ALLOWED_ORIGINS` (separadas por vírgula), métodos `GET`/`HEAD`/`OPTIONS`, sem credenciais.
-- **Resposta paginada** da busca: `{content, page, size, totalElements, totalPages}` (`page` começa em 0). Datas em ISO (`2026-10-07`), preços como número.
+- **Resposta paginada** da busca: `{content, page, size, totalElements, totalPages}` (`page` começa em 0); cada item traz o `layout` (para o selo DFC da lista). Datas em ISO (`2026-10-07`), preços como número.
 - **Sem filtro por edição** (PRD §3.1): com uma impressão por carta, filtrar por set não significaria o que o jogador espera.
 - Filtro de legalidade usa o índice GIN em `legalities`, ex.: `legalities @> '{"commander":"legal"}'`.
 - Filtros de cor/identidade operam sobre os arrays JSONB (`colors`, `color_identity`), com três modos (`colorMatch` / `identityMatch`): `exact`, `at_least` (`@>`) e `at_most` (`<@`). Padrões como no Scryfall: cores = `at_least` (`c:`), identidade = `at_most` (`id:` — o que cabe num deck de Commander). `C` = incolor.
@@ -223,9 +223,9 @@ frontend/src/
 ├── boot/          # expõe o cliente HTTP como $api
 ├── router/        # duas rotas, sem guarda de autenticação
 ├── layouts/       # MainLayout (cabeçalho com busca + rodapé com atribuição Scryfall)
-├── pages/         # CardSearchPage, CardDetailPage
-├── components/    # SearchAutocomplete, FilterPanel, CardResultRow, ManaCost, CardFaces, LegalityTable, PriceTrendChart
-├── stores/        # Pinia: estado da busca/filtros (opcional — pode viver na query string)
+├── pages/         # CardSearchPage (tarefa 14), CardDetailPage
+├── components/    # SearchBox, FilterPanel, CardResults, CardName, CardThumb, ManaCost (tarefa 14); CardFaces, LegalityTable, PriceTrendChart (15)
+├── utils/         # search-state (busca ↔ query string ↔ API), mana, format, debounce
 ├── services/api/  # http.ts (axios, ApiError) · cards.ts (cardApi) — feito na tarefa 13
 ├── types/         # api.ts: DTOs espelhando a API
 └── css/           # tokens do design
@@ -233,7 +233,17 @@ frontend/src/
 
 Cliente da API (tarefa 13): arrays vão como parâmetros repetidos (`colors=U&colors=R`), que é o que o Spring aceita; filtros vazios são omitidos; erros RFC 9457 viram `ApiError`; cada chamada aceita um `AbortSignal`. Testes unitários com Vitest (`npm test`).
 
-Recomendação: refletir busca e filtros na **query string** da rota, para que uma busca seja compartilhável por link e o botão "voltar" funcione — substitui a necessidade de "saved searches" sem conta.
+Busca e filtros vivem na **query string** da rota (sem Pinia), para que uma busca seja compartilhável por link e o botão "voltar" funcione — substitui a necessidade de "saved searches" sem conta.
+
+Tela de busca (tarefa 14) — decisões onde o mockup não é explícito:
+
+- **Query string:** `q` (nome) ou `text` (Oracle; `mode=oracle` com o campo vazio), `colors=UR`, `ident=at_most|exact`, `type`, `cmcMin`, `cmcMax`, `rarity=rare,mythic`, `format`, `sort`, `page` (começa em 1). Valores inválidos voltam ao padrão. Conversões em `utils/search-state.ts`, com testes.
+- **Cor × identidade:** há um só seletor de cores; o select "Identidade de cor" diz o que ele filtra — *Qualquer* = cores da carta (`colors`, `at_least`, o `c:` do Scryfall); *No máximo* / *Exatamente* = identidade (`identity` com `at_most` / `exact`).
+- **Raridade:** as quatro caixas marcadas (padrão) = sem filtro; a última marcada não desmarca. *special*/*bonus* só aparecem sem filtro.
+- **Ordenação:** "Relevância" só com busca por nome (é o padrão nesse caso; senão, nome). Direção automática: preço e lançamento do maior/mais novo, nome e CMC crescentes.
+- **Quando busca:** texto e campos digitados aplicam após uma pausa (500 ms na busca, 400 ms nos filtros); botões, caixas e selects, na hora. Sugestões no modo nome a partir de 2 letras (200 ms de debounce, requisição anterior cancelada); escolher uma abre o detalhe.
+- **Mobile (< 1024 px):** lista em cartões, barra fixa com Filtros + ordenação; os filtros abrem numa gaveta e só valem em "Ver N resultados" (contagem ao vivo).
+- **Miniaturas:** versão `small` da mesma imagem do Scryfall (12 KB contra 88 KB), sem corte.
 
 ---
 

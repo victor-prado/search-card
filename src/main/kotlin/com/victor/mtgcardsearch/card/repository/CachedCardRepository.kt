@@ -25,11 +25,11 @@ interface CachedCardRepository : JpaRepository<CachedCard, String>, JpaSpecifica
     fun findByNamePrefix(prefix: String, limit: Int): List<CardNameView> =
         findByNameLikePattern(escapeLike(prefix) + "%", limit)
 
-    @NativeQuery("SELECT id, name FROM cached_cards WHERE name ILIKE :pattern ORDER BY name LIMIT :limit")
+    @NativeQuery("SELECT $NAME_VIEW_COLUMNS FROM cached_cards WHERE name ILIKE :pattern ORDER BY name LIMIT :limit")
     fun findByNameLikePattern(pattern: String, limit: Int): List<CardNameView>
 
-    /** Like [findByNameFuzzy], but only ids and names — for autocomplete. */
-    @NativeQuery("SELECT id, name FROM cached_cards WHERE ${NameMatch.WHERE} ORDER BY ${NameMatch.ORDER_BY} LIMIT :limit")
+    /** Like [findByNameFuzzy], but only what autocomplete shows. */
+    @NativeQuery("SELECT $NAME_VIEW_COLUMNS FROM cached_cards WHERE ${NameMatch.WHERE} ORDER BY ${NameMatch.ORDER_BY} LIMIT :limit")
     fun findNamesByFuzzy(query: String, limit: Int): List<CardNameView>
 
     fun findByOracleId(oracleId: String): CachedCard?
@@ -39,4 +39,9 @@ interface CachedCardRepository : JpaRepository<CachedCard, String>, JpaSpecifica
 interface CardNameView {
     val id: String
     val name: String
+    val typeLine: String?
+    val manaCost: String?
 }
+
+/** Columns of [CardNameView]; aliases quoted so Postgres keeps the camelCase property names. */
+private const val NAME_VIEW_COLUMNS = """id, name, type_line AS "typeLine", mana_cost AS "manaCost""""

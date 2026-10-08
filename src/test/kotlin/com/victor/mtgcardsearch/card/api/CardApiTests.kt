@@ -48,9 +48,10 @@ class CardApiTests(
     // ─── autocomplete ───────────────────────────────────────
 
     @Test
-    fun `autocomplete returns ids and names`() {
-        assertThat(mvc.get().uri("/api/cards/autocomplete?q=light")).hasStatusOk()
-            .bodyJson().isLenientlyEqualTo("""[{"id": "bolt-id", "name": "Lightning Bolt"}]""")
+    fun `autocomplete returns ids, names, type lines and mana costs`() {
+        assertThat(mvc.get().uri("/api/cards/autocomplete?q=light")).hasStatusOk().bodyJson().isStrictlyEqualTo(
+            """[{"id": "bolt-id", "name": "Lightning Bolt", "typeLine": "Instant", "manaCost": "{R}"}]""",
+        )
     }
 
     @Test
@@ -67,7 +68,8 @@ class CardApiTests(
             {
               "page": 0, "size": 5, "totalElements": 1, "totalPages": 1,
               "content": [{
-                "id": "bolt-id", "name": "Lightning Bolt", "manaCost": "{R}", "typeLine": "Instant", "cmc": 1.00,
+                "id": "bolt-id", "name": "Lightning Bolt", "layout": "normal", "manaCost": "{R}", "typeLine": "Instant",
+                "cmc": 1.00,
                 "colors": ["R"], "rarity": "common", "setCode": "tst", "releasedAt": "1993-08-05",
                 "imageUrl": "https://img.test/bolt.jpg", "artist": "Test Artist", "priceUsd": 1.50
               }]

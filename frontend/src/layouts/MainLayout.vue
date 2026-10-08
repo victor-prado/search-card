@@ -13,7 +13,8 @@
       </div>
     </q-header>
 
-    <q-page-container>
+    <!-- The header scrolls with the page (static), so the container must not reserve its height -->
+    <q-page-container class="app-page">
       <router-view />
     </q-page-container>
 
@@ -86,6 +87,10 @@ const supportUrl = import.meta.env.QCLI_SUPPORT_URL;
       color: var(--text);
     }
   }
+}
+
+.app-page {
+  padding-top: 0 !important;
 }
 
 .app-footer {

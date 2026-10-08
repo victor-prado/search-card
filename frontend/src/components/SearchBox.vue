@@ -1,0 +1,472 @@
+<template>
+  <div class="search-box">
+    <div role="group" aria-label="Modo de busca" class="search-box__modes">
+      <button
+        v-for="m in MODES"
+        :key="m.value"
+        type="button"
+        class="search-box__mode"
+        :aria-pressed="mode === m.value"
+        @click="setMode(m.value)"
+      >
+        <span class="gt-xs">{{ m.label }}</span>
+        <span class="xs">{{ m.short }}</span>
+      </button>
+    </div>
+
+    <label :for="inputId" class="search-box__label">{{ label }}</label>
+    <div class="search-box__combo">
+      <div class="search-box__field" :class="{ 'search-box__field--open': listOpen }">
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+          class="search-box__icon"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" />
+        </svg>
+        <input
+          :id="inputId"
+          ref="input"
+          v-model="text"
+          type="search"
+          role="combobox"
+          autocomplete="off"
+          spellcheck="false"
+          enterkeyhint="search"
+          :placeholder="mode === 'name' ? 'Ex.: Lightning Bolt' : 'Ex.: draw a card when it enters'"
+          :aria-expanded="listOpen"
+          :aria-controls="listId"
+          aria-autocomplete="list"
+          :aria-activedescendant="active >= 0 ? optionId(active) : undefined"
+          class="search-box__input"
+          @input="onInput"
+          @keydown="onKeydown"
+          @focus="focused = true"
+          @blur="focused = false"
+        />
+        <span class="search-box__hint font-mono gt-sm">{{ hint }}</span>
+        <button
+          v-if="text"
+          type="button"
+          class="search-box__clear"
+          aria-label="Limpar busca"
+          @click="clear"
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- mousedown.prevent keeps the focus in the input, so a click lands before blur closes the list -->
+      <ul
+        v-show="listOpen"
+        :id="listId"
+        role="listbox"
+        aria-label="Sugestões"
+        class="search-box__list"
+        @mousedown.prevent
+      >
+        <li
+          v-for="(s, i) in suggestions"
+          :id="optionId(i)"
+          :key="s.id"
+          role="option"
+          :aria-selected="active === i"
+          class="search-box__option"
+          :class="{ 'search-box__option--active': active === i }"
+          @click="openCard(s)"
+          @mousemove="active = i"
+        >
+          <div class="search-box__option-text">
+            <div>
+              <template v-for="(part, k) in highlight(s.name)" :key="k">
+                <strong v-if="part.match" class="search-box__match">{{ part.text }}</strong>
+                <template v-else>{{ part.text }}</template>
+              </template>
+            </div>
+            <div v-if="s.typeLine" class="search-box__option-type">{{ s.typeLine }}</div>
+          </div>
+          <ManaCost v-if="s.manaCost" :cost="s.manaCost" />
+        </li>
+        <li
+          :id="optionId(suggestions.length)"
+          role="option"
+          :aria-selected="active === suggestions.length"
+          class="search-box__option search-box__option--all"
+          :class="{ 'search-box__option--active': active === suggestions.length }"
+          @click="submit"
+          @mousemove="active = suggestions.length"
+        >
+          Ver todos os resultados para “{{ text.trim() }}”
+        </li>
+      </ul>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
+import ManaCost from '@/components/ManaCost.vue';
+import { cardApi, isCanceled } from '@/services/api';
+import type { CardSuggestion } from '@/types/api';
+import { debounce } from '@/utils/debounce';
+import type { SearchMode } from '@/utils/search-state';
+
+/**
+ * The search field (mockup: "Nome da carta" / "Texto Oracle" toggle + one input). Name mode suggests
+ * cards while typing (debounced, < 200 ms on the backend); picking one emits `open`. The
+ * typed text is committed with `search` after a pause, on Enter or on "Ver todos os resultados".
+ */
+const props = defineProps<{ mode: SearchMode; query: string }>();
+const emit = defineEmits<{
+  'update:mode': [mode: SearchMode];
+  search: [query: string];
+  /** A suggestion was picked; `query` is the typed text, which may not be committed yet. */
+  open: [card: CardSuggestion, query: string];
+}>();
+
+const MODES = [
+  { value: 'name', label: 'Nome da carta', short: 'Nome' },
+  { value: 'oracle', label: 'Texto Oracle', short: 'Texto Oracle' },
+] as const;
+
+const SUGGEST_DELAY = 200;
+const COMMIT_DELAY = 500;
+const SUGGESTIONS = 8;
+
+const uid = useId();
+const inputId = `${uid}-q`;
+const listId = `${uid}-list`;
+const optionId = (i: number) => `${uid}-opt-${i}`;
+
+const input = ref<HTMLInputElement>();
+const text = ref(props.query);
+const focused = ref(false);
+const suggestions = ref<CardSuggestion[]>([]);
+const active = ref(-1);
+let controller: AbortController | undefined;
+
+const label = computed(() =>
+  props.mode === 'name' ? 'Buscar pelo nome da carta' : 'Buscar no texto Oracle das cartas',
+);
+const hint = computed(() =>
+  props.mode === 'name' ? 'tolerante a erros de digitação' : 'use "aspas" para frases',
+);
+const listOpen = computed(
+  () =>
+    focused.value &&
+    props.mode === 'name' &&
+    suggestions.value.length > 0 &&
+    text.value.trim() !== '',
+);
+
+// The committed query can change from outside (Limpar, back button): show it
+watch(
+  () => props.query,
+  (q) => {
+    if (q !== text.value.trim()) text.value = q;
+  },
+);
+
+const commit = debounce(() => emit('search', text.value.trim()), COMMIT_DELAY);
+
+async function fetchSuggestions(q: string) {
+  controller?.abort();
+  controller = new AbortController();
+  try {
+    suggestions.value = await cardApi.autocomplete(q, SUGGESTIONS, { signal: controller.signal });
+    active.value = -1;
+  } catch (e) {
+    // Suggestions are a convenience: a failure just shows none (the search itself reports errors)
+    if (!isCanceled(e)) suggestions.value = [];
+  }
+}
+
+const suggest = debounce((q: string) => void fetchSuggestions(q), SUGGEST_DELAY);
+
+function onInput() {
+  commit();
+  const q = text.value.trim();
+  if (props.mode === 'name' && q.length >= 2) {
+    suggest(q);
+  } else {
+    suggest.cancel();
+    controller?.abort();
+    suggestions.value = [];
+  }
+}
+
+function closeList() {
+  suggest.cancel();
+  controller?.abort();
+  suggestions.value = [];
+  active.value = -1;
+}
+
+function submit() {
+  commit.cancel();
+  closeList();
+  emit('search', text.value.trim());
+}
+
+function clear() {
+  text.value = '';
+  submit();
+  input.value?.focus();
+}
+
+function setMode(mode: SearchMode) {
+  if (mode === props.mode) return;
+  closeList();
+  emit('update:mode', mode);
+}
+
+function openCard(s: CardSuggestion) {
+  commit.cancel();
+  closeList();
+  emit('open', s, text.value.trim());
+}
+
+function onKeydown(e: KeyboardEvent) {
+  const count = suggestions.value.length + 1; // + "Ver todos"
+  if (e.key === 'ArrowDown' && listOpen.value) {
+    e.preventDefault();
+    active.value = (active.value + 1) % count;
+  } else if (e.key === 'ArrowUp' && listOpen.value) {
+    e.preventDefault();
+    active.value = active.value <= 0 ? count - 1 : active.value - 1;
+  } else if (e.key === 'Escape' && listOpen.value) {
+    e.preventDefault();
+    closeList();
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    const picked = listOpen.value ? suggestions.value[active.value] : undefined;
+    if (picked) openCard(picked);
+    else submit();
+  }
+}
+
+/** Splits a name around the typed text so the match can be bolded (fuzzy matches stay plain). */
+function highlight(name: string) {
+  const q = text.value.trim();
+  const i = q ? name.toLowerCase().indexOf(q.toLowerCase()) : -1;
+  if (i < 0) return [{ text: name, match: false }];
+  return [
+    { text: name.slice(0, i), match: false },
+    { text: name.slice(i, i + q.length), match: true },
+    { text: name.slice(i + q.length), match: false },
+  ].filter((p) => p.text);
+}
+
+onBeforeUnmount(() => {
+  commit.cancel();
+  closeList();
+});
+</script>
+
+<style scoped lang="scss">
+.search-box__modes {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+
+  @media (max-width: 599px) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding: 4px;
+    margin-bottom: 10px;
+    background: var(--surface);
+    border-radius: 12px;
+  }
+}
+
+.search-box__mode {
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent-hover);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 599px) {
+    border: 0;
+    border-radius: 9px;
+  }
+}
+
+.search-box__label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+
+  @media (max-width: 599px) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+}
+
+.search-box__combo {
+  position: relative;
+}
+
+.search-box__field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 0 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+
+  &:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  @media (max-width: 599px) {
+    min-height: 52px;
+    gap: 10px;
+    padding: 0 8px 0 14px;
+  }
+}
+
+.search-box__icon {
+  flex: 0 0 auto;
+  color: var(--text-muted);
+}
+
+.search-box__input {
+  flex-grow: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 18px;
+
+  &::placeholder {
+    color: var(--text-muted);
+    opacity: 0.7;
+  }
+
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  @media (max-width: 599px) {
+    font-size: 17px;
+  }
+}
+
+.search-box__hint {
+  flex: 0 0 auto;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.search-box__clear {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface-active);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.search-box__list {
+  position: absolute;
+  z-index: 10;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  margin: 8px 0 0;
+  padding: 6px;
+  list-style: none;
+  background: #1d2129;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.search-box__option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 10px;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.search-box__option--active {
+  background: #2a2f3a;
+}
+
+.search-box__option-text {
+  flex-grow: 1;
+  min-width: 0;
+}
+
+.search-box__option-type {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.search-box__match {
+  color: var(--accent);
+}
+
+.search-box__option--all {
+  min-height: 44px;
+  margin-top: 4px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+</style>

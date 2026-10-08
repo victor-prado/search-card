@@ -7,6 +7,8 @@ import java.time.LocalDate
 data class CardSummary(
     val id: String,
     val name: String,
+    /** normal, transform, modal_dfc, split, adventure… — e.g. for a "DFC" badge. */
+    val layout: String,
     val manaCost: String?,
     val typeLine: String?,
     val cmc: BigDecimal?,

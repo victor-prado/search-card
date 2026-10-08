@@ -27,7 +27,7 @@ class CardController(
         @RequestParam q: String,
         @RequestParam(defaultValue = "${CardSearchService.AUTOCOMPLETE_LIMIT}") limit: Int,
     ): List<CardSuggestion> =
-        searchService.autocomplete(q, limit).map { CardSuggestion(it.id, it.name) }
+        searchService.autocomplete(q, limit).map { CardSuggestion(it.id, it.name, it.typeLine, it.manaCost) }
 
     /**
      * Paged search; every filter is optional. Multi-value filters accept repeated params or comma lists
@@ -66,5 +66,5 @@ class CardController(
         detailService.getCardDetail(id) ?: throw NotFoundException("Card '$id' not found")
 }
 
-/** One autocomplete suggestion. */
-data class CardSuggestion(val id: String, val name: String)
+/** One autocomplete suggestion; type line and mana cost help tell similar names apart. */
+data class CardSuggestion(val id: String, val name: String, val typeLine: String?, val manaCost: String?)

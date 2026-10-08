@@ -109,6 +109,7 @@ class CardSearchRepository(
         CardSummary(
             id = rs.getString("id"),
             name = rs.getString("name"),
+            layout = rs.getString("layout"),
             manaCost = rs.getString("mana_cost"),
             typeLine = rs.getString("type_line"),
             cmc = rs.getBigDecimal("cmc"),
@@ -124,6 +125,6 @@ class CardSearchRepository(
 
     private companion object {
         const val SUMMARY_COLUMNS =
-            "id, name, mana_cost, type_line, cmc, colors, rarity, set_code, released_at, image_url, artist, price_usd"
+            "id, name, layout, mana_cost, type_line, cmc, colors, rarity, set_code, released_at, image_url, artist, price_usd"
     }
 }

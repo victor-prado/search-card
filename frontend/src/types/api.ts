@@ -22,12 +22,16 @@ export type SortDirection = 'asc' | 'desc';
 export interface CardSuggestion {
   id: string;
   name: string;
+  typeLine: string | null;
+  manaCost: string | null;
 }
 
 /** One search result row (`card/domain/CardSummary.kt`). */
 export interface CardSummary {
   id: string;
   name: string;
+  /** normal, transform, modal_dfc, split, adventure… */
+  layout: string;
   manaCost: string | null;
   typeLine: string | null;
   cmc: number | null;

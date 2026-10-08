@@ -25,7 +25,12 @@ export default defineRouter((/* { store, ssrContext } */) => {
       : createWebHashHistory;
 
   const Router = createRouter({
-    scrollBehavior: () => ({ left: 0, top: 0 }),
+    // Back/forward restores the position; filter and query changes on the search page keep it
+    scrollBehavior: (to, from, saved) => {
+      if (saved) return saved;
+      if (to.name === 'search' && from.name === 'search') return false;
+      return { left: 0, top: 0 };
+    },
     routes,
 
     // Leave this as is and make changes in quasar.conf.js instead!
