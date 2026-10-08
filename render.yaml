@@ -1,0 +1,76 @@
+# Render Blueprint (PRD §7, arquitetura §7): Postgres + backend (Docker) + frontend (static site).
+# Created once in the Render Dashboard (Blueprints → New Blueprint Instance); after that, every push
+# to main redeploys what changed. Step by step in docs/deploy-render.md.
+#
+# Free plans for now (PRD §7: free tier during development, paid at launch). Limits that matter:
+# the Free database expires 30 days after creation, and the Free web service spins down after
+# 15 idle minutes — while asleep the daily sync can't run, so SYNC_RUN_ON_STARTUP checks Scryfall
+# on every wake-up instead (a no-op when the bulk file hasn't changed).
+
+databases:
+  - name: mtg-card-search-db
+    plan: free
+    region: virginia
+    postgresMajorVersion: '17' # same as docker-compose.yml
+    databaseName: mtg_card_search
+    user: mtg_card_search
+
+services:
+  # Backend: Kotlin + Spring Boot, built from the Dockerfile at the repo root
+  - type: web
+    name: mtg-card-search
+    runtime: docker
+    plan: free
+    region: virginia
+    branch: main
+    healthCheckPath: /actuator/health
+    buildFilter:
+      ignoredPaths:
+        - frontend/**
+        - docs/**
+        - perf/**
+        - .taskmaster/**
+        - '**/*.md'
+    envVars:
+      # postgresql://user:password@host:port/database — converted to JDBC by DatabaseUrlEnvironmentPostProcessor
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mtg-card-search-db
+          property: connectionString
+      - key: SYNC_RUN_ON_STARTUP
+        value: 'true'
+      # The frontend's URL (https://mtg-card-search-web.onrender.com unless Render adds a suffix)
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+
+  # Frontend: Quasar PWA, built and served from Render's CDN
+  - type: web
+    name: mtg-card-search-web
+    runtime: static
+    branch: main
+    # Paths from the repo root (no rootDir): Render's docs disagree on whether staticPublishPath follows rootDir
+    buildCommand: cd frontend && npm ci && npm run build:pwa
+    staticPublishPath: frontend/dist/pwa
+    buildFilter:
+      paths:
+        - frontend/**
+    envVars:
+      - key: NODE_VERSION
+        value: '24'
+      # The backend's URL + /api (https://mtg-card-search.onrender.com/api unless Render adds a suffix),
+      # embedded at build time: changing it needs a new deploy of this site
+      - key: QCLI_API_BASE_URL
+        sync: false
+    routes:
+      # history-mode router: /cards/<id> opened directly must get index.html (existing files are served first)
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      # So a new deploy reaches users: the service worker and the page are always revalidated
+      - path: /sw.js
+        name: Cache-Control
+        value: no-cache
+      - path: /index.html
+        name: Cache-Control
+        value: no-cache

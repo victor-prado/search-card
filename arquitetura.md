@@ -65,6 +65,7 @@ search-card/
 │   ├── e2e/ · playwright.config.ts     # testes E2E (Playwright, API simulada), desktop e mobile
 │   └── .env.example                    # QCLI_API_BASE_URL, QCLI_SUPPORT_URL
 ├── docker-compose.yml                  # Postgres 17 (lê POSTGRES_* do .env)
+├── Dockerfile · .dockerignore · render.yaml   # imagem do backend (CDS) e Blueprint do Render — ver §7
 ├── build.gradle.kts · settings.gradle.kts · gradlew
 ├── docs/mockup/mockup.html             # mockup do frontend: 4 telas (busca e detalhe, desktop e mobile) — ver §5.1
 ├── docs/banco-local.md · docs/performance.md   # banco local · medições e relevância da busca (Fase 4)
@@ -180,7 +181,8 @@ Variáveis de ambiente (todas no `.env.example`; o `application.properties` lê 
 
 | Variável | Uso |
 |---|---|
-| `DATABASE_URL` / `SPRING_DATASOURCE_*` | Conexão com o Postgres (Render fornece a URL) |
+| `DATABASE_URL` | Conexão com o Postgres no Render (`postgresql://user:senha@host:porta/banco`), convertida para JDBC por `common/DatabaseUrlEnvironmentPostProcessor`. Localmente, `POSTGRES_*` |
+| `PORT` | Porta HTTP (o Render define; local 8080) |
 | `SCRYFALL_USER_AGENT` | Identificação exigida pelo Scryfall, ex.: `mtg-card-search/0.1 (+contato)` |
 | `SYNC_CRON` | Horário do job (padrão: uma vez por dia) |
 | `SYNC_RUN_ON_STARTUP` | `true` roda o sync também ao subir a aplicação (padrão `false`) |
@@ -284,12 +286,14 @@ Convenções:
 | Ambiente | Onde | Observações |
 |---|---|---|
 | Local | Docker Compose (Postgres) + backend e frontend locais | `.env` a partir do `.env.example` |
-| Desenvolvimento/staging | Render, Postgres gratuito | Dados descartáveis — o banco é reconstruído pelo sync |
-| Produção | Render, Starter web service + Postgres Basic 1 GB (~US$ 26–30/mês) | Backups desejáveis, mas não bloqueiam o lançamento (sem dado de usuário) |
+| Render (atual) | `render.yaml`: Postgres, backend (Docker) e frontend (static site), plano gratuito, região Virginia | O banco gratuito expira em 30 dias e o backend hiberna após 15 min — ver [`docs/deploy-render.md`](docs/deploy-render.md) |
+| Produção (lançamento) | Render, planos pagos (`0.5c-512mb` web + `0.1c-256mb` Postgres ou maiores) | Backups desejáveis, mas não bloqueiam o lançamento (sem dado de usuário) |
 
-- Deploy a partir do GitHub (build Gradle ou Dockerfile); auto-deploy fixado em um único branch estável (`main`); trabalho diário em feature branches.
+- Deploy a partir do GitHub por Blueprint ([`render.yaml`](render.yaml)); auto-deploy da `main`; trabalho diário em feature branches. `buildFilter` separa backend e frontend.
+- Imagem do backend ([`Dockerfile`](Dockerfile)): JRE 21 com CDS (treino no build) e JIT só C1. Com 0,1 CPU e 512 MB, sobe em ~45 s em vez de ~3 min; o primeiro sync completo usa ~380 MB.
+- Frontend: `QCLI_API_BASE_URL` entra no build; rewrite de `/*` para `/index.html` (router em modo history); `sw.js` e `index.html` sem cache, para um deploy novo chegar aos usuários.
 - Observabilidade: logs e métricas do Render + logs do job de sync.
-- Primeiro sync em um banco vazio: `SYNC_RUN_ON_STARTUP=true` dispara o sync logo após a inicialização, fora da thread principal (a aplicação já responde ao health check enquanto baixa). Se o bulk não mudou desde o último sync, não faz nada.
+- Primeiro sync em um banco vazio: `SYNC_RUN_ON_STARTUP=true` dispara o sync logo após a inicialização, fora da thread principal (a aplicação já responde ao health check enquanto baixa). Se o bulk não mudou desde o último sync, não faz nada. No plano gratuito ele fica ligado: hibernado, o backend não roda o sync diário, então confere o Scryfall a cada vez que acorda.
 
 ---
 

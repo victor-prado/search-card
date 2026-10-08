@@ -1,0 +1,8 @@
+# Only the backend goes into the image (Dockerfile): Gradle files and src/
+*
+!gradlew
+!gradle/
+!settings.gradle.kts
+!build.gradle.kts
+!src/
+src/test/
