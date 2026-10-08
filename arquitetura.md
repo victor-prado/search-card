@@ -220,16 +220,18 @@ Requisitos transversais de UI (PRD §8): atribuição ao Scryfall visível (roda
 
 ```text
 frontend/src/
-├── boot/          # axios com baseURL da API
+├── boot/          # expõe o cliente HTTP como $api
 ├── router/        # duas rotas, sem guarda de autenticação
 ├── layouts/       # MainLayout (cabeçalho com busca + rodapé com atribuição Scryfall)
 ├── pages/         # CardSearchPage, CardDetailPage
 ├── components/    # SearchAutocomplete, FilterPanel, CardResultRow, ManaCost, CardFaces, LegalityTable, PriceTrendChart
 ├── stores/        # Pinia: estado da busca/filtros (opcional — pode viver na query string)
-├── services/api/  # cliente tipado de cards/prices
-├── types/         # DTOs espelhando a API
+├── services/api/  # http.ts (axios, ApiError) · cards.ts (cardApi) — feito na tarefa 13
+├── types/         # api.ts: DTOs espelhando a API
 └── css/           # tokens do design
 ```
+
+Cliente da API (tarefa 13): arrays vão como parâmetros repetidos (`colors=U&colors=R`), que é o que o Spring aceita; filtros vazios são omitidos; erros RFC 9457 viram `ApiError`; cada chamada aceita um `AbortSignal`. Testes unitários com Vitest (`npm test`).
 
 Recomendação: refletir busca e filtros na **query string** da rota, para que uma busca seja compartilhável por link e o botão "voltar" funcione — substitui a necessidade de "saved searches" sem conta.
 

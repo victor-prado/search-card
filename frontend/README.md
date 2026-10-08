@@ -21,9 +21,14 @@ A porta 9000 é a origem que o backend libera por padrão no CORS (`CORS_ALLOWED
 | `npm run dev`                 | Servidor de desenvolvimento com recarga automática                                             |
 | `npm run build:pwa`           | Build de produção da PWA em `dist/pwa` (`npm run build` gera a versão SPA, sem service worker) |
 | `npm run typecheck`           | Checagem de tipos (`vue-tsc`)                                                                  |
+| `npm test`                    | Testes unitários (Vitest), sem navegador nem backend                                           |
 | `npm run lint` / `lint:check` | Prettier + ESLint, corrigindo / só conferindo                                                  |
 
 O router usa o modo `history` (URLs como `/cards/<id>`), então o servidor de produção precisa devolver o `index.html` para qualquer rota: `npx quasar serve dist/pwa --history` para testar localmente.
+
+## Cliente da API
+
+Use `cardApi` de `@/services/api` (não o axios direto): métodos tipados para autocomplete, busca, detalhe e tendência de preço, com os DTOs em `@/types/api` espelhando o backend (campos ausentes chegam como `null`). Erros viram `ApiError` (`status`, `detail` do corpo RFC 9457; `status` `null` quando o backend não responde). Para descartar requisições antigas — ex.: no autocomplete — passe `{ signal }` de um `AbortController` e ignore os erros em que `isCanceled(e)`.
 
 ## Variáveis (`.env`)
 

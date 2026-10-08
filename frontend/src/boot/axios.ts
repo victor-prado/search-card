@@ -1,5 +1,6 @@
 import { defineBoot } from '#q-app';
-import axios, { type AxiosInstance } from 'axios';
+import type { AxiosInstance } from 'axios';
+import { http } from '@/services/api';
 
 declare module 'vue' {
   interface ComponentCustomProperties {
@@ -7,17 +8,7 @@ declare module 'vue' {
   }
 }
 
-/**
- * Client for the backend API (Spring Boot, `/api`). The base URL comes from QCLI_API_BASE_URL
- * (see .env.example); by default, the backend running locally.
- */
-const api = axios.create({
-  baseURL: import.meta.env.QCLI_API_BASE_URL || 'http://localhost:8080/api',
-  timeout: 10_000,
-});
-
+/** Exposes the backend client (services/api/http.ts) as `$api`; prefer importing `cardApi` instead. */
 export default defineBoot(({ app }) => {
-  app.config.globalProperties.$api = api;
+  app.config.globalProperties.$api = http;
 });
-
-export { api };

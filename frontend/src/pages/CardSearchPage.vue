@@ -14,17 +14,14 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { api } from '@/boot/axios';
+import { cardApi } from '@/services/api';
 
 const total = ref<number | null>(null);
 const error = ref<string | null>(null);
 
 onMounted(async () => {
   try {
-    const { data } = await api.get<{ totalElements: number }>('/cards/search', {
-      params: { size: 1 },
-    });
-    total.value = data.totalElements;
+    total.value = (await cardApi.search({ size: 1 })).totalElements;
   } catch (e) {
     error.value = e instanceof Error ? e.message : String(e);
   }

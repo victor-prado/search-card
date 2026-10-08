@@ -13,7 +13,8 @@
     "build": "quasar build",
     "build:pwa": "quasar build -m pwa",
     "typecheck": "vue-tsc --noEmit",
-    "postinstall": "quasar prepare --silent"
+    "postinstall": "quasar prepare --silent",
+    "test": "vitest run"
   },
   "dependencies": {
     "@fontsource/bricolage-grotesque": "^5.3.0",
@@ -39,6 +40,7 @@
     "prettier": "^3.8.1",
     "typescript": "^6.0.0",
     "vite-plugin-checker": "^0.14.5",
+    "vitest": "^5.0.3",
     "vue-eslint-parser": "^10.4.0",
     "vue-tsc": "^3.3.3"
   },
