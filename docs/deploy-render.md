@@ -8,6 +8,8 @@ Tudo é descrito no [`render.yaml`](../render.yaml) (um *Blueprint*): o Render l
 | `mtg-card-search` | Web service (Docker) | O backend, construído pelo [`Dockerfile`](../Dockerfile). Health check em `/actuator/health`. |
 | `mtg-card-search-web` | Static site | O frontend (PWA), servido pela CDN do Render. |
 
+**No ar:** o site em <https://mtg-card-search-web.onrender.com>, a API em <https://mtg-card-search-lt1p.onrender.com/api>.
+
 Depois de criado, todo push na `main` refaz o deploy do que mudou. Mudanças só em `frontend/` não reconstroem o backend, e vice-versa (`buildFilter`).
 
 ## Primeira vez
@@ -18,9 +20,9 @@ Depois de criado, todo push na `main` refaz o deploy do que mudou. Mudanças só
    | Variável | Serviço | Valor |
    |---|---|---|
    | `CORS_ALLOWED_ORIGINS` | `mtg-card-search` | `https://mtg-card-search-web.onrender.com` |
-   | `QCLI_API_BASE_URL` | `mtg-card-search-web` | `https://mtg-card-search.onrender.com/api` |
+   | `QCLI_API_BASE_URL` | `mtg-card-search-web` | `https://mtg-card-search-lt1p.onrender.com/api` |
 
-   Esses são os endereços que o Render dá quando o nome está livre. Se ele acrescentar um sufixo (ex.: `mtg-card-search-ab12.onrender.com`), corrija as duas variáveis no passo 4. Clique em *Apply*.
+   O Render só usa o nome puro (`<nome>.onrender.com`) quando ele está livre em toda a plataforma; senão acrescenta um sufixo. Foi o caso do backend: `mtg-card-search.onrender.com` é de outro serviço (responde `{"detail":"Not Found"}`), e o nosso ficou em `mtg-card-search-lt1p.onrender.com`. Numa instância nova do Blueprint, confira as URLs reais e corrija as duas variáveis no passo 4. Clique em *Apply*.
 3. **Acompanhar o primeiro deploy** (aba *Logs* do `mtg-card-search`):
    - o build da imagem leva alguns minutos;
    - a aplicação sobe em ~45 s. A instância gratuita tem só 0,1 CPU; sem o CDS do Dockerfile eram ~3 min;
@@ -31,8 +33,8 @@ Depois de criado, todo push na `main` refaz o deploy do que mudou. Mudanças só
 ## Como verificar
 
 ```bash
-curl https://mtg-card-search.onrender.com/actuator/health               # {"status":"UP",…}
-curl "https://mtg-card-search.onrender.com/api/cards/search?q=lightning%20bolt&size=1"
+curl https://mtg-card-search-lt1p.onrender.com/actuator/health          # {"status":"UP",…}
+curl "https://mtg-card-search-lt1p.onrender.com/api/cards/search?q=lightning%20bolt&size=1"
 ```
 
 No site: busque uma carta, abra o detalhe e recarregue a página (o `/cards/<id>` precisa voltar, não dar 404). Confira também a atribuição ao Scryfall no rodapé.
