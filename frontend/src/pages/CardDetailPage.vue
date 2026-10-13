@@ -1,6 +1,6 @@
 <template>
   <q-page class="page-container detail">
-    <a :href="backHref" class="detail__back" @click.prevent="goBack">
+    <a v-if="!isPhone" :href="backHref" class="detail__back" @click.prevent="goBack">
       <svg
         width="18"
         height="18"
@@ -111,12 +111,12 @@
 <script setup lang="ts">
 import { useQuasar } from 'quasar';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
 import CardFaces from '@/components/CardFaces.vue';
 import LegalityTable from '@/components/LegalityTable.vue';
 import ManaCost from '@/components/ManaCost.vue';
 import PriceTrendChart from '@/components/PriceTrendChart.vue';
 import { ApiError, cardApi, isCanceled } from '@/services/api';
+import { useBackToSearch } from '@/composables/back-to-search';
 import type { CardDetail } from '@/types/api';
 import { cardImages, displayFaces } from '@/utils/card-faces';
 import { layoutLabel, rarityLabel, splitCardName } from '@/utils/format';
@@ -127,30 +127,13 @@ import { layoutLabel, rarityLabel, splitCardName } from '@/utils/format';
  */
 const props = defineProps<{ id: string }>();
 
-const router = useRouter();
 const $q = useQuasar();
 const isPhone = computed(() => $q.screen.xs);
 
-// ─── back link ───────────────────────────────────────────
+// ─── back link (in the header on phones) ─────────────────
 
-/** Where the browser's "back" goes (vue-router keeps it in the history state). */
-const previous = computed(() => {
-  const back: unknown = router.options.history.state.back;
-  return typeof back === 'string' ? back : null;
-});
-const fromSearch = computed(() => previous.value != null && !previous.value.startsWith('/cards/'));
-
-const backHref = computed(() => router.resolve({ name: 'search' }).href);
-const backLabel = computed(() => {
-  if (!fromSearch.value) return 'Buscar cartas';
-  return isPhone.value ? 'Busca' : 'Voltar aos resultados';
-});
-
-/** Back to the same results (query string, scroll) when we came from them; else a fresh search. */
-function goBack() {
-  if (fromSearch.value) router.back();
-  else void router.push({ name: 'search' });
-}
+const { fromSearch, href: backHref, goBack } = useBackToSearch();
+const backLabel = computed(() => (fromSearch.value ? 'Voltar aos resultados' : 'Buscar cartas'));
 
 // ─── card ────────────────────────────────────────────────
 

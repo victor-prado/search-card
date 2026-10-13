@@ -264,7 +264,13 @@ Tela de detalhe (tarefa 15) — decisões onde o mockup não é explícito:
 - **Período:** 30d / 90d / 1a (`days` = 30 / 90 / 365), padrão 90d, também no mobile. Ao trocar, o gráfico anterior fica esmaecido até chegar o novo.
 - **Faces:** um painel por face (Frente / Verso, Carta / Aventura, Normal / Invertida, Face N) com custo, tipo, texto e P/R, lealdade ou defesa; sem custo, mostra o indicador de cor. Carta de uma face só = um painel sem título, com o custo ao lado do nome. Imagem por face só nas DFC (o botão vira a imagem e destaca o painel); split e aventura usam a imagem única da carta.
 - **Legalidade:** todos os formatos que o Scryfall informa, na ordem dele (`formatName` dá os nomes); Legal azul, Restrita dourado, Banida vermelho, Não legal contorno.
-- **Voltar:** se a página veio da busca, "Voltar aos resultados" (mobile: "Busca") faz `router.back()` e a busca volta como estava; aberta por link direto, vira "Buscar cartas" e vai para `/`.
+- **Voltar:** se a página veio da busca, "Voltar aos resultados" faz `router.back()` e a busca volta como estava; aberta por link direto, vira "Buscar cartas" e vai para `/`. No celular o link fica no cabeçalho, como "Busca" (`composables/back-to-search.ts`).
+
+Cabeçalho e rodapé (tarefa 20):
+
+- **Cabeçalho:** logo + selo Beta; na busca, "Sobre" e "Apoie o projeto" (só com `QCLI_SUPPORT_URL`; "Apoie" no celular); no detalhe, um campo "Buscar outra carta" (desktop; Enter abre a busca por nome) ou "Busca" à esquerda do logo (celular). No celular as variações têm a mesma altura: se o cabeçalho muda de altura entre telas, o `QLayout` remede num laço de `ResizeObserver`.
+- **Sobre:** um diálogo curto (o que é o projeto, Scryfall, preço estimado, versão beta, projeto de fã) — nada de página nova. No celular, o link fica no rodapé.
+- **Rodapé:** fundo Tinta, atribuição ao Scryfall e "Versão beta · Mana Bem é um projeto de fã…".
 - **Imagem:** a versão `normal` do Scryfall, só com os cantos arredondados como o próprio Scryfall exibe; crédito do artista e impressão representativa (set · raridade) logo abaixo. O título da aba passa a ser o nome da carta.
 
 ---

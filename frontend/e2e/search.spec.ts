@@ -93,3 +93,33 @@ test('shows the Scryfall attribution and the price disclaimer', async ({ page })
   ).toHaveAttribute('href', 'https://scryfall.com');
   await expect(page.getByText(/Preços são estimativas/)).toBeVisible();
 });
+
+test('header: "Sobre" opens the about dialog, the beta notice is in the footer', async ({
+  page,
+}) => {
+  await mockApi(page);
+  await page.goto('/');
+
+  await expect(page.getByRole('link', { name: /Mana Bem, versão beta/ })).toBeVisible();
+  await expect(page.getByRole('contentinfo')).toContainText('Versão beta');
+
+  await page.getByRole('button', { name: 'Sobre' }).click();
+  const about = page.getByRole('dialog');
+  await expect(about.getByRole('heading', { name: 'Sobre o Mana Bem' })).toBeVisible();
+  await about.getByRole('button', { name: 'Fechar' }).click();
+  await expect(about).toBeHidden();
+});
+
+test('card detail: the header searches for another card', async ({ page }) => {
+  const api = await mockApi(page);
+  await page.goto(`/cards/${CARDS.bolt.id}`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lightning Bolt');
+
+  const field = page.getByRole('searchbox', { name: 'Buscar outra carta' });
+  await field.fill('lightning');
+  await field.press('Enter');
+
+  await expect(page).toHaveURL(/\/\?q=lightning$/);
+  await expect(page.getByRole('row', { name: /^Lightning Bolt/ })).toBeVisible();
+  expect(api.searches.at(-1)?.get('q')).toBe('lightning');
+});

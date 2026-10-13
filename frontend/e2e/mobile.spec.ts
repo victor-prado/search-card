@@ -32,7 +32,9 @@ test('opens a card from the list and comes back with "Busca"', async ({ page }) 
 
   await page.getByRole('link', { name: /^Lightning Bolt/ }).click();
   await expect(page).toHaveURL(`/cards/${CARDS.bolt.id}`);
-  await page.getByRole('link', { name: 'Busca' }).click();
+  // On phones the way back is in the header, and the attribution stays in the footer
+  await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Scryfall' })).toBeVisible();
+  await page.getByRole('banner').getByRole('link', { name: 'Busca' }).click();
 
   await expect(page).toHaveURL(/\?q=lightning/);
 });
