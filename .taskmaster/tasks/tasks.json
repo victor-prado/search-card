@@ -240,12 +240,156 @@
         "status": "done",
         "subtasks": [],
         "updatedAt": "2026-10-09T11:12:53.882Z"
+      },
+      {
+        "id": "18",
+        "title": "Tema claro Mana Bem: tokens, paleta e tipografia",
+        "description": "Trocar o tema escuro (IBM Plex, dourado/azul) pelo tema claro da identidade Mana Bem, base de todas as outras tarefas.",
+        "details": "Referência: docs/mockup/mockup.html e docs/marca/README.md (Cores, Tipografia).\n- frontend/src/css/app.scss: reescrever os tokens em :root. Fundo Lavanda #F5F2FB (página), superfícies #FFFFFF, faixa #E9E4F3 (segmentados, chips, selo DFC), borda #E4DDF2, texto Tinta #24164A, texto secundário #4A4260, contorno neutro #B9AFC8, Roxo Mana #7B5CFF (marca, borda do campo de busca, linha do gráfico), Roxo Profundo #5B3FE0 (botões, links, selecionado, pílula Legal), Amarelo Zé #FFC14D (botão Apoie), caixa de dica #FFF4DC, Sucesso #17875A, Erro #D23B3B. Cores das Manas para os filtros: Alva #F2DC9B, Iara #4A9BEA, Breu #5C5370, Brasa #E5533D, Mata #2FA36B.\n- Formas do mockup: cartões 18–24px de raio, inputs/selects 44px de altura com borda 2px e raio 12px, campo de busca 56px com raio 16px, pílulas 999px; sombra suave nos painéis.\n- Fontes: Fredoka 700 (títulos, logo) e Nunito Sans 400/600/700/800 via @fontsource em src/boot/fonts.ts (self-hosted, funciona offline no PWA); remover @fontsource/ibm-plex-*, bricolage-grotesque e a classe font-mono onde ela era só estética.\n- quasar.variables.scss ($primary #5B3FE0 etc.) e quasar.config.ts: dark: false.\n- Revisar os componentes que usam --accent/--surface-* do tema antigo para que nada fique com cor do tema escuro (texto claro em fundo claro).\n- Regra da marca: Roxo Mana #7B5CFF não leva texto branco pequeno — use #5B3FE0.",
+        "testStrategy": "npm run lint:check, typecheck, test e build:pwa. Abrir busca e detalhe em 1440px e 390px: nenhum resto do tema escuro, contraste AA nos textos (checar com axe/Lighthouse).",
+        "priority": "high",
+        "dependencies": [
+          "17"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-13T19:46:29.000Z"
+      },
+      {
+        "id": "19",
+        "title": "Marca no app: logo, Zé Maninha, favicon e ícones do PWA",
+        "description": "Levar os assets de docs/marca/ para o frontend: componentes de logo e do mascote, favicon, ícones e manifest do PWA.",
+        "details": "- AppLogo.vue: trocar o ícone de carta pela gotinha com a coroa das Manas + \"Mana Bem\" (\"Bem\" em #7B5CFF), Fredoka 28px, como no cabeçalho do mockup. Abaixo de ~38px usar gotinha-simples.svg (regras rápidas do README da marca).\n- Novo ZeManinha.vue com prop expressao: feliz | piscadinha | pensando | comemorando | ops (SVGs de docs/marca/svg, inline ou em src/assets), com aria-hidden quando decorativo.\n- public/: favicon.svg/.ico/16/32, apple-touch-icon 180, ícones 192/512 e maskable 512 a partir de docs/marca/png (remover os ícones antigos e icons/logo.svg, safari-pinned-tab).\n- src-pwa/manifest.json: name \"Mana Bem\", short_name \"Mana Bem\", description, background_color #F5F2FB, theme_color (#FFFFFF ou #5B3FE0); index.html: <meta name=\"theme-color\">, productName/título da aba (\"Mana Bem\"; no detalhe continua o nome da carta).\n- Não usar símbolos oficiais nem verso de carta como identidade (Política de Conteúdo de Fãs).",
+        "testStrategy": "build:pwa gera o manifest com os ícones novos; Lighthouse PWA sem erro de ícone/maskable; favicon aparece na aba; logo nítido em 1x e 2x.",
+        "priority": "high",
+        "dependencies": [
+          "18"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-13T19:46:29.000Z"
+      },
+      {
+        "id": "20",
+        "title": "Cabeçalho e rodapé no visual do mockup",
+        "description": "Refazer MainLayout com o cabeçalho branco (logo, Sobre, Apoie o projeto) e o rodapé de atribuição do mockup, nas variações desktop, mobile e detalhe.",
+        "details": "- Cabeçalho: fundo #FFFFFF com borda inferior #E4DDF2, conteúdo em 1280px; à direita \"Sobre\" (link) e \"Apoie o projeto\" (pílula amarela #FFC14D, texto Tinta). Mobile: só \"Apoie\". O link Apoie continua condicionado a QCLI_SUPPORT_URL.\n- Detalhe (desktop): o cabeçalho traz \"Buscar outra carta\" (campo/atalho para a busca) no lugar de Sobre/Apoie; mobile: link \"Busca\" com seta à esquerda do logo (ver telas detalhe-desktop e detalhe-mobile).\n- Rodapé: \"Dados e imagens de cartas fornecidos por Scryfall. Mana Bem é um projeto de fã, sem vínculo com a Wizards of the Coast.\"; versão curta no mobile (\"Dados de cartas: Scryfall. Projeto de fã…\"). A atribuição ao Scryfall precisa continuar visível (PRD §8).\n- Definir o destino de \"Sobre\" (âncora/rodapé ou diálogo simples) — sem criar páginas fora do escopo.",
+        "testStrategy": "E2E: atribuição ao Scryfall visível nas duas rotas em desktop e mobile; navegação por teclado no cabeçalho; screenshot comparado às telas do mockup.",
+        "priority": "high",
+        "dependencies": [
+          "19"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-13T19:46:29.000Z"
+      },
+      {
+        "id": "21",
+        "title": "Símbolos de mana oficiais e diamante de raridade",
+        "description": "Substituir as pílulas coloridas de custo de mana pelos símbolos oficiais e criar o selo de raridade com o diamante colorido + nome.",
+        "details": "- ManaCost.vue: símbolos oficiais via pacote mana-font (self-hosted, importado num boot) — ou SVGs do /symbology do Scryfall servidos pelo próprio app; decidir e registrar em arquitetura.md §5. Cobrir genérico, X, híbridos, phyrexianos, snow, tap etc. já tratados por utils/mana.ts; manter aria-label \"Custo de mana …\".\n- Indicador de cor (CardFaces, quando a face não tem custo): símbolo oficial, não as Manas da marca.\n- Novo RarityBadge.vue: losango lapidado na cor da raridade — Comum preto, Incomum prata, Rara dourado, Mítica laranja-avermelhado — sempre com o nome ao lado (daltonismo); special/bonus com cor neutra. Usar em resultados, autocomplete se couber, filtro de raridade e detalhe (\"[SET] · ◆ Comum\").\n- Atualizar mana.test.ts se a saída mudar.",
+        "testStrategy": "Vitest de ManaCost/RarityBadge com custos difíceis ({2/W}, {G/P}, {X}{X}{R}, split \"{1}{R} // {2}{U}\"); conferir visualmente contra os símbolos do Scryfall.",
+        "priority": "high",
+        "dependencies": [
+          "18"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-13T19:46:29.000Z"
+      },
+      {
+        "id": "22",
+        "title": "Busca desktop: destaque do Zé, alternância Nome/Oracle e campo de busca",
+        "description": "Topo da tela de busca como no mockup: cartão de boas-vindas com o Zé, controle segmentado Nome da carta / Texto Oracle e o campo grande com borda roxa.",
+        "details": "Tela busca-desktop do mockup.\n- Cartão branco (raio 24px) com título \"Pra você mandar bem no Magic\" (Fredoka 40px), texto \"Busque entre mais de 30 mil cartas…\" e a ilustração do Zé (feliz) com três cartas em leque à direita (silhuetas genéricas, sem verso oficial). Esconder/reduzir no mobile.\n- SearchBox.vue: segmentado em faixa #E9E4F3 (botão ativo #5B3FE0 com texto branco); campo 56px, borda 2px #7B5CFF, ícone de lupa roxo, dica à direita (\"busca no texto das cartas\" no modo Oracle), label acessível (\"Buscar pelo nome da carta\" / \"Buscar no texto Oracle\"). Mobile: rótulos curtos \"Nome\" / \"Texto Oracle\" e botão × para limpar.\n- Lista do autocomplete: nome com o trecho digitado em destaque (ex.: Lightning **Bolt**), tipo e custo com símbolos oficiais, último item \"Ver todos os resultados para “bolt”\" (tela autocompletar-mobile). Manter o comportamento atual (debounce, cancelamento, teclado).",
+        "testStrategy": "E2E existentes de autocomplete passam (atualizar seletores/textos); teclado (setas, Enter, Esc) e leitor de tela continuam funcionando; screenshot 1440px vs. mockup.",
+        "priority": "medium",
+        "dependencies": [
+          "20",
+          "21"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-13T19:46:29.000Z"
+      },
+      {
+        "id": "23",
+        "title": "Painel e gaveta de filtros com as Manas",
+        "description": "Redesenhar FilterPanel (desktop) e a gaveta de filtros (mobile) com as Manas como seletor de cor, dica do Zé e os campos no estilo do mockup.",
+        "details": "Telas busca-desktop (aside \"Filtros\") e filtros-mobile.\n- Cor: grade de 3 colunas com botões de 60px; cada cor é a irmã (gotinha com carinha + nome: Branco, Azul, Preto, Vermelho, Verde) — selecionada ela sorri e o botão ganha destaque (aria-pressed); Incolor é um círculo cinza tracejado.\n- \"Relação com as cores\" (select) + dica em caixa #FFF4DC com a gotinha (ex.: \"Cartas azuis, inclusive as que também têm outras cores.\").\n- Linha de tipo (placeholder \"Ex.: Creature, Instant, Elf\"), Valor de mana (CMC) \"__ até __\", Raridade com caixas + RarityBadge, \"Legal no formato\" (select). Cabeçalho \"Filtros\" (Fredoka 20px) + link \"Limpar\".\n- Gaveta mobile: os mesmos campos em uma coluna, \"Ordenar por\" com direção dentro da gaveta, botão fixo \"Ver N resultados\" (contagem ao vivo, como hoje) e botão de fechar.\n- Lógica (search-state, draft da gaveta) não muda; só apresentação.",
+        "testStrategy": "Testes de search-state seguem verdes; E2E de filtros (desktop e gaveta mobile) atualizados; foco visível e alvos ≥ 44px; screenshot vs. mockup.",
+        "priority": "medium",
+        "dependencies": [
+          "20",
+          "21"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-13T19:46:29.000Z"
+      },
+      {
+        "id": "24",
+        "title": "Resultados: contagem do Zé, ordenação, chips, tabela e cartões mobile",
+        "description": "Restilizar a área de resultados (desktop e mobile) e a barra fixa inferior do mobile conforme o mockup.",
+        "details": "Telas busca-desktop, resultados-mobile e autocompletar-mobile.\n- Cabeçalho dos resultados: gotinha + \"O Zé achou N cartas\" (voz do Zé; singular \"1 carta\"), \"Ordenar por\" em segmentado (Nome, Valor de mana, Preço, Lançamento; Relevância quando houver busca por nome) + botão de direção.\n- Chips dos filtros ativos em pílulas #E9E4F3 com × (\"Texto contém “transform”\", gotinha da cor + \"Azul\", \"CMC 0–5\", \"Legal em Modern\").\n- Tabela desktop (CardResults): colunas Carta · Custo · Raridade · Preço (USD); miniatura, nome em negrito com \"// verso\" em tom secundário, linha de tipo, selo DFC (#E9E4F3, texto #5B3FE0); custo com símbolos oficiais; RarityBadge; preço \"0,21\". Linhas brancas com hover lilás.\n- Mobile: cartões com miniatura, nome, tipo, DFC, custo, raridade e \"US$ 0,21\"; barra fixa inferior com \"Filtros\" (badge com nº de filtros ativos), \"Ordenar\" e direção.\n- Aviso de preço: \"Preços são estimativas da impressão representativa de cada carta, atualizadas uma vez por dia. Não são preço de venda.\" (curto no mobile). Paginação no mesmo estilo.",
+        "testStrategy": "E2E de busca/ordenação/paginação atualizados; checar nomes longos e cartas split/aventura (\"//\"), preço nulo (—) e 1 resultado; screenshots 1440px e 390px vs. mockup.",
+        "priority": "medium",
+        "dependencies": [
+          "22",
+          "23"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-13T19:46:29.000Z"
+      },
+      {
+        "id": "25",
+        "title": "Estados de carregando, sem resultado e erro com o Zé",
+        "description": "Criar os estados vazios do mockup: Zé pensando com lista em esqueleto ao carregar, Zé \"ops\" quando não acha nada, e o mesmo padrão para erro da API.",
+        "details": "Telas carregando-mobile, vazio-desktop e vazio-mobile.\n- Carregando (primeira busca / troca de busca): ZeManinha pensando + \"O Zé está procurando…\" + resumo da busca (\"Cartas com “draw a card” no texto\") + esqueleto da lista (tabela no desktop, cartões no mobile). Paginação/refino pode manter o esmaecimento atual.\n- Sem resultado: ZeManinha ops, título \"Ops, o Zé não achou nada\" (Fredoka), texto conforme o modo (\"Nenhuma carta com o nome “xyzzy dragão”. Confira a grafia, tente só uma parte do nome ou procure no texto das cartas.\"), botões \"Buscar no texto Oracle\" (leva o termo para o modo Oracle) e \"Limpar filtros\" (só se houver filtros).\n- Erro de rede/500 e 404 no detalhe/ErrorNotFound.vue: mesmo padrão com o Zé ops e ação \"Tentar de novo\" / \"Buscar cartas\".\n- Respeitar prefers-reduced-motion em qualquer animação do Zé/esqueleto.",
+        "testStrategy": "E2E com API simulada: resposta vazia, atraso (esqueleto visível) e 500; ação \"Buscar no texto Oracle\" muda o modo e mantém o termo; aria-live anuncia o estado.",
+        "priority": "medium",
+        "dependencies": [
+          "24"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-13T19:46:29.000Z"
+      },
+      {
+        "id": "26",
+        "title": "Detalhe da carta no visual do mockup",
+        "description": "Restilizar CardDetailPage e seus componentes (CardFaces, PriceTrendChart, LegalityTable) conforme as telas de detalhe desktop e mobile.",
+        "details": "Telas detalhe-desktop e detalhe-mobile.\n- \"Voltar aos resultados\" / \"Buscar cartas\" (lógica atual mantida) no estilo de link com seta.\n- Coluna da imagem: imagem sem corte, botão \"Ver verso\"/\"Ver frente\" sobre/abaixo dela, \"Ilustração: artista\", \"Impressão representativa: SET · ◆ Comum\" (RarityBadge); \"Dica do Zé\" (piscadinha, caixa #FFF4DC) quando a carta tem duas faces.\n- Título Fredoka 44px (32px no mobile) com \"// verso\" em tom secundário; linha de metadados \"Transform · DFC | CMC 1 | Identidade: U\" (identidade com símbolos oficiais).\n- CardFaces: painéis Frente/Verso em cartões brancos, custo com símbolos oficiais, P/R em selo, \"Indicador de cor\" quando não há custo.\n- Preço: \"Preço estimado (USD)\", valor grande \"US$ 0,21\", nota \"Impressão representativa · atualizado diariamente · não é preço de venda\", segmentado 30d / 90d / 1a; PriceTrendChart com linha #7B5CFF (3px), grade e eixos em tons claros, rótulos \"há 90 dias\" / \"hoje\"; tooltip e teclado continuam.\n- LegalityTable: \"Legalidade por formato\" em grade de linhas com pílulas — Legal #5B3FE0 texto branco, Não legal contorno #B9AFC8; definir Restrita (amarelo/dourado) e Banida (#D23B3B) no mesmo estilo, já que o mockup não mostra; nota \"Legalidade exibida exatamente como informada pelo Scryfall.\"\n- Mobile: uma coluna (imagem, nome, faces, preço, legalidade) como no mockup.",
+        "testStrategy": "Testes de price-chart/detail seguem verdes; E2E de detalhe (DFC, split, aventura, carta sem preço, sem histórico) atualizados; screenshots 1440px e 390px vs. mockup.",
+        "priority": "medium",
+        "dependencies": [
+          "21",
+          "25"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-13T19:46:29.000Z"
+      },
+      {
+        "id": "27",
+        "title": "Revisão visual final, acessibilidade e documentação",
+        "description": "Conferir o app inteiro contra as 9 telas do mockup, fechar diferenças, validar acessibilidade e atualizar a documentação do frontend.",
+        "details": "- Comparar lado a lado (Playwright, 1440px e 390px) cada tela do mockup com a rota/estado correspondente; listar e corrigir diferenças de espaçamento, tamanhos e cores. Considerar screenshots de referência nos E2E (toHaveScreenshot) para travar o visual.\n- Acessibilidade: contraste AA, foco visível em tudo, alvos ≥ 44px no mobile, textos alternativos/aria-hidden nas ilustrações, axe sem violações sérias.\n- Remover dependências e tokens órfãos do tema antigo; build:pwa sem avisos novos; checar tamanho do bundle (fontes + mana-font).\n- Docs: CLAUDE.md (Estado atual), arquitetura.md §5 (identidade Mana Bem aplicada, decisão sobre os símbolos de mana, estados vazios), frontend/README.md.",
+        "testStrategy": "npm run lint:check, typecheck, test, test:e2e e build:pwa verdes; deploy de preview/static site conferido no celular real.",
+        "priority": "medium",
+        "dependencies": [
+          "26"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-13T19:46:29.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-10-09T11:12:53.882Z",
-      "taskCount": 17,
+      "lastModified": "2026-10-13T19:46:29.000Z",
+      "taskCount": 27,
       "completedCount": 17,
       "tags": [
         "master"
