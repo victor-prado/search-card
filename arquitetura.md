@@ -225,6 +225,8 @@ Campos que o mockup pede além do schema do PRD — adicionados na migração `V
 
 Se algo do mockup contrariar o PRD, o PRD vence.
 
+**Versão beta:** enquanto o app estiver em beta, o cabeçalho mostra o selo "Beta" ao lado do nome e o rodapé diz "Versão beta" — deixa claro para os primeiros usuários que dados e recursos ainda podem mudar. Sai quando o app for lançado.
+
 Requisitos transversais de UI (PRD §8): atribuição ao Scryfall visível (rodapé ou detalhe), imagem sem corte/recolor/marca d'água, crédito do artista visível, preço sempre apresentado como estimativa.
 
 ### 5.2 Estrutura proposta
