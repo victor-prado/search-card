@@ -212,14 +212,12 @@ Como as tarefas estão no git, **faça `git pull` antes de começar e commite as
 
 ### Context7 (opcional)
 
-Servidor MCP que dá ao Claude Code documentação atualizada de bibliotecas (Spring Boot, Quasar, etc.). Como usa uma chave pessoal, é configurado por usuário, não no repositório:
+Servidor MCP que dá ao Claude Code documentação atualizada de bibliotecas (Spring Boot, Quasar, etc.). Ele já está declarado no `.mcp.json` do repositório; a chave, que é pessoal, vem da variável de ambiente `CONTEXT7_API_KEY` e nunca entra no git. A chave é gratuita em [context7.com](https://context7.com).
 
-```bash
-claude mcp add --scope user --transport http context7 https://mcp.context7.com/mcp \
-  --header "CONTEXT7_API_KEY: <sua-chave>"
-```
+- **Na sua máquina:** exporte a variável no shell (ex.: `export CONTEXT7_API_KEY=...` no `~/.bashrc`). Sem ela o Context7 funciona sem chave, com limite de uso menor.
+- **Nas sessões do Claude Code na nuvem:** nas configurações do ambiente, crie a variável `CONTEXT7_API_KEY` e libere `mcp.context7.com` no acesso à rede, mantendo marcada a opção que inclui os gerenciadores de pacotes (sem ela o Gradle, o npm e o Taskmaster deixam de funcionar).
 
-A chave é gratuita em [context7.com](https://context7.com). O `CLAUDE.md` já instrui o Claude Code a consultar o Context7 sempre que o assunto for uma biblioteca ou ferramenta; sem ele configurado, o Claude Code simplesmente segue sem essa consulta.
+O `CLAUDE.md` já instrui o Claude Code a consultar o Context7 sempre que o assunto for uma biblioteca ou ferramenta; sem ele disponível, o Claude Code simplesmente segue sem essa consulta.
 
 ---
 

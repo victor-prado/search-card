@@ -37,7 +37,7 @@ Não use para: refatoração, scripts escritos do zero, debug de lógica de neg�
 3. `query-docs` com o ID escolhido e uma pergunta sobre **um** conceito. Se a dúvida cobrir vários conceitos distintos, faça uma chamada por conceito — consultas combinadas trazem resultados rasos — a menos que a pergunta seja sobre como eles interagem.
 4. Responda com base na documentação obtida.
 
-Se o MCP do Context7 não estiver disponível (ele é configurado por usuário — ver README), siga sem ele e avise quando a resposta depender de detalhes de versão.
+Se o MCP do Context7 não estiver disponível (ele está no `.mcp.json`, mas depende da variável `CONTEXT7_API_KEY` e, na nuvem, de `mcp.context7.com` liberado na rede — ver README), siga sem ele e avise quando a resposta depender de detalhes de versão.
 
 ## Estado atual
 

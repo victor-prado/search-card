@@ -5,6 +5,11 @@
       "command": "sh",
       "args": ["-c", "command -v task-master-ai >/dev/null && exec task-master-ai || exec npx -y task-master-ai"],
       "env": {}
+    },
+    "context7": {
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp",
+      "headers": { "CONTEXT7_API_KEY": "${CONTEXT7_API_KEY:-}" }
     }
   }
 }
