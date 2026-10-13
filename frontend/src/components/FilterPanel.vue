@@ -2,44 +2,51 @@
   <div class="filter-panel">
     <fieldset class="filter-panel__group">
       <legend class="filter-panel__legend">Cor</legend>
+      <!-- Each color is one of the Manas; picked, she smiles (docs/marca) -->
       <div class="filter-panel__colors">
         <button
           v-for="c in COLOR_OPTIONS"
           :key="c"
           type="button"
-          class="color-btn tabular-nums"
-          :class="`color-btn--${c.toLowerCase()}`"
+          class="color-btn"
           :aria-label="COLOR_LABELS[c]"
           :aria-pressed="modelValue.colors.includes(c)"
-          :title="COLOR_LABELS[c]"
           @click="set({ colors: toggleColor(modelValue.colors, c) })"
         >
-          {{ c }}
+          <ManaDrop :color="c" :happy="modelValue.colors.includes(c)" />
+          <span aria-hidden="true">{{ COLOR_LABELS[c] }}</span>
         </button>
       </div>
     </fieldset>
 
-    <div>
-      <label :for="`${uid}-ident`" class="filter-panel__legend">Identidade de cor</label>
+    <div class="filter-panel__field">
+      <label :for="`${uid}-ident`" class="filter-panel__legend">Relação com as cores</label>
       <select
         :id="`${uid}-ident`"
         class="filter-panel__control"
         :value="modelValue.colorScope"
+        :aria-describedby="`${uid}-ident-tip`"
         @change="set({ colorScope: ($event.target as HTMLSelectElement).value as ColorScope })"
       >
-        <option value="colors">Qualquer</option>
-        <option value="identity_at_most">No máximo as cores marcadas</option>
-        <option value="identity_exact">Exatamente as cores marcadas</option>
+        <option v-for="(label, scope) in COLOR_SCOPE_LABELS" :key="scope" :value="scope">
+          {{ label }}
+        </option>
       </select>
+      <!-- Zé's tip: what the marked colors find with this option -->
+      <p :id="`${uid}-ident-tip`" class="filter-panel__tip" aria-live="polite">
+        <img :src="gotinha" alt="" aria-hidden="true" width="16" height="18" />
+        <span>{{ colorScopeHint(modelValue.colorScope, modelValue.colors) }}</span>
+      </p>
     </div>
 
-    <div>
+    <div class="filter-panel__field">
       <label :for="`${uid}-type`" class="filter-panel__legend">Linha de tipo</label>
       <input
         :id="`${uid}-type`"
         v-model="type"
         type="text"
         class="filter-panel__control"
+        :class="{ 'filter-panel__control--filled': type.trim() }"
         placeholder="Ex.: Creature, Instant, Elf"
         autocomplete="off"
         @input="commitType"
@@ -50,26 +57,29 @@
     <fieldset class="filter-panel__group">
       <legend class="filter-panel__legend">Valor de mana (CMC)</legend>
       <div class="filter-panel__cmc">
-        <label :for="`${uid}-cmcmin`" class="filter-panel__sub">mín.</label>
         <input
-          :id="`${uid}-cmcmin`"
           v-model="cmcMin"
           type="number"
           min="0"
           inputmode="numeric"
           placeholder="0"
-          class="filter-panel__control filter-panel__control--number tabular-nums"
+          aria-label="Valor de mana mínimo"
+          class="filter-panel__control tabular-nums"
+          :class="{ 'filter-panel__control--filled': cmcMin !== '' }"
+          :aria-invalid="cmcInverted"
           @input="commitCmc"
         />
-        <label :for="`${uid}-cmcmax`" class="filter-panel__sub">máx.</label>
+        <span class="filter-panel__sub" aria-hidden="true">até</span>
         <input
-          :id="`${uid}-cmcmax`"
           v-model="cmcMax"
           type="number"
           min="0"
           inputmode="numeric"
           placeholder="16"
-          class="filter-panel__control filter-panel__control--number tabular-nums"
+          aria-label="Valor de mana máximo"
+          class="filter-panel__control tabular-nums"
+          :class="{ 'filter-panel__control--filled': cmcMax !== '' }"
+          :aria-invalid="cmcInverted"
           @input="commitCmc"
         />
       </div>
@@ -92,11 +102,12 @@
       </div>
     </fieldset>
 
-    <div>
+    <div class="filter-panel__field">
       <label :for="`${uid}-format`" class="filter-panel__legend">Legal no formato</label>
       <select
         :id="`${uid}-format`"
         class="filter-panel__control"
+        :class="{ 'filter-panel__control--filled': modelValue.format }"
         :value="modelValue.format ?? ''"
         @change="set({ format: ($event.target as HTMLSelectElement).value || null })"
       >
@@ -109,12 +120,16 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
+import gotinha from '@/assets/marca/gotinha-simples.svg';
+import ManaDrop from '@/components/ManaDrop.vue';
 import RarityBadge from '@/components/RarityBadge.vue';
 import { debounce } from '@/utils/debounce';
 import { COLOR_LABELS, FORMATS, formatLabel } from '@/utils/format';
 import {
   COLOR_OPTIONS,
+  COLOR_SCOPE_LABELS,
   RARITY_OPTIONS,
+  colorScopeHint,
   isRarityChecked,
   toggleColor,
   toggleRarity,
@@ -123,7 +138,8 @@ import {
 } from '@/utils/search-state';
 
 /**
- * The mockup's filter fields (color, color identity, type line, CMC range, rarity, format).
+ * The mockup's filter fields (color — the Manas —, relation to the colors with Zé's tip, type line,
+ * CMC range, rarity, format).
  * Buttons, checkboxes and selects apply at once; typed fields after a short pause.
  */
 const props = defineProps<{ modelValue: SearchFilters }>();
@@ -213,7 +229,11 @@ onBeforeUnmount(() => {
 .filter-panel {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
+
+  @media (max-width: 1023px) {
+    gap: 22px;
+  }
 }
 
 .filter-panel__group {
@@ -223,18 +243,34 @@ onBeforeUnmount(() => {
   min-width: 0;
 }
 
+.filter-panel__field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .filter-panel__legend {
   display: block;
-  margin-bottom: 8px;
   padding: 0;
   font-size: 13px;
   font-weight: 700;
   color: var(--text-secondary);
+
+  // a fieldset's legend gets no flex gap
+  .filter-panel__group > & {
+    margin-bottom: 8px;
+  }
+
+  @media (max-width: 1023px) {
+    font-size: 14px;
+    font-weight: 800;
+  }
 }
 
 .filter-panel__sub {
-  font-size: 13px;
-  color: var(--text-muted);
+  flex: none;
+  font-size: 14px;
+  color: var(--text-secondary);
 }
 
 .filter-panel__control {
@@ -258,64 +294,98 @@ onBeforeUnmount(() => {
 
   &::placeholder {
     color: var(--text-muted);
-    opacity: 0.7;
+    font-weight: 400;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--danger);
   }
 
   @media (max-width: 1023px) {
-    font-size: 15px;
+    min-height: 48px;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 700;
   }
 }
 
-.filter-panel__control--number {
-  width: 70px;
-  padding: 0 10px;
-
-  @media (max-width: 1023px) {
-    flex: 1 1 0;
-    width: auto;
-    min-width: 0;
-  }
+// A field with a value is outlined in the brand purple, as in the mockup
+.filter-panel__control--filled {
+  border-color: var(--brand);
 }
+
+// ─── colors: the Manas ───
 
 .filter-panel__colors {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
 
   @media (max-width: 1023px) {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
   }
 }
 
 .color-btn {
-  width: 38px;
-  height: 44px;
-  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 60px;
+  padding: 6px 2px;
   border: 2px solid var(--border);
-  background: transparent;
+  border-radius: var(--radius);
+  background: var(--surface);
   color: var(--text);
-  font-size: 14px;
-  font-weight: 600;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
   cursor: pointer;
 
-  @media (max-width: 1023px) {
-    width: auto;
+  &:hover {
+    border-color: var(--border-strong);
   }
 
-  @each $c in w, u, b, r, g, c {
-    &--#{$c}[aria-pressed='true'] {
-      background: var(--mana-#{$c});
-      border-color: var(--mana-#{$c});
-      color: var(--on-mana-#{$c});
-    }
+  &[aria-pressed='true'] {
+    border-color: var(--accent);
+    background: #f0ebff;
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+
+  @media (max-width: 1023px) {
+    min-height: 68px;
+    font-size: 13px;
+  }
+}
+
+// ─── Zé's tip ───
+
+.filter-panel__tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 10px;
+  background: var(--tip-bg);
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.45;
+
+  img {
+    flex: none;
+    margin-top: 1px;
+  }
+
+  @media (max-width: 1023px) {
+    font-size: 13px;
   }
 }
 
 .filter-panel__cmc {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .filter-panel__error {
@@ -327,12 +397,9 @@ onBeforeUnmount(() => {
 .filter-panel__rarities {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2px 8px;
-  font-size: 14px;
-
-  @media (max-width: 1023px) {
-    font-size: 15px;
-  }
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .filter-panel__check {
@@ -345,6 +412,7 @@ onBeforeUnmount(() => {
   input {
     width: 18px;
     height: 18px;
+    margin: 0;
     accent-color: var(--accent);
   }
 

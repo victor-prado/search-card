@@ -132,9 +132,12 @@
         <div class="sheet__grip" aria-hidden="true"></div>
         <div class="sheet__head">
           <h2 class="sheet__title font-display">Filtros</h2>
+          <button type="button" class="link-btn sheet__clear" @click="draft = emptyFilters()">
+            Limpar
+          </button>
           <button
             type="button"
-            class="icon-btn"
+            class="icon-btn sheet__close"
             aria-label="Fechar filtros"
             @click="sheetOpen = false"
           >
@@ -156,7 +159,6 @@
           <FilterPanel ref="sheetPanel" v-model="draft" />
         </div>
         <div class="sheet__actions">
-          <button type="button" class="outline-btn" @click="draft = emptyFilters()">Limpar</button>
           <button type="button" class="primary-btn" @click="applySheet">{{ applyLabel }}</button>
         </div>
       </div>
@@ -476,7 +478,7 @@ onBeforeUnmount(() => {
   flex: 0 0 280px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
   padding: 20px;
   background: var(--surface);
   border-radius: var(--radius-lg);
@@ -491,7 +493,7 @@ onBeforeUnmount(() => {
 
 .filters-aside__title {
   margin: 0;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
   line-height: 1.3;
 }
@@ -640,41 +642,56 @@ onBeforeUnmount(() => {
   max-height: 90vh;
   background: var(--surface);
   color: var(--text);
-  border-top: 1px solid var(--border);
-  border-radius: 20px 20px 0 0;
+  border-radius: 24px 24px 0 0;
 }
 
 .sheet__grip {
-  width: 40px;
-  height: 4px;
+  width: 44px;
+  height: 5px;
   margin: 10px auto 0;
-  border-radius: 2px;
-  background: var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: #dcd6e6;
 }
 
 .sheet__head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 6px 8px 6px 18px;
+  gap: 4px;
+  padding: 10px 16px 6px;
 }
 
 .sheet__title {
+  flex: 1;
   margin: 0;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.3;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.sheet__clear {
+  padding: 0 10px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.sheet__close {
+  background: var(--bg);
 }
 
 .sheet__body {
   overflow-y: auto;
-  padding: 4px 18px 16px;
+  padding: 8px 16px 16px;
 }
 
 .sheet__actions {
   display: flex;
-  gap: 10px;
-  padding: 12px 18px 22px;
+  padding: 12px 16px 20px;
   border-top: 1px solid var(--divider);
+
+  .primary-btn {
+    min-height: 52px;
+    border-radius: 16px;
+    font-size: 17px;
+    font-weight: 800;
+  }
 }
 </style>

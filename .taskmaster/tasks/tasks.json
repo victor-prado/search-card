@@ -316,22 +316,22 @@
         "id": "23",
         "title": "Painel e gaveta de filtros com as Manas",
         "description": "Redesenhar FilterPanel (desktop) e a gaveta de filtros (mobile) com as Manas como seletor de cor, dica do Zé e os campos no estilo do mockup.",
-        "details": "Telas busca-desktop (aside \"Filtros\") e filtros-mobile.\n- Cor: grade de 3 colunas com botões de 60px; cada cor é a irmã (gotinha com carinha + nome: Branco, Azul, Preto, Vermelho, Verde) — selecionada ela sorri e o botão ganha destaque (aria-pressed); Incolor é um círculo cinza tracejado.\n- \"Relação com as cores\" (select) + dica em caixa #FFF4DC com a gotinha (ex.: \"Cartas azuis, inclusive as que também têm outras cores.\").\n- Linha de tipo (placeholder \"Ex.: Creature, Instant, Elf\"), Valor de mana (CMC) \"__ até __\", Raridade com caixas + RarityBadge, \"Legal no formato\" (select). Cabeçalho \"Filtros\" (Fredoka 20px) + link \"Limpar\".\n- Gaveta mobile: os mesmos campos em uma coluna, \"Ordenar por\" com direção dentro da gaveta, botão fixo \"Ver N resultados\" (contagem ao vivo, como hoje) e botão de fechar.\n- Lógica (search-state, draft da gaveta) não muda; só apresentação.",
+        "details": "Telas busca-desktop (aside \"Filtros\") e filtros-mobile.\n- Cor: grade de 3 colunas com botões de 60px; cada cor é a irmã (gotinha com carinha + nome: Branco, Azul, Preto, Vermelho, Verde) — selecionada ela sorri e o botão ganha destaque (aria-pressed); Incolor é um círculo cinza tracejado.\n- \"Relação com as cores\" (select) + dica em caixa #FFF4DC com a gotinha (ex.: \"Cartas azuis, inclusive as que também têm outras cores.\").\n- Linha de tipo (placeholder \"Ex.: Creature, Instant, Elf\"), Valor de mana (CMC) \"__ até __\", Raridade com caixas + RarityBadge, \"Legal no formato\" (select). Cabeçalho \"Filtros\" (Fredoka 20px) + link \"Limpar\".\n- Gaveta mobile: os mesmos campos em uma coluna, \"Limpar\" e fechar no topo, botão fixo \"Ver N resultados\" (contagem ao vivo, como hoje). \"Ordenar por\" com direção dentro da gaveta passou para a tarefa 24, que cria a direção (`dir`).\n- Lógica (search-state, draft da gaveta) não muda; só apresentação.",
         "testStrategy": "Testes de search-state seguem verdes; E2E de filtros (desktop e gaveta mobile) atualizados; foco visível e alvos ≥ 44px; screenshot vs. mockup.",
         "priority": "medium",
         "dependencies": [
           "20",
           "21"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-10-13T19:46:29.000Z"
+        "updatedAt": "2026-10-13T20:48:50.000Z"
       },
       {
         "id": "24",
         "title": "Resultados: contagem do Zé, ordenação, chips, tabela e cartões mobile",
         "description": "Restilizar a área de resultados (desktop e mobile) e a barra fixa inferior do mobile conforme o mockup.",
-        "details": "Telas busca-desktop, resultados-mobile e autocompletar-mobile.\n- Cabeçalho dos resultados: gotinha + \"O Zé achou N cartas\" (voz do Zé; singular \"1 carta\"), \"Ordenar por\" em segmentado (Nome, Valor de mana, Preço, Lançamento; Relevância quando houver busca por nome) + botão de direção.\n- Chips dos filtros ativos em pílulas #E9E4F3 com × (\"Texto contém “transform”\", gotinha da cor + \"Azul\", \"CMC 0–5\", \"Legal em Modern\").\n- Tabela desktop (CardResults): colunas Carta · Custo · Raridade · Preço (USD); miniatura, nome em negrito com \"// verso\" em tom secundário, linha de tipo, selo DFC (#E9E4F3, texto #5B3FE0); custo com símbolos oficiais; RarityBadge; preço \"0,21\". Linhas brancas com hover lilás.\n- Mobile: cartões com miniatura, nome, tipo, DFC, custo, raridade e \"US$ 0,21\"; barra fixa inferior com \"Filtros\" (badge com nº de filtros ativos), \"Ordenar\" e direção.\n- Aviso de preço: \"Preços são estimativas da impressão representativa de cada carta, atualizadas uma vez por dia. Não são preço de venda.\" (curto no mobile). Paginação no mesmo estilo.",
+        "details": "Telas busca-desktop, resultados-mobile e autocompletar-mobile.\n- Cabeçalho dos resultados: gotinha + \"O Zé achou N cartas\" (voz do Zé; singular \"1 carta\"), \"Ordenar por\" em segmentado (Nome, Valor de mana, Preço, Lançamento; Relevância quando houver busca por nome) + botão de direção.\n- Chips dos filtros ativos em pílulas #E9E4F3 com × (\"Texto contém “transform”\", gotinha da cor + \"Azul\", \"CMC 0–5\", \"Legal em Modern\").\n- Tabela desktop (CardResults): colunas Carta · Custo · Raridade · Preço (USD); miniatura, nome em negrito com \"// verso\" em tom secundário, linha de tipo, selo DFC (#E9E4F3, texto #5B3FE0); custo com símbolos oficiais; RarityBadge; preço \"0,21\". Linhas brancas com hover lilás.\n- Mobile: cartões com miniatura, nome, tipo, DFC, custo, raridade e \"US$ 0,21\"; barra fixa inferior com \"Filtros\" (badge com nº de filtros ativos), \"Ordenar\" e direção.\n- Aviso de preço: \"Preços são estimativas da impressão representativa de cada carta, atualizadas uma vez por dia. Não são preço de venda.\" (curto no mobile). Paginação no mesmo estilo.\n- Direção da ordenação (`dir` na query string, hoje sempre a natural) e \"Ordenar por\" com direção também dentro da gaveta de filtros do mobile (veio da tarefa 23).",
         "testStrategy": "E2E de busca/ordenação/paginação atualizados; checar nomes longos e cartas split/aventura (\"//\"), preço nulo (—) e 1 resultado; screenshots 1440px e 390px vs. mockup.",
         "priority": "medium",
         "dependencies": [
@@ -340,7 +340,7 @@
         ],
         "status": "pending",
         "subtasks": [],
-        "updatedAt": "2026-10-13T19:46:29.000Z"
+        "updatedAt": "2026-10-13T20:48:50.000Z"
       },
       {
         "id": "25",
@@ -388,9 +388,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-10-13T20:42:56.000Z",
+      "lastModified": "2026-10-13T20:48:50.000Z",
       "taskCount": 27,
-      "completedCount": 22,
+      "completedCount": 23,
       "tags": [
         "master"
       ]

@@ -12,8 +12,8 @@ import { RARITY_LABELS, colorList, formatLabel } from './format';
 export type SearchMode = 'name' | 'oracle';
 
 /**
- * What the color buttons filter, picked in "Identidade de cor": the card's colors (*Qualquer* —
- * Scryfall's `c:`), or its color identity with at most / exactly the marked colors (`id:`).
+ * What the color buttons filter, picked in "Relação com as cores": the card's colors (*Tem essas
+ * cores* — Scryfall's `c:`), or its color identity with at most / exactly the marked colors (`id:`).
  */
 export type ColorScope = 'colors' | 'identity_at_most' | 'identity_exact';
 
@@ -41,6 +41,52 @@ export interface SearchState {
 
 /** Color buttons in display order; C (colorless) excludes the others. */
 export const COLOR_OPTIONS: readonly ColorFilterValue[] = ['W', 'U', 'B', 'R', 'G', 'C'];
+
+/** Options of the "Relação com as cores" select (mockup). */
+export const COLOR_SCOPE_LABELS: Record<ColorScope, string> = {
+  colors: 'Tem essas cores',
+  identity_at_most: 'Cabe num deck dessas cores (Commander)',
+  identity_exact: 'É exatamente dessas cores',
+};
+
+// "Cartas azuis e vermelhas" — the colors as adjectives for "cartas"
+const COLOR_ADJECTIVES: Record<Exclude<ColorFilterValue, 'C'>, string> = {
+  W: 'brancas',
+  U: 'azuis',
+  B: 'pretas',
+  R: 'vermelhas',
+  G: 'verdes',
+};
+
+function joinPt(words: string[]): string {
+  return words.length <= 1
+    ? (words[0] ?? '')
+    : `${words.slice(0, -1).join(', ')} e ${words.at(-1)}`;
+}
+
+/**
+ * Zé's tip under "Relação com as cores": what the marked colors will find with the chosen option,
+ * e.g. "Cartas azuis, inclusive as que também têm outras cores."
+ */
+export function colorScopeHint(scope: ColorScope, colors: readonly ColorFilterValue[]): string {
+  const colorless = colors.includes('C');
+  const marked = colors.filter((c): c is Exclude<ColorFilterValue, 'C'> => c !== 'C');
+  const deck = colorList(marked).toLowerCase(); // "azul e vermelho"
+  switch (scope) {
+    case 'colors':
+      if (colorless) return 'Cartas incolores.';
+      if (!marked.length) return 'Marque cores para ver as cartas que têm essas cores.';
+      return `Cartas ${joinPt(marked.map((c) => COLOR_ADJECTIVES[c]))}, inclusive as que também têm outras cores.`;
+    case 'identity_at_most':
+      if (colorless) return 'Cartas de identidade incolor: cabem em qualquer deck de Commander.';
+      if (!marked.length) return 'Marque as cores do seu comandante para ver o que cabe no deck.';
+      return `Cartas que cabem num deck ${deck}: nenhuma cor fora dessas, incolores incluídas.`;
+    case 'identity_exact':
+      if (colorless) return 'Cartas de identidade incolor.';
+      if (!marked.length) return 'Marque cores para ver as cartas com exatamente essa identidade.';
+      return `Cartas com identidade exatamente ${deck}: nem mais, nem menos.`;
+  }
+}
 
 /** The rarities with a checkbox (special and bonus are rare oddities and stay unfiltered). */
 export const RARITY_OPTIONS: readonly Rarity[] = ['common', 'uncommon', 'rare', 'mythic'];

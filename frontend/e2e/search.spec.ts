@@ -146,3 +146,25 @@ test('top of the search: welcome heading and the "Texto Oracle" mode', async ({ 
   // Oracle mode never suggests names
   await expect(page.getByRole('listbox', { name: 'Sugestões' })).toBeHidden();
 });
+
+test('filters: the Manas pick colors and Zé explains the relation to them', async ({ page }) => {
+  const api = await mockApi(page);
+  await page.goto('/?q=lightning');
+  const filters = page.getByRole('complementary', { name: 'Filtros' });
+
+  await filters.getByRole('button', { name: 'Azul' }).click();
+  await expect(filters.getByRole('button', { name: 'Azul' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(
+    filters.getByText('Cartas azuis, inclusive as que também têm outras cores.'),
+  ).toBeVisible();
+
+  await filters
+    .getByRole('combobox', { name: 'Relação com as cores' })
+    .selectOption({ label: 'Cabe num deck dessas cores (Commander)' });
+  await expect(filters.getByText(/Cartas que cabem num deck azul/)).toBeVisible();
+  await expect(page).toHaveURL(/[?&]ident=at_most/);
+  expect(api.searches.at(-1)?.get('identityMatch')).toBe('at_most');
+});

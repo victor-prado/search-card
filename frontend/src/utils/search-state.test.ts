@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   activeFilterLabels,
+  colorScopeHint,
   emptyFilters,
   emptyState,
   filterCount,
@@ -158,5 +159,28 @@ describe('labels and toggles', () => {
     expect(toggleRarity([], 'common')).toEqual(['uncommon', 'rare', 'mythic']);
     expect(toggleRarity(['uncommon', 'rare', 'mythic'], 'common')).toEqual([]);
     expect(toggleRarity(['rare'], 'rare')).toEqual(['rare']); // the last box stays checked
+  });
+});
+
+describe('colorScopeHint', () => {
+  it('says what the marked colors find with each option', () => {
+    expect(colorScopeHint('colors', ['U'])).toBe(
+      'Cartas azuis, inclusive as que também têm outras cores.',
+    );
+    expect(colorScopeHint('colors', ['W', 'U', 'B'])).toBe(
+      'Cartas brancas, azuis e pretas, inclusive as que também têm outras cores.',
+    );
+    expect(colorScopeHint('identity_at_most', ['U', 'R'])).toBe(
+      'Cartas que cabem num deck azul e vermelho: nenhuma cor fora dessas, incolores incluídas.',
+    );
+    expect(colorScopeHint('identity_exact', ['G'])).toBe(
+      'Cartas com identidade exatamente verde: nem mais, nem menos.',
+    );
+  });
+
+  it('covers colorless and no color marked', () => {
+    expect(colorScopeHint('colors', ['C'])).toBe('Cartas incolores.');
+    expect(colorScopeHint('identity_at_most', ['C'])).toMatch(/identidade incolor/);
+    expect(colorScopeHint('colors', [])).toMatch(/^Marque cores/);
   });
 });
