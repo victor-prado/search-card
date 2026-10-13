@@ -17,7 +17,7 @@
       <h2 v-if="face.label" class="face__name">{{ face.name }}</h2>
       <div v-if="face.typeLine" class="face__type">{{ face.typeLine }}</div>
       <p v-if="face.oracleText" class="face__text">{{ face.oracleText }}</p>
-      <div v-if="faceStats(face)" class="face__stats font-mono">{{ faceStats(face) }}</div>
+      <div v-if="faceStats(face)" class="face__stats tabular-nums">{{ faceStats(face) }}</div>
     </article>
   </div>
 </template>
@@ -60,7 +60,7 @@ const faces = computed(() => displayFaces(props.card));
   flex-direction: column;
   padding: 20px;
   background: var(--surface);
-  border: 2px solid var(--divider);
+  border: 2px solid var(--border);
   border-radius: var(--radius-lg);
 
   @media (max-width: 599px) {
@@ -86,7 +86,8 @@ const faces = computed(() => displayFaces(props.card));
 
 .face__label {
   font-size: 12px;
-  color: var(--text-muted);
+  font-weight: 800;
+  color: var(--text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -99,7 +100,7 @@ const faces = computed(() => displayFaces(props.card));
 .face__name {
   margin: 6px 0 2px;
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 800;
   line-height: 1.35;
 }
 
@@ -126,6 +127,6 @@ const faces = computed(() => displayFaces(props.card));
   margin-top: auto;
   padding-top: 12px;
   text-align: right;
-  font-weight: 600;
+  font-weight: 800;
 }
 </style>

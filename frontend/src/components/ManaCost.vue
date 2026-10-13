@@ -5,7 +5,7 @@
       <span
         v-for="(s, j) in face"
         :key="j"
-        class="mana-pip font-mono"
+        class="mana-pip tabular-nums"
         :class="{ 'mana-pip--small': s.label.length > 1 }"
         :style="pipStyle(s)"
         :title="`{${s.symbol}}`"
@@ -56,7 +56,7 @@ function pipStyle(s: ManaSymbol) {
   height: 22px;
   border-radius: 11px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 800;
   line-height: 1;
 }
 

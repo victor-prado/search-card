@@ -16,7 +16,7 @@ const parts = computed(() => splitCardName(props.name));
 
 <style scoped lang="scss">
 .card-name {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .card-name__back {

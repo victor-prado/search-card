@@ -7,7 +7,7 @@
           v-for="c in COLOR_OPTIONS"
           :key="c"
           type="button"
-          class="color-btn font-mono"
+          class="color-btn tabular-nums"
           :class="`color-btn--${c.toLowerCase()}`"
           :aria-label="COLOR_LABELS[c]"
           :aria-pressed="modelValue.colors.includes(c)"
@@ -58,7 +58,7 @@
           min="0"
           inputmode="numeric"
           placeholder="0"
-          class="filter-panel__control filter-panel__control--number font-mono"
+          class="filter-panel__control filter-panel__control--number tabular-nums"
           @input="commitCmc"
         />
         <label :for="`${uid}-cmcmax`" class="filter-panel__sub">máx.</label>
@@ -69,7 +69,7 @@
           min="0"
           inputmode="numeric"
           placeholder="16"
-          class="filter-panel__control filter-panel__control--number font-mono"
+          class="filter-panel__control filter-panel__control--number tabular-nums"
           @input="commitCmc"
         />
       </div>
@@ -227,7 +227,7 @@ onBeforeUnmount(() => {
   margin-bottom: 8px;
   padding: 0;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-secondary);
 }
 
@@ -239,18 +239,20 @@ onBeforeUnmount(() => {
 .filter-panel__control {
   box-sizing: border-box;
   width: 100%;
-  min-height: 44px;
+  min-height: var(--control-height);
   padding: 0 12px;
-  background: var(--bg);
+  background: var(--surface);
   color: var(--text);
-  border: 1px solid var(--border);
+  border: 2px solid var(--border);
   border-radius: var(--radius);
   font: inherit;
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 600;
 
   &:focus {
     outline: none;
     border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--focus-ring);
   }
 
   &::placeholder {
@@ -300,11 +302,6 @@ onBeforeUnmount(() => {
     width: auto;
   }
 
-  &:focus-visible {
-    outline: 2px solid var(--accent-hover);
-    outline-offset: 2px;
-  }
-
   @each $c in w, u, b, r, g, c {
     &--#{$c}[aria-pressed='true'] {
       background: var(--mana-#{$c});
@@ -323,7 +320,7 @@ onBeforeUnmount(() => {
 .filter-panel__error {
   margin: 8px 0 0;
   font-size: 13px;
-  color: var(--mana-r);
+  color: var(--danger);
 }
 
 .filter-panel__rarities {
@@ -353,9 +350,5 @@ onBeforeUnmount(() => {
   @media (max-width: 1023px) {
     min-height: 44px;
   }
-}
-
-select.filter-panel__control {
-  color-scheme: dark;
 }
 </style>

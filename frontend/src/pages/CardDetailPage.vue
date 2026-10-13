@@ -92,7 +92,9 @@
             <ManaCost v-if="singleFaced && card.manaCost" :cost="card.manaCost" />
           </div>
           <div class="detail__chips">
-            <span v-for="chip in chips" :key="chip" class="detail__chip font-mono">{{ chip }}</span>
+            <span v-for="chip in chips" :key="chip" class="detail__chip tabular-nums">{{
+              chip
+            }}</span>
           </div>
         </div>
 
@@ -322,7 +324,7 @@ onBeforeUnmount(() => {
   aspect-ratio: 488 / 680;
   // Scryfall's own rendering: the card's printed corners, nothing more
   border-radius: 4.75% / 3.5%;
-  background: var(--surface-raised);
+  background: var(--surface-active);
 
   @media (max-width: 599px) {
     width: 250px;
@@ -405,7 +407,6 @@ onBeforeUnmount(() => {
 
 .detail__title-back {
   color: var(--text-muted);
-  font-weight: 500;
 }
 
 .detail__chips {
@@ -417,10 +418,11 @@ onBeforeUnmount(() => {
 
 .detail__chip {
   padding: 3px 8px;
-  border-radius: 6px;
-  background: var(--surface-raised);
-  color: var(--text-secondary);
-  font-size: 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-active);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
 }
 
 // ─── messages ───
@@ -431,7 +433,6 @@ onBeforeUnmount(() => {
   padding: 32px 24px;
   text-align: center;
   background: var(--surface);
-  border: 1px solid var(--divider);
   border-radius: var(--radius-lg);
 
   p {
@@ -455,12 +456,12 @@ onBeforeUnmount(() => {
   min-height: 48px;
   padding: 0 18px;
   border-radius: 12px;
-  background: transparent;
-  border: 1px solid var(--border);
+  background: var(--surface);
+  border: 2px solid var(--border);
   color: var(--text);
   font: inherit;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
   cursor: pointer;
 

@@ -80,19 +80,20 @@ const rows = computed(() =>
 .legal__format {
   min-width: 0;
   font-size: 14px;
+  font-weight: 700;
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
 .legal__badge {
   flex: 0 0 auto;
-  padding: 3px 8px;
-  border-radius: 6px;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 800;
 
   @media (max-width: 599px) {
-    padding: 2px 7px;
+    padding: 1px 8px;
     font-size: 11px;
   }
 
@@ -101,19 +102,20 @@ const rows = computed(() =>
     color: var(--on-primary);
   }
 
+  // The mockup only shows Legal and Não legal; Restrita and Banida follow the brand's yellow and error colors
   &--restricted {
-    background: var(--accent);
-    color: var(--on-accent);
+    background: var(--yellow);
+    color: var(--ink);
   }
 
   &--banned {
-    background: var(--mana-r);
-    color: var(--on-mana-r);
+    background: var(--danger);
+    color: #ffffff;
   }
 
   &--not_legal {
-    border: 1px solid var(--border-strong);
-    color: var(--text-muted);
+    border: 1.5px solid var(--border-strong);
+    color: var(--text-secondary);
   }
 }
 

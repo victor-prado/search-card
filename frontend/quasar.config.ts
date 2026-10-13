@@ -89,7 +89,7 @@ export default defineConfig((/* ctx */) => {
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#framework
     framework: {
       config: {
-        dark: true, // the mockup is a dark theme
+        dark: false, // the Mana Bem mockup is a light theme
       },
 
       // iconSet: 'material-icons', // Quasar icon set

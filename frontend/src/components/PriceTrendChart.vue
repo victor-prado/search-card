@@ -3,7 +3,7 @@
     <div class="price__head">
       <div>
         <h2 :id="`${uid}-title`" class="price__title">Preço estimado (USD)</h2>
-        <div class="price__value font-mono">{{ formatPriceUsd(price) }}</div>
+        <div class="price__value tabular-nums">{{ formatPriceUsd(price) }}</div>
         <div class="price__note">
           Impressão representativa · atualizado diariamente · não é preço de venda
         </div>
@@ -13,7 +13,7 @@
           v-for="r in RANGES"
           :key="r.days"
           type="button"
-          class="price__range font-mono"
+          class="price__range tabular-nums"
           :aria-pressed="days === r.days"
           :aria-label="r.label"
           @click="days = r.days"
@@ -53,7 +53,7 @@
           <g aria-hidden="true">
             <template v-for="t in layout.yTicks" :key="t.value">
               <line :x1="padLeft" :x2="width - PAD.right" :y1="t.y" :y2="t.y" class="chart__grid" />
-              <text :x="padLeft - 8" :y="t.y" class="chart__tick font-mono">
+              <text :x="padLeft - 8" :y="t.y" class="chart__tick tabular-nums">
                 {{ formatPrice(t.value) }}
               </text>
             </template>
@@ -76,13 +76,17 @@
           :style="{ left: `${tipLeft}px`, top: `${hovered.y}px` }"
           aria-hidden="true"
         >
-          <strong class="font-mono">{{ formatPriceUsd(hovered.price) }}</strong>
+          <strong class="tabular-nums">{{ formatPriceUsd(hovered.price) }}</strong>
           <span>{{ formatShortDate(hovered.date) }}</span>
         </div>
       </template>
     </div>
 
-    <div class="chart__axis font-mono" :style="{ paddingLeft: `${padLeft}px` }" aria-hidden="true">
+    <div
+      class="chart__axis tabular-nums"
+      :style="{ paddingLeft: `${padLeft}px` }"
+      aria-hidden="true"
+    >
       <span>{{ currentRange.since }}</span
       ><span>hoje</span>
     </div>
@@ -248,7 +252,6 @@ onBeforeUnmount(() => {
 .price {
   padding: 22px;
   background: var(--surface);
-  border: 1px solid var(--divider);
   border-radius: var(--radius-lg);
 
   @media (max-width: 599px) {
@@ -267,14 +270,15 @@ onBeforeUnmount(() => {
 .price__title {
   margin: 0;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 800;
   line-height: 1.5;
   color: var(--text-secondary);
 }
 
 .price__value {
+  font-family: var(--font-display);
   font-size: 34px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.2;
 
   @media (max-width: 599px) {
@@ -296,11 +300,11 @@ onBeforeUnmount(() => {
   min-width: 52px;
   min-height: 40px;
   border-radius: var(--radius);
-  background: transparent;
+  background: var(--surface);
   color: var(--text);
-  border: 1px solid var(--border);
+  border: 2px solid var(--border);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 800;
   cursor: pointer;
 
   &:hover {
@@ -350,8 +354,8 @@ onBeforeUnmount(() => {
 
 .chart__line {
   fill: none;
-  stroke: var(--accent);
-  stroke-width: 2;
+  stroke: var(--brand);
+  stroke-width: 3;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
@@ -363,7 +367,7 @@ onBeforeUnmount(() => {
 }
 
 .chart__dot {
-  fill: var(--accent);
+  fill: var(--brand);
   stroke: var(--surface);
   stroke-width: 2;
 }
@@ -378,6 +382,7 @@ onBeforeUnmount(() => {
   background: var(--surface-raised);
   border: 1px solid var(--border);
   border-radius: 8px;
+  box-shadow: var(--shadow-sm);
   font-size: 12px;
   color: var(--text-muted);
   white-space: nowrap;

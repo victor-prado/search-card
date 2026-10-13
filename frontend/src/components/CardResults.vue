@@ -22,13 +22,13 @@
           <span class="results-table__type">
             {{ card.typeLine ?? '—' }}
             <template v-if="isDoubleFaced(card.layout)">
-              · <span class="dfc-badge font-mono">DFC</span>
+              · <span class="dfc-badge tabular-nums">DFC</span>
             </template>
           </span>
         </span>
         <span role="cell"><ManaCost :cost="card.manaCost" /></span>
         <span role="cell" class="results-table__rarity">{{ rarityLabel(card.rarity) }}</span>
-        <span role="cell" class="results-table__price font-mono">{{
+        <span role="cell" class="results-table__price tabular-nums">{{
           formatPrice(card.priceUsd)
         }}</span>
       </router-link>
@@ -45,13 +45,13 @@
           <div class="results-list__meta">
             {{ card.typeLine ?? '—' }} · {{ rarityLabel(card.rarity) }}
             <template v-if="isDoubleFaced(card.layout)">
-              · <span class="dfc-badge font-mono">DFC</span>
+              · <span class="dfc-badge tabular-nums">DFC</span>
             </template>
           </div>
         </div>
         <div class="results-list__side">
           <ManaCost v-if="card.manaCost" :cost="card.manaCost" />
-          <span class="font-mono results-list__price">{{ formatPriceUsd(card.priceUsd) }}</span>
+          <span class="tabular-nums results-list__price">{{ formatPriceUsd(card.priceUsd) }}</span>
         </div>
       </router-link>
     </li>
@@ -84,9 +84,11 @@ defineProps<{ cards: CardSummary[]; compact?: boolean }>();
 
 .dfc-badge {
   padding: 1px 6px;
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-active);
+  color: var(--accent);
   font-size: 11px;
+  font-weight: 800;
 }
 
 // ─── table ───
@@ -94,7 +96,6 @@ defineProps<{ cards: CardSummary[]; compact?: boolean }>();
 .results-table {
   overflow-x: auto;
   background: var(--surface);
-  border: 1px solid var(--divider);
   border-radius: var(--radius-lg);
 }
 
@@ -113,7 +114,8 @@ defineProps<{ cards: CardSummary[]; compact?: boolean }>();
 
 .results-table__head {
   font-size: 12px;
-  color: var(--text-muted);
+  font-weight: 800;
+  color: var(--text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -155,6 +157,7 @@ defineProps<{ cards: CardSummary[]; compact?: boolean }>();
 .results-table__price {
   text-align: right;
   font-size: 14px;
+  font-weight: 700;
 }
 
 // ─── list ───

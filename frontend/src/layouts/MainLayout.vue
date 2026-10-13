@@ -41,9 +41,9 @@ const supportUrl = import.meta.env.QCLI_SUPPORT_URL;
 <style scoped lang="scss">
 .app-header {
   position: static;
-  background: var(--bg);
+  background: var(--surface);
   color: var(--text);
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--border);
 }
 
 .app-header__inner {
@@ -69,22 +69,22 @@ const supportUrl = import.meta.env.QCLI_SUPPORT_URL;
 }
 
 .app-brand__name {
-  font-weight: 700;
-  font-size: 20px;
-  letter-spacing: -0.01em;
+  font-size: 24px;
+  letter-spacing: -0.5px;
 }
 
 .app-nav {
   display: flex;
   gap: 24px;
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 700;
 
   a {
-    color: var(--text-secondary);
+    color: var(--text);
     text-decoration: none;
 
     &:hover {
-      color: var(--text);
+      color: var(--accent);
     }
   }
 }

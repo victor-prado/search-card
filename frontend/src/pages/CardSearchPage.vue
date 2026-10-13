@@ -74,9 +74,9 @@
                 :max-pages="isDesktop ? 7 : 5"
                 direction-links
                 boundary-numbers
-                color="grey-8"
-                active-color="secondary"
-                active-text-color="dark"
+                color="dark"
+                active-color="primary"
+                active-text-color="white"
                 aria-label="Páginas de resultados"
                 @update:model-value="goToPage"
               />
@@ -111,7 +111,7 @@
           <path d="M4 6h16M7 12h10M10 18h4" />
         </svg>
         Filtros
-        <span v-if="activeFilters" class="mobile-bar__badge font-mono">{{ activeFilters }}</span>
+        <span v-if="activeFilters" class="mobile-bar__badge tabular-nums">{{ activeFilters }}</span>
       </button>
       <label :for="`${uid}-msort`" class="sr-only">Ordenar por</label>
       <select
@@ -378,19 +378,20 @@ onBeforeUnmount(() => {
 // ─── shared controls (mockup styles) ───
 
 .select-control {
-  min-height: 44px;
+  min-height: var(--control-height);
   padding: 0 12px;
   background: var(--surface);
   color: var(--text);
-  border: 1px solid var(--border);
+  border: 2px solid var(--border);
   border-radius: var(--radius);
   font: inherit;
-  font-size: 14px;
-  color-scheme: dark;
+  font-size: 15px;
+  font-weight: 600;
 
   &:focus {
     outline: none;
     border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--focus-ring);
   }
 }
 
@@ -400,7 +401,8 @@ onBeforeUnmount(() => {
   border: 0;
   color: var(--accent);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
 
   &:hover {
@@ -419,13 +421,13 @@ onBeforeUnmount(() => {
   border-radius: 12px;
   font: inherit;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
 }
 
 .outline-btn {
-  background: transparent;
-  border: 1px solid var(--border);
+  background: var(--surface);
+  border: 2px solid var(--border);
   color: var(--text);
 
   &:hover {
@@ -465,9 +467,8 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 22px;
+  padding: 20px;
   background: var(--surface);
-  border: 1px solid var(--divider);
   border-radius: var(--radius-lg);
 }
 
@@ -521,10 +522,11 @@ onBeforeUnmount(() => {
 
 .results__chip {
   padding: 4px 10px;
-  border-radius: 14px;
-  background: var(--surface-raised);
-  color: var(--text-secondary);
+  border-radius: var(--radius-pill);
+  background: var(--surface-active);
+  color: var(--text);
   font-size: 13px;
+  font-weight: 700;
 
   @media (max-width: 599px) {
     padding: 3px 9px;
@@ -557,7 +559,6 @@ onBeforeUnmount(() => {
   padding: 32px 24px;
   text-align: center;
   background: var(--surface);
-  border: 1px solid var(--divider);
   border-radius: var(--radius-lg);
 
   p {
@@ -594,8 +595,9 @@ onBeforeUnmount(() => {
   display: flex;
   gap: 10px;
   padding: 14px 16px 22px;
-  background: #15171d;
-  border-top: 1px solid var(--divider);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -4px 16px rgba(36, 22, 74, 0.08);
 }
 
 .mobile-bar__filters,
@@ -613,10 +615,11 @@ onBeforeUnmount(() => {
 
 .mobile-bar__badge {
   padding: 1px 7px;
-  border-radius: 10px;
+  border-radius: var(--radius-pill);
   background: var(--accent);
   color: var(--on-accent);
   font-size: 12px;
+  font-weight: 800;
 }
 
 .sheet {

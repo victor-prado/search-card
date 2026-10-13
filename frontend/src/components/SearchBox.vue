@@ -51,7 +51,7 @@
           @focus="focused = true"
           @blur="focused = false"
         />
-        <span class="search-box__hint font-mono gt-sm">{{ hint }}</span>
+        <span class="search-box__hint tabular-nums gt-sm">{{ hint }}</span>
         <button
           v-if="text"
           type="button"
@@ -293,8 +293,8 @@ onBeforeUnmount(() => {
     gap: 6px;
     padding: 4px;
     margin-bottom: 10px;
-    background: var(--surface);
-    border-radius: 12px;
+    background: var(--surface-active);
+    border-radius: 14px;
   }
 }
 
@@ -302,12 +302,12 @@ onBeforeUnmount(() => {
   min-height: 40px;
   padding: 0 18px;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--text);
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
   font: inherit;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 700;
   cursor: pointer;
 
   &[aria-pressed='true'] {
@@ -316,14 +316,10 @@ onBeforeUnmount(() => {
     color: var(--on-accent);
   }
 
-  &:focus-visible {
-    outline: 2px solid var(--accent-hover);
-    outline-offset: 2px;
-  }
-
   @media (max-width: 599px) {
     border: 0;
-    border-radius: 9px;
+    border-radius: 10px;
+    background: transparent;
   }
 }
 
@@ -350,15 +346,15 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 60px;
+  min-height: 56px;
   padding: 0 18px;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  border: 2px solid var(--brand);
+  border-radius: 16px;
 
   &:focus-within {
     border-color: var(--accent);
-    box-shadow: 0 0 0 1px var(--accent);
+    box-shadow: 0 0 0 4px var(--focus-ring);
   }
 
   @media (max-width: 599px) {
@@ -370,7 +366,7 @@ onBeforeUnmount(() => {
 
 .search-box__icon {
   flex: 0 0 auto;
-  color: var(--text-muted);
+  color: var(--accent);
 }
 
 .search-box__input {
@@ -382,6 +378,7 @@ onBeforeUnmount(() => {
   color: var(--text);
   font: inherit;
   font-size: 18px;
+  font-weight: 600;
 
   &::placeholder {
     color: var(--text-muted);
@@ -399,8 +396,9 @@ onBeforeUnmount(() => {
 
 .search-box__hint {
   flex: 0 0 auto;
-  font-size: 12px;
-  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
 }
 
 .search-box__clear {
@@ -428,10 +426,10 @@ onBeforeUnmount(() => {
   margin: 8px 0 0;
   padding: 6px;
   list-style: none;
-  background: #1d2129;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--shadow);
 }
 
 .search-box__option {
@@ -445,7 +443,7 @@ onBeforeUnmount(() => {
 }
 
 .search-box__option--active {
-  background: #2a2f3a;
+  background: var(--surface-hover);
 }
 
 .search-box__option-text {
