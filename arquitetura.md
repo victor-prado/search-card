@@ -256,6 +256,7 @@ Tela de busca (tarefa 14) — decisões onde o mockup não é explícito:
 - **Ordenação:** "Relevância" só com busca por nome (é o padrão nesse caso; senão, nome). Direção: ao trocar o critério, vale a mais natural (preço e lançamento do maior/mais novo, nome e CMC crescentes); um botão ao lado inverte (`dir`).
 - **Quando busca:** texto e campos digitados aplicam após uma pausa (500 ms na busca, 400 ms nos filtros); botões, caixas e selects, na hora. Sugestões no modo nome a partir de 2 letras (200 ms de debounce, requisição anterior cancelada); escolher uma abre o detalhe.
 - **Mobile (< 1024 px):** lista em cartões, barra fixa com Filtros + ordenação; os filtros abrem numa gaveta e só valem em "Ver N resultados" (contagem ao vivo).
+- **Topo (tarefa 22):** cartão de boas-vindas (`SearchHero`: "Pra você mandar bem no Magic" + o Zé com três cartas genéricas) no desktop e tablet; no celular ele some da tela mas o título fica para leitor de tela, e o seletor Nome/Oracle e o campo continuam o cabeçalho branco. O rótulo do campo é só para leitor de tela; a dica à direita diz o que o modo faz.
 - **Miniaturas:** versão `small` da mesma imagem do Scryfall (12 KB contra 88 KB), sem corte.
 
 Tela de detalhe (tarefa 15) — decisões onde o mockup não é explícito:

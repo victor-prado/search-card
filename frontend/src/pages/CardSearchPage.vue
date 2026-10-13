@@ -1,6 +1,7 @@
 <template>
   <q-page class="search-page">
     <section class="page-container search-page__top">
+      <SearchHero />
       <SearchBox
         :mode="state.mode"
         :query="state.query"
@@ -170,6 +171,7 @@ import { useRoute, useRouter } from 'vue-router';
 import CardResults from '@/components/CardResults.vue';
 import FilterPanel from '@/components/FilterPanel.vue';
 import SearchBox from '@/components/SearchBox.vue';
+import SearchHero from '@/components/SearchHero.vue';
 import { ApiError, cardApi, isCanceled } from '@/services/api';
 import type { CardSort, CardSuggestion, CardSummary, Page } from '@/types/api';
 import { debounce } from '@/utils/debounce';
@@ -354,12 +356,20 @@ onBeforeUnmount(() => {
 }
 
 .search-page__top {
-  padding-top: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-top: 28px;
   padding-bottom: 24px;
 
+  // Phones: the toggle and the field continue the white header, as in the mockup
   @media (max-width: 599px) {
-    padding-top: 12px;
+    gap: 0;
+    padding-top: 0;
     padding-bottom: 14px;
+    margin-bottom: 14px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
   }
 }
 

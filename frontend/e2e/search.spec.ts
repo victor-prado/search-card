@@ -123,3 +123,26 @@ test('card detail: the header searches for another card', async ({ page }) => {
   await expect(page.getByRole('row', { name: /^Lightning Bolt/ })).toBeVisible();
   expect(api.searches.at(-1)?.get('q')).toBe('lightning');
 });
+
+test('top of the search: welcome heading and the "Texto Oracle" mode', async ({ page }) => {
+  const api = await mockApi(page);
+  await page.goto('/');
+
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Pra você mandar bem no Magic' }),
+  ).toBeVisible();
+
+  await page.getByRole('button', { name: 'Texto Oracle' }).click();
+  await expect(page.getByRole('button', { name: 'Texto Oracle' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  const field = page.getByRole('combobox', { name: 'Buscar no texto Oracle das cartas' });
+  await field.fill('transform');
+  await field.press('Enter');
+
+  await expect(page).toHaveURL(/[?&]text=transform/);
+  expect(api.searches.at(-1)?.get('text')).toBe('transform');
+  // Oracle mode never suggests names
+  await expect(page.getByRole('listbox', { name: 'Sugestões' })).toBeHidden();
+});

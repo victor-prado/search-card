@@ -1,6 +1,10 @@
 <template>
   <q-layout view="hHh lpr fff">
-    <q-header class="app-header">
+    <!-- Phone search: the search field below continues the header, so no line between them -->
+    <q-header
+      class="app-header"
+      :class="{ 'app-header--joined': isPhone && route.name === 'search' }"
+    >
       <!-- Phone, card detail: back to the search on the left, the logo in the middle (mockup "Detalhe da carta") -->
       <div v-if="isPhone && isCard" class="app-header__inner app-header__inner--detail">
         <a :href="back.href.value" class="app-header__back" @click.prevent="back.goBack">
@@ -177,6 +181,10 @@ function searchOther() {
   background: var(--surface);
   color: var(--text);
   border-bottom: 1px solid var(--border);
+}
+
+.app-header--joined {
+  border-bottom-color: transparent;
 }
 
 .app-header__inner {

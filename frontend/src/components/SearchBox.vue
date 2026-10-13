@@ -103,7 +103,7 @@
             </div>
             <div v-if="s.typeLine" class="search-box__option-type">{{ s.typeLine }}</div>
           </div>
-          <ManaCost v-if="s.manaCost" :cost="s.manaCost" />
+          <ManaCost v-if="s.manaCost" :cost="s.manaCost" class="search-box__option-cost" />
         </li>
         <li
           :id="optionId(suggestions.length)"
@@ -115,6 +115,19 @@
           @mousemove="active = suggestions.length"
         >
           Ver todos os resultados para “{{ text.trim() }}”
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
         </li>
       </ul>
     </div>
@@ -167,7 +180,7 @@ const label = computed(() =>
   props.mode === 'name' ? 'Buscar pelo nome da carta' : 'Buscar no texto Oracle das cartas',
 );
 const hint = computed(() =>
-  props.mode === 'name' ? 'tolerante a erros de digitação' : 'use "aspas" para frases',
+  props.mode === 'name' ? 'tolerante a erros de digitação' : 'busca no texto das cartas',
 );
 const listOpen = computed(
   () =>
@@ -282,60 +295,55 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
+// ─── "Nome da carta" / "Texto Oracle": a segmented control (mockup) ───
+
 .search-box__modes {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 14px;
+  display: inline-flex;
+  gap: 4px;
+  margin-bottom: 12px;
+  padding: 4px;
+  background: var(--surface-active);
+  border-radius: 14px;
 
   @media (max-width: 599px) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-    padding: 4px;
-    margin-bottom: 10px;
-    background: var(--surface-active);
-    border-radius: 14px;
   }
 }
 
 .search-box__mode {
   min-height: 40px;
-  padding: 0 18px;
-  border-radius: var(--radius-pill);
-  border: 2px solid var(--border);
-  background: var(--surface);
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
   color: var(--text-secondary);
   font: inherit;
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
 
+  &:hover {
+    color: var(--text);
+  }
+
   &[aria-pressed='true'] {
     background: var(--accent);
-    border-color: var(--accent);
     color: var(--on-accent);
   }
 
   @media (max-width: 599px) {
-    border: 0;
-    border-radius: 10px;
-    background: transparent;
+    font-weight: 800;
   }
 }
 
+// The field says what it searches with the toggle and the hint; the label is for screen readers
 .search-box__label {
-  display: block;
-  margin-bottom: 6px;
-  font-size: 13px;
-  color: var(--text-muted);
-
-  @media (max-width: 599px) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-  }
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
 }
 
 .search-box__combo {
@@ -360,7 +368,8 @@ onBeforeUnmount(() => {
   @media (max-width: 599px) {
     min-height: 52px;
     gap: 10px;
-    padding: 0 8px 0 14px;
+    padding: 0 6px 0 14px;
+    border-radius: 14px;
   }
 }
 
@@ -382,7 +391,7 @@ onBeforeUnmount(() => {
 
   &::placeholder {
     color: var(--text-muted);
-    opacity: 0.7;
+    font-weight: 400;
   }
 
   &::-webkit-search-cancel-button {
@@ -406,14 +415,20 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border: 0;
-  border-radius: 18px;
-  background: var(--surface-active);
+  border-radius: 50%;
+  background: var(--bg);
   color: var(--text);
   cursor: pointer;
+
+  &:hover {
+    background: var(--surface-active);
+  }
 }
+
+// ─── suggestions (mockup "Busca + autocompletar") ───
 
 .search-box__list {
   position: absolute;
@@ -421,10 +436,12 @@ onBeforeUnmount(() => {
   top: 100%;
   left: 0;
   right: 0;
+  display: flex;
+  flex-direction: column;
   max-height: min(70vh, 560px);
   overflow-y: auto;
   margin: 8px 0 0;
-  padding: 6px;
+  padding: 8px;
   list-style: none;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -435,36 +452,50 @@ onBeforeUnmount(() => {
 .search-box__option {
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 10px;
   min-height: 56px;
-  padding: 0 10px;
+  padding: 6px 12px;
   border-radius: var(--radius);
   cursor: pointer;
 }
 
 .search-box__option--active {
-  background: var(--surface-hover);
+  background: #f0ebff;
 }
 
 .search-box__option-text {
   flex-grow: 1;
   min-width: 0;
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .search-box__option-type {
-  font-size: 12px;
-  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-secondary);
 }
 
 .search-box__match {
   color: var(--accent);
+  font-weight: 800;
+}
+
+.search-box__option-cost {
+  --mana-size: 17px;
+  flex: none;
 }
 
 .search-box__option--all {
-  min-height: 44px;
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 52px;
   margin-top: 4px;
+  border-top: 1px solid var(--divider);
+  border-radius: 0 0 var(--radius) var(--radius);
   color: var(--accent);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 800;
 }
 </style>
