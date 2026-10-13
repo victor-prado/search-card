@@ -1,33 +1,18 @@
 {
-  "name": "MTG Card Search",
-  "short_name": "MTG Search",
-  "description": "Busca e consulta de cartas de Magic: The Gathering — dados do Scryfall.",
+  "name": "Mana Bem",
+  "short_name": "Mana Bem",
+  "description": "Busca e consulta de cartas de Magic: The Gathering — texto, preço estimado e legalidade, com dados do Scryfall.",
   "lang": "pt-BR",
   "start_url": ".",
   "orientation": "any",
-  "background_color": "#111318",
-  "theme_color": "#111318",
+  "background_color": "#F5F2FB",
+  "theme_color": "#FFFFFF",
   "display_override": ["fullscreen", "minimal-ui"],
   "display": "standalone",
   "icons": [
     {
-      "src": "icons/icon-128x128.png",
-      "sizes": "128x128",
-      "type": "image/png"
-    },
-    {
       "src": "icons/icon-192x192.png",
       "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "icons/icon-256x256.png",
-      "sizes": "256x256",
-      "type": "image/png"
-    },
-    {
-      "src": "icons/icon-384x384.png",
-      "sizes": "384x384",
       "type": "image/png"
     },
     {
@@ -40,12 +25,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    },
-    {
-      "src": "icons/icon-monochrome-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "monochrome"
     }
   ]
 }

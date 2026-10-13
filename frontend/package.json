@@ -2,7 +2,7 @@
   "name": "mtg-card-search-frontend",
   "version": "0.0.1",
   "description": "Busca e consulta de cartas de Magic: The Gathering — oracle text, preço estimado e legalidade, com dados do Scryfall.",
-  "productName": "MTG Card Search",
+  "productName": "Mana Bem",
   "author": "Victor Prado",
   "type": "module",
   "private": true,

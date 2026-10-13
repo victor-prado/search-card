@@ -2,9 +2,8 @@
   <q-layout view="hHh lpr fff">
     <q-header class="app-header">
       <div class="page-container app-header__inner">
-        <router-link to="/" class="app-brand">
-          <AppLogo class="app-brand__logo" />
-          <span class="app-brand__name font-display">MTG Card Search</span>
+        <router-link to="/" class="app-brand" aria-label="Mana Bem — início">
+          <AppLogo :size="$q.screen.lt.sm ? 40 : 50" />
         </router-link>
         <nav aria-label="Principal" class="app-nav">
           <a href="#sobre">Sobre</a>
@@ -52,25 +51,14 @@ const supportUrl = import.meta.env.QCLI_SUPPORT_URL;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 24px;
-  padding-top: 18px;
-  padding-bottom: 18px;
+  padding-top: 14px;
+  padding-bottom: 14px;
 }
 
 .app-brand {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--text);
   text-decoration: none;
-}
-
-.app-brand__logo {
-  color: var(--accent);
-}
-
-.app-brand__name {
-  font-size: 24px;
-  letter-spacing: -0.5px;
+  border-radius: var(--radius);
 }
 
 .app-nav {

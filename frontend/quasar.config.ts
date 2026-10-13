@@ -182,7 +182,12 @@ export default defineConfig((/* ctx */) => {
       // manifestFilename: 'manifest.json',
       // extendPWAManifestJson (json) {},
       // useCredentialsForManifestTag: true,
-      // injectPWAMetaTags: false,
+      // Our own head tags: Quasar's default links apple-icon-* sizes and a Safari mask icon we don't ship.
+      // index.html already has theme-color and the favicon/apple-touch-icon links.
+      injectPWAMetaTags: ({ pwaManifest }) =>
+        '<meta name="mobile-web-app-capable" content="yes">' +
+        '<meta name="apple-mobile-web-app-status-bar-style" content="default">' +
+        `<meta name="apple-mobile-web-app-title" content="${pwaManifest.name}">`,
       // extendPWACustomSWConf (rolldownConf) {},
       // extendPWAGenerateSWOptions (cfg) {},
       // extendPWAInjectManifestOptions (cfg) {},
