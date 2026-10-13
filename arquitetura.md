@@ -67,7 +67,7 @@ search-card/
 ├── docker-compose.yml                  # Postgres 17 (lê POSTGRES_* do .env)
 ├── Dockerfile · .dockerignore · render.yaml   # imagem do backend (CDS) e Blueprint do Render — ver §7
 ├── build.gradle.kts · settings.gradle.kts · gradlew
-├── docs/mockup/mockup.html             # mockup do frontend: 4 telas (busca e detalhe, desktop e mobile) — ver §5.1
+├── docs/mockup/mockup.html             # mockup do frontend: 9 telas (desktop e mobile), identidade Mana Bem — ver §5.1
 ├── docs/banco-local.md · docs/performance.md   # banco local · medições e relevância da busca (Fase 4)
 ├── .taskmaster/
 ├── .env.example
@@ -203,14 +203,20 @@ O PRD define **duas telas**:
 | `/` | Busca | Campo com autocomplete debounced, filtros (cor, identidade de cor, tipo, faixa de CMC, raridade, formato/legalidade), ordenação, lista de resultados |
 | `/cards/:id` | Detalhe | Imagem representativa, mana cost, type line, oracle text de todas as faces (flip para DFC), tabela de legalidade, preço atual e gráfico de tendência |
 
-**O frontend segue o mockup `docs/mockup/mockup.html`** — um bundle autocontido (abra no navegador; precisa de JavaScript) com quatro telas, já no escopo do PRD v4 e com a interface em português:
+**O frontend segue o mockup `docs/mockup/mockup.html`** — um HTML autocontido (abra no navegador; links entre as telas) com nove telas, já no escopo do PRD v4, com a interface em português e a identidade visual **Mana Bem** (logo, mascote Zé Maninha e as Manas, paleta e tipografia — ver [`docs/marca/`](docs/marca/README.md)):
 
 | Tela do mockup | Elementos principais |
 |---|---|
-| Busca de cartas — desktop | Cabeçalho ("Sobre", "Apoie o projeto"); um campo de busca com alternância **Nome da carta** / **Texto Oracle** (→ `q` / `text`); painel de filtros (cor, identidade de cor *Qualquer / No máximo / Exatamente*, linha de tipo, CMC mín./máx., raridade, legal no formato); chips dos filtros ativos; ordenação (nome, valor de mana, preço, lançamento); resultados em tabela (carta + tipo + selo DFC, custo, raridade, preço USD); aviso de preço estimado; rodapé com atribuição |
-| Detalhe da carta — desktop | "Voltar aos resultados"; imagem sem cortes com botão de virar a face; crédito do artista; impressão representativa (set · raridade); layout (ex.: Transform · DFC), CMC e identidade; cada face (Frente / Verso) com custo, tipo, texto, **poder/resistência** e indicador de cor; preço estimado com seletor de período e gráfico de tendência ("não é preço de venda"); tabela de legalidade por formato; atribuição ao Scryfall e aviso de projeto não oficial |
-| Busca com autocompletar — mobile | Sugestões com tipo e custo; "Ver todos os resultados para …"; lista em cartões com preço; filtros e ordenação em gaveta ("Ver N resultados") |
-| Detalhe da carta — mobile | O detalhe do desktop em uma coluna, com tendência de 90 dias |
+| Busca de cartas — desktop | Cabeçalho ("Sobre", "Apoie o projeto"); destaque com o Zé; um campo de busca com alternância **Nome da carta** / **Texto Oracle** (→ `q` / `text`); painel de filtros (cor — as Manas, uma por cor —, *Relação com as cores*, linha de tipo, CMC mín./máx., raridade, legal no formato); chips dos filtros ativos; ordenação (nome, valor de mana, preço, lançamento) com botão de direção crescente/decrescente; resultados em tabela (miniatura + carta + tipo + selo DFC, custo com símbolos de mana oficiais, raridade, preço USD); aviso de preço estimado; rodapé com atribuição |
+| Detalhe da carta — desktop | "Voltar aos resultados"; imagem sem cortes com botão de virar a face; crédito do artista; impressão representativa (set · raridade); layout (ex.: Transform · DFC), CMC e identidade; cada face (Frente / Verso) com custo, tipo, texto, **poder/resistência** e indicador de cor; preço estimado com seletor de período e gráfico de tendência ("não é preço de venda"); tabela de legalidade por formato; dica do Zé; atribuição ao Scryfall e aviso de projeto não oficial |
+| Sem resultado — desktop e mobile | O Zé com cara de "ops", explicação e atalhos (buscar no texto Oracle, limpar filtros) |
+| Busca com autocompletar — mobile | Sugestões com tipo e custo; "Ver todos os resultados para …"; barra fixa com Filtros, ordenação e direção |
+| Resultados — mobile | Lista em cartões com miniatura, custo, raridade e preço |
+| Gaveta de filtros — mobile | Os filtros do desktop em uma coluna; só valem em "Ver N resultados" |
+| Detalhe da carta — mobile | O detalhe do desktop em uma coluna (carta de uma face só), com seletor de período |
+| Carregando — mobile | O Zé "pensando" e a lista em esqueleto |
+
+Símbolos de custo de mana: os oficiais (como no pacote `mana-font`, ou os SVGs do `/symbology` do Scryfall). As cores das Manas ficam para a interface (filtros de cor); a raridade usa um ícone na cor da raridade (preto, prata, dourado, laranja).
 
 Campos que o mockup pede além do schema do PRD — adicionados na migração `V3__card_stats.sql` (tarefa 8) e preenchidos pelo sync:
 
@@ -243,9 +249,9 @@ Busca e filtros vivem na **query string** da rota (sem Pinia), para que uma busc
 Tela de busca (tarefa 14) — decisões onde o mockup não é explícito:
 
 - **Query string:** `q` (nome) ou `text` (Oracle; `mode=oracle` com o campo vazio), `colors=UR`, `ident=at_most|exact`, `type`, `cmcMin`, `cmcMax`, `rarity=rare,mythic`, `format`, `sort`, `page` (começa em 1). Valores inválidos voltam ao padrão. Conversões em `utils/search-state.ts`, com testes.
-- **Cor × identidade:** há um só seletor de cores; o select "Identidade de cor" diz o que ele filtra — *Qualquer* = cores da carta (`colors`, `at_least`, o `c:` do Scryfall); *No máximo* / *Exatamente* = identidade (`identity` com `at_most` / `exact`).
+- **Cor × identidade:** há um só seletor de cores; o select "Relação com as cores" diz o que ele filtra — *Tem essas cores* = cores da carta (`colors`, `at_least`, o `c:` do Scryfall); *Cabe num deck dessas cores (Commander)* / *É exatamente dessas cores* = identidade (`identity` com `at_most` / `exact`). Uma dica abaixo explica a opção escolhida.
 - **Raridade:** as quatro caixas marcadas (padrão) = sem filtro; a última marcada não desmarca. *special*/*bonus* só aparecem sem filtro.
-- **Ordenação:** "Relevância" só com busca por nome (é o padrão nesse caso; senão, nome). Direção automática: preço e lançamento do maior/mais novo, nome e CMC crescentes.
+- **Ordenação:** "Relevância" só com busca por nome (é o padrão nesse caso; senão, nome). Direção: ao trocar o critério, vale a mais natural (preço e lançamento do maior/mais novo, nome e CMC crescentes); um botão ao lado inverte (`dir`).
 - **Quando busca:** texto e campos digitados aplicam após uma pausa (500 ms na busca, 400 ms nos filtros); botões, caixas e selects, na hora. Sugestões no modo nome a partir de 2 letras (200 ms de debounce, requisição anterior cancelada); escolher uma abre o detalhe.
 - **Mobile (< 1024 px):** lista em cartões, barra fixa com Filtros + ordenação; os filtros abrem numa gaveta e só valem em "Ver N resultados" (contagem ao vivo).
 - **Miniaturas:** versão `small` da mesma imagem do Scryfall (12 KB contra 88 KB), sem corte.
