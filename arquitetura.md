@@ -216,7 +216,7 @@ O PRD define **duas telas**:
 | Detalhe da carta — mobile | O detalhe do desktop em uma coluna (carta de uma face só), com seletor de período |
 | Carregando — mobile | O Zé "pensando" e a lista em esqueleto |
 
-Símbolos de custo de mana: os oficiais (como no pacote `mana-font`, ou os SVGs do `/symbology` do Scryfall). As cores das Manas ficam para a interface (filtros de cor); a raridade usa um ícone na cor da raridade (preto, prata, dourado, laranja).
+Símbolos de custo de mana: os oficiais (como no pacote `mana-font`, ou os SVGs do `/symbology` do Scryfall). As cores das Manas ficam para a interface (filtros de cor); a raridade usa o diamante na cor da raridade (preto, prata, dourado, laranja), sempre com o nome ao lado — ver `docs/marca/README.md`.
 
 Campos que o mockup pede além do schema do PRD — adicionados na migração `V3__card_stats.sql` (tarefa 8) e preenchidos pelo sync:
 
