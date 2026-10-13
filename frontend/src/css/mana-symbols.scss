@@ -1,0 +1,15 @@
+// Official mana symbols (mana-font, andrewgioia/mana): only the parts the app uses — the base class,
+// the glyphs, the round cost pips and the color indicator circles. The package's ready CSS ships all
+// of it (abilities, watermarks, loyalty…) and points at the 408 KB woff; the woff2 is 187 KB.
+@use 'mana-font/sass/core';
+@use 'mana-font/sass/icons';
+@use 'mana-font/sass/cost';
+@use 'mana-font/sass/colors';
+
+@font-face {
+  font-family: 'Mana';
+  src: url('mana-font/fonts/mana.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block; // a fallback letter in place of a mana symbol reads as a wrong cost
+}

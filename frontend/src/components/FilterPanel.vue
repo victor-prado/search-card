@@ -87,7 +87,7 @@
             :checked="isRarityChecked(modelValue.rarities, r)"
             @change="set({ rarities: toggleRarity(modelValue.rarities, r) })"
           />
-          {{ RARITY_LABELS[r] }}
+          <RarityBadge :rarity="r" />
         </label>
       </div>
     </fieldset>
@@ -109,8 +109,9 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
+import RarityBadge from '@/components/RarityBadge.vue';
 import { debounce } from '@/utils/debounce';
-import { COLOR_LABELS, FORMATS, RARITY_LABELS, formatLabel } from '@/utils/format';
+import { COLOR_LABELS, FORMATS, formatLabel } from '@/utils/format';
 import {
   COLOR_OPTIONS,
   RARITY_OPTIONS,

@@ -27,7 +27,7 @@
           </span>
         </span>
         <span role="cell"><ManaCost :cost="card.manaCost" /></span>
-        <span role="cell" class="results-table__rarity">{{ rarityLabel(card.rarity) }}</span>
+        <span role="cell" class="results-table__rarity"><RarityBadge :rarity="card.rarity" /></span>
         <span role="cell" class="results-table__price tabular-nums">{{
           formatPrice(card.priceUsd)
         }}</span>
@@ -43,7 +43,7 @@
         <div class="results-list__text">
           <CardName :name="card.name" />
           <div class="results-list__meta">
-            {{ card.typeLine ?? '—' }} · {{ rarityLabel(card.rarity) }}
+            {{ card.typeLine ?? '—' }} · <RarityBadge :rarity="card.rarity" :size="13" />
             <template v-if="isDoubleFaced(card.layout)">
               · <span class="dfc-badge tabular-nums">DFC</span>
             </template>
@@ -62,8 +62,9 @@
 import CardName from '@/components/CardName.vue';
 import CardThumb from '@/components/CardThumb.vue';
 import ManaCost from '@/components/ManaCost.vue';
+import RarityBadge from '@/components/RarityBadge.vue';
 import type { CardSummary } from '@/types/api';
-import { formatPrice, formatPriceUsd, isDoubleFaced, rarityLabel } from '@/utils/format';
+import { formatPrice, formatPriceUsd, isDoubleFaced } from '@/utils/format';
 
 /** Search results: a table on desktop, a card list when `compact` (mobile). Rows open the detail. */
 defineProps<{ cards: CardSummary[]; compact?: boolean }>();

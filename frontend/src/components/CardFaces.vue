@@ -10,8 +10,15 @@
       <div v-if="face.label" class="face__head">
         <span class="face__label">{{ face.label }}</span>
         <ManaCost v-if="face.manaCost" :cost="face.manaCost" />
-        <span v-else-if="face.colorIndicator?.length" class="face__indicator">
-          Indicador de cor: {{ colorList(face.colorIndicator).toLowerCase() }}
+        <!-- No cost: the color indicator printed on the card, with the official symbol -->
+        <span v-else-if="indicator(face)" class="face__indicator">
+          Indicador de cor
+          <i
+            class="ms"
+            :class="indicator(face)"
+            role="img"
+            :aria-label="`Indicador de cor: ${colorList(face.colorIndicator ?? []).toLowerCase()}`"
+          ></i>
         </span>
       </div>
       <h2 v-if="face.label" class="face__name">{{ face.name }}</h2>
@@ -25,9 +32,10 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import ManaCost from '@/components/ManaCost.vue';
-import type { CardDetail } from '@/types/api';
+import type { CardDetail, Color } from '@/types/api';
 import { displayFaces, faceStats } from '@/utils/card-faces';
 import { colorList } from '@/utils/format';
+import { colorIndicatorIcon } from '@/utils/mana';
 
 /**
  * Rules text of each face (mockup: "Frente" / "Verso" panels). A single-faced card is one panel
@@ -37,6 +45,10 @@ import { colorList } from '@/utils/format';
 const props = defineProps<{ card: CardDetail; highlight?: number | undefined }>();
 
 const faces = computed(() => displayFaces(props.card));
+
+function indicator(face: { colorIndicator?: Color[] | null }) {
+  return face.colorIndicator?.length ? colorIndicatorIcon(face.colorIndicator) : null;
+}
 </script>
 
 <style scoped lang="scss">

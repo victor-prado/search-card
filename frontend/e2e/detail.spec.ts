@@ -52,9 +52,18 @@ test('transform DFC: front and back panels, and the image flips', async ({ page 
   await expect(page.getByRole('article', { name: 'Frente: Delver of Secrets' })).toContainText(
     '1/1',
   );
-  await expect(page.getByRole('article', { name: 'Verso: Insectile Aberration' })).toContainText(
-    'Indicador de cor: azul',
-  );
+  // Official symbols (mana-font): the front's cost, the back's color indicator
+  const frontCost = page
+    .getByRole('article', { name: 'Frente: Delver of Secrets' })
+    .getByRole('img', { name: 'Custo de mana {U}' });
+  await expect(frontCost.locator('i.ms.ms-cost.ms-u')).toBeVisible();
+  await expect(
+    page
+      .getByRole('article', { name: 'Verso: Insectile Aberration' })
+      .getByRole('img', { name: 'Indicador de cor: azul' }),
+  ).toHaveClass(/ms-ci-u/);
+  // The representative printing: set and rarity, with its name beside the diamond
+  await expect(page.getByText(/Impressão representativa: INR/)).toContainText('Comum');
 
   const image = page.locator('img.detail__image');
   await expect(image).toHaveAttribute('src', front!.imageUrl!);
@@ -93,6 +102,12 @@ test('split cards: one panel per part, even five of them', async ({ page }) => {
   await page.goto(`/cards/${CARDS.fireIce.id}`);
   await expect(page.getByRole('article', { name: 'Face 1: Fire' })).toBeVisible();
   await expect(page.getByRole('article', { name: 'Face 2: Ice' })).toContainText('Draw a card.');
+  // Each part shows its own cost with the official symbols
+  const fireCost = page
+    .getByRole('article', { name: 'Face 1: Fire' })
+    .getByRole('img', { name: 'Custo de mana {1}{R}' });
+  await expect(fireCost.locator('i.ms-cost')).toHaveCount(2);
+  await expect(fireCost.locator('i.ms-1 + i.ms-r')).toBeVisible();
 
   await page.goto(`/cards/${CARDS.whoWhat.id}`);
   const faces = page.locator('article[aria-label^="Face "]');

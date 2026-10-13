@@ -78,7 +78,12 @@
         </button>
         <div class="detail__credits">
           <span v-if="card.artist">Ilustração: {{ card.artist }}</span>
-          <span v-if="printing">Impressão representativa: {{ printing }}</span>
+          <span v-if="card.setCode">
+            Impressão representativa: {{ card.setCode.toUpperCase() }}
+            <template v-if="card.rarity"
+              >· <RarityBadge :rarity="card.rarity" :size="14"
+            /></template>
+          </span>
         </div>
       </div>
 
@@ -115,11 +120,12 @@ import CardFaces from '@/components/CardFaces.vue';
 import LegalityTable from '@/components/LegalityTable.vue';
 import ManaCost from '@/components/ManaCost.vue';
 import PriceTrendChart from '@/components/PriceTrendChart.vue';
+import RarityBadge from '@/components/RarityBadge.vue';
 import { ApiError, cardApi, isCanceled } from '@/services/api';
 import { useBackToSearch } from '@/composables/back-to-search';
 import type { CardDetail } from '@/types/api';
 import { cardImages, displayFaces } from '@/utils/card-faces';
-import { layoutLabel, rarityLabel, splitCardName } from '@/utils/format';
+import { layoutLabel, splitCardName } from '@/utils/format';
 
 /**
  * Card detail screen (mockup "Detalhe da carta"): the representative image with a flip button for
@@ -197,15 +203,6 @@ const chips = computed(() => {
     c.cmc != null ? `CMC ${c.cmc.toLocaleString('pt-BR')}` : null,
     `Identidade: ${identity}`,
   ].filter((chip): chip is string => chip != null);
-});
-
-/** `MH2 · Comum` — the representative printing is shown as information, not a choice. */
-const printing = computed(() => {
-  const c = card.value;
-  if (!c?.setCode) return null;
-  return c.rarity
-    ? `${c.setCode.toUpperCase()} · ${rarityLabel(c.rarity)}`
-    : c.setCode.toUpperCase();
 });
 
 // ─── image ───────────────────────────────────────────────
