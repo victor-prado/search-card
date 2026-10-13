@@ -2,8 +2,8 @@
   "mcpServers": {
     "taskmaster-ai": {
       "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "task-master-ai"],
+      "command": "sh",
+      "args": ["-c", "command -v task-master-ai >/dev/null && exec task-master-ai || exec npx -y task-master-ai"],
       "env": {}
     }
   }
