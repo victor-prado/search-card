@@ -1,6 +1,6 @@
 # MTG Card Search — frontend
 
-PWA em Quasar (Vue 3 + TypeScript) com as duas telas do PRD: busca (`/`) e detalhe da carta (`/cards/:id`). Segue o mockup [`docs/mockup/mockup.html`](../docs/mockup/mockup.html); visão geral em [`arquitetura.md`](../arquitetura.md) §5.
+PWA em Quasar (Vue 3 + TypeScript) com as duas telas do PRD — busca (`/`) e detalhe da carta (`/cards/:id`) —, a página Sobre (`/sobre`, com os agradecimentos) e o diálogo "Dar feedback". Segue o mockup [`docs/mockup/mockup.html`](../docs/mockup/mockup.html); visão geral em [`arquitetura.md`](../arquitetura.md) §5.
 
 ## Rodando
 
@@ -16,14 +16,14 @@ A porta 9000 é a origem que o backend libera por padrão no CORS (`CORS_ALLOWED
 
 ## Scripts
 
-| Comando                       | O que faz                                                                                      |
-| ----------------------------- | ---------------------------------------------------------------------------------------------- |
-| `npm run dev`                 | Servidor de desenvolvimento com recarga automática                                             |
-| `npm run build:pwa`           | Build de produção da PWA em `dist/pwa` (`npm run build` gera a versão SPA, sem service worker) |
-| `npm run typecheck`           | Checagem de tipos (`vue-tsc`)                                                                  |
-| `npm test`                    | Testes unitários (Vitest), sem navegador nem backend                                           |
-| `npm run test:e2e`            | Testes E2E (Playwright) das duas telas, desktop e mobile, com a API simulada (ver abaixo)      |
-| `npm run lint` / `lint:check` | Prettier + ESLint, corrigindo / só conferindo                                                  |
+| Comando                       | O que faz                                                                                          |
+| ----------------------------- | -------------------------------------------------------------------------------------------------- |
+| `npm run dev`                 | Servidor de desenvolvimento com recarga automática                                                 |
+| `npm run build:pwa`           | Build de produção da PWA em `dist/pwa` (`npm run build` gera a versão SPA, sem service worker)     |
+| `npm run typecheck`           | Checagem de tipos (`vue-tsc`)                                                                      |
+| `npm test`                    | Testes unitários (Vitest), sem navegador nem backend                                               |
+| `npm run test:e2e`            | Testes E2E (Playwright) das telas e do feedback, desktop e mobile, com a API simulada (ver abaixo) |
+| `npm run lint` / `lint:check` | Prettier + ESLint, corrigindo / só conferindo                                                      |
 
 O router usa o modo `history` (URLs como `/cards/<id>`), então o servidor de produção precisa devolver o `index.html` para qualquer rota: `npx quasar serve dist/pwa --history` para testar localmente.
 

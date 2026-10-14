@@ -43,6 +43,12 @@ Any Magic player, judge, or brewer who wants to look up a card faster or in more
 - No user accounts, no saved searches, no login.
 - No monetization — see §6.
 
+### 3.4 Beta Feedback (added with the Mana Bem mockup)
+
+- A "Dar feedback" dialog asks what the person would use the app for and anything else they want to say, plus an optional name. No account, login, e-mail or IP is stored: it is an anonymous form, not a user record, so §3.3 still holds.
+- A name appears in the thanks on the "Sobre" page only after it is approved by hand. Anyone can ask (by sending another feedback) for their feedback or name to be removed.
+- Each feedback is stored in its own `feedback` table and copied as an issue to a private GitHub repository, which also notifies the maintainer by e-mail.
+
 ---
 
 ## 4. Technical Architecture
@@ -149,7 +155,7 @@ Future (not in this scope, but buildable on top of this foundation without a rew
 
 ## 7. Deployment & Operations
 
-Unchanged in approach from v2, with one meaningful simplification: since there is no user-generated data at all in this version, **the entire database is a rebuildable cache** — worst case, a lost database is restored by re-running the Scryfall sync job, not by restoring a backup of irreplaceable user data. Backups are still worth having (for uptime convenience), just no longer a launch-blocking requirement the way they would be once real user data exists.
+Unchanged in approach from v2, with one meaningful simplification: since there is no user account data in this version, **the catalog is a rebuildable cache** — worst case, a lost database is restored by re-running the Scryfall sync job, not by restoring a backup of irreplaceable user data. The exceptions are the price history and the beta feedback (§3.4), which the sync cannot rebuild — the reason the database runs on a paid plan (no expiry) and feedback is also copied to GitHub issues. Backups are still worth having (for uptime convenience), just no longer a launch-blocking requirement the way they would be once real user data exists.
 
 ### Hosting Platform: Render
 

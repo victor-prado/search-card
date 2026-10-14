@@ -88,6 +88,11 @@
           </span>
         </label>
 
+        <p class="feedback__privacy">
+          Guardamos só o que você escrever aqui, sem e-mail nem login. Mudou de ideia? Mande outro
+          recado pedindo para apagar.
+        </p>
+
         <!-- Honeypot: off screen and out of the tab order, so only bots fill it (the backend then stores nothing) -->
         <div class="feedback__trap" aria-hidden="true">
           <label>
@@ -363,10 +368,15 @@ textarea.feedback__input {
 }
 
 .feedback__hint,
-.feedback__count {
+.feedback__count,
+.feedback__privacy {
   font-size: 13px;
   line-height: 1.45;
   color: var(--text-secondary);
+}
+
+.feedback__privacy {
+  margin: -6px 0 0;
 }
 
 .feedback__count {

@@ -22,6 +22,9 @@ test('sends with a name: Zé thanks by name, and the form starts empty next time
 
   const send = dialog.getByRole('button', { name: 'Enviar' });
   await expect(send).toBeDisabled();
+  await expect(dialog).toContainText(
+    'Guardamos só o que você escrever aqui, sem e-mail nem login.',
+  );
   await dialog.getByLabel('Seu nome (opcional)').fill('  Ana  ');
   await expect(send).toBeDisabled(); // the name alone is not enough
 

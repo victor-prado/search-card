@@ -26,7 +26,7 @@ Ferramenta de busca e consulta de cartas de Magic: The Gathering, sem anúncios 
 Princípios centrais:
 
 1. **A busca do usuário nunca vai ao Scryfall.** O Scryfall só é acessado pelo job de sincronização; todo o resto lê do Postgres local.
-2. **O banco inteiro é um cache reconstruível.** Não existe dado de usuário; perder o banco significa rodar o sync de novo (PRD §7). Os dados não reconstruíveis são o histórico de `price_history` e o feedback dos usuários (`feedback`, tarefa 29, com cópia em issues do GitHub — tarefa 30) — por isso o Postgres está num plano pago, sem expiração.
+2. **O catálogo é um cache reconstruível.** Não existe conta de usuário; perder o catálogo significa rodar o sync de novo (PRD §7). Os dados não reconstruíveis são o histórico de `price_history` e o feedback dos usuários (`feedback`, tarefa 29, com cópia em issues do GitHub — tarefa 30) — por isso o Postgres está num plano pago, sem expiração. O feedback é um formulário anônimo (sem conta, login, e-mail nem IP), não uma tabela de usuário, então não fere o escopo (PRD §3.4).
 3. **A base precisa permitir as features futuras sem reescrever a busca** (contas, coleção, decks — PRD §6 "Future"), mas nada delas é construído agora.
 
 ---
@@ -224,7 +224,7 @@ O PRD define **duas telas**:
 | Detalhe da carta — mobile | O detalhe do desktop em uma coluna (carta de uma face só), com seletor de período |
 | Carregando — mobile | O Zé "pensando" e a lista em esqueleto |
 | Sobre — desktop e mobile | Página estática (rota `/sobre`, `AboutPage`, tarefa 28), aberta pelo "Sobre" do cabeçalho no desktop e pelo "Sobre o projeto" do rodapé no mobile): o que o app faz, a história do Zé e das Manas, aviso de beta com o botão "Dar feedback", origem dos dados (Scryfall, preço estimado), autoria (foto e nome) e agradecimentos a quem deu feedback e quis aparecer, e o aviso da Política de Conteúdo de Fãs da Wizards. Os nomes vêm de `GET /api/thanks` (tarefa 32); sem nenhum aprovado, ou se a API falhar, a seção diz que quem deixar o nome junto com o feedback aparece ali, e o resto da página não depende disso |
-| Dar feedback — diálogo | Abre pelo "Dar feedback" do cabeçalho e da tela Sobre (no celular, em tela cheia): "Para que você usaria o Mana Bem?", "Diga o que quiser" e "Seu nome (opcional)" — quem deixa o nome aparece nos agradecimentos da tela Sobre. "Enviar" só com texto em uma das perguntas; depois, o Zé agradece (pelo nome, se houver). Vai para `POST /api/feedback` (tarefas 29 e 31) |
+| Dar feedback — diálogo | Abre pelo "Dar feedback" do cabeçalho e da tela Sobre (no celular, em tela cheia): "Para que você usaria o Mana Bem?", "Diga o que quiser" e "Seu nome (opcional)" — quem deixa o nome pode aparecer nos agradecimentos da tela Sobre, depois de aprovado à mão. "Enviar" só com texto em uma das perguntas; depois, o Zé agradece (pelo nome, se houver). Vai para `POST /api/feedback` (tarefas 29 e 31) |
 
 Símbolos de custo de mana: os oficiais, pelo pacote `mana-font` (tarefa 21) — `css/mana-symbols.scss` importa só as partes de custo e de indicador de cor, com a fonte em woff2 (187 KB, offline no PWA); `utils/mana.ts` traduz cada símbolo do Scryfall para a classe do mana-font (um teste confere todas contra o CSS do pacote) e o que a fonte não tiver vira um círculo com texto. O indicador de cor das faces usa o círculo oficial (`ms-ci`). As cores das Manas ficam para a interface (filtros de cor); a raridade usa o diamante na cor da raridade (preto, prata, dourado, laranja), sempre com o nome ao lado (`RarityBadge`) — ver `docs/marca/README.md`.
 
@@ -299,7 +299,8 @@ Diálogo "Dar feedback" (tarefa 31) — decisões onde o mockup não é explíci
 - **Enviando:** campos travados (`readonly`) e "Enviando…" no botão. O backend gratuito hiberna e leva ~1 min para acordar: o envio espera até 90 s (`FEEDBACK_TIMEOUT_MS`) e, depois de 4 s, o Zé avisa que está acordando o servidor.
 - **Erro** (não está no mockup): o Zé "ops" acima dos botões, com a mensagem do caso (`feedbackError`: sem conexão, 429 "muitos recados seguidos", 400, outro), o texto continua no formulário e o botão vira "Tentar de novo".
 - **Limites** iguais aos do backend (`maxlength` 2000/2000/60; contador só perto do fim) e a armadilha `website` fora da tela e fora da ordem de tabulação.
-- **Texto do nome:** "pode agradecer" / "pode aparecer" em vez de "vai", porque o nome só entra nos agradecimentos depois de aprovado à mão (tarefa 32).
+- **Texto do nome:** "pode agradecer" / "pode aparecer" em vez de "vai", porque o nome só entra nos agradecimentos depois de aprovado à mão (tarefa 32). O mockup foi atualizado junto (tarefa 33).
+- **Privacidade (tarefa 33):** abaixo do nome, "Guardamos só o que você escrever aqui, sem e-mail nem login. Mudou de ideia? Mande outro recado pedindo para apagar."; nos agradecimentos, "Quer tirar seu nome daqui? Mande um feedback pedindo." Como apagar está em [`docs/feedback.md`](docs/feedback.md).
 
 Cabeçalho e rodapé (tarefa 20):
 
@@ -337,7 +338,7 @@ Convenções:
 |---|---|---|
 | Local | Docker Compose (Postgres) + backend e frontend locais | `.env` a partir do `.env.example` |
 | Render (atual) | `render.yaml`: Postgres (pago, `0.1c-256mb`), backend (Docker) e frontend (static site) no plano gratuito, região Virginia | O backend hiberna após 15 min — ver [`docs/deploy-render.md`](docs/deploy-render.md) |
-| Produção (lançamento) | Render, planos pagos (`0.5c-512mb` web + `0.1c-256mb` Postgres ou maiores) | Backups desejáveis, mas não bloqueiam o lançamento (sem dado de usuário) |
+| Produção (lançamento) | Render, planos pagos (`0.5c-512mb` web + `0.1c-256mb` Postgres ou maiores) | Backups recomendados: o banco guarda o feedback e o histórico de preço, que o sync não reconstrói |
 
 - Deploy a partir do GitHub por Blueprint ([`render.yaml`](render.yaml)); auto-deploy da `main`; trabalho diário em feature branches. `buildFilter` separa backend e frontend.
 - Imagem do backend ([`Dockerfile`](Dockerfile)): JRE 21 com CDS (treino no build) e JIT só C1. Com 0,1 CPU e 512 MB, sobe em ~45 s em vez de ~3 min; o primeiro sync completo usa ~380 MB.

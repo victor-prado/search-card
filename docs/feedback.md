@@ -61,3 +61,14 @@ UPDATE feedback SET thanks_approved = false WHERE lower(name) = lower('Ana Souza
 -- Apagar a pedido da pessoa (privacidade): o feedback inteiro
 DELETE FROM feedback WHERE id IN (12);
 ```
+
+## Conferir em produção
+
+Depois de um deploy que mexa no feedback (ou ao ligar a cópia no GitHub):
+
+1. **Envio:** no site, "Dar feedback" → escreva algo, deixe um nome de teste e envie. Com o backend dormindo, o Zé avisa que está acordando o servidor; o envio espera até 90 s.
+2. **Banco:** `SELECT id, name, thanks_approved, created_at FROM feedback ORDER BY id DESC LIMIT 5;` mostra a linha nova.
+3. **GitHub** (se ligado): a issue "Feedback N" aparece no repositório e chega o e-mail. No log do backend: `Feedback N copied to GitHub issue #M`.
+4. **Agradecimentos:** aprove o nome (`UPDATE … SET thanks_approved = true WHERE id = N;`); em até 5 minutos ele aparece em `/sobre`.
+5. **Limite por IP:** de um mesmo aparelho, envie mais 5 recados curtos em seguida. O 6º da hora deve dar "Muitos recados seguidos daqui"; os anteriores, não. Se um envio de **outra rede** (ex.: o celular no 4G) também for barrado logo no começo, o proxy do Render está escondendo o IP real — todo mundo estaria dividindo o mesmo limite; avise para ajustar `server.forward-headers-strategy` (arquitetura §4.3).
+6. **Limpeza:** apague os recados de teste (`DELETE FROM feedback WHERE id IN (…);`) e feche as issues correspondentes.

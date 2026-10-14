@@ -135,10 +135,11 @@
         <ul class="about__thanks">
           <li v-for="name in thanks" :key="name">{{ name }}</li>
         </ul>
+        <p class="about__thanks-note">Quer tirar seu nome daqui? Mande um feedback pedindo.</p>
       </template>
       <p v-else>
         Valeu a todo mundo que está ajudando o Mana Bem no beta com ideias, problemas encontrados e
-        elogios! Quem deixar o nome junto com o feedback aparece aqui.
+        elogios! Quem deixar o nome junto com o feedback pode aparecer aqui.
       </p>
     </section>
 
@@ -433,6 +434,15 @@ onBeforeUnmount(() => {
     @media (max-width: 599px) {
       font-size: 14px;
     }
+  }
+}
+
+.about .about__thanks-note {
+  font-size: 15px;
+  color: var(--text-secondary);
+
+  @media (max-width: 599px) {
+    font-size: 14px;
   }
 }
 
