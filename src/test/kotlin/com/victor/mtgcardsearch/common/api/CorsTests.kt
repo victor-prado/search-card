@@ -9,7 +9,7 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.test.web.servlet.assertj.MockMvcTester
 
-/** CORS for the frontend origins in `cors.allowed-origins`, read-only. */
+/** CORS for the frontend origins in `cors.allowed-origins`: read-only, except POST on the feedback form. */
 @SpringBootTest(properties = ["cors.allowed-origins=http://localhost:9000, https://cards.example"])
 @AutoConfigureMockMvc
 class CorsTests(@Autowired private val mvc: MockMvcTester) {
@@ -45,8 +45,26 @@ class CorsTests(@Autowired private val mvc: MockMvcTester) {
         assertThat(preflight("http://localhost:9000", "DELETE")).hasStatus(HttpStatus.FORBIDDEN)
     }
 
-    private fun preflight(origin: String, method: String) =
-        mvc.options().uri("/api/cards/search")
+    @Test
+    fun `allows a JSON POST to the feedback form from a configured origin`() {
+        assertThat(preflight("https://cards.example", "POST", "/api/feedback").header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "content-type"))
+            .hasStatusOk()
+            .hasHeader(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "https://cards.example")
+            .hasHeader(HttpHeaders.ACCESS_CONTROL_ALLOW_METHODS, "POST,OPTIONS")
+            .hasHeader(HttpHeaders.ACCESS_CONTROL_ALLOW_HEADERS, "content-type")
+            .doesNotContainHeader(HttpHeaders.ACCESS_CONTROL_ALLOW_CREDENTIALS)
+    }
+
+    @Test
+    fun `the feedback form takes nothing else, and no other origin`() {
+        assertThat(preflight("https://evil.example", "POST", "/api/feedback")).hasStatus(HttpStatus.FORBIDDEN)
+        assertThat(preflight("http://localhost:9000", "DELETE", "/api/feedback")).hasStatus(HttpStatus.FORBIDDEN)
+        assertThat(preflight("http://localhost:9000", "POST", "/api/feedback").header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "authorization"))
+            .hasStatus(HttpStatus.FORBIDDEN)
+    }
+
+    private fun preflight(origin: String, method: String, uri: String = "/api/cards/search") =
+        mvc.options().uri(uri)
             .header(HttpHeaders.ORIGIN, origin)
             .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, method)
 }

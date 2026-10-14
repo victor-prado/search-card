@@ -7,7 +7,8 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
 
 /**
  * Lets the frontend (another origin: Quasar dev server, or its own host in production) call the API.
- * Read-only API without login: only GET, and no cookies/credentials.
+ * Without login, so no cookies/credentials. Read-only except for the feedback form, the only route
+ * that takes a POST (with a JSON body, hence the Content-Type header).
  */
 @Configuration
 class CorsConfig(
@@ -16,8 +17,16 @@ class CorsConfig(
 ) : WebMvcConfigurer {
 
     override fun addCorsMappings(registry: CorsRegistry) {
+        val origins = allowedOrigins.map(String::trim).filter(String::isNotEmpty).toTypedArray()
+        // The first matching mapping wins, so the specific route goes before /api/**
+        registry.addMapping("/api/feedback")
+            .allowedOrigins(*origins)
+            .allowedMethods("POST", "OPTIONS")
+            .allowedHeaders("Content-Type")
+            .allowCredentials(false)
+            .maxAge(3600)
         registry.addMapping("/api/**")
-            .allowedOrigins(*allowedOrigins.map(String::trim).filter(String::isNotEmpty).toTypedArray())
+            .allowedOrigins(*origins)
             .allowedMethods("GET", "HEAD", "OPTIONS")
             .allowedHeaders("*")
             .allowCredentials(false)

@@ -26,7 +26,7 @@ Ferramenta de busca e consulta de cartas de Magic: The Gathering, sem anúncios 
 Princípios centrais:
 
 1. **A busca do usuário nunca vai ao Scryfall.** O Scryfall só é acessado pelo job de sincronização; todo o resto lê do Postgres local.
-2. **O banco inteiro é um cache reconstruível.** Não existe dado de usuário; perder o banco significa rodar o sync de novo (PRD §7). O único dado não reconstruível é o histórico de `price_history`.
+2. **O banco inteiro é um cache reconstruível.** Não existe dado de usuário; perder o banco significa rodar o sync de novo (PRD §7). Os dados não reconstruíveis são o histórico de `price_history` e o feedback dos usuários (`feedback`, tarefa 29) — por isso o Postgres está num plano pago, sem expiração.
 3. **A base precisa permitir as features futuras sem reescrever a busca** (contas, coleção, decks — PRD §6 "Future"), mas nada delas é construído agora.
 
 ---
@@ -56,7 +56,7 @@ search-card/
 ├── src/main/kotlin/com/victor/mtgcardsearch/   # card · price · sync · common (ver §4)
 ├── src/main/resources/
 │   ├── application.properties
-│   └── db/migration/                   # V1__catalog.sql · V2__sync.sql · V3__card_stats.sql · V4__search_indexes.sql
+│   └── db/migration/                   # V1__catalog.sql · V2__sync.sql · V3__card_stats.sql · V4__search_indexes.sql · V5__feedback.sql
 ├── src/test/kotlin/…                   # testes (banco searchcard_test), incl. ponta a ponta e relevância
 ├── perf/search-load.js                 # teste de carga (k6) — ver docs/performance.md
 ├── frontend/                           # Quasar (ver §5): telas de busca e de detalhe
@@ -102,6 +102,7 @@ com.victor.mtgcardsearch
 ├── card/      # cached_cards + card_faces: busca, autocomplete, detalhe
 ├── price/     # price_history: endpoint de tendência
 ├── sync/      # job Scryfall: manifesto bulk, download, parse em streaming, upsert, snapshot de preço
+├── feedback/  # "Dar feedback": recebe e guarda o que o usuário escreveu, com limite por IP
 └── common/    # erros, paginação, configuração (CORS, Scryfall client), utilitários
 ```
 
@@ -114,11 +115,12 @@ Não existem pacotes `auth`, `user`, `collection`, `deck`, `allocation` nem `imp
 | `sync` | Baixa o bulk **Oracle Cards** (uma linha por carta única, já colapsada na impressão representativa — **não** o Default Cards). Upsert em lote de cartas e faces, grava o snapshot diário de preço. Envia `User-Agent` e `Accept` em toda chamada ao Scryfall. | `cached_cards`, `card_faces`, `price_history` |
 | `card` | Autocomplete < 200 ms (`pg_trgm` sobre `name`), busca por oracle text, filtros estruturados, ordenação, detalhe com todas as faces e a tabela de legalidade crua do Scryfall. | `cached_cards`, `card_faces` |
 | `price` | Série histórica de preço da impressão representativa para o gráfico de tendência. | `price_history` |
+| `feedback` | Recebe o diálogo "Dar feedback" (`POST /api/feedback`): valida, limita envios por IP (em memória) e grava. Os nomes só aparecem nos agradecimentos depois de aprovados à mão (tarefa 32). | `feedback` |
 | `common` | Tratamento de erros, paginação, CORS para a origem do frontend, `/health` (Actuator). | — |
 
 ### 4.3 API (proposta)
 
-Somente leitura, sem autenticação. Prefixo `/api`.
+Sem autenticação. Prefixo `/api`. Só leitura, menos o envio de feedback.
 
 | Método e rota | Descrição |
 |---|---|
@@ -126,12 +128,14 @@ Somente leitura, sem autenticação. Prefixo `/api`.
 | `GET /api/cards/search` | Busca paginada. Parâmetros: `q` (nome, fuzzy), `text` (oracle text; todos os termos, `"frase entre aspas"`), `colors` + `colorMatch`, `identity` + `identityMatch`, `type` (todos os termos), `cmcMin`, `cmcMax`, `rarity` (uma ou mais), `format` (+ `legality`, padrão `legal`), `sort` (`relevance` — padrão com `q` \| `name` — padrão sem `q` \| `cmc` \| `price` \| `released`), `dir`, `page`, `size` (1–100, padrão 20). |
 | `GET /api/cards/{id}` | Detalhe: campos da carta (incl. poder/resistência, lealdade, defesa), faces ordenadas por `face_index`, `legalities` na ordem de formatos do Scryfall, imagem, artista, preço, `setCode`. Aceita também o `oracle_id`. 404 se não existir. |
 | `GET /api/cards/{id}/prices?days=` | `[{date, priceUsd}]` dos últimos `days` dias (padrão 90, máx. 3650), hoje incluído (UTC), do mais antigo ao mais novo. Aceita também o `oracle_id`. 404 se a carta não existir; `[]` se não houver histórico. |
+| `POST /api/feedback` | Corpo JSON `{usage, message, name, website}`, todos opcionais: pelo menos `usage` ou `message` com texto (até 2000 caracteres cada), `name` até 60. Espaços nas pontas são cortados e campo em branco vira `null`. `201` sem corpo; `400` com o que corrigir; `429` com `Retry-After` depois de 5 envios do mesmo IP em 1 hora (`FEEDBACK_RATE_LIMIT_MAX` / `_WINDOW`). `website` é uma armadilha para robôs (escondida no formulário): preenchida, a resposta é `201` e nada é gravado. |
 | `GET /actuator/health` | Health check do Render. |
 
 Notas:
 
 - **Erros** no formato RFC 9457 (`application/problem+json`: `type`, `title`, `status`, `detail`, `instance`): 400 para filtro, paginação ou parâmetro inválido (o `detail` diz o que corrigir), 404 para carta ou rota inexistente, 500 genérico (detalhes só no log). Ver `common/api/ApiExceptionHandler.kt`.
-- **CORS** só em `/api/**`, para as origens de `CORS_ALLOWED_ORIGINS` (separadas por vírgula), métodos `GET`/`HEAD`/`OPTIONS`, sem credenciais.
+- **CORS** só em `/api/**`, para as origens de `CORS_ALLOWED_ORIGINS` (separadas por vírgula), métodos `GET`/`HEAD`/`OPTIONS`, sem credenciais; em `/api/feedback`, `POST`/`OPTIONS` com o header `Content-Type`.
+- **IP do cliente** (limite do feedback): atrás do proxy do Render, vem do `X-Forwarded-For` lido pelo `RemoteIpValve` do Tomcat (`server.forward-headers-strategy=native`), da direita para a esquerda, pulando só proxies de rede privada — um `X-Forwarded-For` inventado pelo cliente não muda o IP (`FeedbackClientIpTests`). O IP fica só na memória do limitador: nunca vai para o banco nem para o log.
 - **Resposta paginada** da busca: `{content, page, size, totalElements, totalPages}` (`page` começa em 0); cada item traz o `layout` (para o selo DFC da lista). Datas em ISO (`2026-10-07`), preços como número.
 - **Sem filtro por edição** (PRD §3.1): com uma impressão por carta, filtrar por set não significaria o que o jogador espera.
 - Filtro de legalidade usa o índice GIN em `legalities`, ex.: `legalities @> '{"commander":"legal"}'`.
@@ -187,6 +191,7 @@ Variáveis de ambiente (todas no `.env.example`; o `application.properties` lê 
 | `SYNC_CRON` | Horário do job (padrão: uma vez por dia) |
 | `SYNC_RUN_ON_STARTUP` | `true` roda o sync também ao subir a aplicação (padrão `false`) |
 | `CORS_ALLOWED_ORIGINS` | Origem do frontend |
+| `FEEDBACK_RATE_LIMIT_MAX` / `FEEDBACK_RATE_LIMIT_WINDOW` | Limite de feedbacks por IP (padrão 5 em `1h`) |
 
 HikariCP com ~10 conexões (PRD §7).
 
@@ -301,6 +306,7 @@ Schema de referência no PRD §4. Tabelas:
 | `cached_cards` | Uma linha por carta única (Oracle Cards), com a impressão representativa | `sync` escreve, `card` lê |
 | `card_faces` | Faces secundárias de DFC / split / adventure (`face_index` 0 = frente) | `sync` escreve, `card` lê |
 | `price_history` | Snapshot diário de `price_usd` da impressão representativa | `sync` escreve, `price` lê |
+| `feedback` | O que o usuário escreveu no diálogo "Dar feedback" (as duas respostas, o nome opcional e `thanks_approved`), sem IP nem contato. Não se reconstrói | `feedback` escreve; a aprovação do nome é à mão (tarefa 32) |
 
 Convenções:
 

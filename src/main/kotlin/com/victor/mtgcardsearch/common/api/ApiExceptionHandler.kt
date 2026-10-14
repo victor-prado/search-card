@@ -1,12 +1,14 @@
 package com.victor.mtgcardsearch.common.api
 
 import org.slf4j.LoggerFactory
+import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
 import org.springframework.web.ErrorResponseException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler
+import java.time.Duration
 
 /**
  * Every API error is an RFC 9457 problem (`application/problem+json`: type, title, status, detail, instance).
@@ -33,3 +35,16 @@ class ApiExceptionHandler : ResponseEntityExceptionHandler() {
 /** 404 with a problem body, e.g. an unknown card id. */
 class NotFoundException(detail: String) :
     ErrorResponseException(HttpStatus.NOT_FOUND, ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, detail), null)
+
+/** 429 with a problem body and `Retry-After` (whole seconds, at least 1), e.g. too many feedbacks from one IP. */
+class TooManyRequestsException(retryAfter: Duration) :
+    ErrorResponseException(
+        HttpStatus.TOO_MANY_REQUESTS,
+        ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, "Too many requests, try again later"),
+        null,
+    ) {
+    init {
+        val seconds = maxOf(1, retryAfter.toSeconds() + if (retryAfter.toNanosPart() > 0) 1 else 0)
+        headers.set(HttpHeaders.RETRY_AFTER, seconds.toString())
+    }
+}
