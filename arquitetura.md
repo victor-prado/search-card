@@ -26,7 +26,7 @@ Ferramenta de busca e consulta de cartas de Magic: The Gathering, sem anúncios 
 Princípios centrais:
 
 1. **A busca do usuário nunca vai ao Scryfall.** O Scryfall só é acessado pelo job de sincronização; todo o resto lê do Postgres local.
-2. **O banco inteiro é um cache reconstruível.** Não existe dado de usuário; perder o banco significa rodar o sync de novo (PRD §7). Os dados não reconstruíveis são o histórico de `price_history` e o feedback dos usuários (`feedback`, tarefa 29) — por isso o Postgres está num plano pago, sem expiração.
+2. **O banco inteiro é um cache reconstruível.** Não existe dado de usuário; perder o banco significa rodar o sync de novo (PRD §7). Os dados não reconstruíveis são o histórico de `price_history` e o feedback dos usuários (`feedback`, tarefa 29, com cópia em issues do GitHub — tarefa 30) — por isso o Postgres está num plano pago, sem expiração.
 3. **A base precisa permitir as features futuras sem reescrever a busca** (contas, coleção, decks — PRD §6 "Future"), mas nada delas é construído agora.
 
 ---
@@ -116,7 +116,7 @@ Não existem pacotes `auth`, `user`, `collection`, `deck`, `allocation` nem `imp
 | `sync` | Baixa o bulk **Oracle Cards** (uma linha por carta única, já colapsada na impressão representativa — **não** o Default Cards). Upsert em lote de cartas e faces, grava o snapshot diário de preço. Envia `User-Agent` e `Accept` em toda chamada ao Scryfall. | `cached_cards`, `card_faces`, `price_history` |
 | `card` | Autocomplete < 200 ms (`pg_trgm` sobre `name`), busca por oracle text, filtros estruturados, ordenação, detalhe com todas as faces e a tabela de legalidade crua do Scryfall. | `cached_cards`, `card_faces` |
 | `price` | Série histórica de preço da impressão representativa para o gráfico de tendência. | `price_history` |
-| `feedback` | Recebe o diálogo "Dar feedback" (`POST /api/feedback`): valida, limita envios por IP (em memória) e grava. Lista os nomes aprovados à mão para os agradecimentos (`GET /api/thanks`, tarefa 32). | `feedback` |
+| `feedback` | Recebe o diálogo "Dar feedback" (`POST /api/feedback`): valida, limita envios por IP (em memória) e grava; depois do commit, em outra thread, copia cada um para uma issue num repositório privado do GitHub (tarefa 30, `feedback/github/`). Lista os nomes aprovados à mão para os agradecimentos (`GET /api/thanks`, tarefa 32). | `feedback` |
 | `common` | Tratamento de erros, paginação, CORS para a origem do frontend, `/health` (Actuator). | — |
 
 ### 4.3 API (proposta)
@@ -194,6 +194,7 @@ Variáveis de ambiente (todas no `.env.example`; o `application.properties` lê 
 | `SYNC_RUN_ON_STARTUP` | `true` roda o sync também ao subir a aplicação (padrão `false`) |
 | `CORS_ALLOWED_ORIGINS` | Origem do frontend |
 | `FEEDBACK_RATE_LIMIT_MAX` / `FEEDBACK_RATE_LIMIT_WINDOW` | Limite de feedbacks por IP (padrão 5 em `1h`) |
+| `FEEDBACK_GITHUB_TOKEN` / `FEEDBACK_GITHUB_REPO` | Cópia de cada feedback como issue (token fine-grained só com Issues no repositório `dono/nome`); vazias, a cópia fica desligada — ver [`docs/feedback.md`](docs/feedback.md) |
 
 HikariCP com ~10 conexões (PRD §7).
 

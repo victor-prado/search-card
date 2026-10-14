@@ -44,6 +44,12 @@ services:
       # The frontend's URL: https://mtg-card-search-web.onrender.com
       - key: CORS_ALLOWED_ORIGINS
         sync: false
+      # Copy of each feedback as an issue in a private repository (docs/feedback.md); off while empty.
+      # A fine-grained token with only "Issues: read and write" on that repository, and owner/name
+      - key: FEEDBACK_GITHUB_TOKEN
+        sync: false
+      - key: FEEDBACK_GITHUB_REPO
+        sync: false
 
   # Frontend: Quasar PWA, built and served from Render's CDN
   - type: web

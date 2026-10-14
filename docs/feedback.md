@@ -4,6 +4,18 @@ O diálogo "Dar feedback" grava na tabela `feedback` (`POST /api/feedback`). Que
 
 A página Sobre lê `GET /api/thanks`, que devolve os nomes com `thanks_approved = true`, uma vez cada (sem diferenciar maiúsculas), na ordem do primeiro feedback aprovado de cada pessoa. A resposta fica em cache por 5 minutos: uma aprovação aparece na página em até 5 minutos.
 
+## Aviso por e-mail: cópia em issue do GitHub
+
+Cada feedback gravado vira também uma issue num repositório privado do GitHub: uma segunda cópia fora do banco e um e-mail do GitHub a cada recado novo. A issue sai depois da resposta ao usuário (ele nunca espera o GitHub), e uma falha do GitHub só aparece no log do backend (`Could not copy feedback N to GitHub`) — o feedback já está no banco. O que a pessoa escreveu vai em blocos de código, para não virar menção (`@alguém`) nem referência (`#3`); quando há nome, a issue traz o `UPDATE` pronto para aprovar.
+
+Para ligar (uma vez):
+
+1. **Repositório:** crie um repositório **privado** só para isso (ex.: `victor-prado/mana-bem-feedback`). Em *Settings → Notifications* do GitHub, confira que o e-mail de "Participating/Watching" está ligado e dê *Watch → All activity* no repositório.
+2. **Token:** *Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token*: acesso **só a esse repositório**, permissão **Issues: Read and write** (e nada mais), validade de até um ano — anote quando vence.
+3. **Render:** no serviço `mtg-card-search`, *Environment*, preencha `FEEDBACK_GITHUB_TOKEN` (o token) e `FEEDBACK_GITHUB_REPO` (`dono/nome`) e salve; o backend reinicia. No log da subida deve aparecer `Feedback is copied to GitHub issues in dono/nome`.
+
+Sem as duas variáveis a cópia fica desligada e nada mais muda (`Feedback copy to GitHub is off` no log). Quando o token vencer, as issues param e o log mostra `Could not copy feedback … 401`: gere outro e troque a variável.
+
 ## Como conectar no banco do Render
 
 Não há editor de SQL no painel do Render, e o backend (plano gratuito) não tem Shell — nem `psql` na imagem. Conecte do seu computador:

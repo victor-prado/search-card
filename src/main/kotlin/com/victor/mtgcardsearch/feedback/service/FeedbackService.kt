@@ -3,6 +3,7 @@ package com.victor.mtgcardsearch.feedback.service
 import com.victor.mtgcardsearch.common.api.TooManyRequestsException
 import com.victor.mtgcardsearch.feedback.domain.Feedback
 import com.victor.mtgcardsearch.feedback.repository.FeedbackRepository
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
@@ -12,6 +13,7 @@ import java.time.Clock
 class FeedbackService(
     private val repository: FeedbackRepository,
     private val rateLimiter: FeedbackRateLimiter,
+    private val events: ApplicationEventPublisher,
     private val clock: Clock,
 ) {
     /**
@@ -33,7 +35,9 @@ class FeedbackService(
         require((name?.length ?: 0) <= MAX_NAME) { "name must have at most $MAX_NAME characters" }
 
         rateLimiter.tryAcquire(clientIp)?.let { throw TooManyRequestsException(it) }
-        repository.save(Feedback(usage, message, name, clock.instant()))
+        val saved = repository.save(Feedback(usage, message, name, clock.instant()))
+        // After the commit, FeedbackIssueNotifier copies it to GitHub (when configured)
+        events.publishEvent(FeedbackSubmitted(saved.id!!, usage, message, name, saved.createdAt))
     }
 
     /** Who to thank on the "Sobre" page: the names approved by hand (`thanks_approved`), once each. */
