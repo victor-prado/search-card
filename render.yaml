@@ -2,14 +2,15 @@
 # Created once in the Render Dashboard (Blueprints → New Blueprint Instance); after that, every push
 # to main redeploys what changed. Step by step in docs/deploy-render.md.
 #
-# Free plans for now (PRD §7: free tier during development, paid at launch). Limits that matter:
-# the Free database expires 30 days after creation, and the Free web service spins down after
-# 15 idle minutes — while asleep the daily sync can't run, so SYNC_RUN_ON_STARTUP checks Scryfall
-# on every wake-up instead (a no-op when the bulk file hasn't changed).
+# Paid database, free services (PRD §7). The database is paid since it holds data the sync can't
+# rebuild (price_history and, from task 29, user feedback); the Free one expired 30 days after
+# creation. The Free web service still spins down after 15 idle minutes — while asleep the daily
+# sync can't run, so SYNC_RUN_ON_STARTUP checks Scryfall on every wake-up instead (a no-op when
+# the bulk file hasn't changed).
 
 databases:
   - name: mtg-card-search-db
-    plan: free
+    plan: 0.1c-256mb
     region: virginia
     postgresMajorVersion: '17' # same as docker-compose.yml
     databaseName: mtg_card_search

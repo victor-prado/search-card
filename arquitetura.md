@@ -317,7 +317,7 @@ Convenções:
 | Ambiente | Onde | Observações |
 |---|---|---|
 | Local | Docker Compose (Postgres) + backend e frontend locais | `.env` a partir do `.env.example` |
-| Render (atual) | `render.yaml`: Postgres, backend (Docker) e frontend (static site), plano gratuito, região Virginia | O banco gratuito expira em 30 dias e o backend hiberna após 15 min — ver [`docs/deploy-render.md`](docs/deploy-render.md) |
+| Render (atual) | `render.yaml`: Postgres (pago, `0.1c-256mb`), backend (Docker) e frontend (static site) no plano gratuito, região Virginia | O backend hiberna após 15 min — ver [`docs/deploy-render.md`](docs/deploy-render.md) |
 | Produção (lançamento) | Render, planos pagos (`0.5c-512mb` web + `0.1c-256mb` Postgres ou maiores) | Backups desejáveis, mas não bloqueiam o lançamento (sem dado de usuário) |
 
 - Deploy a partir do GitHub por Blueprint ([`render.yaml`](render.yaml)); auto-deploy da `main`; trabalho diário em feature branches. `buildFilter` separa backend e frontend.

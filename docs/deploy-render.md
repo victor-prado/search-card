@@ -1,6 +1,6 @@
 # Deploy no Render
 
-Tudo é descrito no [`render.yaml`](../render.yaml) (um *Blueprint*): o Render lê o arquivo e cria três recursos na região **Virginia**, todos no plano **gratuito**.
+Tudo é descrito no [`render.yaml`](../render.yaml) (um *Blueprint*): o Render lê o arquivo e cria três recursos na região **Virginia**: o banco no plano pago `0.1c-256mb` e os dois serviços no plano **gratuito**.
 
 | Recurso | Tipo | O que é |
 |---|---|---|
@@ -39,16 +39,19 @@ curl "https://mtg-card-search-lt1p.onrender.com/api/cards/search?q=lightning%20b
 
 No site: busque uma carta, abra o detalhe e recarregue a página (o `/cards/<id>` precisa voltar, não dar 404). Confira também a atribuição ao Scryfall no rodapé.
 
-## Limites do plano gratuito
+## Banco: plano pago
+
+O banco está no plano `0.1c-256mb` desde 2026-10-14. O gratuito expirava 30 dias após a criação e não tinha backup: o catálogo se reconstrói com o sync, mas o histórico de preço (`price_history`) e o feedback dos usuários (tarefa 29) não. Depois do primeiro sync, o banco ocupa ~86 MB.
+
+## Limites do plano gratuito (serviços)
 
 Conferidos na documentação do Render em 2026-10-08:
 
-- **O banco expira 30 dias após a criação.** Depois há 14 dias para fazer upgrade antes de ele ser apagado. O Render avisa por e-mail. O catálogo se reconstrói com o sync; o histórico de preço (`price_history`), não. Um só banco gratuito por workspace, 1 GB e sem backup. Depois do primeiro sync, o banco ocupa ~86 MB.
 - **O backend hiberna após 15 min sem tráfego.** A primeira requisição depois disso espera a aplicação subir (~1 min ao todo). Hibernado, o sync diário (`SYNC_CRON`) não roda. Por isso `SYNC_RUN_ON_STARTUP=true`: a cada vez que acorda, o backend confere se o Scryfall publicou um bulk novo e só baixa se mudou.
 - **0,1 CPU:** depois de aquecida, a API responde em 0,01–0,2 s. As primeiras requisições após subir levam 1–2 s.
 - O static site não hiberna.
 
-Para sair do gratuito (PRD §7, no lançamento), troque `plan: free` no `render.yaml`. Os menores planos pagos são `0.5c-512mb` (web) e `0.1c-256mb` (Postgres); confira os preços em [render.com/pricing](https://render.com/pricing). Com o backend pago, o sync diário volta a rodar no horário e `SYNC_RUN_ON_STARTUP` pode voltar a `false`.
+Para tirar o backend do gratuito (PRD §7, no lançamento), troque `plan: free` no `render.yaml`. O menor plano pago de web service é `0.5c-512mb`; confira os preços em [render.com/pricing](https://render.com/pricing). Com o backend pago, o sync diário volta a rodar no horário e `SYNC_RUN_ON_STARTUP` pode voltar a `false`.
 
 ## Testar a imagem localmente
 
