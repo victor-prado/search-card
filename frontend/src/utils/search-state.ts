@@ -414,3 +414,38 @@ export function toggleRarity(rarities: readonly Rarity[], rarity: Rarity): Rarit
 export function isRarityChecked(rarities: readonly Rarity[], rarity: Rarity): boolean {
   return rarities.length === 0 || rarities.includes(rarity);
 }
+
+// ─── loading and empty states ────────────────────────────
+
+/** What Zé is looking for, under "O Zé está procurando…": `Cartas com “draw a card” no texto`. */
+export function searchSummary(state: Pick<SearchState, 'mode' | 'query' | 'filters'>): string {
+  const text = state.query.trim();
+  if (text) return `Cartas com “${text}” ${state.mode === 'oracle' ? 'no texto' : 'no nome'}`;
+  return filterCount(state.filters) ? 'Cartas com esses filtros' : 'Todas as cartas';
+}
+
+export interface EmptyResult {
+  text: string;
+  /** The other search mode worth a try with the same words, if any. */
+  switchTo: SearchMode | null;
+}
+
+/** Zé's explanation when nothing was found, by mode (mockup "Sem resultado"). */
+export function emptyResult(state: Pick<SearchState, 'mode' | 'query' | 'filters'>): EmptyResult {
+  const text = state.query.trim();
+  const filtered = filterCount(state.filters) > 0;
+  const andFilters = filtered ? ' Os filtros também podem estar escondendo cartas.' : '';
+  if (text && state.mode === 'name') {
+    return {
+      text: `Nenhuma carta com o nome “${text}”. Confira a grafia, tente só uma parte do nome ou procure no texto das cartas.${andFilters}`,
+      switchTo: 'oracle',
+    };
+  }
+  if (text) {
+    return {
+      text: `Nenhuma carta com “${text}” no texto. Confira a grafia, use menos palavras ou procure pelo nome.${andFilters}`,
+      switchTo: 'name',
+    };
+  }
+  return { text: 'Nenhuma carta com esses filtros. Tente afrouxar algum deles.', switchTo: null };
+}

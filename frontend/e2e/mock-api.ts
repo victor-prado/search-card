@@ -28,10 +28,14 @@ const PIXEL = Buffer.from(
 export interface MockApi {
   /** Query params of each search request the page made, in order. */
   searches: URLSearchParams[];
+  /** Milliseconds each search waits before answering (to see the loading state). */
+  searchDelay: number;
+  /** Searches answer 500 while set. */
+  failSearches: boolean;
 }
 
 export async function mockApi(page: Page): Promise<MockApi> {
-  const api: MockApi = { searches: [] };
+  const api: MockApi = { searches: [], searchDelay: 0, failSearches: false };
 
   await page.route('https://cards.scryfall.io/**', (route) =>
     route.fulfill({ contentType: 'image/png', body: PIXEL }),
@@ -40,7 +44,7 @@ export async function mockApi(page: Page): Promise<MockApi> {
   // Only the API: the dev server also serves modules under /src/services/api/
   await page.route(
     (url) => url.pathname.startsWith('/api/'),
-    (route) => {
+    async (route) => {
       const url = new URL(route.request().url());
       const params = url.searchParams;
       const path = url.pathname.slice('/api'.length);
@@ -54,6 +58,19 @@ export async function mockApi(page: Page): Promise<MockApi> {
       }
       if (path === '/cards/search') {
         api.searches.push(params);
+        if (api.searchDelay) await new Promise((r) => setTimeout(r, api.searchDelay));
+        if (api.failSearches) {
+          return route.fulfill({
+            status: 500,
+            headers: CORS,
+            contentType: 'application/problem+json',
+            body: JSON.stringify({
+              type: 'about:blank',
+              title: 'Internal Server Error',
+              status: 500,
+            }),
+          });
+        }
         return json(route, search(params));
       }
       const [, id, prices] = path.match(/^\/cards\/([^/]+)(\/prices)?$/) ?? [];
@@ -82,6 +99,10 @@ function json(route: Route, body: unknown) {
 
 /** The captured "lightning" page; a color filter keeps only the cards with those colors. */
 function search(params: URLSearchParams) {
+  // "xyzzy" finds nothing, by name or in the text
+  if (`${params.get('q')} ${params.get('text')}`.includes('xyzzy')) {
+    return { content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 };
+  }
   const colors = params.getAll('colors');
   const content = searchPage.content.filter((c) =>
     colors.every((color) => c.colors?.includes(color)),

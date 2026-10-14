@@ -25,8 +25,8 @@
         />
       </aside>
 
-      <section ref="resultsEl" aria-label="Resultados" class="results">
-        <div class="results__head">
+      <section ref="resultsEl" aria-label="Resultados" class="results" :aria-busy="loading">
+        <div v-if="showHead" class="results__head">
           <div class="results__count">
             <!-- Zé's drop, cheering: he found them -->
             <svg
@@ -111,26 +111,31 @@
         </ul>
 
         <q-linear-progress
+          v-if="!searching"
           :style="{ visibility: loading ? 'visible' : 'hidden' }"
           indeterminate
           color="secondary"
           class="results__progress"
         />
 
-        <div v-if="error" class="results__message" role="alert">
-          <p class="results__message-title">{{ error.title }}</p>
-          <p v-if="error.detail" class="text-muted">{{ error.detail }}</p>
-          <button type="button" class="outline-btn" @click="load">Tentar de novo</button>
-        </div>
+        <SearchLoading v-if="searching" :summary="summary" :compact="!isDesktop" />
+
+        <ZeMessage
+          v-else-if="error"
+          alert
+          :title="error.title"
+          :text="error.detail"
+          :actions="[{ label: 'Tentar de novo', primary: true, onClick: load }]"
+        />
 
         <template v-else-if="page">
-          <div v-if="page.content.length === 0" class="results__message">
-            <p class="results__message-title">Nenhuma carta encontrada.</p>
-            <p class="text-muted">Confira a grafia ou afrouxe os filtros.</p>
-            <button v-if="hasFilters" type="button" class="outline-btn" @click="clearFilters">
-              Limpar filtros
-            </button>
-          </div>
+          <ZeMessage
+            v-if="page.content.length === 0"
+            title="Ops, o Zé não achou nada"
+            :text="empty.text"
+            :actions="emptyActions"
+            :class="{ 'results--stale': loading }"
+          />
           <template v-else>
             <CardResults
               :cards="page.content"
@@ -152,11 +157,11 @@
               />
             </div>
           </template>
-          <p v-if="isDesktop" class="results__note">
+          <p v-if="page.content.length && isDesktop" class="results__note">
             Preços são estimativas da impressão representativa de cada carta, atualizadas uma vez
             por dia. Não são preço de venda.
           </p>
-          <p v-else class="results__note">
+          <p v-else-if="page.content.length" class="results__note">
             Preços são estimativas atualizadas uma vez por dia. Não são preço de venda.
           </p>
         </template>
@@ -260,7 +265,9 @@ import CardResults from '@/components/CardResults.vue';
 import FilterPanel from '@/components/FilterPanel.vue';
 import SearchBox from '@/components/SearchBox.vue';
 import SearchHero from '@/components/SearchHero.vue';
+import SearchLoading from '@/components/SearchLoading.vue';
 import SortControl from '@/components/SortControl.vue';
+import ZeMessage, { type ZeAction } from '@/components/ZeMessage.vue';
 import { ApiError, cardApi, isCanceled } from '@/services/api';
 import type { CardSuggestion, CardSummary, Page } from '@/types/api';
 import { debounce } from '@/utils/debounce';
@@ -268,10 +275,12 @@ import {
   activeFilterChips,
   effectiveSort,
   emptyFilters,
+  emptyResult,
   filterCount,
   fromQuery,
   removeChip,
   resultCountLabel,
+  searchSummary,
   sortDirection,
   sortOptions,
   toQuery,
@@ -333,21 +342,33 @@ const params = computed(() => toSearchParams(state.value));
 
 function describe(e: unknown) {
   if (e instanceof ApiError && e.status === null) {
-    return { title: 'Não foi possível falar com o servidor.', detail: 'Verifique sua conexão.' };
+    return {
+      title: 'Ops, o Zé não conseguiu falar com o servidor',
+      detail: 'Verifique sua conexão e tente de novo.',
+    };
   }
   if (e instanceof ApiError && e.status === 400) {
-    return { title: 'A busca tem um filtro inválido.', detail: e.detail };
+    return { title: 'Ops, a busca tem um filtro inválido', detail: e.detail };
   }
-  return { title: 'Algo deu errado ao buscar as cartas.', detail: 'Tente de novo em instantes.' };
+  return {
+    title: 'Ops, algo deu errado na busca',
+    detail: 'Não é com você: tente de novo em instantes.',
+  };
 }
+
+/** The words searched (mode and text): a new one shows the skeleton, the rest dims the old results. */
+const searchKey = computed(() => `${state.value.mode}:${state.value.query.trim()}`);
+const shownKey = ref<string | null>(null);
 
 async function load() {
   request?.abort();
   const controller = (request = new AbortController());
+  const key = searchKey.value;
   loading.value = true;
   error.value = null;
   try {
     page.value = await cardApi.search(params.value, { signal: controller.signal });
+    shownKey.value = key;
   } catch (e) {
     if (isCanceled(e)) return;
     error.value = describe(e);
@@ -358,9 +379,32 @@ async function load() {
 
 watch(() => JSON.stringify(params.value), load, { immediate: true });
 
-const countLabel = computed(() => {
-  if (!page.value) return loading.value ? 'O Zé está procurando…' : '';
-  return resultCountLabel(page.value.totalElements);
+/** A new search (or the first): Zé thinking and a skeleton instead of stale results. */
+const searching = computed(
+  () => loading.value && (!page.value || shownKey.value !== searchKey.value),
+);
+const summary = computed(() => searchSummary(state.value));
+
+const showHead = computed(
+  () => !searching.value && !error.value && !!page.value && page.value.content.length > 0,
+);
+const countLabel = computed(() => (page.value ? resultCountLabel(page.value.totalElements) : ''));
+
+const empty = computed(() => emptyResult(state.value));
+const emptyActions = computed(() => {
+  const actions: ZeAction[] = [];
+  const switchTo = empty.value.switchTo;
+  if (switchTo) {
+    actions.push({
+      label: switchTo === 'oracle' ? 'Buscar no texto Oracle' : 'Buscar pelo nome',
+      primary: true,
+      onClick: () => update({ mode: switchTo }),
+    });
+  }
+  if (hasFilters.value) {
+    actions.push({ label: 'Limpar filtros', primary: !switchTo, onClick: clearFilters });
+  }
+  return actions;
 });
 
 function goToPage(n: number) {
@@ -689,25 +733,6 @@ onBeforeUnmount(() => {
 .results--stale {
   opacity: 0.6;
   transition: opacity 0.15s;
-}
-
-.results__message {
-  padding: 32px 24px;
-  text-align: center;
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-
-  p {
-    margin: 0 0 8px;
-  }
-
-  .outline-btn {
-    margin-top: 8px;
-  }
-}
-
-.results__message-title {
-  font-weight: 600;
 }
 
 .results__pages {

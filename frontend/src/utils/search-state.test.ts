@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   activeFilterChips,
   effectiveSort,
+  emptyResult,
   colorScopeHint,
   emptyFilters,
   emptyState,
@@ -9,6 +10,7 @@ import {
   fromQuery,
   removeChip,
   resultCountLabel,
+  searchSummary,
   sortDirection,
   sortOptions,
   toQuery,
@@ -247,5 +249,28 @@ describe('colorScopeHint', () => {
     expect(colorScopeHint('colors', ['C'])).toBe('Cartas incolores.');
     expect(colorScopeHint('identity_at_most', ['C'])).toMatch(/identidade incolor/);
     expect(colorScopeHint('colors', [])).toMatch(/^Marque cores/);
+  });
+});
+
+describe('loading and empty states', () => {
+  it('sums up what Zé is looking for', () => {
+    expect(searchSummary(state({ mode: 'oracle', query: 'draw a card' }))).toBe(
+      'Cartas com “draw a card” no texto',
+    );
+    expect(searchSummary(state({ query: 'bolt' }))).toBe('Cartas com “bolt” no nome');
+    expect(searchSummary(state({}, { colors: ['U'] }))).toBe('Cartas com esses filtros');
+    expect(searchSummary(state())).toBe('Todas as cartas');
+  });
+
+  it('explains an empty result and offers the other mode', () => {
+    expect(emptyResult(state({ query: 'xyzzy dragão' }))).toEqual({
+      text: 'Nenhuma carta com o nome “xyzzy dragão”. Confira a grafia, tente só uma parte do nome ou procure no texto das cartas.',
+      switchTo: 'oracle',
+    });
+    expect(emptyResult(state({ mode: 'oracle', query: 'xyzzy' }, { format: 'modern' }))).toEqual({
+      text: 'Nenhuma carta com “xyzzy” no texto. Confira a grafia, use menos palavras ou procure pelo nome. Os filtros também podem estar escondendo cartas.',
+      switchTo: 'name',
+    });
+    expect(emptyResult(state({}, { cmcMin: 99 })).switchTo).toBeNull();
   });
 });

@@ -24,14 +24,19 @@
       class="detail__progress"
     />
 
-    <div v-if="error" class="detail__message" role="alert">
-      <p class="detail__message-title">{{ error.title }}</p>
-      <p v-if="error.detail" class="text-muted">{{ error.detail }}</p>
-      <button v-if="error.retry" type="button" class="outline-btn" @click="load">
-        Tentar de novo
-      </button>
-      <router-link v-else :to="{ name: 'search' }" class="outline-btn">Buscar cartas</router-link>
-    </div>
+    <ZeMessage
+      v-if="error"
+      alert
+      :level="1"
+      class="detail__message"
+      :title="error.title"
+      :text="error.detail"
+      :actions="
+        error.retry
+          ? [{ label: 'Tentar de novo', primary: true, onClick: load }]
+          : [{ label: 'Buscar cartas', primary: true, to: { name: 'search' } }]
+      "
+    />
 
     <div v-else-if="card" class="detail__body" :class="{ 'detail--stale': loading }">
       <!-- Image column: the Scryfall image as is (no crop or overlay) and the artist credit (PRD §8) -->
@@ -121,6 +126,7 @@ import LegalityTable from '@/components/LegalityTable.vue';
 import ManaCost from '@/components/ManaCost.vue';
 import PriceTrendChart from '@/components/PriceTrendChart.vue';
 import RarityBadge from '@/components/RarityBadge.vue';
+import ZeMessage from '@/components/ZeMessage.vue';
 import { ApiError, cardApi, isCanceled } from '@/services/api';
 import { useBackToSearch } from '@/composables/back-to-search';
 import type { CardDetail } from '@/types/api';
@@ -151,21 +157,21 @@ let request: AbortController | undefined;
 function describe(e: unknown) {
   if (e instanceof ApiError && e.isNotFound) {
     return {
-      title: 'Carta não encontrada.',
+      title: 'Ops, o Zé não achou essa carta',
       detail: 'O link pode estar errado, ou a carta saiu do catálogo do Scryfall.',
       retry: false,
     };
   }
   if (e instanceof ApiError && e.status === null) {
     return {
-      title: 'Não foi possível falar com o servidor.',
-      detail: 'Verifique sua conexão.',
+      title: 'Ops, o Zé não conseguiu falar com o servidor',
+      detail: 'Verifique sua conexão e tente de novo.',
       retry: true,
     };
   }
   return {
-    title: 'Algo deu errado ao carregar a carta.',
-    detail: 'Tente de novo em instantes.',
+    title: 'Ops, algo deu errado ao abrir a carta',
+    detail: 'Não é com você: tente de novo em instantes.',
     retry: true,
   };
 }
@@ -408,24 +414,8 @@ onBeforeUnmount(() => {
 // ─── messages ───
 
 .detail__message {
-  max-width: 560px;
-  margin: 24px auto 0;
-  padding: 32px 24px;
-  text-align: center;
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-
-  p {
-    margin: 0 0 8px;
-  }
-
-  .outline-btn {
-    margin-top: 8px;
-  }
-}
-
-.detail__message-title {
-  font-weight: 600;
+  max-width: 720px;
+  margin: 8px auto 0;
 }
 
 .outline-btn {

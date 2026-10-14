@@ -1,22 +1,32 @@
 <template>
-  <div class="fullscreen flex flex-center text-center q-pa-md not-found">
-    <div>
-      <div class="font-display not-found__code">404</div>
-      <p class="text-muted">Esta página não existe.</p>
-      <router-link to="/">Voltar para a busca</router-link>
-    </div>
-  </div>
+  <main class="not-found">
+    <ZeMessage
+      alert
+      :level="1"
+      class="not-found__message"
+      title="Ops, essa página não existe"
+      text="O endereço pode estar errado. Que tal buscar uma carta?"
+      :actions="[{ label: 'Buscar cartas', primary: true, to: '/' }]"
+    />
+  </main>
 </template>
+
+<script setup lang="ts">
+import ZeMessage from '@/components/ZeMessage.vue';
+</script>
 
 <style scoped lang="scss">
 .not-found {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px 16px;
   background: var(--bg);
 }
 
-.not-found__code {
-  font-size: 96px;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--accent);
+.not-found__message {
+  width: 100%;
+  max-width: 640px;
 }
 </style>
