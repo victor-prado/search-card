@@ -62,6 +62,20 @@ test('search: filter sheet (mobile)', async ({ page }, info) => {
   await audit(page);
 });
 
+test('feedback dialog: the form and the thanks', async ({ page }) => {
+  await page.goto('/sobre');
+  await page.getByRole('main').getByRole('button', { name: 'Dar feedback' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('heading', { name: 'Dar feedback' })).toBeVisible();
+  await page.waitForTimeout(400); // the dialog's entry transition
+  await audit(page);
+
+  await dialog.getByLabel('Diga o que quiser').fill('oi');
+  await dialog.getByRole('button', { name: 'Enviar' }).click();
+  await expect(dialog.getByRole('button', { name: 'Voltar ao Mana Bem' })).toBeVisible();
+  await audit(page);
+});
+
 test('about page', async ({ page }) => {
   await page.goto('/sobre');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sobre o Mana Bem');

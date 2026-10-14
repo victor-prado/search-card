@@ -32,10 +32,23 @@ export interface MockApi {
   searchDelay: number;
   /** Searches answer 500 while set. */
   failSearches: boolean;
+  /** Bodies of each feedback the page sent, in order. */
+  feedbacks: unknown[];
+  /** Status of the next feedback answers (201 = stored). */
+  feedbackStatus: number;
+  /** Milliseconds each feedback waits before answering. */
+  feedbackDelay: number;
 }
 
 export async function mockApi(page: Page): Promise<MockApi> {
-  const api: MockApi = { searches: [], searchDelay: 0, failSearches: false };
+  const api: MockApi = {
+    searches: [],
+    searchDelay: 0,
+    failSearches: false,
+    feedbacks: [],
+    feedbackStatus: 201,
+    feedbackDelay: 0,
+  };
 
   await page.route('https://cards.scryfall.io/**', (route) =>
     route.fulfill({ contentType: 'image/png', body: PIXEL }),
@@ -49,6 +62,27 @@ export async function mockApi(page: Page): Promise<MockApi> {
       const params = url.searchParams;
       const path = url.pathname.slice('/api'.length);
 
+      if (path === '/feedback') {
+        if (route.request().method() === 'OPTIONS') {
+          return route.fulfill({
+            status: 204,
+            headers: {
+              ...CORS,
+              'access-control-allow-methods': 'POST,OPTIONS',
+              'access-control-allow-headers': 'content-type',
+            },
+          });
+        }
+        api.feedbacks.push(route.request().postDataJSON());
+        if (api.feedbackDelay) await new Promise((r) => setTimeout(r, api.feedbackDelay));
+        if (api.feedbackStatus === 201) return route.fulfill({ status: 201, headers: CORS });
+        return route.fulfill({
+          status: api.feedbackStatus,
+          headers: { ...CORS, 'retry-after': '3600' },
+          contentType: 'application/problem+json',
+          body: JSON.stringify({ type: 'about:blank', status: api.feedbackStatus }),
+        });
+      }
       if (path === '/cards/autocomplete') {
         const q = (params.get('q') ?? '').toLowerCase();
         return json(

@@ -221,7 +221,7 @@ O PRD define **duas telas**:
 | Detalhe da carta — mobile | O detalhe do desktop em uma coluna (carta de uma face só), com seletor de período |
 | Carregando — mobile | O Zé "pensando" e a lista em esqueleto |
 | Sobre — desktop e mobile | Página estática (rota `/sobre`, `AboutPage`, tarefa 28), aberta pelo "Sobre" do cabeçalho no desktop e pelo "Sobre o projeto" do rodapé no mobile): o que o app faz, a história do Zé e das Manas, aviso de beta com o botão "Dar feedback", origem dos dados (Scryfall, preço estimado), autoria (foto e nome) e agradecimentos a quem deu feedback e quis aparecer, e o aviso da Política de Conteúdo de Fãs da Wizards. Enquanto não há nomes (tarefa 32), a seção diz que quem deixar o nome junto com o feedback aparece ali |
-| Dar feedback — diálogo | Abre pelo "Dar feedback" do cabeçalho e da tela Sobre (no celular, em tela cheia): "Para que você usaria o Mana Bem?", "Diga o que quiser" e "Seu nome (opcional)" — quem deixa o nome aparece nos agradecimentos da tela Sobre. "Enviar" só com texto em uma das perguntas; depois, o Zé agradece (pelo nome, se houver). Para onde o feedback vai ainda não foi decidido |
+| Dar feedback — diálogo | Abre pelo "Dar feedback" do cabeçalho e da tela Sobre (no celular, em tela cheia): "Para que você usaria o Mana Bem?", "Diga o que quiser" e "Seu nome (opcional)" — quem deixa o nome aparece nos agradecimentos da tela Sobre. "Enviar" só com texto em uma das perguntas; depois, o Zé agradece (pelo nome, se houver). Vai para `POST /api/feedback` (tarefas 29 e 31) |
 
 Símbolos de custo de mana: os oficiais, pelo pacote `mana-font` (tarefa 21) — `css/mana-symbols.scss` importa só as partes de custo e de indicador de cor, com a fonte em woff2 (187 KB, offline no PWA); `utils/mana.ts` traduz cada símbolo do Scryfall para a classe do mana-font (um teste confere todas contra o CSS do pacote) e o que a fonte não tiver vira um círculo com texto. O indicador de cor das faces usa o círculo oficial (`ms-ci`). As cores das Manas ficam para a interface (filtros de cor); a raridade usa o diamante na cor da raridade (preto, prata, dourado, laranja), sempre com o nome ao lado (`RarityBadge`) — ver `docs/marca/README.md`.
 
@@ -250,12 +250,13 @@ frontend/src/
 ├── router/        # duas rotas + 404, sem guarda de autenticação
 ├── layouts/       # MainLayout (cabeçalho com selo Beta e Sobre; rodapé com atribuição Scryfall e, no celular, "Sobre o projeto")
 ├── pages/         # CardSearchPage, CardDetailPage, AboutPage, ErrorNotFound
-├── components/    # busca: SearchHero, SearchBox, FilterPanel, ManaDrop, SortControl, CardResults, SearchLoading
+├── components/    # feedback: FeedbackDialog, FeedbackIcon
+│                  # busca: SearchHero, SearchBox, FilterPanel, ManaDrop, SortControl, CardResults, SearchLoading
 │                  # detalhe: CardFaces, PriceTrendChart, LegalityTable
 │                  # comuns: AppLogo, ZeManinha, ZeMessage, ManaCost, RarityBadge, CardName, CardThumb
-├── composables/   # back-to-search (voltar aos resultados)
-├── utils/         # search-state (busca ↔ query string ↔ API), mana, format, card-faces, price-chart, debounce
-├── services/api/  # http.ts (axios, ApiError) · cards.ts (cardApi)
+├── composables/   # back-to-search (voltar aos resultados), feedback-dialog (abre o diálogo único)
+├── utils/         # search-state (busca ↔ query string ↔ API), feedback, mana, format, card-faces, price-chart, debounce
+├── services/api/  # http.ts (axios, ApiError) · cards.ts (cardApi) · feedback.ts (feedbackApi)
 ├── types/         # api.ts: DTOs espelhando a API
 ├── assets/marca/  # o Zé com as 5 expressões, a gotinha (SVG)
 └── css/           # app.scss (tokens Mana Bem) · mana-symbols.scss · quasar.variables.scss
@@ -288,9 +289,18 @@ Tela de detalhe (tarefa 15) — decisões onde o mockup não é explícito:
 - **Visual do mockup (tarefa 26):** coluna da imagem com sombra, botão "Ver verso"/"Ver frente" com borda roxa, créditos (no celular numa linha só) e a "Dica do Zé" nas cartas de duas faces; título 44 px (32 px no celular) com o verso em lilás; selos de layout e CMC e a identidade com os símbolos oficiais; carta de uma face mostra a linha de tipo sob o título, e o painel só aparece se houver texto ou P/R. Faces em cartões brancos (a face mostrada com borda roxa) e P/R em selo. Preço com o período em segmentado (largura toda no celular, com a nota no fim) e grade tracejada no gráfico. Legalidade em grade `auto-fill` de 180 px; no celular o título é só "Legalidade".
 - **Voltar:** se a página veio da busca, "Voltar aos resultados" faz `router.back()` e a busca volta como estava; aberta por link direto, vira "Buscar cartas" e vai para `/`. No celular o link fica no cabeçalho, como "Busca" (`composables/back-to-search.ts`).
 
+Diálogo "Dar feedback" (tarefa 31) — decisões onde o mockup não é explícito:
+
+- **Um diálogo só** (`FeedbackDialog`, no `MainLayout`), aberto pelo botão do cabeçalho e pelo da página Sobre (`composables/feedback-dialog.ts`). Tela cheia abaixo de 600 px, como no mockup, com Cancelar/Enviar lado a lado no rodapé.
+- **Rascunho:** fechar sem enviar guarda o que foi escrito; só um envio bem-sucedido limpa o formulário.
+- **Enviando:** campos travados (`readonly`) e "Enviando…" no botão. O backend gratuito hiberna e leva ~1 min para acordar: o envio espera até 90 s (`FEEDBACK_TIMEOUT_MS`) e, depois de 4 s, o Zé avisa que está acordando o servidor.
+- **Erro** (não está no mockup): o Zé "ops" acima dos botões, com a mensagem do caso (`feedbackError`: sem conexão, 429 "muitos recados seguidos", 400, outro), o texto continua no formulário e o botão vira "Tentar de novo".
+- **Limites** iguais aos do backend (`maxlength` 2000/2000/60; contador só perto do fim) e a armadilha `website` fora da tela e fora da ordem de tabulação.
+- **Texto do nome:** "pode agradecer" / "pode aparecer" em vez de "vai", porque o nome só entra nos agradecimentos depois de aprovado à mão (tarefa 32).
+
 Cabeçalho e rodapé (tarefa 20):
 
-- **Cabeçalho:** logo + selo Beta; na busca e na página Sobre, o link "Sobre" (desktop; destacado na própria página). O botão amarelo "Dar feedback" ("Feedback" no celular) entra com o diálogo de feedback (tarefa 31); o "Apoie o projeto" e `QCLI_SUPPORT_URL` saíram (tarefa 28). No detalhe, um campo "Buscar outra carta" (desktop; Enter abre a busca por nome) ou "Busca" à esquerda do logo (celular). No celular as variações têm a mesma altura: se o cabeçalho muda de altura entre telas, o `QLayout` remede num laço de `ResizeObserver`.
+- **Cabeçalho:** logo + selo Beta; na busca e na página Sobre, o link "Sobre" (desktop; destacado na própria página). O botão amarelo "Dar feedback" ("Feedback" no celular) abre o diálogo de feedback (tarefa 31), também na busca e na página Sobre, e no celular; o "Apoie o projeto" e `QCLI_SUPPORT_URL` saíram (tarefa 28). No detalhe, um campo "Buscar outra carta" (desktop; Enter abre a busca por nome) ou "Busca" à esquerda do logo (celular). No celular as variações têm a mesma altura: se o cabeçalho muda de altura entre telas, o `QLayout` remede num laço de `ResizeObserver`.
 - **Sobre (tarefa 28):** a página `/sobre` do mockup (`AboutPage`), no lugar do diálogo da tarefa 20. Abre pelo "Sobre" do cabeçalho (desktop) ou pelo "Sobre o projeto" do rodapé (celular, menos na própria página). "Voltar para a busca" volta aos mesmos resultados quando veio de uma busca e abre uma busca nova nos outros casos (`composables/back-to-search.ts`); o título da aba vira "Sobre · Mana Bem". A foto do autor está em `assets/autor.jpg` (288 px, 17 KB).
 - **Rodapé:** fundo Tinta, atribuição ao Scryfall e "Versão beta · Mana Bem é um projeto de fã…".
 - **Imagem:** a versão `normal` do Scryfall, só com os cantos arredondados como o próprio Scryfall exibe; crédito do artista e impressão representativa (set · raridade) logo abaixo. O título da aba passa a ser o nome da carta.

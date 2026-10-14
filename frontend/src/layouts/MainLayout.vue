@@ -61,9 +61,14 @@
           />
         </form>
 
-        <!-- The yellow "Dar feedback" button joins "Sobre" with the feedback dialog (task 31) -->
-        <nav v-else-if="!isPhone" aria-label="Principal" class="app-nav">
-          <router-link :to="{ name: 'about' }" class="app-nav__link">Sobre</router-link>
+        <nav v-else aria-label="Principal" class="app-nav">
+          <router-link v-if="!isPhone" :to="{ name: 'about' }" class="app-nav__link"
+            >Sobre</router-link
+          >
+          <button type="button" class="app-feedback" @click="feedback.open">
+            <FeedbackIcon />
+            {{ isPhone ? 'Feedback' : 'Dar feedback' }}
+          </button>
         </nav>
       </div>
     </q-header>
@@ -93,6 +98,8 @@
         </span>
       </div>
     </footer>
+
+    <FeedbackDialog />
   </q-layout>
 </template>
 
@@ -101,11 +108,14 @@ import { useQuasar } from 'quasar';
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AppLogo from '@/components/AppLogo.vue';
+import FeedbackDialog from '@/components/FeedbackDialog.vue';
+import FeedbackIcon from '@/components/FeedbackIcon.vue';
 import { useBackToSearch } from '@/composables/back-to-search';
+import { useFeedbackDialog } from '@/composables/feedback-dialog';
 
 /**
- * Header and footer of the mockup. The header changes with the screen: logo + "Sobre" on the search
- * and the "Sobre" page (desktop); on the card detail, a "Buscar outra carta" field (desktop) or a way
+ * Header and footer of the mockup. The header changes with the screen: logo + "Sobre" (desktop) and
+ * "Dar feedback" on the search and the "Sobre" page; on the card detail, a "Buscar outra carta" field (desktop) or a way
  * back to the search (phone). The footer keeps the Scryfall attribution (PRD §8) and the beta notice,
  * plus the link to "Sobre" on phones.
  */
@@ -114,6 +124,7 @@ const $q = useQuasar();
 const route = useRoute();
 const router = useRouter();
 const back = useBackToSearch();
+const feedback = useFeedbackDialog();
 
 const isPhone = computed(() => $q.screen.xs);
 const isCard = computed(() => route.name === 'card');
@@ -226,6 +237,30 @@ function searchOther() {
     background: #f0ebff;
     color: var(--accent);
     font-weight: 800;
+  }
+}
+
+.app-feedback {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--yellow);
+  color: var(--ink);
+  font: 800 15px var(--font-sans);
+  cursor: pointer;
+
+  &:hover {
+    background: #ffb23e;
+  }
+
+  @media (max-width: 599px) {
+    gap: 6px;
+    padding: 0 14px;
+    font-size: 14px;
   }
 }
 

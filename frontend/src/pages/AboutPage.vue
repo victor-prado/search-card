@@ -92,7 +92,10 @@
         problema ou outro pelo caminho. Achou algo estranho ou tem uma ideia? Conta pra gente: cada
         relato ajuda o Zé a melhorar.
       </p>
-      <!-- The "Dar feedback" button comes with the feedback dialog (task 31) -->
+      <button type="button" class="about__feedback" @click="feedback.open">
+        <FeedbackIcon />
+        Dar feedback
+      </button>
     </section>
 
     <section class="about__card" aria-labelledby="about-data">
@@ -153,9 +156,11 @@
 import { useQuasar } from 'quasar';
 import { computed, onBeforeUnmount, ref } from 'vue';
 import authorPhoto from '@/assets/autor.jpg';
+import FeedbackIcon from '@/components/FeedbackIcon.vue';
 import ManaDrop from '@/components/ManaDrop.vue';
 import ZeManinha from '@/components/ZeManinha.vue';
 import { useBackToSearch } from '@/composables/back-to-search';
+import { useFeedbackDialog } from '@/composables/feedback-dialog';
 import type { ColorFilterValue } from '@/types/api';
 
 /**
@@ -166,6 +171,7 @@ import type { ColorFilterValue } from '@/types/api';
 const $q = useQuasar();
 const isPhone = computed(() => $q.screen.xs);
 const back = useBackToSearch();
+const feedback = useFeedbackDialog();
 
 const ICON = {
   width: 20,
@@ -360,6 +366,25 @@ onBeforeUnmount(() => (document.title = baseTitle));
 .about__sister-color {
   font-weight: 600;
   color: var(--text-secondary);
+}
+
+.about__feedback {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 800 16px var(--font-sans);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--ink);
+  }
 }
 
 .about__strong-link {

@@ -153,3 +153,15 @@ export interface ProblemDetail {
   detail?: string;
   instance?: string;
 }
+
+/** POST /feedback: the "Dar feedback" dialog. At least `usage` or `message` must have text. */
+export interface FeedbackForm {
+  /** "Para que você usaria o Mana Bem?" (up to 2000 characters) */
+  usage?: string;
+  /** "Diga o que quiser" (up to 2000 characters) */
+  message?: string;
+  /** Optional, for the thanks on the "Sobre" page (up to 60 characters) */
+  name?: string;
+  /** Honeypot: a hidden field only bots fill; the backend then stores nothing */
+  website?: string;
+}

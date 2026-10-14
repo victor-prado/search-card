@@ -6,6 +6,7 @@ import {
 } from 'axios';
 import { describe, expect, it } from 'vitest';
 import { createCardApi } from './cards';
+import { FEEDBACK_TIMEOUT_MS, createFeedbackApi } from './feedback';
 import { ApiError, createHttp, isCanceled } from './http';
 
 type Reply = { status: number; data: unknown } | { network: true };
@@ -14,8 +15,10 @@ type Reply = { status: number; data: unknown } | { network: true };
 function fakeApi(reply: Reply = { status: 200, data: [] }) {
   const http = createHttp('http://api.test/api');
   const urls: string[] = [];
+  const configs: InternalAxiosRequestConfig[] = [];
   http.defaults.adapter = (config: InternalAxiosRequestConfig) => {
     urls.push(decodeURIComponent(http.getUri(config)));
+    configs.push(config);
     if ('network' in reply) {
       return Promise.reject(new AxiosError('Network Error', AxiosError.ERR_NETWORK, config));
     }
@@ -33,7 +36,7 @@ function fakeApi(reply: Reply = { status: 200, data: [] }) {
     }
     return Promise.resolve(response);
   };
-  return { api: createCardApi(http), urls };
+  return { api: createCardApi(http), feedback: createFeedbackApi(http), urls, configs };
 }
 
 describe('cardApi', () => {
@@ -164,5 +167,27 @@ describe('cardApi', () => {
     expect(error).toBeInstanceOf(CanceledError);
     expect(isCanceled(error)).toBe(true);
     expect(urls).toEqual([]);
+  });
+});
+
+describe('feedbackApi', () => {
+  it('posts the form as JSON, waiting long enough for a sleeping backend', async () => {
+    const { feedback, urls, configs } = fakeApi({ status: 201, data: '' });
+    await feedback.send({ message: 'oi', name: 'Ana' });
+
+    expect(urls).toEqual(['http://api.test/api/feedback']);
+    expect(configs[0]?.method).toBe('post');
+    expect(JSON.parse(String(configs[0]?.data))).toEqual({ message: 'oi', name: 'Ana' });
+    expect(configs[0]?.timeout).toBe(FEEDBACK_TIMEOUT_MS);
+  });
+
+  it('rejects with ApiError, keeping the status (e.g. 429)', async () => {
+    const { feedback } = fakeApi({
+      status: 429,
+      data: { status: 429, detail: 'Too many requests' },
+    });
+    const error: unknown = await feedback.send({ message: 'oi' }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as ApiError).status).toBe(429);
   });
 });
