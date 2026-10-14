@@ -16,7 +16,7 @@ Consulte esses dois documentos antes de implementar qualquer funcionalidade. O P
 - **Stack:** Kotlin + Spring Boot 4.x (Spring Web, Spring Data JPA), PostgreSQL 16+ com `pg_trgm`, Flyway, Quasar (Vue 3 + TS) no frontend.
 - **Layout:** o backend fica na raiz do repo, pacote `com.victor.mtgcardsearch` (sem `_`; nome do projeto: `mtg-card-search`), organizado por feature (`card`, `price`, `sync`, `common`). O frontend vai em `frontend/`.
 - **Migrações:** SQL versionado em `src/main/resources/db/migration/`. Nunca edite uma migração já aplicada; `git pull` antes de criar uma nova.
-- **Frontend:** siga o mockup `docs/mockup/mockup.html` (11 telas: busca, detalhe, sem resultado e sobre no desktop; autocompletar, resultados, gaveta de filtros, detalhe, carregando, sem resultado e sobre no mobile; interface em português) e a identidade visual Mana Bem em `docs/marca/`. Detalhes e lacunas do backend em `arquitetura.md` §5.1.
+- **Frontend:** siga o mockup `docs/mockup/mockup.html` (11 telas: busca, detalhe, sem resultado e sobre no desktop; autocompletar, resultados, gaveta de filtros, detalhe, carregando, sem resultado e sobre no mobile; mais o diálogo de feedback; interface em português) e a identidade visual Mana Bem em `docs/marca/`. Detalhes e lacunas do backend em `arquitetura.md` §5.1.
 - **Scryfall:** a busca do usuário nunca chama o Scryfall — só o job de sync. Toda requisição leva `User-Agent` e `Accept`. A UI precisa de atribuição ao Scryfall, crédito do artista e imagens sem alteração; preço é sempre estimativa.
 
 ## Fluxo de git

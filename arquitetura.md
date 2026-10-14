@@ -67,7 +67,7 @@ search-card/
 ├── docker-compose.yml                  # Postgres 17 (lê POSTGRES_* do .env)
 ├── Dockerfile · .dockerignore · render.yaml   # imagem do backend (CDS) e Blueprint do Render — ver §7
 ├── build.gradle.kts · settings.gradle.kts · gradlew
-├── docs/mockup/mockup.html             # mockup do frontend: 11 telas (desktop e mobile), identidade Mana Bem — ver §5.1
+├── docs/mockup/mockup.html             # mockup do frontend: 11 telas + diálogo de feedback (desktop e mobile), identidade Mana Bem — ver §5.1
 ├── docs/banco-local.md · docs/performance.md   # banco local · medições e relevância da busca (Fase 4)
 ├── .taskmaster/
 ├── .env.example
@@ -203,11 +203,11 @@ O PRD define **duas telas**:
 | `/` | Busca | Campo com autocomplete debounced, filtros (cor, identidade de cor, tipo, faixa de CMC, raridade, formato/legalidade), ordenação, lista de resultados |
 | `/cards/:id` | Detalhe | Imagem representativa, mana cost, type line, oracle text de todas as faces (flip para DFC), tabela de legalidade, preço atual e gráfico de tendência |
 
-**O frontend segue o mockup `docs/mockup/mockup.html`** — um HTML autocontido (abra no navegador; links entre as telas) com onze telas, já no escopo do PRD v4, com a interface em português e a identidade visual **Mana Bem** (logo, mascote Zé Maninha e as Manas, paleta e tipografia — ver [`docs/marca/`](docs/marca/README.md)):
+**O frontend segue o mockup `docs/mockup/mockup.html`** — um HTML autocontido (abra no navegador; links entre as telas) com onze telas e o diálogo de feedback, já no escopo do PRD v4, com a interface em português e a identidade visual **Mana Bem** (logo, mascote Zé Maninha e as Manas, paleta e tipografia — ver [`docs/marca/`](docs/marca/README.md)):
 
 | Tela do mockup | Elementos principais |
 |---|---|
-| Busca de cartas — desktop | Cabeçalho ("Sobre" e o botão amarelo "Dar feedback" — "Feedback" no celular —, que leva a um formulário externo; por enquanto sem "Apoie o projeto"); destaque com o Zé; um campo de busca com alternância **Nome da carta** / **Texto Oracle** (→ `q` / `text`); painel de filtros (cor — as Manas, uma por cor —, *Relação com as cores*, linha de tipo, CMC mín./máx., raridade, legal no formato); chips dos filtros ativos; ordenação (nome, valor de mana, preço, lançamento) com botão de direção crescente/decrescente; resultados em tabela (miniatura + carta + tipo + selo DFC, custo com símbolos de mana oficiais, raridade, preço USD); aviso de preço estimado; rodapé com atribuição |
+| Busca de cartas — desktop | Cabeçalho ("Sobre" e o botão amarelo "Dar feedback" — "Feedback" no celular —, que abre o diálogo de feedback; por enquanto sem "Apoie o projeto"); destaque com o Zé; um campo de busca com alternância **Nome da carta** / **Texto Oracle** (→ `q` / `text`); painel de filtros (cor — as Manas, uma por cor —, *Relação com as cores*, linha de tipo, CMC mín./máx., raridade, legal no formato); chips dos filtros ativos; ordenação (nome, valor de mana, preço, lançamento) com botão de direção crescente/decrescente; resultados em tabela (miniatura + carta + tipo + selo DFC, custo com símbolos de mana oficiais, raridade, preço USD); aviso de preço estimado; rodapé com atribuição |
 | Detalhe da carta — desktop | "Voltar aos resultados"; imagem sem cortes com botão de virar a face; crédito do artista; impressão representativa (set · raridade); layout (ex.: Transform · DFC), CMC e identidade; cada face (Frente / Verso) com custo, tipo, texto, **poder/resistência** e indicador de cor; preço estimado com seletor de período e gráfico de tendência ("não é preço de venda"); tabela de legalidade por formato; dica do Zé; atribuição ao Scryfall e aviso de projeto não oficial |
 | Sem resultado — desktop e mobile | O Zé com cara de "ops", explicação e atalhos (buscar no texto Oracle, limpar filtros) |
 | Busca com autocompletar — mobile | Sugestões com tipo e custo; "Ver todos os resultados para …"; barra fixa com Filtros, ordenação e direção |
@@ -215,7 +215,8 @@ O PRD define **duas telas**:
 | Gaveta de filtros — mobile | Os filtros do desktop em uma coluna; só valem em "Ver N resultados" |
 | Detalhe da carta — mobile | O detalhe do desktop em uma coluna (carta de uma face só), com seletor de período |
 | Carregando — mobile | O Zé "pensando" e a lista em esqueleto |
-| Sobre — desktop e mobile | Página estática (proposta: rota `/sobre`, aberta pelo "Sobre" do cabeçalho no desktop e pelo "Sobre o projeto" do rodapé no mobile): o que o app faz, a história do Zé e das Manas, aviso de beta com o botão "Dar feedback", origem dos dados (Scryfall, preço estimado), autoria e o aviso da Política de Conteúdo de Fãs da Wizards. No mockup, `[SEU NOME]` e o endereço do formulário de feedback ainda são marcadores |
+| Sobre — desktop e mobile | Página estática (proposta: rota `/sobre`, aberta pelo "Sobre" do cabeçalho no desktop e pelo "Sobre o projeto" do rodapé no mobile): o que o app faz, a história do Zé e das Manas, aviso de beta com o botão "Dar feedback", origem dos dados (Scryfall, preço estimado), autoria (foto e nome) e agradecimentos a quem deu feedback e quis aparecer, e o aviso da Política de Conteúdo de Fãs da Wizards. A lista de nomes ainda é um marcador |
+| Dar feedback — diálogo | Abre pelo "Dar feedback" do cabeçalho e da tela Sobre (no celular, em tela cheia): "Para que você usaria o Mana Bem?", "Diga o que quiser" e "Seu nome (opcional)" — quem deixa o nome aparece nos agradecimentos da tela Sobre. "Enviar" só com texto em uma das perguntas; depois, o Zé agradece (pelo nome, se houver). Para onde o feedback vai ainda não foi decidido |
 
 Símbolos de custo de mana: os oficiais, pelo pacote `mana-font` (tarefa 21) — `css/mana-symbols.scss` importa só as partes de custo e de indicador de cor, com a fonte em woff2 (187 KB, offline no PWA); `utils/mana.ts` traduz cada símbolo do Scryfall para a classe do mana-font (um teste confere todas contra o CSS do pacote) e o que a fonte não tiver vira um círculo com texto. O indicador de cor das faces usa o círculo oficial (`ms-ci`). As cores das Manas ficam para a interface (filtros de cor); a raridade usa o diamante na cor da raridade (preto, prata, dourado, laranja), sempre com o nome ao lado (`RarityBadge`) — ver `docs/marca/README.md`.
 
