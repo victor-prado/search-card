@@ -384,12 +384,100 @@
         "status": "done",
         "subtasks": [],
         "updatedAt": "2026-10-14T17:00:00.000Z"
+      },
+      {
+        "id": "28",
+        "title": "Página Sobre e botão \"Dar feedback\" no cabeçalho",
+        "description": "Trocar o diálogo Sobre pela página /sobre do mockup e o \"Apoie o projeto\" pelo botão \"Dar feedback\" (pré-requisito das tarefas 31 e 32).",
+        "details": "- Rota /sobre (pages/AboutPage.vue) no visual das telas \"Sobre — desktop\" e \"Sobre — mobile\" do mockup: o que o app faz, a história do Zé e das Manas, aviso de beta com o botão \"Dar feedback\", origem dos dados (Scryfall, preço estimado), \"Quem faz\" (foto e nome), Agradecimentos e o aviso da Política de Conteúdo de Fãs da Wizards.\n- A seção Agradecimentos fica com a lista vazia por enquanto (a tarefa 32 a preenche); o texto de lista vazia já entra aqui.\n- Foto do autor: extrair do mockup para frontend/src/assets/ (jpg/webp pequeno), com alt.\n- Cabeçalho: \"Sobre\" vira link para /sobre (desktop); no celular, \"Sobre o projeto\" no rodapé. O botão amarelo \"Dar feedback\" (\"Feedback\" no celular) substitui \"Apoie o projeto\"; até a tarefa 31 ele pode ficar desabilitado ou escondido atrás de uma flag.\n- Remover o diálogo Sobre do MainLayout e QCLI_SUPPORT_URL (.env.example, render.yaml, quasar.config, README).\n- Título da aba \"Sobre · Mana Bem\"; \"voltar\" leva de volta à tela de origem.",
+        "testStrategy": "lint:check, typecheck, test, test:e2e (nova spec da página Sobre, desktop e mobile) e build:pwa verdes; a11y.spec.ts cobrindo /sobre sem violações; conferência visual contra o mockup em 1440px e 390px.",
+        "priority": "medium",
+        "dependencies": [
+          "27"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-14T18:00:00.000Z"
+      },
+      {
+        "id": "29",
+        "title": "Backend: receber feedback (POST /api/feedback)",
+        "description": "Primeira rota de escrita da API: grava o feedback numa tabela nova, com validação e proteção contra spam.",
+        "details": "- Migração V5__feedback.sql (git pull antes): tabela feedback (id BIGSERIAL, usage TEXT, message TEXT, name VARCHAR(60), thanks_approved BOOLEAN NOT NULL DEFAULT false, created_at TIMESTAMPTZ NOT NULL DEFAULT now()). Sem IP nem user-agent (LGPD: só o necessário).\n- Pacote com.victor.mtgcardsearch.feedback (api → service → repository/domain), como card e price.\n- POST /api/feedback com {usage, message, name, website}: trim; pelo menos usage ou message com texto; limites 2000/2000/60 caracteres; name vazio vira null. Resposta 201 sem corpo. Erros 400 em RFC 9457 pelo ApiExceptionHandler, com detail dizendo o que corrigir.\n- Honeypot: o campo website preenchido responde 201 e não grava nada.\n- Limite por IP em memória (ex.: 5 envios/hora, janela deslizante, sem dependência nova) → 429 em RFC 9457. server.forward-headers-strategy=framework para ler o IP real atrás do proxy do Render.\n- CorsConfig: liberar POST e o header Content-Type só em /api/feedback; o resto continua GET/HEAD/OPTIONS.\n- Docs: arquitetura.md §4.1 (pacote feedback), §4.3 (rota) e §6 (tabela; feedback é o primeiro dado não reconstruível, ao lado do price_history).",
+        "testStrategy": "./gradlew test verde com testes de controller/integração: envio válido (com e sem nome), só uma das perguntas, nenhuma (400), campos longos demais (400), honeypot (201 sem linha no banco), limite por IP (429), preflight CORS de POST pela origem permitida e recusa de outra origem.",
+        "priority": "high",
+        "dependencies": [
+          "27"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-14T18:00:00.000Z"
+      },
+      {
+        "id": "30",
+        "title": "Backend: cópia de cada feedback numa issue do GitHub",
+        "description": "Segunda cópia fora do banco e aviso de cada feedback novo: o backend abre uma issue num repositório privado.",
+        "details": "- Cliente HTTP (RestClient) para POST /repos/{owner}/{repo}/issues, com token de permissão mínima (fine-grained, só Issues: write no repositório de feedback).\n- Variáveis FEEDBACK_GITHUB_TOKEN e FEEDBACK_GITHUB_REPO (.env.example e render.yaml com sync: false). Sem elas, a cópia fica desligada e o app funciona igual (dev local e testes).\n- Disparo depois do commit da gravação (@TransactionalEventListener(AFTER_COMMIT) + @Async): a resposta ao usuário não espera o GitHub, e uma falha do GitHub só gera log de erro, sem perder o feedback (ele já está no banco).\n- Issue: título \"Feedback #<id>\" (+ nome, se houver), corpo com as duas respostas em blocos de citação e a data; label \"feedback\". Texto do usuário escapado para não virar menção (@) nem referência (#).\n- Docs: arquitetura.md §4.6 (variáveis) e docs/deploy-render.md (como criar o token e o repositório).",
+        "testStrategy": "./gradlew test verde: cliente testado contra servidor simulado (MockRestServiceServer ou WireMock) — corpo e headers corretos, escape de @ e #, falha do GitHub não afeta o 201 nem a linha gravada, desligado sem as variáveis. Teste manual em produção com um feedback real.",
+        "priority": "medium",
+        "dependencies": [
+          "29"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-14T18:00:00.000Z"
+      },
+      {
+        "id": "31",
+        "title": "Frontend: diálogo \"Dar feedback\"",
+        "description": "O diálogo do mockup, aberto pelo cabeçalho e pela página Sobre, enviando para POST /api/feedback.",
+        "details": "- components/FeedbackDialog.vue (QDialog; maximized no celular < 1024px), uma instância só no MainLayout, aberta por um composable (composables/feedback-dialog.ts) usado pelo cabeçalho e pela página Sobre.\n- Campos e textos do mockup: \"Para que você usaria o Mana Bem?\" (3 linhas), \"Diga o que quiser\" (5 linhas), \"Seu nome (opcional)\" com a nota dos agradecimentos — ajustada para a moderação: \"…pode aparecer nos agradecimentos da página Sobre\". Limites iguais aos do backend (maxlength + contador perto do fim). Honeypot website escondido (fora da tela, tabindex -1, aria-hidden).\n- \"Enviar\" só com texto em uma das perguntas; estados form → enviando (botão com loading, campos travados) → enviado (o Zé agradece, pelo nome se houver, \"Voltar ao Mana Bem\" com foco).\n- Erro (não está no mockup): o Zé \"ops\" (ZeMessage) com a mensagem do ApiError e \"Tentar de novo\", sem perder o que foi escrito; 429 com texto próprio (\"muitos envios, tente daqui a pouco\").\n- services/api/feedback.ts (feedbackApi.send, aceita AbortSignal) e o DTO em types/api.ts.\n- Ativar o botão do cabeçalho e o da página Sobre (tarefa 28).",
+        "testStrategy": "lint:check, typecheck, test (validação e estados do diálogo) e test:e2e com a API simulada: enviar com e sem nome, botão desabilitado sem texto, erro e nova tentativa, 429, celular em tela cheia, foco preso no diálogo e devolvido ao botão ao fechar; a11y.spec.ts com o diálogo aberto, sem violações; build:pwa verde.",
+        "priority": "high",
+        "dependencies": [
+          "28",
+          "29"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-14T18:00:00.000Z"
+      },
+      {
+        "id": "32",
+        "title": "Agradecimentos: nomes aprovados na página Sobre",
+        "description": "Mostrar na página Sobre os nomes de quem deu feedback, só depois de aprovados manualmente.",
+        "details": "- GET /api/thanks → [\"Ana\", \"Bruno\", …]: nomes de feedback com thanks_approved = true, sem repetição (lower(trim(name))), na ordem do primeiro feedback aprovado de cada um. Cache-Control: public, max-age=300.\n- Moderação sem painel (sem auth): UPDATE feedback SET thanks_approved = true WHERE id IN (…) no shell do Render. Documentar em docs/deploy-render.md (ou docs/feedback.md) com as consultas prontas: pendentes, aprovar, reprovar/retirar.\n- Frontend: thanksApi.list() e a seção Agradecimentos da página Sobre com os chips do mockup; lista vazia mostra o texto da tarefa 28; carregando sem pular layout; erro da API esconde só a lista, sem quebrar a página.\n- Docs: arquitetura.md §4.3 (rota) e §5.1 (Sobre/Agradecimentos e a moderação).",
+        "testStrategy": "./gradlew test verde (só aprovados, sem duplicatas por maiúsculas/espaços, ordem, lista vazia, header de cache). Frontend: test e test:e2e da seção com lista cheia, vazia e com erro; a11y sem violações.",
+        "priority": "medium",
+        "dependencies": [
+          "28",
+          "29"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-14T18:00:00.000Z"
+      },
+      {
+        "id": "33",
+        "title": "Documentação e deploy do feedback",
+        "description": "Fechar as decisões do feedback na documentação e conferir o deploy com o banco pago.",
+        "details": "- PRD/arquitetura: registrar que o feedback é o único dado gerado por usuário (exceção ao \"banco inteiro é um cache reconstruível\" do PRD §7 e da arquitetura §1), por que ele não contraria o escopo (sem conta, sem login, sem tabela de usuário) e onde ele fica (Postgres + issue no GitHub).\n- render.yaml e docs/deploy-render.md: plano do Postgres atualizado (sai o aviso de expiração em 30 dias), backups do Render ligados, variáveis FEEDBACK_GITHUB_*.\n- docs/mockup/mockup.html e arquitetura.md §5.1: tirar \"Para onde o feedback vai ainda não foi decidido\" e o marcador [NOMES DE QUEM DEU FEEDBACK]; ajustar a frase da promessa do nome.\n- Privacidade: uma linha na página Sobre/diálogo dizendo o que é guardado (as respostas e o nome, se dado) e como pedir para apagar.\n- CLAUDE.md (Estado atual) e frontend/README.md.",
+        "testStrategy": "Deploy no Render: enviar um feedback pelo site em produção, conferir a linha no banco e a issue no GitHub, aprovar o nome e vê-lo em /sobre no desktop e no celular.",
+        "priority": "low",
+        "dependencies": [
+          "30",
+          "31",
+          "32"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-14T18:00:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-10-13T20:48:50.000Z",
-      "taskCount": 27,
+      "lastModified": "2026-10-14T18:00:00.000Z",
+      "taskCount": 33,
       "completedCount": 23,
       "tags": [
         "master"
