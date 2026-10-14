@@ -161,6 +161,7 @@ import ManaDrop from '@/components/ManaDrop.vue';
 import ZeManinha from '@/components/ZeManinha.vue';
 import { useBackToSearch } from '@/composables/back-to-search';
 import { useFeedbackDialog } from '@/composables/feedback-dialog';
+import { feedbackApi } from '@/services/api';
 import type { ColorFilterValue } from '@/types/api';
 
 /**
@@ -193,12 +194,21 @@ const SISTERS: { color: Exclude<ColorFilterValue, 'C'>; name: string; label: str
   { color: 'G', name: 'Mata', label: 'verde' },
 ];
 
-// Names of whoever gave feedback and agreed to appear; filled from the API in task 32
+// Names of whoever gave feedback, approved by hand to appear here. Until they arrive, or if the
+// API fails, the section just says how to get a name in it: the rest of the page doesn't depend on it
 const thanks = ref<string[]>([]);
+const thanksRequest = new AbortController();
+feedbackApi
+  .thanks({ signal: thanksRequest.signal })
+  .then((names) => (thanks.value = names))
+  .catch(() => {});
 
 const baseTitle = document.title;
 document.title = `Sobre · ${baseTitle}`;
-onBeforeUnmount(() => (document.title = baseTitle));
+onBeforeUnmount(() => {
+  thanksRequest.abort();
+  document.title = baseTitle;
+});
 </script>
 
 <style scoped lang="scss">

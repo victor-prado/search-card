@@ -36,6 +36,10 @@ class FeedbackService(
         repository.save(Feedback(usage, message, name, clock.instant()))
     }
 
+    /** Who to thank on the "Sobre" page: the names approved by hand (`thanks_approved`), once each. */
+    @Transactional(readOnly = true)
+    fun thanks(): List<String> = repository.findApprovedNames()
+
     /** Trimmed, and blank as null. */
     private fun String?.clean(): String? = this?.trim()?.ifEmpty { null }
 

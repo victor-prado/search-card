@@ -69,6 +69,7 @@ search-card/
 ├── build.gradle.kts · settings.gradle.kts · gradlew
 ├── docs/mockup/mockup.html             # mockup do frontend: 11 telas + diálogo de feedback (desktop e mobile), identidade Mana Bem — ver §5.1
 ├── docs/banco-local.md · docs/performance.md   # banco local · medições e relevância da busca (Fase 4)
+├── docs/feedback.md                    # moderação do feedback: conectar no banco do Render e aprovar nomes
 ├── .taskmaster/
 ├── .env.example
 ├── PRD.md · arquitetura.md · CLAUDE.md · README.md
@@ -115,7 +116,7 @@ Não existem pacotes `auth`, `user`, `collection`, `deck`, `allocation` nem `imp
 | `sync` | Baixa o bulk **Oracle Cards** (uma linha por carta única, já colapsada na impressão representativa — **não** o Default Cards). Upsert em lote de cartas e faces, grava o snapshot diário de preço. Envia `User-Agent` e `Accept` em toda chamada ao Scryfall. | `cached_cards`, `card_faces`, `price_history` |
 | `card` | Autocomplete < 200 ms (`pg_trgm` sobre `name`), busca por oracle text, filtros estruturados, ordenação, detalhe com todas as faces e a tabela de legalidade crua do Scryfall. | `cached_cards`, `card_faces` |
 | `price` | Série histórica de preço da impressão representativa para o gráfico de tendência. | `price_history` |
-| `feedback` | Recebe o diálogo "Dar feedback" (`POST /api/feedback`): valida, limita envios por IP (em memória) e grava. Os nomes só aparecem nos agradecimentos depois de aprovados à mão (tarefa 32). | `feedback` |
+| `feedback` | Recebe o diálogo "Dar feedback" (`POST /api/feedback`): valida, limita envios por IP (em memória) e grava. Lista os nomes aprovados à mão para os agradecimentos (`GET /api/thanks`, tarefa 32). | `feedback` |
 | `common` | Tratamento de erros, paginação, CORS para a origem do frontend, `/health` (Actuator). | — |
 
 ### 4.3 API (proposta)
@@ -129,6 +130,7 @@ Sem autenticação. Prefixo `/api`. Só leitura, menos o envio de feedback.
 | `GET /api/cards/{id}` | Detalhe: campos da carta (incl. poder/resistência, lealdade, defesa), faces ordenadas por `face_index`, `legalities` na ordem de formatos do Scryfall, imagem, artista, preço, `setCode`. Aceita também o `oracle_id`. 404 se não existir. |
 | `GET /api/cards/{id}/prices?days=` | `[{date, priceUsd}]` dos últimos `days` dias (padrão 90, máx. 3650), hoje incluído (UTC), do mais antigo ao mais novo. Aceita também o `oracle_id`. 404 se a carta não existir; `[]` se não houver histórico. |
 | `POST /api/feedback` | Corpo JSON `{usage, message, name, website}`, todos opcionais: pelo menos `usage` ou `message` com texto (até 2000 caracteres cada), `name` até 60. Espaços nas pontas são cortados e campo em branco vira `null`. `201` sem corpo; `400` com o que corrigir; `429` com `Retry-After` depois de 5 envios do mesmo IP em 1 hora (`FEEDBACK_RATE_LIMIT_MAX` / `_WINDOW`). `website` é uma armadilha para robôs (escondida no formulário): preenchida, a resposta é `201` e nada é gravado. |
+| `GET /api/thanks` | `["Ana", "Bruno"]`: os nomes aprovados à mão (`thanks_approved`) para os agradecimentos da página Sobre, uma vez cada (sem diferenciar maiúsculas), na ordem do primeiro feedback aprovado de cada pessoa. `Cache-Control: public, max-age=300`. Moderação em [`docs/feedback.md`](docs/feedback.md). |
 | `GET /actuator/health` | Health check do Render. |
 
 Notas:
@@ -220,7 +222,7 @@ O PRD define **duas telas**:
 | Gaveta de filtros — mobile | Os filtros do desktop em uma coluna; só valem em "Ver N resultados" |
 | Detalhe da carta — mobile | O detalhe do desktop em uma coluna (carta de uma face só), com seletor de período |
 | Carregando — mobile | O Zé "pensando" e a lista em esqueleto |
-| Sobre — desktop e mobile | Página estática (rota `/sobre`, `AboutPage`, tarefa 28), aberta pelo "Sobre" do cabeçalho no desktop e pelo "Sobre o projeto" do rodapé no mobile): o que o app faz, a história do Zé e das Manas, aviso de beta com o botão "Dar feedback", origem dos dados (Scryfall, preço estimado), autoria (foto e nome) e agradecimentos a quem deu feedback e quis aparecer, e o aviso da Política de Conteúdo de Fãs da Wizards. Enquanto não há nomes (tarefa 32), a seção diz que quem deixar o nome junto com o feedback aparece ali |
+| Sobre — desktop e mobile | Página estática (rota `/sobre`, `AboutPage`, tarefa 28), aberta pelo "Sobre" do cabeçalho no desktop e pelo "Sobre o projeto" do rodapé no mobile): o que o app faz, a história do Zé e das Manas, aviso de beta com o botão "Dar feedback", origem dos dados (Scryfall, preço estimado), autoria (foto e nome) e agradecimentos a quem deu feedback e quis aparecer, e o aviso da Política de Conteúdo de Fãs da Wizards. Os nomes vêm de `GET /api/thanks` (tarefa 32); sem nenhum aprovado, ou se a API falhar, a seção diz que quem deixar o nome junto com o feedback aparece ali, e o resto da página não depende disso |
 | Dar feedback — diálogo | Abre pelo "Dar feedback" do cabeçalho e da tela Sobre (no celular, em tela cheia): "Para que você usaria o Mana Bem?", "Diga o que quiser" e "Seu nome (opcional)" — quem deixa o nome aparece nos agradecimentos da tela Sobre. "Enviar" só com texto em uma das perguntas; depois, o Zé agradece (pelo nome, se houver). Vai para `POST /api/feedback` (tarefas 29 e 31) |
 
 Símbolos de custo de mana: os oficiais, pelo pacote `mana-font` (tarefa 21) — `css/mana-symbols.scss` importa só as partes de custo e de indicador de cor, com a fonte em woff2 (187 KB, offline no PWA); `utils/mana.ts` traduz cada símbolo do Scryfall para a classe do mana-font (um teste confere todas contra o CSS do pacote) e o que a fonte não tiver vira um círculo com texto. O indicador de cor das faces usa o círculo oficial (`ms-ci`). As cores das Manas ficam para a interface (filtros de cor); a raridade usa o diamante na cor da raridade (preto, prata, dourado, laranja), sempre com o nome ao lado (`RarityBadge`) — ver `docs/marca/README.md`.
@@ -316,7 +318,7 @@ Schema de referência no PRD §4. Tabelas:
 | `cached_cards` | Uma linha por carta única (Oracle Cards), com a impressão representativa | `sync` escreve, `card` lê |
 | `card_faces` | Faces secundárias de DFC / split / adventure (`face_index` 0 = frente) | `sync` escreve, `card` lê |
 | `price_history` | Snapshot diário de `price_usd` da impressão representativa | `sync` escreve, `price` lê |
-| `feedback` | O que o usuário escreveu no diálogo "Dar feedback" (as duas respostas, o nome opcional e `thanks_approved`), sem IP nem contato. Não se reconstrói | `feedback` escreve; a aprovação do nome é à mão (tarefa 32) |
+| `feedback` | O que o usuário escreveu no diálogo "Dar feedback" (as duas respostas, o nome opcional e `thanks_approved`), sem IP nem contato. Não se reconstrói | `feedback` escreve e lê os nomes aprovados; a aprovação é à mão, por SQL ([`docs/feedback.md`](docs/feedback.md)) |
 
 Convenções:
 

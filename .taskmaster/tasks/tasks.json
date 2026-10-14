@@ -446,16 +446,16 @@
         "id": "32",
         "title": "Agradecimentos: nomes aprovados na página Sobre",
         "description": "Mostrar na página Sobre os nomes de quem deu feedback, só depois de aprovados manualmente.",
-        "details": "- GET /api/thanks → [\"Ana\", \"Bruno\", …]: nomes de feedback com thanks_approved = true, sem repetição (lower(trim(name))), na ordem do primeiro feedback aprovado de cada um. Cache-Control: public, max-age=300.\n- Moderação sem painel (sem auth): UPDATE feedback SET thanks_approved = true WHERE id IN (…) no shell do Render. Documentar em docs/deploy-render.md (ou docs/feedback.md) com as consultas prontas: pendentes, aprovar, reprovar/retirar.\n- Frontend: thanksApi.list() e a seção Agradecimentos da página Sobre com os chips do mockup; lista vazia mostra o texto da tarefa 28; carregando sem pular layout; erro da API esconde só a lista, sem quebrar a página.\n- Docs: arquitetura.md §4.3 (rota) e §5.1 (Sobre/Agradecimentos e a moderação).",
+        "details": "- GET /api/thanks → [\"Ana\", \"Bruno\", …]: nomes de feedback com thanks_approved = true, sem repetição (lower(trim(name))), na ordem do primeiro feedback aprovado de cada um. Cache-Control: public, max-age=300.\n- Moderação sem painel (sem auth): UPDATE feedback SET thanks_approved = true WHERE id IN (…) por psql no banco do Render (o backend gratuito não tem Shell). Documentar em docs/deploy-render.md (ou docs/feedback.md) com as consultas prontas: pendentes, aprovar, reprovar/retirar.\n- Frontend: thanksApi.list() e a seção Agradecimentos da página Sobre com os chips do mockup; lista vazia mostra o texto da tarefa 28; carregando sem pular layout; erro da API esconde só a lista, sem quebrar a página.\n- Docs: arquitetura.md §4.3 (rota) e §5.1 (Sobre/Agradecimentos e a moderação).",
         "testStrategy": "./gradlew test verde (só aprovados, sem duplicatas por maiúsculas/espaços, ordem, lista vazia, header de cache). Frontend: test e test:e2e da seção com lista cheia, vazia e com erro; a11y sem violações.",
         "priority": "medium",
         "dependencies": [
           "28",
           "29"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-10-14T18:00:00.000Z"
+        "updatedAt": "2026-10-14T21:00:00.000Z"
       },
       {
         "id": "33",
@@ -476,9 +476,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-10-14T20:10:00.000Z",
+      "lastModified": "2026-10-14T21:00:00.000Z",
       "taskCount": 33,
-      "completedCount": 30,
+      "completedCount": 31,
       "tags": [
         "master"
       ]

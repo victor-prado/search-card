@@ -38,6 +38,8 @@ export interface MockApi {
   feedbackStatus: number;
   /** Milliseconds each feedback waits before answering. */
   feedbackDelay: number;
+  /** Names GET /api/thanks answers; `null` makes it answer 500. */
+  thanks: string[] | null;
 }
 
 export async function mockApi(page: Page): Promise<MockApi> {
@@ -48,6 +50,7 @@ export async function mockApi(page: Page): Promise<MockApi> {
     feedbacks: [],
     feedbackStatus: 201,
     feedbackDelay: 0,
+    thanks: [],
   };
 
   await page.route('https://cards.scryfall.io/**', (route) =>
@@ -81,6 +84,19 @@ export async function mockApi(page: Page): Promise<MockApi> {
           headers: { ...CORS, 'retry-after': '3600' },
           contentType: 'application/problem+json',
           body: JSON.stringify({ type: 'about:blank', status: api.feedbackStatus }),
+        });
+      }
+      if (path === '/thanks') {
+        if (api.thanks) return json(route, api.thanks);
+        return route.fulfill({
+          status: 500,
+          headers: CORS,
+          contentType: 'application/problem+json',
+          body: JSON.stringify({
+            type: 'about:blank',
+            title: 'Internal Server Error',
+            status: 500,
+          }),
         });
       }
       if (path === '/cards/autocomplete') {

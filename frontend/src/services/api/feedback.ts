@@ -9,12 +9,18 @@ import type { FeedbackForm } from '@/types/api';
  */
 export const FEEDBACK_TIMEOUT_MS = 90_000;
 
-/** Typed client for the feedback endpoint (arquitetura §4.3). Errors reject with `ApiError`. */
+/** Typed client for the feedback endpoints (arquitetura §4.3). Errors reject with `ApiError`. */
 export function createFeedbackApi(client: AxiosInstance) {
   return {
     /** 201 on success; 400 when both answers are empty or too long; 429 after too many from one IP. */
     async send(form: FeedbackForm, options: RequestOptions = {}): Promise<void> {
       await client.post('/feedback', form, { timeout: FEEDBACK_TIMEOUT_MS, ...options });
+    },
+
+    /** Names to thank on the "Sobre" page: only those approved by hand, once each, oldest first. */
+    async thanks(options: RequestOptions = {}): Promise<string[]> {
+      const res = await client.get<string[]>('/thanks', options);
+      return res.data;
     },
   };
 }

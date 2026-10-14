@@ -181,6 +181,12 @@ describe('feedbackApi', () => {
     expect(configs[0]?.timeout).toBe(FEEDBACK_TIMEOUT_MS);
   });
 
+  it('gets the names to thank', async () => {
+    const { feedback, urls } = fakeApi({ status: 200, data: ['Ana', 'Bruno'] });
+    expect(await feedback.thanks()).toEqual(['Ana', 'Bruno']);
+    expect(urls).toEqual(['http://api.test/api/thanks']);
+  });
+
   it('rejects with ApiError, keeping the status (e.g. 429)', async () => {
     const { feedback } = fakeApi({
       status: 429,

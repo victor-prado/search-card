@@ -77,7 +77,12 @@ test('feedback dialog: the form and the thanks', async ({ page }) => {
 });
 
 test('about page', async ({ page }) => {
+  const api = await mockApi(page);
+  api.thanks = ['Ana', 'Bruno'];
   await page.goto('/sobre');
+  await expect(
+    page.getByRole('region', { name: 'Agradecimentos' }).getByRole('listitem'),
+  ).toHaveCount(2);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sobre o Mana Bem');
   await expect(page.getByRole('img', { name: 'Victor Prado' })).toBeVisible();
   await audit(page);
