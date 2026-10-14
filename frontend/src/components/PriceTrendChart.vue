@@ -1,26 +1,26 @@
 <template>
   <section :aria-labelledby="`${uid}-title`" class="price">
-    <div class="price__head">
-      <div>
-        <h2 :id="`${uid}-title`" class="price__title">Preço estimado (USD)</h2>
-        <div class="price__value tabular-nums">{{ formatPriceUsd(price) }}</div>
-        <div class="price__note">
-          Impressão representativa · atualizado diariamente · não é preço de venda
-        </div>
-      </div>
-      <div role="group" aria-label="Período" class="price__ranges">
-        <button
-          v-for="r in RANGES"
-          :key="r.days"
-          type="button"
-          class="price__range tabular-nums"
-          :aria-pressed="days === r.days"
-          :aria-label="r.label"
-          @click="days = r.days"
-        >
-          {{ r.short }}
-        </button>
-      </div>
+    <!-- A grid: on desktop the periods sit to the right of the value; on phones they go under it
+         and the note moves to the bottom, as in the mockup -->
+    <div class="price__current">
+      <h2 :id="`${uid}-title`" class="price__title">Preço estimado (USD)</h2>
+      <div class="price__value tabular-nums">{{ formatPriceUsd(price) }}</div>
+    </div>
+    <div class="price__note">
+      Impressão representativa · atualizado diariamente · não é preço de venda
+    </div>
+    <div role="group" aria-label="Período" class="price__ranges">
+      <button
+        v-for="r in RANGES"
+        :key="r.days"
+        type="button"
+        class="price__range tabular-nums"
+        :aria-pressed="days === r.days"
+        :aria-label="r.label"
+        @click="days = r.days"
+      >
+        {{ r.short }}
+      </button>
     </div>
 
     <div
@@ -51,6 +51,13 @@
           @keydown="onKey"
         >
           <g aria-hidden="true">
+            <line
+              :x1="padLeft"
+              :x2="width - PAD.right"
+              :y1="height - PAD.bottom"
+              :y2="height - PAD.bottom"
+              class="chart__baseline"
+            />
             <template v-for="t in layout.yTicks" :key="t.value">
               <line :x1="padLeft" :x2="width - PAD.right" :y1="t.y" :y2="t.y" class="chart__grid" />
               <text :x="padLeft - 8" :y="t.y" class="chart__tick tabular-nums">
@@ -250,21 +257,31 @@ onBeforeUnmount(() => {
 }
 
 .price {
-  padding: 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'current ranges'
+    'note ranges'
+    'chart chart'
+    'axis axis';
+  align-items: start;
+  gap: 0 12px;
+  padding: 20px;
   background: var(--surface);
   border-radius: var(--radius-lg);
 
   @media (max-width: 599px) {
-    padding: 18px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'current' 'ranges' 'chart' 'axis' 'note';
+    padding: 16px;
   }
 }
 
-.price__head {
+.price__current {
+  grid-area: current;
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 16px;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .price__title {
@@ -277,50 +294,74 @@ onBeforeUnmount(() => {
 
 .price__value {
   font-family: var(--font-display);
-  font-size: 34px;
+  font-size: 38px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.1;
 
   @media (max-width: 599px) {
-    font-size: 28px;
+    font-size: 32px;
   }
 }
 
 .price__note {
+  grid-area: note;
+  margin-top: 2px;
   font-size: 13px;
-  color: var(--text-muted);
+  color: var(--text-secondary);
+
+  @media (max-width: 599px) {
+    margin-top: 10px;
+    font-size: 12px;
+  }
 }
 
+// Segmented 30d / 90d / 1a; full width on phones
 .price__ranges {
+  grid-area: ranges;
   display: flex;
-  gap: 6px;
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg);
+  border-radius: 12px;
+
+  @media (max-width: 599px) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 12px;
+  }
 }
 
 .price__range {
   min-width: 52px;
   min-height: 40px;
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--text);
-  border: 2px solid var(--border);
-  font-size: 13px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 14px;
   font-weight: 800;
   cursor: pointer;
 
   &:hover {
-    background: var(--surface-hover);
+    color: var(--text);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
   }
 
   &[aria-pressed='true'] {
     background: var(--accent);
-    border-color: var(--accent);
     color: var(--on-accent);
   }
 }
 
 .chart {
+  grid-area: chart;
   position: relative;
-  margin-top: 16px;
+  margin-top: 14px;
   transition: opacity 0.15s;
 }
 
@@ -342,11 +383,18 @@ onBeforeUnmount(() => {
 .chart__grid {
   stroke: var(--divider);
   stroke-width: 1;
+  stroke-dasharray: 4 6;
+  shape-rendering: crispEdges;
+}
+
+.chart__baseline {
+  stroke: var(--border);
+  stroke-width: 1;
   shape-rendering: crispEdges;
 }
 
 .chart__tick {
-  fill: var(--text-muted);
+  fill: var(--text-secondary);
   font-size: 11px;
   text-anchor: end;
   dominant-baseline: middle;
@@ -421,10 +469,12 @@ onBeforeUnmount(() => {
 }
 
 .chart__axis {
+  grid-area: axis;
   display: flex;
   justify-content: space-between;
   margin-top: 6px;
   font-size: 12px;
-  color: var(--text-muted);
+  font-weight: 700;
+  color: var(--text-secondary);
 }
 </style>

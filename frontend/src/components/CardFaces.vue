@@ -1,7 +1,7 @@
 <template>
   <div class="faces" :class="{ 'faces--single': faces.length === 1 }">
     <article
-      v-for="(face, i) in faces"
+      v-for="(face, i) in shownFaces"
       :key="i"
       class="face"
       :class="{ 'face--shown': highlight === i }"
@@ -22,7 +22,8 @@
         </span>
       </div>
       <h2 v-if="face.label" class="face__name">{{ face.name }}</h2>
-      <div v-if="face.typeLine" class="face__type">{{ face.typeLine }}</div>
+      <!-- One face: the page shows its type line under the title, as in the mockup -->
+      <div v-if="face.typeLine && faces.length > 1" class="face__type">{{ face.typeLine }}</div>
       <p v-if="face.oracleText" class="face__text">{{ face.oracleText }}</p>
       <div v-if="faceStats(face)" class="face__stats tabular-nums">{{ faceStats(face) }}</div>
     </article>
@@ -45,6 +46,13 @@ import { colorIndicatorIcon } from '@/utils/mana';
 const props = defineProps<{ card: CardDetail; highlight?: number | undefined }>();
 
 const faces = computed(() => displayFaces(props.card));
+
+/** A single face with neither rules text nor stats (a vanilla land…) would be an empty panel. */
+const shownFaces = computed(() =>
+  faces.value.length === 1 && !faces.value[0]!.oracleText && !faceStats(faces.value[0]!)
+    ? []
+    : faces.value,
+);
 
 function indicator(face: { colorIndicator?: Color[] | null }) {
   return face.colorIndicator?.length ? colorIndicatorIcon(face.colorIndicator) : null;
@@ -70,9 +78,10 @@ function indicator(face: { colorIndicator?: Color[] | null }) {
 .face {
   display: flex;
   flex-direction: column;
-  padding: 20px;
+  gap: 8px;
+  padding: 18px;
   background: var(--surface);
-  border: 2px solid var(--border);
+  border: 2px solid var(--surface);
   border-radius: var(--radius-lg);
 
   @media (max-width: 599px) {
@@ -85,7 +94,11 @@ function indicator(face: { colorIndicator?: Color[] | null }) {
 }
 
 .face--shown {
-  border-color: var(--accent);
+  border-color: var(--brand);
+
+  .face__label {
+    color: var(--accent);
+  }
 }
 
 .face__head {
@@ -101,7 +114,7 @@ function indicator(face: { colorIndicator?: Color[] | null }) {
   font-weight: 800;
   color: var(--text-secondary);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 1px;
 }
 
 .face__indicator {
@@ -110,7 +123,7 @@ function indicator(face: { colorIndicator?: Color[] | null }) {
 }
 
 .face__name {
-  margin: 6px 0 2px;
+  margin: 0;
   font-size: 18px;
   font-weight: 800;
   line-height: 1.35;
@@ -126,8 +139,9 @@ function indicator(face: { colorIndicator?: Color[] | null }) {
 }
 
 .face__text {
-  margin: 12px 0 0;
+  margin: 0;
   font-size: 15px;
+  line-height: 1.55;
   white-space: pre-line;
 
   .faces--single & {
@@ -135,10 +149,14 @@ function indicator(face: { colorIndicator?: Color[] | null }) {
   }
 }
 
+// Power/toughness, loyalty or defense in a little pill, bottom right
 .face__stats {
+  align-self: flex-end;
   margin-top: auto;
-  padding-top: 12px;
-  text-align: right;
+  padding: 2px 10px;
+  border-radius: 8px;
+  background: var(--bg);
+  font-size: 15px;
   font-weight: 800;
 }
 </style>

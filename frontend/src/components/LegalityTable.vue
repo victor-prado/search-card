@@ -1,6 +1,8 @@
 <template>
   <section :aria-labelledby="`${uid}-title`">
-    <h2 :id="`${uid}-title`" class="legal__title font-display">Legalidade por formato</h2>
+    <h2 :id="`${uid}-title`" class="legal__title font-display">
+      Legalidade<span class="legal__title-rest"> por formato</span>
+    </h2>
     <ul class="legal__grid">
       <li v-for="row in rows" :key="row.key" class="legal__row">
         <span class="legal__format">{{ row.name }}</span>
@@ -34,30 +36,38 @@ const rows = computed(() =>
 <style scoped lang="scss">
 .legal__title {
   margin: 0 0 12px;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
   line-height: 1.3;
 
   @media (max-width: 599px) {
     margin-bottom: 10px;
-    font-size: 20px;
+    font-size: 22px;
+  }
+}
+
+// Phones: just "Legalidade", as in the mockup; the full name stays for screen readers
+.legal__title-rest {
+  @media (max-width: 599px) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
   }
 }
 
 .legal__grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
 
-  @media (max-width: 1279px) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  @media (max-width: 767px) {
+  @media (max-width: 599px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
 }
 
@@ -67,7 +77,7 @@ const rows = computed(() =>
   align-items: center;
   gap: 8px;
   min-width: 0;
-  padding: 12px 14px;
+  padding: 10px 14px;
   background: var(--surface);
   border-radius: var(--radius);
 
@@ -79,7 +89,7 @@ const rows = computed(() =>
 
 .legal__format {
   min-width: 0;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1.3;
   overflow-wrap: anywhere;
@@ -119,9 +129,19 @@ const rows = computed(() =>
   }
 }
 
+.legal__format {
+  @media (max-width: 599px) {
+    font-size: 14px;
+  }
+}
+
 .legal__note {
-  margin: 10px 0 0;
+  margin: 12px 0 0;
   font-size: 13px;
-  color: var(--text-muted);
+  color: var(--text-secondary);
+
+  @media (max-width: 599px) {
+    font-size: 12px;
+  }
 }
 </style>

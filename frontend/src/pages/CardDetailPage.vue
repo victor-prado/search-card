@@ -7,12 +7,12 @@
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        stroke-width="2"
+        stroke-width="2.6"
         stroke-linecap="round"
         stroke-linejoin="round"
         aria-hidden="true"
       >
-        <path d="M15 6l-6 6 6 6" />
+        <path d="M15 5l-7 7 7 7" />
       </svg>
       {{ backLabel }}
     </a>
@@ -59,7 +59,7 @@
         <button
           v-if="images.length > 1"
           type="button"
-          class="outline-btn detail__flip"
+          class="detail__flip"
           :aria-pressed="shown === 1"
           @click="flip"
         >
@@ -69,27 +69,58 @@
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            stroke-width="2"
+            stroke-width="2.4"
             stroke-linecap="round"
             stroke-linejoin="round"
             aria-hidden="true"
           >
-            <path d="M3 12a9 9 0 0 1 15.5-6.2L21 8" />
-            <path d="M21 3v5h-5" />
-            <path d="M21 12a9 9 0 0 1-15.5 6.2L3 16" />
-            <path d="M3 21v-5h5" />
+            <path d="M4 12a8 8 0 0 1 14-5.3L20 9" />
+            <path d="M20 4v5h-5" />
+            <path d="M20 12a8 8 0 0 1-14 5.3L4 15" />
+            <path d="M4 20v-5h5" />
           </svg>
           {{ shown === 0 ? 'Ver verso' : 'Ver frente' }}
         </button>
         <div class="detail__credits">
-          <span v-if="card.artist">Ilustração: {{ card.artist }}</span>
-          <span v-if="card.setCode">
-            Impressão representativa: {{ card.setCode.toUpperCase() }}
+          <span v-if="card.artist" class="detail__artist">Ilustração: {{ card.artist }}</span>
+          <span v-if="card.setCode" class="detail__printing">
+            <!-- Phones: one line, "Ilustração: … · SET · ◆ Comum" (the label stays for screen readers) -->
+            <span class="detail__printing-label">Impressão representativa: </span
+            >{{ card.setCode.toUpperCase() }}
             <template v-if="card.rarity"
-              >· <RarityBadge :rarity="card.rarity" :size="14"
+              >· <RarityBadge :rarity="card.rarity" :size="13"
             /></template>
           </span>
         </div>
+        <!-- Zé's tip: the second face is one tap away -->
+        <aside v-if="images.length > 1" class="detail__tip" aria-label="Dica do Zé">
+          <svg width="34" height="38" viewBox="0 0 100 112" aria-hidden="true">
+            <path
+              d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z"
+              fill="#7B5CFF"
+            />
+            <circle cx="39" cy="72" r="6" fill="#24164A" />
+            <path
+              d="M55 72 Q61 66 67 72"
+              stroke="#24164A"
+              stroke-width="5.5"
+              stroke-linecap="round"
+              fill="none"
+            />
+            <path
+              d="M42 84 Q50 93 58 84"
+              stroke="#24164A"
+              stroke-width="5.5"
+              stroke-linecap="round"
+              fill="none"
+            />
+          </svg>
+          <p>
+            <strong>Dica do Zé:</strong> esta carta tem duas faces. Use “{{
+              shown === 0 ? 'Ver verso' : 'Ver frente'
+            }}” para ver a outra.
+          </p>
+        </aside>
       </div>
 
       <div class="detail__info">
@@ -101,16 +132,31 @@
             </h1>
             <ManaCost v-if="singleFaced && card.manaCost" :cost="card.manaCost" />
           </div>
+          <div v-if="singleFaced && card.typeLine" class="detail__type">{{ card.typeLine }}</div>
           <div class="detail__chips">
             <span v-for="chip in chips" :key="chip" class="detail__chip tabular-nums">{{
               chip
             }}</span>
+            <span class="detail__chip">
+              Identidade:
+              <template v-if="identity.length">
+                <i
+                  v-for="c in identity"
+                  :key="c"
+                  class="ms ms-cost ms-shadow detail__identity"
+                  :class="manaIcon(c)"
+                  aria-hidden="true"
+                ></i>
+                <span class="sr-only">{{ colorList(identity).toLowerCase() }}</span>
+              </template>
+              <template v-else>incolor</template>
+            </span>
           </div>
         </div>
 
         <CardFaces :card="card" :highlight="images.length > 1 ? shown : undefined" />
 
-        <PriceTrendChart :card-id="card.id" :price="card.priceUsd" :height="isPhone ? 90 : 150" />
+        <PriceTrendChart :card-id="card.id" :price="card.priceUsd" :height="isPhone ? 110 : 160" />
 
         <LegalityTable :legalities="card.legalities" />
       </div>
@@ -131,7 +177,8 @@ import { ApiError, cardApi, isCanceled } from '@/services/api';
 import { useBackToSearch } from '@/composables/back-to-search';
 import type { CardDetail } from '@/types/api';
 import { cardImages, displayFaces } from '@/utils/card-faces';
-import { layoutLabel, splitCardName } from '@/utils/format';
+import { colorList, layoutLabel, splitCardName } from '@/utils/format';
+import { manaIcon } from '@/utils/mana';
 
 /**
  * Card detail screen (mockup "Detalhe da carta"): the representative image with a flip button for
@@ -199,17 +246,20 @@ watch(() => props.id, load, { immediate: true });
 const name = computed(() => splitCardName(card.value?.name ?? ''));
 const singleFaced = computed(() => (card.value ? displayFaces(card.value).length === 1 : true));
 
-/** Layout (`Transform · DFC`), mana value and color identity, as chips under the title. */
+/** Layout (`Transform · DFC`) and mana value as chips under the title; identity follows them. */
 const chips = computed(() => {
   const c = card.value;
   if (!c) return [];
-  const identity = c.colorIdentity.length ? c.colorIdentity.join('') : 'incolor';
   return [
     layoutLabel(c.layout),
     c.cmc != null ? `CMC ${c.cmc.toLocaleString('pt-BR')}` : null,
-    `Identidade: ${identity}`,
   ].filter((chip): chip is string => chip != null);
 });
+
+/** Color identity with the official mana symbols, in WUBRG order. */
+const identity = computed(() =>
+  (['W', 'U', 'B', 'R', 'G'] as const).filter((c) => card.value?.colorIdentity.includes(c)),
+);
 
 // ─── image ───────────────────────────────────────────────
 
@@ -243,6 +293,14 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
 .detail {
   padding-top: 24px;
   padding-bottom: 48px;
@@ -256,15 +314,11 @@ onBeforeUnmount(() => {
 .detail__back {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-height: 44px;
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 700;
   text-decoration: none;
-
-  @media (max-width: 599px) {
-    gap: 6px;
-    font-size: 15px;
-  }
 }
 
 .detail__progress {
@@ -276,10 +330,10 @@ onBeforeUnmount(() => {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: 40px;
+  gap: 32px;
 
   @media (max-width: 599px) {
-    gap: 20px;
+    gap: 16px;
   }
 }
 
@@ -311,6 +365,8 @@ onBeforeUnmount(() => {
   // Scryfall's own rendering: the card's printed corners, nothing more
   border-radius: 4.75% / 3.5%;
   background: var(--surface-active);
+  // A shadow around the card, as in the mockup; the image itself stays untouched (PRD §8)
+  filter: drop-shadow(0 10px 20px rgba(36, 22, 74, 0.25));
 
   @media (max-width: 599px) {
     width: 250px;
@@ -335,6 +391,29 @@ onBeforeUnmount(() => {
 }
 
 .detail__flip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  background: var(--surface);
+  border: 2px solid var(--brand);
+  border-radius: 14px;
+  color: var(--accent);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px var(--focus-ring);
+  }
+
   @media (max-width: 599px) {
     width: 250px;
   }
@@ -343,27 +422,63 @@ onBeforeUnmount(() => {
 .detail__credits {
   display: flex;
   flex-direction: column;
-  gap: 2px;
   font-size: 13px;
-  color: var(--text-muted);
+  line-height: 1.6;
+  color: var(--text-secondary);
 
+  // Phones: one centered line, "Ilustração: … · SET · ◆ Comum"
   @media (max-width: 599px) {
     flex-flow: row wrap;
     justify-content: center;
-    gap: 0 12px;
-    font-size: 12px;
     text-align: center;
+
+    .detail__artist + .detail__printing::before {
+      content: '\00a0·\00a0';
+    }
+
+    .detail__printing-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+  }
+}
+
+.detail__tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 14px 16px;
+  background: var(--tip-bg);
+  border-radius: 16px;
+
+  svg {
+    flex: none;
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 599px) {
+    align-self: stretch;
+    margin-top: 0;
   }
 }
 
 // ─── info column ───
 
 .detail__info {
-  flex: 1 1 520px;
+  flex: 999 1 560px;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 20px;
 
   @media (max-width: 599px) {
     gap: 20px;
@@ -379,20 +494,29 @@ onBeforeUnmount(() => {
 
 .detail__title {
   margin: 0;
-  font-size: 40px;
+  font-size: 44px;
   font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.015em;
+  line-height: 1.05;
+  letter-spacing: -0.5px;
   overflow-wrap: anywhere;
 
   @media (max-width: 599px) {
-    font-size: 30px;
+    font-size: 32px;
+    line-height: 1.1;
     letter-spacing: 0;
   }
 }
 
 .detail__title-back {
-  color: var(--text-muted);
+  // The mockup's lilac grey: ≥ 3:1 on the background, enough for text this large
+  color: #8a80a3;
+}
+
+.detail__type {
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-secondary);
 }
 
 .detail__chips {
@@ -403,12 +527,19 @@ onBeforeUnmount(() => {
 }
 
 .detail__chip {
-  padding: 3px 8px;
-  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 8px;
   background: var(--surface-active);
   color: var(--text);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 800;
+}
+
+.detail__identity {
+  font-size: 13px;
 }
 
 // ─── messages ───
@@ -416,28 +547,5 @@ onBeforeUnmount(() => {
 .detail__message {
   max-width: 720px;
   margin: 8px auto 0;
-}
-
-.outline-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 0 18px;
-  border-radius: 12px;
-  background: var(--surface);
-  border: 2px solid var(--border);
-  color: var(--text);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
-
-  &:hover {
-    background: var(--surface-hover);
-    color: var(--text);
-  }
 }
 </style>

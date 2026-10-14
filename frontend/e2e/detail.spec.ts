@@ -123,3 +123,40 @@ test('unknown card: a not-found message and a way back to search', async ({ page
   await page.getByRole('main').getByRole('link', { name: 'Buscar cartas' }).last().click();
   await expect(page).toHaveURL('/');
 });
+
+test('double-faced card: Zé tips the flip, and the identity uses the official symbol', async ({
+  page,
+}) => {
+  await page.goto(`/cards/${CARDS.delver.id}`);
+
+  const tip = page.getByRole('complementary', { name: 'Dica do Zé' });
+  await expect(tip).toContainText('esta carta tem duas faces. Use “Ver verso”');
+  await page.getByRole('button', { name: 'Ver verso' }).click();
+  await expect(tip).toContainText('Use “Ver frente”');
+
+  const identity = page.locator('.detail__chip', { hasText: 'Identidade:' });
+  await expect(identity).toContainText('azul');
+  await expect(identity.locator('i.ms.ms-cost.ms-u')).toBeVisible();
+});
+
+test('a card without price or history says so', async ({ page }) => {
+  // Registered after mockApi, so it answers first
+  await page.route(
+    (url) => url.pathname.startsWith(`/api/cards/${CARDS.bolt.id}`),
+    (route) =>
+      route.fulfill({
+        headers: { 'access-control-allow-origin': '*' },
+        contentType: 'application/json',
+        body: JSON.stringify(
+          route.request().url().includes('/prices') ? [] : { ...CARDS.bolt, priceUsd: null },
+        ),
+      }),
+  );
+  await page.goto(`/cards/${CARDS.bolt.id}`);
+
+  const price = page.getByRole('region', { name: 'Preço estimado (USD)' });
+  await expect(price).toContainText('—');
+  await expect(price).toContainText('Ainda não há histórico de preço para esta carta');
+  // One face only: the type line sits under the title
+  await expect(page.getByText('Instant', { exact: true })).toBeVisible();
+});
