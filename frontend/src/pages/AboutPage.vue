@@ -1,0 +1,414 @@
+<template>
+  <q-page class="about">
+    <a :href="back.href.value" class="about__back" @click.prevent="back.goBack">
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M15 5l-7 7 7 7" />
+      </svg>
+      Voltar para a busca
+    </a>
+
+    <div class="about__card about__intro">
+      <ZeManinha :size="isPhone ? 124 : 169" alt="Zé Maninha e as Manas" />
+      <div class="about__intro-text">
+        <h1 class="about__title font-display">Sobre o Mana Bem</h1>
+        <p class="about__tagline font-display">Pra você mandar bem no Magic.</p>
+        <p class="about__lead">
+          O Mana Bem é um jeito rápido e sem complicação de consultar cartas de Magic: The
+          Gathering. Sem anúncio e sem cadastro: é só buscar.
+        </p>
+      </div>
+    </div>
+
+    <section class="about__card" aria-labelledby="about-features">
+      <h2 id="about-features" class="about__heading font-display">O que dá pra fazer</h2>
+      <ul class="about__features">
+        <li>
+          <span class="about__icon">
+            <svg v-bind="ICON">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" />
+            </svg>
+          </span>
+          <span>
+            <strong>Buscar qualquer carta</strong> pelo nome (pode errar a grafia, a gente entende)
+            ou por um trecho do texto, como “draw a card”.
+          </span>
+        </li>
+        <li>
+          <span class="about__icon">
+            <svg v-bind="ICON"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+          </span>
+          <span>
+            <strong>Filtrar</strong> por cor, tipo, valor de mana, raridade e formato. Dá até para
+            ver o que cabe no seu deck de Commander.
+          </span>
+        </li>
+        <li>
+          <span class="about__icon">
+            <svg v-bind="ICON">
+              <rect x="5" y="3" width="14" height="18" rx="2" />
+              <path d="M8 8h8M8 12h8M8 16h5" />
+            </svg>
+          </span>
+          <span>
+            <strong>Ver tudo de uma carta num lugar só:</strong> texto, as duas faces quando a carta
+            tem verso, legalidade em cada formato e o preço estimado, com a tendência dos últimos
+            meses.
+          </span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="about__card" aria-labelledby="about-ze">
+      <h2 id="about-ze" class="about__heading font-display">Quem é o Zé Maninha?</h2>
+      <p>
+        O Zé é uma gotinha de mana, o caçula de cinco irmãs: <strong>as Manas</strong>. Cada uma é
+        uma cor de mana. Único menino da casa, cresceu sendo chamado de “maninha”, e o apelido
+        pegou. Ele não é de uma cor só, por isso ajuda qualquer deck. As irmãs vão sempre junto, na
+        cabeça dele.
+      </p>
+      <ul class="about__sisters">
+        <li v-for="sister in SISTERS" :key="sister.color" class="about__sister">
+          <ManaDrop :color="sister.color" :size="20" />
+          {{ sister.name }} <span class="about__sister-color">· {{ sister.label }}</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="about__card about__card--beta" aria-labelledby="about-beta">
+      <h2 id="about-beta" class="about__heading font-display">Estamos em beta</h2>
+      <p>
+        O Mana Bem ainda está crescendo. Algumas coisas podem mudar, e você pode encontrar um
+        problema ou outro pelo caminho. Achou algo estranho ou tem uma ideia? Conta pra gente: cada
+        relato ajuda o Zé a melhorar.
+      </p>
+      <!-- The "Dar feedback" button comes with the feedback dialog (task 31) -->
+    </section>
+
+    <section class="about__card" aria-labelledby="about-data">
+      <h2 id="about-data" class="about__heading font-display">De onde vêm os dados</h2>
+      <p>
+        Os dados e as imagens das cartas vêm do
+        <a href="https://scryfall.com" target="_blank" rel="noopener" class="about__strong-link"
+          >Scryfall</a
+        >
+        e são atualizados uma vez por dia. Os preços são <strong>estimativas</strong>, em dólar, de
+        uma impressão de referência de cada carta. Servem para ter uma ideia do valor, não são preço
+        de venda.
+      </p>
+    </section>
+
+    <section class="about__card" aria-labelledby="about-author">
+      <h2 id="about-author" class="about__heading font-display">Quem faz</h2>
+      <div class="about__author">
+        <img
+          :src="authorPhoto"
+          alt="Victor Prado"
+          :width="isPhone ? 60 : 72"
+          :height="isPhone ? 60 : 72"
+          class="about__photo"
+        />
+        <p>Feito por <strong>Victor Prado</strong>, jogador de Magic, no Brasil.</p>
+      </div>
+    </section>
+
+    <section class="about__card" aria-labelledby="about-thanks">
+      <h2 id="about-thanks" class="about__heading font-display">Agradecimentos</h2>
+      <template v-if="thanks.length">
+        <p>
+          Valeu a todo mundo que ajudou o Mana Bem no beta com ideias, problemas encontrados e
+          elogios:
+        </p>
+        <ul class="about__thanks">
+          <li v-for="name in thanks" :key="name">{{ name }}</li>
+        </ul>
+      </template>
+      <p v-else>
+        Valeu a todo mundo que está ajudando o Mana Bem no beta com ideias, problemas encontrados e
+        elogios! Quem deixar o nome junto com o feedback aparece aqui.
+      </p>
+    </section>
+
+    <p class="about__legal">
+      <em>
+        O Mana Bem é Conteúdo de Fãs não oficial, permitido pela Política de Conteúdo de Fãs. Não é
+        aprovado nem endossado pela Wizards. Partes dos materiais utilizados são propriedade da
+        Wizards of the Coast. ©Wizards of the Coast LLC.
+      </em>
+    </p>
+  </q-page>
+</template>
+
+<script setup lang="ts">
+import { useQuasar } from 'quasar';
+import { computed, onBeforeUnmount, ref } from 'vue';
+import authorPhoto from '@/assets/autor.jpg';
+import ManaDrop from '@/components/ManaDrop.vue';
+import ZeManinha from '@/components/ZeManinha.vue';
+import { useBackToSearch } from '@/composables/back-to-search';
+import type { ColorFilterValue } from '@/types/api';
+
+/**
+ * The "Sobre" page (mockup "Sobre — desktop" and "Sobre — mobile"): what the app does, Zé and the
+ * Manas, the beta notice, where the data comes from, who makes it and the thanks to whoever gave
+ * feedback.
+ */
+const $q = useQuasar();
+const isPhone = computed(() => $q.screen.xs);
+const back = useBackToSearch();
+
+const ICON = {
+  width: 20,
+  height: 20,
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  'stroke-width': 2.2,
+  'stroke-linecap': 'round',
+  'stroke-linejoin': 'round',
+  'aria-hidden': 'true',
+} as const;
+
+const SISTERS: { color: Exclude<ColorFilterValue, 'C'>; name: string; label: string }[] = [
+  { color: 'W', name: 'Alva', label: 'branco' },
+  { color: 'U', name: 'Iara', label: 'azul' },
+  { color: 'B', name: 'Breu', label: 'preto' },
+  { color: 'R', name: 'Brasa', label: 'vermelho' },
+  { color: 'G', name: 'Mata', label: 'verde' },
+];
+
+// Names of whoever gave feedback and agreed to appear; filled from the API in task 32
+const thanks = ref<string[]>([]);
+
+const baseTitle = document.title;
+document.title = `Sobre · ${baseTitle}`;
+onBeforeUnmount(() => (document.title = baseTitle));
+</script>
+
+<style scoped lang="scss">
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 24px 24px 56px;
+
+  p {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 599px) {
+    gap: 14px;
+    padding: 16px 16px 28px;
+
+    p {
+      font-size: 15px;
+    }
+  }
+}
+
+.about__back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.about__card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px 32px;
+  background: var(--surface);
+  border-radius: 20px;
+
+  @media (max-width: 599px) {
+    padding: 18px;
+  }
+}
+
+.about__card--beta {
+  background: var(--tip-bg);
+}
+
+.about__intro {
+  flex-direction: row;
+  align-items: center;
+  gap: 28px;
+
+  @media (max-width: 599px) {
+    flex-direction: column;
+    gap: 12px;
+    text-align: center;
+  }
+}
+
+.about__intro-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.about__title {
+  margin: 0;
+  font-size: 44px;
+  line-height: 1.05;
+
+  @media (max-width: 599px) {
+    font-size: 30px;
+  }
+}
+
+.about .about__tagline {
+  color: var(--accent);
+  font-size: 24px;
+  line-height: 1.3;
+
+  @media (max-width: 599px) {
+    font-size: 20px;
+  }
+}
+
+.about .about__lead {
+  color: var(--text-secondary);
+}
+
+.about__heading {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+
+  @media (max-width: 599px) {
+    font-size: 20px;
+  }
+}
+
+.about__features {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 17px;
+    line-height: 1.55;
+
+    @media (max-width: 599px) {
+      font-size: 15px;
+    }
+  }
+}
+
+.about__icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #f0ebff;
+  color: var(--accent);
+}
+
+.about__sisters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about__sister {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px 5px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+  font-size: 15px;
+  font-weight: 700;
+
+  @media (max-width: 599px) {
+    font-size: 13px;
+  }
+}
+
+.about__sister-color {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.about__strong-link {
+  font-weight: 800;
+}
+
+.about__author {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.about__photo {
+  flex: none;
+  object-fit: cover;
+  border: 3px solid #f0ebff;
+  border-radius: 50%;
+}
+
+.about__thanks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    background: #f0ebff;
+    color: var(--accent);
+    font-size: 15px;
+    font-weight: 800;
+
+    @media (max-width: 599px) {
+      font-size: 14px;
+    }
+  }
+}
+
+.about .about__legal {
+  margin: 4px 4px 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+
+  @media (max-width: 599px) {
+    font-size: 12px;
+  }
+}
+</style>

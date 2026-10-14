@@ -94,20 +94,19 @@ test('shows the Scryfall attribution and the price disclaimer', async ({ page })
   await expect(page.getByText(/Preços são estimativas/)).toBeVisible();
 });
 
-test('header: "Sobre" opens the about dialog, the beta notice is in the footer', async ({
-  page,
-}) => {
+test('header: "Sobre" opens the about page, the beta notice is in the footer', async ({ page }) => {
   await mockApi(page);
   await page.goto('/');
 
   await expect(page.getByRole('link', { name: /Mana Bem, versão beta/ })).toBeVisible();
   await expect(page.getByRole('contentinfo')).toContainText('Versão beta');
 
-  await page.getByRole('button', { name: 'Sobre' }).click();
-  const about = page.getByRole('dialog');
-  await expect(about.getByRole('heading', { name: 'Sobre o Mana Bem' })).toBeVisible();
-  await about.getByRole('button', { name: 'Fechar' }).click();
-  await expect(about).toBeHidden();
+  await page
+    .getByRole('navigation', { name: 'Principal' })
+    .getByRole('link', { name: 'Sobre' })
+    .click();
+  await expect(page).toHaveURL('/sobre');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sobre o Mana Bem');
 });
 
 test('card detail: the header searches for another card', async ({ page }) => {

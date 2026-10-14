@@ -8,7 +8,7 @@ Com o backend no ar em `http://localhost:8080` (ver o [README da raiz](../README
 
 ```bash
 npm install
-cp .env.example .env     # opcional: URL da API e link "Apoie o projeto"
+cp .env.example .env     # opcional: URL da API
 npm run dev              # http://localhost:9000
 ```
 
@@ -47,7 +47,6 @@ Use `cardApi` de `@/services/api` (não o axios direto): métodos tipados para a
 
 Só as variáveis `QCLI_*` chegam ao código do navegador; nunca coloque segredos aqui.
 
-| Variável            | Uso                                                                    |
-| ------------------- | ---------------------------------------------------------------------- |
-| `QCLI_API_BASE_URL` | URL base da API (padrão `http://localhost:8080/api`)                   |
-| `QCLI_SUPPORT_URL`  | Link "Apoie o projeto" (Ko-fi / Buy Me a Coffee); vazio esconde o link |
+| Variável            | Uso                                                  |
+| ------------------- | ---------------------------------------------------- |
+| `QCLI_API_BASE_URL` | URL base da API (padrão `http://localhost:8080/api`) |

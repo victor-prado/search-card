@@ -63,7 +63,7 @@ search-card/
 │   ├── src/ · src-pwa/ · public/icons/
 │   ├── quasar.config.ts                # modo PWA (GenerateSW), router history, porta 9000
 │   ├── e2e/ · playwright.config.ts     # testes E2E (Playwright, API simulada), desktop e mobile
-│   └── .env.example                    # QCLI_API_BASE_URL, QCLI_SUPPORT_URL
+│   └── .env.example                    # QCLI_API_BASE_URL
 ├── docker-compose.yml                  # Postgres 17 (lê POSTGRES_* do .env)
 ├── Dockerfile · .dockerignore · render.yaml   # imagem do backend (CDS) e Blueprint do Render — ver §7
 ├── build.gradle.kts · settings.gradle.kts · gradlew
@@ -215,7 +215,7 @@ O PRD define **duas telas**:
 | Gaveta de filtros — mobile | Os filtros do desktop em uma coluna; só valem em "Ver N resultados" |
 | Detalhe da carta — mobile | O detalhe do desktop em uma coluna (carta de uma face só), com seletor de período |
 | Carregando — mobile | O Zé "pensando" e a lista em esqueleto |
-| Sobre — desktop e mobile | Página estática (proposta: rota `/sobre`, aberta pelo "Sobre" do cabeçalho no desktop e pelo "Sobre o projeto" do rodapé no mobile): o que o app faz, a história do Zé e das Manas, aviso de beta com o botão "Dar feedback", origem dos dados (Scryfall, preço estimado), autoria (foto e nome) e agradecimentos a quem deu feedback e quis aparecer, e o aviso da Política de Conteúdo de Fãs da Wizards. A lista de nomes ainda é um marcador |
+| Sobre — desktop e mobile | Página estática (rota `/sobre`, `AboutPage`, tarefa 28), aberta pelo "Sobre" do cabeçalho no desktop e pelo "Sobre o projeto" do rodapé no mobile): o que o app faz, a história do Zé e das Manas, aviso de beta com o botão "Dar feedback", origem dos dados (Scryfall, preço estimado), autoria (foto e nome) e agradecimentos a quem deu feedback e quis aparecer, e o aviso da Política de Conteúdo de Fãs da Wizards. Enquanto não há nomes (tarefa 32), a seção diz que quem deixar o nome junto com o feedback aparece ali |
 | Dar feedback — diálogo | Abre pelo "Dar feedback" do cabeçalho e da tela Sobre (no celular, em tela cheia): "Para que você usaria o Mana Bem?", "Diga o que quiser" e "Seu nome (opcional)" — quem deixa o nome aparece nos agradecimentos da tela Sobre. "Enviar" só com texto em uma das perguntas; depois, o Zé agradece (pelo nome, se houver). Para onde o feedback vai ainda não foi decidido |
 
 Símbolos de custo de mana: os oficiais, pelo pacote `mana-font` (tarefa 21) — `css/mana-symbols.scss` importa só as partes de custo e de indicador de cor, com a fonte em woff2 (187 KB, offline no PWA); `utils/mana.ts` traduz cada símbolo do Scryfall para a classe do mana-font (um teste confere todas contra o CSS do pacote) e o que a fonte não tiver vira um círculo com texto. O indicador de cor das faces usa o círculo oficial (`ms-ci`). As cores das Manas ficam para a interface (filtros de cor); a raridade usa o diamante na cor da raridade (preto, prata, dourado, laranja), sempre com o nome ao lado (`RarityBadge`) — ver `docs/marca/README.md`.
@@ -243,8 +243,8 @@ Requisitos transversais de UI (PRD §8): atribuição ao Scryfall visível (roda
 frontend/src/
 ├── boot/          # fonts (Fredoka, Nunito Sans, mana-font) · axios ($api)
 ├── router/        # duas rotas + 404, sem guarda de autenticação
-├── layouts/       # MainLayout (cabeçalho com selo Beta, Sobre, Apoie; rodapé com atribuição Scryfall)
-├── pages/         # CardSearchPage, CardDetailPage, ErrorNotFound
+├── layouts/       # MainLayout (cabeçalho com selo Beta e Sobre; rodapé com atribuição Scryfall e, no celular, "Sobre o projeto")
+├── pages/         # CardSearchPage, CardDetailPage, AboutPage, ErrorNotFound
 ├── components/    # busca: SearchHero, SearchBox, FilterPanel, ManaDrop, SortControl, CardResults, SearchLoading
 │                  # detalhe: CardFaces, PriceTrendChart, LegalityTable
 │                  # comuns: AppLogo, ZeManinha, ZeMessage, ManaCost, RarityBadge, CardName, CardThumb
@@ -285,8 +285,8 @@ Tela de detalhe (tarefa 15) — decisões onde o mockup não é explícito:
 
 Cabeçalho e rodapé (tarefa 20):
 
-- **Cabeçalho:** logo + selo Beta; na busca, "Sobre" e "Apoie o projeto" (só com `QCLI_SUPPORT_URL`; "Apoie" no celular); no detalhe, um campo "Buscar outra carta" (desktop; Enter abre a busca por nome) ou "Busca" à esquerda do logo (celular). No celular as variações têm a mesma altura: se o cabeçalho muda de altura entre telas, o `QLayout` remede num laço de `ResizeObserver`.
-- **Sobre:** um diálogo curto (o que é o projeto, Scryfall, preço estimado, versão beta, projeto de fã) — nada de página nova. No celular, o link fica no rodapé.
+- **Cabeçalho:** logo + selo Beta; na busca e na página Sobre, o link "Sobre" (desktop; destacado na própria página). O botão amarelo "Dar feedback" ("Feedback" no celular) entra com o diálogo de feedback (tarefa 31); o "Apoie o projeto" e `QCLI_SUPPORT_URL` saíram (tarefa 28). No detalhe, um campo "Buscar outra carta" (desktop; Enter abre a busca por nome) ou "Busca" à esquerda do logo (celular). No celular as variações têm a mesma altura: se o cabeçalho muda de altura entre telas, o `QLayout` remede num laço de `ResizeObserver`.
+- **Sobre (tarefa 28):** a página `/sobre` do mockup (`AboutPage`), no lugar do diálogo da tarefa 20. Abre pelo "Sobre" do cabeçalho (desktop) ou pelo "Sobre o projeto" do rodapé (celular, menos na própria página). "Voltar para a busca" volta aos mesmos resultados quando veio de uma busca e abre uma busca nova nos outros casos (`composables/back-to-search.ts`); o título da aba vira "Sobre · Mana Bem". A foto do autor está em `assets/autor.jpg` (288 px, 17 KB).
 - **Rodapé:** fundo Tinta, atribuição ao Scryfall e "Versão beta · Mana Bem é um projeto de fã…".
 - **Imagem:** a versão `normal` do Scryfall, só com os cantos arredondados como o próprio Scryfall exibe; crédito do artista e impressão representativa (set · raridade) logo abaixo. O título da aba passa a ser o nome da carta.
 

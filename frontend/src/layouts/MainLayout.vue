@@ -61,19 +61,9 @@
           />
         </form>
 
-        <nav v-else aria-label="Principal" class="app-nav">
-          <button v-if="!isPhone" type="button" class="app-nav__link" @click="aboutOpen = true">
-            Sobre
-          </button>
-          <a
-            v-if="supportUrl"
-            :href="supportUrl"
-            target="_blank"
-            rel="noopener"
-            class="app-support"
-          >
-            {{ isPhone ? 'Apoie' : 'Apoie o projeto' }}
-          </a>
+        <!-- The yellow "Dar feedback" button joins "Sobre" with the feedback dialog (task 31) -->
+        <nav v-else-if="!isPhone" aria-label="Principal" class="app-nav">
+          <router-link :to="{ name: 'about' }" class="app-nav__link">Sobre</router-link>
         </nav>
       </div>
     </q-header>
@@ -93,52 +83,16 @@
         <span>
           <strong>Versão beta</strong> · Mana Bem é um projeto de fã, sem vínculo com a Wizards of
           the Coast.
-          <button
-            v-if="isPhone && !isCard"
-            type="button"
+          <router-link
+            v-if="isPhone && route.name !== 'about'"
+            :to="{ name: 'about' }"
             class="app-footer__about"
-            @click="aboutOpen = true"
           >
-            Sobre
-          </button>
+            Sobre o projeto
+          </router-link>
         </span>
       </div>
     </footer>
-
-    <q-dialog v-model="aboutOpen">
-      <div class="about">
-        <div class="about__head">
-          <ZeManinha expressao="piscadinha" :size="72" />
-          <h2 class="about__title font-display">Sobre o Mana Bem</h2>
-        </div>
-        <p>
-          Busca de cartas de Magic: The Gathering, sem anúncios e sem conta: texto Oracle, preço
-          estimado e legalidade em cada formato, tudo num lugar só. Uma carta, um resultado.
-        </p>
-        <p>
-          Os dados e as imagens vêm do
-          <a href="https://scryfall.com" target="_blank" rel="noopener">Scryfall</a> e são
-          atualizados uma vez por dia. Os preços são estimativas da impressão representativa de cada
-          carta, não preço de venda.
-        </p>
-        <p>
-          <strong>Versão beta.</strong> Mana Bem é um projeto de fã, sem vínculo com a Wizards of
-          the Coast.
-        </p>
-        <div class="about__actions">
-          <a
-            v-if="supportUrl"
-            :href="supportUrl"
-            target="_blank"
-            rel="noopener"
-            class="app-support"
-          >
-            Apoie o projeto
-          </a>
-          <button v-close-popup type="button" class="about__close">Fechar</button>
-        </div>
-      </div>
-    </q-dialog>
   </q-layout>
 </template>
 
@@ -147,15 +101,14 @@ import { useQuasar } from 'quasar';
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AppLogo from '@/components/AppLogo.vue';
-import ZeManinha from '@/components/ZeManinha.vue';
 import { useBackToSearch } from '@/composables/back-to-search';
 
 /**
- * Header and footer of the mockup. The header changes with the screen: logo + "Sobre" + "Apoie o
- * projeto" on the search; on the card detail, a "Buscar outra carta" field (desktop) or a way back
- * to the search (phone). The footer keeps the Scryfall attribution (PRD §8) and the beta notice.
+ * Header and footer of the mockup. The header changes with the screen: logo + "Sobre" on the search
+ * and the "Sobre" page (desktop); on the card detail, a "Buscar outra carta" field (desktop) or a way
+ * back to the search (phone). The footer keeps the Scryfall attribution (PRD §8) and the beta notice,
+ * plus the link to "Sobre" on phones.
  */
-const supportUrl = import.meta.env.QCLI_SUPPORT_URL;
 
 const $q = useQuasar();
 const route = useRoute();
@@ -164,8 +117,6 @@ const back = useBackToSearch();
 
 const isPhone = computed(() => $q.screen.xs);
 const isCard = computed(() => route.name === 'card');
-
-const aboutOpen = ref(false);
 
 const other = ref('');
 function searchOther() {
@@ -256,42 +207,24 @@ function searchOther() {
 }
 
 .app-nav__link {
-  min-height: 44px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 10px;
-  background: none;
-  color: var(--text);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-
-  &:hover {
-    color: var(--accent);
-  }
-}
-
-.app-support {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 16px;
-  border-radius: var(--radius-pill);
-  background: var(--yellow);
-  color: var(--ink);
+  padding: 0 14px;
+  border-radius: 10px;
+  color: var(--text);
   font-size: 15px;
   font-weight: 700;
   text-decoration: none;
 
   &:hover {
-    color: var(--ink);
-    background: #ffb23e;
+    color: var(--accent);
   }
 
-  @media (max-width: 599px) {
-    padding: 0 14px;
-    font-size: 14px;
+  // On the "Sobre" page itself (mockup "Sobre — desktop")
+  &.router-link-exact-active {
+    background: #f0ebff;
+    color: var(--accent);
     font-weight: 800;
   }
 }
@@ -373,71 +306,13 @@ function searchOther() {
   }
 }
 
-.app-footer__about {
+.app-footer .app-footer__about {
   position: relative;
-  min-height: 24px;
   margin-left: 4px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--lilac);
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-// ─── "Sobre" dialog ───
-
-.about {
-  width: min(480px, calc(100vw - 32px));
-  padding: 24px;
-  background: var(--surface);
-  color: var(--text);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow);
-
-  p {
-    margin: 0 0 12px;
-    line-height: 1.55;
-    color: var(--text-secondary);
-  }
-}
-
-.about__head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.about__title {
-  margin: 0;
-  font-size: 24px;
-  line-height: 1.1;
-}
-
-.about__actions {
-  display: flex;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.about__close {
-  min-height: 44px;
-  padding: 0 18px;
-  border: 2px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 15px;
   font-weight: 700;
-  cursor: pointer;
 }
 
-// Touch targets of at least 44px without changing the layout (logo 36–40px tall, "Sobre" inline)
+// Touch targets of at least 44px without changing the layout (logo 36–40px tall, "Sobre o projeto" inline)
 .app-brand::after {
   content: '';
   position: absolute;

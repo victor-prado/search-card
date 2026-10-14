@@ -15,6 +15,4 @@
 interface ImportMetaEnv {
   /** Backend API base URL, e.g. http://localhost:8080/api (see .env.example). */
   readonly QCLI_API_BASE_URL?: string;
-  /** "Apoie o projeto" link (Ko-fi / Buy Me a Coffee); the link is hidden when empty. */
-  readonly QCLI_SUPPORT_URL?: string;
 }

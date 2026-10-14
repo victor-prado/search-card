@@ -52,16 +52,20 @@ test('search: loading', async ({ page }) => {
   await audit(page);
 });
 
-test('search: filter sheet (mobile) or about dialog (desktop)', async ({ page }, info) => {
+test('search: filter sheet (mobile)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'the filter sheet is mobile only');
   await page.goto('/?q=lightning');
   await expect(page.getByText(/^O Zé achou/)).toBeVisible();
-  if (info.project.name === 'mobile') {
-    await page.getByRole('button', { name: /^Filtros/ }).click();
-  } else {
-    await page.getByRole('button', { name: 'Sobre' }).click();
-  }
+  await page.getByRole('button', { name: /^Filtros/ }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.waitForTimeout(400); // the dialog's entry transition
+  await audit(page);
+});
+
+test('about page', async ({ page }) => {
+  await page.goto('/sobre');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sobre o Mana Bem');
+  await expect(page.getByRole('img', { name: 'Victor Prado' })).toBeVisible();
   await audit(page);
 });
 

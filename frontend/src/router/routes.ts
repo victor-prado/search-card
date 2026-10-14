@@ -1,7 +1,7 @@
 import type { RouteRecordRaw } from 'vue-router';
 
-// The two screens of the PRD (arquitetura §5.1). Search state will live in the query string (task 14),
-// so a search can be shared by link and the back button works.
+// The two screens of the PRD and the "Sobre" page (arquitetura §5.1). Search state lives in the query
+// string, so a search can be shared by link and the back button works.
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
@@ -14,6 +14,7 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/pages/CardDetailPage.vue'),
         props: true,
       },
+      { path: 'sobre', name: 'about', component: () => import('@/pages/AboutPage.vue') },
     ],
   },
 
