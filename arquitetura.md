@@ -67,7 +67,7 @@ search-card/
 ├── docker-compose.yml                  # Postgres 17 (lê POSTGRES_* do .env)
 ├── Dockerfile · .dockerignore · render.yaml   # imagem do backend (CDS) e Blueprint do Render — ver §7
 ├── build.gradle.kts · settings.gradle.kts · gradlew
-├── docs/mockup/mockup.html             # mockup do frontend: 9 telas (desktop e mobile), identidade Mana Bem — ver §5.1
+├── docs/mockup/mockup.html             # mockup do frontend: 11 telas (desktop e mobile), identidade Mana Bem — ver §5.1
 ├── docs/banco-local.md · docs/performance.md   # banco local · medições e relevância da busca (Fase 4)
 ├── .taskmaster/
 ├── .env.example
@@ -203,7 +203,7 @@ O PRD define **duas telas**:
 | `/` | Busca | Campo com autocomplete debounced, filtros (cor, identidade de cor, tipo, faixa de CMC, raridade, formato/legalidade), ordenação, lista de resultados |
 | `/cards/:id` | Detalhe | Imagem representativa, mana cost, type line, oracle text de todas as faces (flip para DFC), tabela de legalidade, preço atual e gráfico de tendência |
 
-**O frontend segue o mockup `docs/mockup/mockup.html`** — um HTML autocontido (abra no navegador; links entre as telas) com nove telas, já no escopo do PRD v4, com a interface em português e a identidade visual **Mana Bem** (logo, mascote Zé Maninha e as Manas, paleta e tipografia — ver [`docs/marca/`](docs/marca/README.md)):
+**O frontend segue o mockup `docs/mockup/mockup.html`** — um HTML autocontido (abra no navegador; links entre as telas) com onze telas, já no escopo do PRD v4, com a interface em português e a identidade visual **Mana Bem** (logo, mascote Zé Maninha e as Manas, paleta e tipografia — ver [`docs/marca/`](docs/marca/README.md)):
 
 | Tela do mockup | Elementos principais |
 |---|---|
@@ -215,6 +215,7 @@ O PRD define **duas telas**:
 | Gaveta de filtros — mobile | Os filtros do desktop em uma coluna; só valem em "Ver N resultados" |
 | Detalhe da carta — mobile | O detalhe do desktop em uma coluna (carta de uma face só), com seletor de período |
 | Carregando — mobile | O Zé "pensando" e a lista em esqueleto |
+| Sobre — desktop e mobile | Página estática (proposta: rota `/sobre`, aberta pelo "Sobre" do cabeçalho no desktop e pelo "Sobre o projeto" do rodapé no mobile): o que o app faz, a história do Zé e das Manas, aviso de beta com contato, origem dos dados (Scryfall, preço estimado), apoio ao projeto, autoria e o aviso da Política de Conteúdo de Fãs da Wizards. No mockup, `[SEU NOME]`, `[LINK OU E-MAIL DE CONTATO]` e o link do apoio ainda são marcadores |
 
 Símbolos de custo de mana: os oficiais, pelo pacote `mana-font` (tarefa 21) — `css/mana-symbols.scss` importa só as partes de custo e de indicador de cor, com a fonte em woff2 (187 KB, offline no PWA); `utils/mana.ts` traduz cada símbolo do Scryfall para a classe do mana-font (um teste confere todas contra o CSS do pacote) e o que a fonte não tiver vira um círculo com texto. O indicador de cor das faces usa o círculo oficial (`ms-ci`). As cores das Manas ficam para a interface (filtros de cor); a raridade usa o diamante na cor da raridade (preto, prata, dourado, laranja), sempre com o nome ao lado (`RarityBadge`) — ver `docs/marca/README.md`.
 
