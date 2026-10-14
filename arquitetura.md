@@ -225,6 +225,12 @@ Campos que o mockup pede além do schema do PRD — adicionados na migração `V
 
 Se algo do mockup contrariar o PRD, o PRD vence.
 
+**Identidade Mana Bem aplicada (tarefas 18–27):** tema claro com os tokens de `css/app.scss` (Lavanda, Tinta, Roxo Mana/Profundo, Amarelo Zé, as Manas); Fredoka 700 nos títulos e Nunito Sans no texto, auto-hospedadas (`@fontsource`, só os pesos usados); o Zé Maninha nas telas de boas-vindas, carregando ("pensando"), sem resultado e erro ("ops") e nas dicas ("piscadinha"). As Manas são da interface (filtros de cor, chips); custos e indicadores de cor usam sempre os símbolos oficiais (mana-font). Os ícones dos componentes do Quasar (setas da paginação) vêm do conjunto `svg-material-icons`, sem fonte de ícones.
+
+**Acessibilidade (tarefa 27):** `e2e/a11y.spec.ts` roda o axe-core (WCAG 2.1 A/AA) em todas as telas do mockup, desktop e mobile, e falha em violação séria ou crítica — hoje não há nenhuma, de nenhum nível. Foco visível em todos os controles (anel roxo ou sombra `--focus-ring`). Alvos de toque de pelo menos 44 px; onde o mockup desenha 40 px (seletor Nome/Oracle, limpar busca, período do preço, logo), um `::after` invisível aumenta a área sem mudar o visual. Ilustrações decorativas com `aria-hidden`; o Zé tem texto alternativo quando diz algo (vazio e erro). Animações (Zé pensando, esqueleto) param com `prefers-reduced-motion`.
+
+**PWA e peso:** o service worker pré-carrega ~1 MB (JS, CSS, a fonte mana-font de 187 KB e só os subconjuntos latinos das fontes em woff2); os demais subconjuntos (cirílico, vietnamita…) e os `.woff` antigos ficam em cache só quando usados (`extendPWAGenerateSWOptions` em `quasar.config.ts`). Sem screenshots de referência nos E2E (`toHaveScreenshot`): a renderização de fontes muda entre máquinas e o CI, e os testes ficariam instáveis; o visual foi conferido contra o mockup por prints de 1440 px e 390 px.
+
 **Versão beta:** enquanto o app estiver em beta, o cabeçalho mostra o selo "Beta" ao lado do nome e o rodapé diz "Versão beta" — deixa claro para os primeiros usuários que dados e recursos ainda podem mudar. Sai quando o app for lançado.
 
 Requisitos transversais de UI (PRD §8): atribuição ao Scryfall visível (rodapé ou detalhe), imagem sem corte/recolor/marca d'água, crédito do artista visível, preço sempre apresentado como estimativa.
@@ -233,15 +239,19 @@ Requisitos transversais de UI (PRD §8): atribuição ao Scryfall visível (roda
 
 ```text
 frontend/src/
-├── boot/          # expõe o cliente HTTP como $api
-├── router/        # duas rotas, sem guarda de autenticação
-├── layouts/       # MainLayout (cabeçalho com busca + rodapé com atribuição Scryfall)
-├── pages/         # CardSearchPage (tarefa 14), CardDetailPage (tarefa 15)
-├── components/    # SearchBox, FilterPanel, CardResults, CardName, CardThumb, ManaCost (tarefa 14); CardFaces, LegalityTable, PriceTrendChart (15)
-├── utils/         # search-state (busca ↔ query string ↔ API), mana, format, debounce
-├── services/api/  # http.ts (axios, ApiError) · cards.ts (cardApi) — feito na tarefa 13
+├── boot/          # fonts (Fredoka, Nunito Sans, mana-font) · axios ($api)
+├── router/        # duas rotas + 404, sem guarda de autenticação
+├── layouts/       # MainLayout (cabeçalho com selo Beta, Sobre, Apoie; rodapé com atribuição Scryfall)
+├── pages/         # CardSearchPage, CardDetailPage, ErrorNotFound
+├── components/    # busca: SearchHero, SearchBox, FilterPanel, ManaDrop, SortControl, CardResults, SearchLoading
+│                  # detalhe: CardFaces, PriceTrendChart, LegalityTable
+│                  # comuns: AppLogo, ZeManinha, ZeMessage, ManaCost, RarityBadge, CardName, CardThumb
+├── composables/   # back-to-search (voltar aos resultados)
+├── utils/         # search-state (busca ↔ query string ↔ API), mana, format, card-faces, price-chart, debounce
+├── services/api/  # http.ts (axios, ApiError) · cards.ts (cardApi)
 ├── types/         # api.ts: DTOs espelhando a API
-└── css/           # tokens do design
+├── assets/marca/  # o Zé com as 5 expressões, a gotinha (SVG)
+└── css/           # app.scss (tokens Mana Bem) · mana-symbols.scss · quasar.variables.scss
 ```
 
 Cliente da API (tarefa 13): arrays vão como parâmetros repetidos (`colors=U&colors=R`), que é o que o Spring aceita; filtros vazios são omitidos; erros RFC 9457 viram `ApiError`; cada chamada aceita um `AbortSignal`. Testes unitários com Vitest (`npm test`); testes E2E das duas telas com Playwright (`npm run test:e2e`, API simulada com respostas capturadas da API real — ver `frontend/README.md`).

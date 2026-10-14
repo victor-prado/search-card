@@ -332,6 +332,7 @@ onBeforeUnmount(() => {
 }
 
 .price__range {
+  position: relative;
   min-width: 52px;
   min-height: 40px;
   border: 0;
@@ -476,5 +477,12 @@ onBeforeUnmount(() => {
   font-size: 12px;
   font-weight: 700;
   color: var(--text-secondary);
+}
+
+// 40px as in the mockup, with a 44px touch target around each
+.price__range::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
 }
 </style>

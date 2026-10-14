@@ -27,11 +27,17 @@ A porta 9000 é a origem que o backend libera por padrão no CORS (`CORS_ALLOWED
 
 O router usa o modo `history` (URLs como `/cards/<id>`), então o servidor de produção precisa devolver o `index.html` para qualquer rota: `npx quasar serve dist/pwa --history` para testar localmente.
 
+## Identidade visual
+
+O app segue a marca **Mana Bem** ([`docs/marca/`](../docs/marca/README.md)): tokens de cor, raio e sombra em `src/css/app.scss` (use as variáveis CSS, não cores soltas), Fredoka nos títulos e Nunito Sans no texto (`src/boot/fonts.ts`), o mascote em `ZeManinha` (5 expressões) e as Manas em `ManaDrop`. Custo de mana e indicador de cor usam sempre os símbolos oficiais (`ManaCost`, mana-font); estados de carregando, vazio e erro usam `SearchLoading` e `ZeMessage`.
+
+Acessibilidade: foco visível em todo controle, alvos de toque de 44 px, ilustrações decorativas com `aria-hidden` e animações que respeitam `prefers-reduced-motion`. O `e2e/a11y.spec.ts` audita todas as telas com o axe.
+
 ## Testes E2E
 
-`npm run test:e2e` sobe o `quasar dev` na porta 9100 e roda os testes de `e2e/` no Chromium, em dois projetos: `desktop` (1280×900) e `mobile` (Pixel 7). A API é simulada no próprio navegador (`e2e/mock-api.ts`) com respostas capturadas da API real, em `e2e/fixtures/`. Não precisa de backend nem de banco, e nenhuma imagem vem do Scryfall. Cobrem autocomplete, filtros e ordenação na URL, paginação, voltar aos resultados, a gaveta de filtros do mobile e o detalhe de cada layout (uma face, transform, flip, aventura, split de 2 e de 5 partes, carta inexistente).
+`npm run test:e2e` sobe o `quasar dev` na porta 9100 e roda os testes de `e2e/` no Chromium, em dois projetos: `desktop` (1280×900) e `mobile` (Pixel 7). A API é simulada no próprio navegador (`e2e/mock-api.ts`) com respostas capturadas da API real, em `e2e/fixtures/`. Não precisa de backend nem de banco, e nenhuma imagem vem do Scryfall. Cobrem autocomplete, filtros, ordenação e direção na URL, chips removíveis, paginação, voltar aos resultados, a gaveta de filtros do mobile, os estados de carregando, sem resultado e erro (a API simulada pode atrasar, falhar com 500 e trata "xyzzy" como busca sem resultado), o detalhe de cada layout (uma face, transform, flip, aventura, split de 2 e de 5 partes, carta sem preço, carta inexistente) e a acessibilidade de cada tela com o axe (`e2e/a11y.spec.ts`).
 
-Na primeira vez, se o Chromium não estiver instalado: `npx playwright install chromium`. Em caso de falha, o trace fica em `test-results/` (`npx playwright show-trace <arquivo>`).
+Na primeira vez, se o Chromium não estiver instalado: `npx playwright install chromium`. Em ambientes com um Chromium já instalado em outro caminho (ex.: o ambiente na nuvem do Claude Code), aponte o Playwright para ele com `launchOptions.executablePath` numa config local que estenda `playwright.config.ts`. Em caso de falha, o trace fica em `test-results/` (`npx playwright show-trace <arquivo>`).
 
 ## Cliente da API
 

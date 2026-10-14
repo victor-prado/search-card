@@ -312,6 +312,7 @@ onBeforeUnmount(() => {
 }
 
 .search-box__mode {
+  position: relative;
   min-height: 40px;
   padding: 0 16px;
   border: 0;
@@ -411,6 +412,7 @@ onBeforeUnmount(() => {
 }
 
 .search-box__clear {
+  position: relative;
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
@@ -497,5 +499,13 @@ onBeforeUnmount(() => {
   color: var(--accent);
   font-size: 15px;
   font-weight: 800;
+}
+
+// 40px as in the mockup, with a 44px touch target around them
+.search-box__mode::after,
+.search-box__clear::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
 }
 </style>

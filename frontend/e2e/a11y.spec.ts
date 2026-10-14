@@ -1,0 +1,88 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { CARDS, mockApi } from './mock-api';
+
+// Accessibility audit (axe-core, WCAG 2.1 A/AA) of every screen of the mockup, desktop and mobile.
+// Serious and critical violations fail the test; the report lists each rule and the offending nodes.
+
+async function audit(page: Page) {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  const blocking = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+  const report = blocking.map(
+    (v) =>
+      `${v.id} (${v.impact}): ${v.help}\n  ${v.nodes.map((n) => n.target.join(' ')).join('\n  ')}`,
+  );
+  expect(report, report.join('\n')).toEqual([]);
+}
+
+test.beforeEach(async ({ page }) => {
+  await mockApi(page);
+});
+
+test('search: welcome and results', async ({ page }) => {
+  await page.goto('/?q=lightning&colors=R');
+  await expect(page.getByText(/^O Zé achou/)).toBeVisible();
+  await audit(page);
+});
+
+test('search: autocomplete', async ({ page }) => {
+  await page.goto('/');
+  await page
+    .getByRole('combobox', { name: 'Buscar pelo nome da carta' })
+    .pressSequentially('lightning b', { delay: 30 });
+  await expect(page.getByRole('listbox', { name: 'Sugestões' })).toBeVisible();
+  await audit(page);
+});
+
+test('search: nothing found', async ({ page }) => {
+  await page.goto('/?q=xyzzy&colors=U');
+  await expect(page.getByText('Ops, o Zé não achou nada')).toBeVisible();
+  await audit(page);
+});
+
+test('search: loading', async ({ page }) => {
+  await page.route(
+    (url) => url.pathname === '/api/cards/search',
+    () => new Promise(() => {}), // never answers
+  );
+  await page.goto('/?text=draw%20a%20card');
+  await expect(page.getByText('O Zé está procurando…')).toBeVisible();
+  await audit(page);
+});
+
+test('search: filter sheet (mobile) or about dialog (desktop)', async ({ page }, info) => {
+  await page.goto('/?q=lightning');
+  await expect(page.getByText(/^O Zé achou/)).toBeVisible();
+  if (info.project.name === 'mobile') {
+    await page.getByRole('button', { name: /^Filtros/ }).click();
+  } else {
+    await page.getByRole('button', { name: 'Sobre' }).click();
+  }
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.waitForTimeout(400); // the dialog's entry transition
+  await audit(page);
+});
+
+for (const [name, card] of [
+  ['double-faced', CARDS.delver],
+  ['single-faced', CARDS.bolt],
+  ['split', CARDS.fireIce],
+] as const) {
+  test(`detail: ${name} card`, async ({ page }) => {
+    await page.goto(`/cards/${card.id}`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.locator('svg[role="img"]')).toBeVisible();
+    await audit(page);
+  });
+}
+
+test('detail: unknown card, and an unknown page', async ({ page }) => {
+  await page.goto('/cards/does-not-exist');
+  await expect(page.getByRole('alert')).toBeVisible();
+  await audit(page);
+  await page.goto('/nao-existe');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await audit(page);
+});

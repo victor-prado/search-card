@@ -8,7 +8,6 @@
   --yellow: #ffc14d; // Amarelo Zé: "Apoie o projeto", highlights
   --lilac: #c3b3ff; // purple on dark backgrounds
   --tip-bg: #fff4dc; // Zé's tip box
-  --success: #17875a;
   --danger: #d23b3b;
   --focus-ring: #e2daff;
 
@@ -36,19 +35,13 @@
   --primary: #5b3fe0;
   --on-primary: #ffffff;
 
-  // Mana colors (the Manas, the mascot's sisters): background / text of the color chips
+  // Mana colors (the Manas, the mascot's sisters): the drops on the active color chips.
+  // ManaDrop.vue has the same fills plus each sister's face color.
   --mana-w: #f2dc9b; // Alva
-  --on-mana-w: var(--ink);
   --mana-u: #4a9bea; // Iara
-  --on-mana-u: var(--ink);
   --mana-b: #5c5370; // Breu
-  --on-mana-b: #ffffff;
   --mana-r: #e5533d; // Brasa
-  --on-mana-r: #111111;
   --mana-g: #2fa36b; // Mata
-  --on-mana-g: var(--ink);
-  --mana-c: #beb9b2; // colorless (not a sister)
-  --on-mana-c: var(--ink);
 
   // Type
   --font-sans: 'Nunito Sans', system-ui, sans-serif;

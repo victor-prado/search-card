@@ -739,6 +739,14 @@ onBeforeUnmount(() => {
   display: flex;
   justify-content: center;
   margin-top: 16px;
+
+  // 44px page buttons (Quasar's are 30px), rounded like the rest of the controls
+  :deep(.q-btn) {
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 12px;
+    font-weight: 800;
+  }
 }
 
 .results__note {

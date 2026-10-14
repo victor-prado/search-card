@@ -229,6 +229,7 @@ function searchOther() {
 }
 
 .app-brand {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -373,6 +374,7 @@ function searchOther() {
 }
 
 .app-footer__about {
+  position: relative;
   min-height: 24px;
   margin-left: 4px;
   padding: 0;
@@ -433,5 +435,18 @@ function searchOther() {
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
+}
+
+// Touch targets of at least 44px without changing the layout (logo 36–40px tall, "Sobre" inline)
+.app-brand::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+.app-footer__about::after {
+  content: '';
+  position: absolute;
+  inset: -10px -6px;
 }
 </style>

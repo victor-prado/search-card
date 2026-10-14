@@ -24,9 +24,8 @@ export default defineConfig((/* ctx */) => {
       // 'eva-icons',
       // 'themify',
       // 'line-awesome',
-
-      // Text fonts come from @fontsource (src/boot/fonts.ts), as in the mockup
-      'material-icons',
+      // Text fonts come from @fontsource (src/boot/fonts.ts), as in the mockup. No icon webfont:
+      // Quasar's own icons (pagination arrows) use the svg set below.
     ],
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#build
@@ -92,7 +91,8 @@ export default defineConfig((/* ctx */) => {
         dark: false, // the Mana Bem mockup is a light theme
       },
 
-      // iconSet: 'material-icons', // Quasar icon set
+      // SVG icons for Quasar's components: no 128 KB Material Icons font to download and precache
+      iconSet: 'svg-material-icons',
       lang: 'pt-BR', // the UI is in Portuguese, like the mockup
 
       // For special cases outside of where the auto-import strategy can have an impact
@@ -189,7 +189,24 @@ export default defineConfig((/* ctx */) => {
         '<meta name="apple-mobile-web-app-status-bar-style" content="default">' +
         `<meta name="apple-mobile-web-app-title" content="${pwaManifest.name}">`,
       // extendPWACustomSWConf (rolldownConf) {},
-      // extendPWAGenerateSWOptions (cfg) {},
+      // Precache only what the app needs offline: the latin font subsets in woff2. The other
+      // @fontsource subsets (cyrillic, vietnamese…) and the .woff fallbacks every browser we
+      // target skips are cached the first time a page actually uses them.
+      extendPWAGenerateSWOptions(cfg) {
+        cfg.globIgnores = [
+          ...(cfg.globIgnores ?? []),
+          '**/*.woff',
+          '**/*-{cyrillic,cyrillic-ext,vietnamese,hebrew,greek,greek-ext}-*.woff2',
+        ];
+        cfg.runtimeCaching = [
+          ...(cfg.runtimeCaching ?? []),
+          {
+            urlPattern: /\/assets\/.*\.woff2?$/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'fonts', expiration: { maxEntries: 40 } },
+          },
+        ];
+      },
       // extendPWAInjectManifestOptions (cfg) {},
       // extendPWASwTsConfig (tsConfig) {}
     },
