@@ -41,7 +41,7 @@ No site: busque uma carta, abra o detalhe e recarregue a página (o `/cards/<id>
 
 ## Banco: plano pago
 
-O banco está no plano `0.1c-256mb` desde 2026-10-14. O gratuito expirava 30 dias após a criação e não tinha backup: o catálogo se reconstrói com o sync, mas o histórico de preço (`price_history`) e o feedback dos usuários (tarefa 29) não. Depois do primeiro sync, o banco ocupa ~86 MB.
+O banco está no plano `0.1c-256mb`, com 1 GB de disco (`diskSizeGB`), desde 2026-10-14. O gratuito expirava 30 dias após a criação e não tinha backup: o catálogo se reconstrói com o sync, mas o histórico de preço (`price_history`) e o feedback dos usuários (tarefa 29) não. Depois do primeiro sync, o banco ocupa ~86 MB; quem mais cresce é o `price_history` (~30 mil linhas/dia, ver `arquitetura.md` §6), então confira o uso do disco no painel de tempos em tempos.
 
 ## Limites do plano gratuito (serviços)
 

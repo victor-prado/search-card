@@ -11,6 +11,7 @@
 databases:
   - name: mtg-card-search-db
     plan: 0.1c-256mb
+    diskSizeGB: 1 # as set in the Dashboard; without it the Blueprint could reset the disk size
     region: virginia
     postgresMajorVersion: '17' # same as docker-compose.yml
     databaseName: mtg_card_search
