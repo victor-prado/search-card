@@ -1,5 +1,5 @@
 import type { LocationQuery, LocationQueryRaw } from 'vue-router';
-import type { CardSort, ColorFilterValue, Rarity, SearchParams } from '@/types/api';
+import type { CardSort, ColorFilterValue, Rarity, SearchParams, SortDirection } from '@/types/api';
 import { RARITY_LABELS, colorList, formatLabel } from './format';
 
 /**
@@ -35,6 +35,8 @@ export interface SearchState {
   filters: SearchFilters;
   /** `null` = the API default: relevance with a name query, name otherwise. */
   sort: CardSort | null;
+  /** `null` = the sort's natural direction (see {@link naturalDirection}). */
+  dir: SortDirection | null;
   /** Zero-based. */
   page: number;
 }
@@ -96,12 +98,6 @@ export const SORT_LABELS: Record<CardSort, string> = {
   name: 'Nome',
   cmc: 'Valor de mana',
   price: 'Preço',
-  released: 'Data de lançamento',
-};
-
-/** Shorter labels for the narrow mobile sort select (as in the mobile mockup). */
-export const SORT_SHORT_LABELS: Record<CardSort, string> = {
-  ...SORT_LABELS,
   released: 'Lançamento',
 };
 
@@ -120,7 +116,7 @@ export function emptyFilters(): SearchFilters {
 }
 
 export function emptyState(): SearchState {
-  return { mode: 'name', query: '', filters: emptyFilters(), sort: null, page: 0 };
+  return { mode: 'name', query: '', filters: emptyFilters(), sort: null, dir: null, page: 0 };
 }
 
 // ─── URL ↔ state ─────────────────────────────────────────
@@ -154,6 +150,7 @@ export function fromQuery(query: LocationQuery): SearchState {
   const rarities = RARITY_OPTIONS.filter((r) => rarityValues.includes(r));
   const format = single(query.format).toLowerCase();
   const sort = single(query.sort).toLowerCase() as CardSort;
+  const dir = single(query.dir).toLowerCase();
   const page = number(query.page);
 
   return {
@@ -170,6 +167,7 @@ export function fromQuery(query: LocationQuery): SearchState {
       format: FORMAT_KEY.test(format) ? format : null,
     },
     sort: SORTS.includes(sort) ? sort : null,
+    dir: dir === 'asc' || dir === 'desc' ? dir : null,
     page: page != null && Number.isInteger(page) && page >= 1 ? page - 1 : 0,
   };
 }
@@ -195,14 +193,15 @@ export function toQuery(state: SearchState): LocationQueryRaw {
   if (f.rarities.length) query.rarity = f.rarities.join(',');
   if (f.format) query.format = f.format;
   if (state.sort) query.sort = state.sort;
+  if (state.dir) query.dir = state.dir;
   if (state.page > 0) query.page = String(state.page + 1);
   return query;
 }
 
-// ─── state → API ─────────────────────────────────────────
+// ─── sort ────────────────────────────────────────────────
 
-/** Sort direction that reads naturally: most expensive / newest first, A→Z and cheapest first. */
-function directionFor(sort: CardSort): 'asc' | 'desc' {
+/** Sort direction that reads naturally: most expensive / newest first, A→Z and lowest CMC first. */
+export function naturalDirection(sort: CardSort): SortDirection {
   return sort === 'price' || sort === 'released' ? 'desc' : 'asc';
 }
 
@@ -210,6 +209,48 @@ function directionFor(sort: CardSort): 'asc' | 'desc' {
 export function canSortByRelevance(state: Pick<SearchState, 'mode' | 'query'>): boolean {
   return state.mode === 'name' && state.query.trim() !== '';
 }
+
+/** The sorts offered for this search: "Relevância" only with a name query. */
+export function sortOptions(state: Pick<SearchState, 'mode' | 'query'>): CardSort[] {
+  return SORTS.filter((s) => s !== 'relevance' || canSortByRelevance(state));
+}
+
+/** The sort in effect: the chosen one if it applies, else the API default. */
+export function effectiveSort(state: Pick<SearchState, 'mode' | 'query' | 'sort'>): CardSort {
+  if (state.sort && (state.sort !== 'relevance' || canSortByRelevance(state))) return state.sort;
+  return canSortByRelevance(state) ? 'relevance' : 'name';
+}
+
+/** Relevance always puts the closest names first; every other sort can be flipped. */
+export function canFlipDirection(sort: CardSort): boolean {
+  return sort !== 'relevance';
+}
+
+/** The direction in effect for the current sort. */
+export function sortDirection(state: Pick<SearchState, 'mode' | 'query' | 'sort' | 'dir'>) {
+  return state.dir ?? naturalDirection(effectiveSort(state));
+}
+
+/**
+ * The state change for picking a sort: the default one is left out of the URL, and the direction
+ * goes back to the new sort's natural one.
+ */
+export function withSort(
+  state: Pick<SearchState, 'mode' | 'query'>,
+  sort: CardSort,
+): Pick<SearchState, 'sort' | 'dir'> {
+  return { sort: sort === effectiveSort({ ...state, sort: null }) ? null : sort, dir: null };
+}
+
+/** The state change for picking a direction: the natural one is left out of the URL. */
+export function withDirection(
+  state: Pick<SearchState, 'mode' | 'query' | 'sort'>,
+  dir: SortDirection,
+): Pick<SearchState, 'dir'> {
+  return { dir: dir === naturalDirection(effectiveSort(state)) ? null : dir };
+}
+
+// ─── state → API ─────────────────────────────────────────
 
 export function toSearchParams(state: SearchState, size = DEFAULT_PAGE_SIZE): SearchParams {
   const { filters: f } = state;
@@ -232,37 +273,108 @@ export function toSearchParams(state: SearchState, size = DEFAULT_PAGE_SIZE): Se
   if (f.cmcMax != null) params.cmcMax = f.cmcMax;
   if (f.rarities.length) params.rarity = f.rarities;
   if (f.format) params.format = f.format;
-  const sort = state.sort === 'relevance' && !canSortByRelevance(state) ? null : state.sort;
-  if (sort) {
+  // Left to the API default unless something was picked; relevance has no direction
+  const sort = effectiveSort(state);
+  const picked = state.sort === sort; // a relevance pick without a name query falls back
+  if ((picked || state.dir) && canFlipDirection(sort)) {
     params.sort = sort;
-    params.dir = directionFor(sort);
+    params.dir = sortDirection(state);
+  } else if (picked) {
+    params.sort = sort;
   }
   return params;
 }
 
 // ─── labels ──────────────────────────────────────────────
 
-/** Chips describing what narrows the results, e.g. `Azul`, `CMC 0–5`, `Legal em Modern`. */
-export function activeFilterLabels(state: SearchState): string[] {
+export type ChipKey = 'text' | 'colors' | 'type' | 'cmc' | 'rarity' | 'format';
+
+export interface FilterChip {
+  key: ChipKey;
+  /** E.g. `Azul`, `CMC 0–5`, `Legal em Modern`. */
+  label: string;
+  /** Accessible name of the chip's × button. */
+  removeLabel: string;
+  /** The marked colors, drawn as the Manas' drops before the label. */
+  colors?: ColorFilterValue[];
+}
+
+/** Chips describing what narrows the results, in the mockup's words; each one can be removed. */
+export function activeFilterChips(state: SearchState): FilterChip[] {
   const { filters: f } = state;
-  const labels: string[] = [];
+  const chips: FilterChip[] = [];
   const text = state.query.trim();
-  if (state.mode === 'oracle' && text) labels.push(`Oracle contém “${text}”`);
+  if (state.mode === 'oracle' && text) {
+    chips.push({
+      key: 'text',
+      label: `Texto contém “${text}”`,
+      removeLabel: 'Remover busca no texto',
+    });
+  }
   if (f.colors.length) {
     const colors = colorList(f.colors);
-    labels.push(
+    const label =
       f.colorScope === 'colors'
         ? colors
-        : `Identidade ${f.colorScope === 'identity_exact' ? 'exatamente' : 'no máximo'} ${colors}`,
-    );
+        : `Identidade ${f.colorScope === 'identity_exact' ? 'exatamente' : 'no máximo'} ${colors}`;
+    chips.push({ key: 'colors', label, removeLabel: `Remover filtro ${label}`, colors: f.colors });
   }
-  if (f.type.trim()) labels.push(`Tipo “${f.type.trim()}”`);
-  if (f.cmcMin != null && f.cmcMax != null) labels.push(`CMC ${f.cmcMin}–${f.cmcMax}`);
-  else if (f.cmcMin != null) labels.push(`CMC ≥ ${f.cmcMin}`);
-  else if (f.cmcMax != null) labels.push(`CMC ≤ ${f.cmcMax}`);
-  if (f.rarities.length) labels.push(f.rarities.map((r) => RARITY_LABELS[r]).join(' ou '));
-  if (f.format) labels.push(`Legal em ${formatLabel(f.format)}`);
-  return labels;
+  if (f.type.trim()) {
+    chips.push({
+      key: 'type',
+      label: `Tipo “${f.type.trim()}”`,
+      removeLabel: 'Remover filtro de tipo',
+    });
+  }
+  const cmc =
+    f.cmcMin != null && f.cmcMax != null
+      ? `CMC ${f.cmcMin}–${f.cmcMax}`
+      : f.cmcMin != null
+        ? `CMC ≥ ${f.cmcMin}`
+        : f.cmcMax != null
+          ? `CMC ≤ ${f.cmcMax}`
+          : null;
+  if (cmc) chips.push({ key: 'cmc', label: cmc, removeLabel: 'Remover filtro de CMC' });
+  if (f.rarities.length) {
+    chips.push({
+      key: 'rarity',
+      label: f.rarities.map((r) => RARITY_LABELS[r]).join(' ou '),
+      removeLabel: 'Remover filtro de raridade',
+    });
+  }
+  if (f.format) {
+    chips.push({
+      key: 'format',
+      label: `Legal em ${formatLabel(f.format)}`,
+      removeLabel: 'Remover filtro de formato',
+    });
+  }
+  return chips;
+}
+
+/** The state change for a chip's ×: that filter goes back to its default. */
+export function removeChip(state: SearchState, key: ChipKey): Partial<SearchState> {
+  const f = state.filters;
+  switch (key) {
+    case 'text':
+      return { query: '' };
+    case 'colors':
+      return { filters: { ...f, colors: [], colorScope: 'colors' } };
+    case 'type':
+      return { filters: { ...f, type: '' } };
+    case 'cmc':
+      return { filters: { ...f, cmcMin: null, cmcMax: null } };
+    case 'rarity':
+      return { filters: { ...f, rarities: [] } };
+    case 'format':
+      return { filters: { ...f, format: null } };
+  }
+}
+
+/** "O Zé achou 6 cartas" — the count above the results, in Zé's voice. */
+export function resultCountLabel(n: number): string {
+  if (n === 0) return 'O Zé não achou nenhuma carta';
+  return `O Zé achou ${n.toLocaleString('pt-BR')} ${n === 1 ? 'carta' : 'cartas'}`;
 }
 
 /** How many filter groups are set (the badge on the mobile "Filtros" button). */

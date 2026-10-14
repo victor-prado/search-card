@@ -20,7 +20,7 @@ const parts = computed(() => splitCardName(props.name));
 }
 
 .card-name__back {
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-weight: 400;
 }
 </style>

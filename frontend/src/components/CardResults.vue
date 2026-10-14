@@ -16,14 +16,14 @@
         class="results-table__row results-table__card"
         role="row"
       >
-        <span role="cell"><CardThumb :image-url="card.imageUrl" :alt="card.name" /></span>
+        <span role="cell"
+          ><CardThumb :image-url="card.imageUrl" :alt="card.name" :width="38"
+        /></span>
         <span role="cell" class="results-table__name">
           <CardName :name="card.name" />
-          <span class="results-table__type">
-            {{ card.typeLine ?? '—' }}
-            <template v-if="isDoubleFaced(card.layout)">
-              · <span class="dfc-badge tabular-nums">DFC</span>
-            </template>
+          <span class="card-type">
+            <span class="card-type__line">{{ card.typeLine ?? '—' }}</span>
+            <span v-if="isDoubleFaced(card.layout)" class="dfc-badge">DFC</span>
           </span>
         </span>
         <span role="cell"><ManaCost :cost="card.manaCost" /></span>
@@ -35,23 +35,26 @@
     </div>
   </div>
 
-  <!-- Mobile: one card per row with cost and price on the right -->
+  <!-- Mobile: one white card per result, cost and rarity on the left, price on the right -->
   <ul v-else class="results-list" aria-label="Cartas encontradas">
     <li v-for="card in cards" :key="card.id">
       <router-link :to="{ name: 'card', params: { id: card.id } }" class="results-list__card">
         <CardThumb :image-url="card.imageUrl" :alt="card.name" :width="42" />
         <div class="results-list__text">
-          <CardName :name="card.name" />
-          <div class="results-list__meta">
-            {{ card.typeLine ?? '—' }} · <RarityBadge :rarity="card.rarity" :size="13" />
-            <template v-if="isDoubleFaced(card.layout)">
-              · <span class="dfc-badge tabular-nums">DFC</span>
-            </template>
+          <CardName :name="card.name" class="results-list__name" />
+          <div class="card-type">
+            <span class="card-type__line">{{ card.typeLine ?? '—' }}</span>
+            <span v-if="isDoubleFaced(card.layout)" class="dfc-badge">DFC</span>
           </div>
-        </div>
-        <div class="results-list__side">
-          <ManaCost v-if="card.manaCost" :cost="card.manaCost" />
-          <span class="tabular-nums results-list__price">{{ formatPriceUsd(card.priceUsd) }}</span>
+          <div class="results-list__foot">
+            <span class="results-list__stats">
+              <ManaCost v-if="card.manaCost" :cost="card.manaCost" />
+              <RarityBadge :rarity="card.rarity" :size="13" class="results-list__rarity" />
+            </span>
+            <span class="tabular-nums results-list__price">{{
+              formatPriceUsd(card.priceUsd)
+            }}</span>
+          </div>
         </div>
       </router-link>
     </li>
@@ -83,7 +86,25 @@ defineProps<{ cards: CardSummary[]; compact?: boolean }>();
   text-align: right;
 }
 
+// ─── shared ───
+
+.card-type {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.card-type__line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .dfc-badge {
+  flex: none;
   padding: 1px 6px;
   border-radius: var(--radius-sm);
   background: var(--surface-active);
@@ -101,32 +122,36 @@ defineProps<{ cards: CardSummary[]; compact?: boolean }>();
 }
 
 .results-table__inner {
-  min-width: 640px;
+  min-width: 680px;
 }
 
 .results-table__row {
   display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) 120px 96px 100px;
-  gap: 16px;
+  grid-template-columns: 38px minmax(0, 1fr) 120px 110px 100px;
+  gap: 12px;
   align-items: center;
-  padding: 12px 18px;
-  border-bottom: 1px solid var(--divider);
+  padding: 10px 20px;
+  border-top: 1px solid var(--divider);
 }
 
 .results-table__head {
+  padding-top: 14px;
+  padding-bottom: 14px;
+  border-top: 0;
   font-size: 12px;
   font-weight: 800;
   color: var(--text-secondary);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.8px;
 }
 
 .results-table__card {
   color: var(--text);
   text-decoration: none;
+  transition: background-color 0.12s;
 
   &:last-child {
-    border-bottom: 0;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   }
 
   &:hover,
@@ -142,12 +167,11 @@ defineProps<{ cards: CardSummary[]; compact?: boolean }>();
 }
 
 .results-table__name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   min-width: 0;
-}
-
-.results-table__type {
-  font-size: 13px;
-  color: var(--text-muted);
+  font-size: 15px;
 }
 
 .results-table__rarity {
@@ -157,8 +181,8 @@ defineProps<{ cards: CardSummary[]; compact?: boolean }>();
 
 .results-table__price {
   text-align: right;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 800;
 }
 
 // ─── list ───
@@ -166,7 +190,7 @@ defineProps<{ cards: CardSummary[]; compact?: boolean }>();
 .results-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -176,8 +200,8 @@ defineProps<{ cards: CardSummary[]; compact?: boolean }>();
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px;
-  border-radius: 12px;
+  padding: 12px;
+  border-radius: 16px;
   background: var(--surface);
   color: var(--text);
   text-decoration: none;
@@ -187,27 +211,51 @@ defineProps<{ cards: CardSummary[]; compact?: boolean }>();
     color: var(--text);
     background: var(--surface-hover);
   }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 }
 
 .results-list__text {
-  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1 1 auto;
   min-width: 0;
 }
 
-.results-list__meta {
-  font-size: 12px;
-  color: var(--text-muted);
+.results-list__card .results-list__name {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.25;
 }
 
-.results-list__side {
+.results-list__foot {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.results-list__stats {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
-  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.results-list__rarity {
+  font-size: 13px;
+  color: var(--text-secondary);
 }
 
 .results-list__price {
-  font-size: 13px;
+  flex: none;
+  font-size: 15px;
+  font-weight: 800;
 }
 </style>

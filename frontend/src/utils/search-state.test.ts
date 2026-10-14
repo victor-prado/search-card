@@ -1,15 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import {
-  activeFilterLabels,
+  activeFilterChips,
+  effectiveSort,
   colorScopeHint,
   emptyFilters,
   emptyState,
   filterCount,
   fromQuery,
+  removeChip,
+  resultCountLabel,
+  sortDirection,
+  sortOptions,
   toQuery,
   toSearchParams,
   toggleColor,
   toggleRarity,
+  withDirection,
+  withSort,
   type SearchState,
 } from './search-state';
 
@@ -22,7 +29,7 @@ const state = (patch: Partial<SearchState> = {}, filters = {}): SearchState => (
 describe('search state ↔ query string', () => {
   it('round-trips every field', () => {
     const s = state(
-      { mode: 'oracle', query: 'draw a card', sort: 'price', page: 2 },
+      { mode: 'oracle', query: 'draw a card', sort: 'price', dir: 'asc', page: 2 },
       {
         colors: ['U', 'R'],
         colorScope: 'identity_exact',
@@ -46,6 +53,7 @@ describe('search state ↔ query string', () => {
       rarity: 'rare,mythic',
       format: 'modern',
       sort: 'price',
+      dir: 'asc',
       page: '3',
     });
     expect(fromQuery(query as Record<string, string>)).toEqual(s);
@@ -67,6 +75,7 @@ describe('search state ↔ query string', () => {
         rarity: 'rare,legendary',
         format: 'Modern; drop',
         sort: 'random',
+        dir: 'up',
         page: '0',
       }),
     ).toEqual(state({}, { colors: ['U'], rarities: ['rare'] }));
@@ -111,6 +120,13 @@ describe('toSearchParams', () => {
   it('picks a natural direction and drops relevance without a name query', () => {
     expect(toSearchParams(state({ sort: 'price' }))).toMatchObject({ sort: 'price', dir: 'desc' });
     expect(toSearchParams(state({ sort: 'name' }))).toMatchObject({ sort: 'name', dir: 'asc' });
+    expect(toSearchParams(state({ sort: 'price', dir: 'asc' }))).toMatchObject({
+      sort: 'price',
+      dir: 'asc',
+    });
+    // A flipped default sort has to be named
+    expect(toSearchParams(state({ dir: 'desc' }))).toMatchObject({ sort: 'name', dir: 'desc' });
+    expect(toSearchParams(state({ query: 'bolt', dir: 'desc' }))).not.toHaveProperty('dir');
     expect(toSearchParams(state({ sort: 'relevance', query: 'bolt' }))).toMatchObject({
       sort: 'relevance',
     });
@@ -120,21 +136,48 @@ describe('toSearchParams', () => {
   });
 });
 
+describe('sort', () => {
+  it('offers relevance only with a name query', () => {
+    expect(sortOptions(state())).toEqual(['name', 'cmc', 'price', 'released']);
+    expect(sortOptions(state({ query: 'bolt' }))[0]).toBe('relevance');
+    expect(effectiveSort(state())).toBe('name');
+    expect(effectiveSort(state({ query: 'bolt' }))).toBe('relevance');
+    expect(effectiveSort(state({ mode: 'oracle', query: 'x', sort: 'relevance' }))).toBe('name');
+  });
+
+  it('goes back to the natural direction when the sort changes', () => {
+    expect(withSort(state({ dir: 'asc' }), 'price')).toEqual({ sort: 'price', dir: null });
+    expect(withSort(state({ query: 'bolt' }), 'relevance')).toEqual({ sort: null, dir: null });
+    expect(withSort(state(), 'name')).toEqual({ sort: null, dir: null });
+  });
+
+  it('keeps only a flipped direction', () => {
+    expect(withDirection(state({ sort: 'price' }), 'asc')).toEqual({ dir: 'asc' });
+    expect(withDirection(state({ sort: 'price' }), 'desc')).toEqual({ dir: null });
+    expect(sortDirection(state({ sort: 'price' }))).toBe('desc');
+    expect(sortDirection(state({ sort: 'price', dir: 'asc' }))).toBe('asc');
+  });
+});
+
 describe('labels and toggles', () => {
   it('describes the active filters like the mockup', () => {
     const s = state(
       { mode: 'oracle', query: 'transform' },
       { colors: ['U'], cmcMin: 0, cmcMax: 5, format: 'modern' },
     );
-    expect(activeFilterLabels(s)).toEqual([
-      'Oracle contém “transform”',
+    expect(activeFilterChips(s).map((c) => c.label)).toEqual([
+      'Texto contém “transform”',
       'Azul',
       'CMC 0–5',
       'Legal em Modern',
     ]);
+    expect(activeFilterChips(s)[1]).toMatchObject({
+      colors: ['U'],
+      removeLabel: 'Remover filtro Azul',
+    });
     expect(filterCount(s.filters)).toBe(3);
     expect(
-      activeFilterLabels(
+      activeFilterChips(
         state(
           {},
           {
@@ -144,8 +187,30 @@ describe('labels and toggles', () => {
             rarities: ['rare', 'mythic'],
           },
         ),
-      ),
+      ).map((c) => c.label),
     ).toEqual(['Identidade no máximo Branco e Azul', 'CMC ≤ 2', 'Rara ou Mítica']);
+  });
+
+  it('removes one filter per chip', () => {
+    const s = state(
+      { mode: 'oracle', query: 'transform' },
+      { colors: ['U'], colorScope: 'identity_exact', cmcMin: 0, cmcMax: 5, format: 'modern' },
+    );
+    expect(removeChip(s, 'text')).toEqual({ query: '' });
+    expect(removeChip(s, 'colors').filters).toMatchObject({ colors: [], colorScope: 'colors' });
+    expect(removeChip(s, 'cmc').filters).toMatchObject({
+      cmcMin: null,
+      cmcMax: null,
+      format: 'modern',
+    });
+    expect(removeChip(s, 'format').filters).toMatchObject({ format: null, cmcMax: 5 });
+  });
+
+  it("counts the results in Zé's voice", () => {
+    expect(resultCountLabel(6)).toBe('O Zé achou 6 cartas');
+    expect(resultCountLabel(1)).toBe('O Zé achou 1 carta');
+    expect(resultCountLabel(1234)).toBe('O Zé achou 1.234 cartas');
+    expect(resultCountLabel(0)).toBe('O Zé não achou nenhuma carta');
   });
 
   it('toggles colors in WUBRG order, with colorless exclusive', () => {

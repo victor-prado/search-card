@@ -38,3 +38,28 @@ test('opens a card from the list and comes back with "Busca"', async ({ page }) 
 
   await expect(page).toHaveURL(/\?q=lightning/);
 });
+
+test('bottom bar flips the sort, and the sheet sorts on "Ver N resultados"', async ({ page }) => {
+  const api = await mockApi(page);
+  await page.goto('/?text=damage');
+  await expect(page.getByText(/^O Zé achou/)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Ordem crescente. Tocar para inverter' }).click();
+  await expect(page).toHaveURL(/[?&]dir=desc/);
+  expect(api.searches.at(-1)?.get('sort')).toBe('name');
+  expect(api.searches.at(-1)?.get('dir')).toBe('desc');
+
+  await page.getByRole('button', { name: /^Filtros/ }).click();
+  const sheet = page.getByRole('dialog');
+  await sheet.getByLabel('Ordenar por').selectOption({ label: 'Preço' });
+  await expect(sheet.getByRole('button', { name: 'Ordem decrescente' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page).not.toHaveURL(/sort=price/);
+
+  await sheet.getByRole('button', { name: /^Ver (\d|resultados)/ }).click();
+  await expect(page).toHaveURL(/[?&]sort=price/);
+  await expect(page).not.toHaveURL(/dir=/);
+  expect(api.searches.at(-1)?.get('dir')).toBe('desc');
+});

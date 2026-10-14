@@ -32,7 +32,7 @@ test('a search, its filters and its sort live in the URL', async ({ page }) => {
   await expect(page.getByText('81 cartas')).toBeVisible();
   await expect(page.getByRole('row', { name: /^Lightning Bolt/ })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Vermelho' }).click();
+  await page.getByRole('button', { name: 'Vermelho', exact: true }).click();
   await expect(page).toHaveURL(/[?&]colors=R/);
   await expect(page.getByText('18 cartas')).toBeVisible();
   expect(api.searches.at(-1)?.getAll('colors')).toEqual(['R']);
@@ -47,7 +47,7 @@ test('a search, its filters and its sort live in the URL', async ({ page }) => {
   await expect(page.getByRole('combobox', { name: 'Buscar pelo nome da carta' })).toHaveValue(
     'lightning',
   );
-  await expect(page.getByRole('button', { name: 'Vermelho' })).toHaveAttribute(
+  await expect(page.getByRole('button', { name: 'Vermelho', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
@@ -167,4 +167,36 @@ test('filters: the Manas pick colors and Zé explains the relation to them', asy
   await expect(filters.getByText(/Cartas que cabem num deck azul/)).toBeVisible();
   await expect(page).toHaveURL(/[?&]ident=at_most/);
   expect(api.searches.at(-1)?.get('identityMatch')).toBe('at_most');
+});
+
+test('results: Zé counts them, the sort flips and each chip removes its filter', async ({
+  page,
+}) => {
+  const api = await mockApi(page);
+  await page.goto('/?q=lightning&colors=R&cmcMax=5');
+  await expect(page.getByText('O Zé achou 18 cartas')).toBeVisible();
+
+  await page.getByLabel('Ordenar por').selectOption({ label: 'Preço' });
+  const desc = page.getByRole('button', { name: 'Ordem decrescente' });
+  await expect(desc).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Ordem crescente' }).click();
+  await expect(page).toHaveURL(/[?&]dir=asc/);
+  expect(api.searches.at(-1)?.get('dir')).toBe('asc');
+  // Another sort goes back to its natural direction
+  await page.getByLabel('Ordenar por').selectOption({ label: 'Nome' });
+  await expect(page).not.toHaveURL(/dir=/);
+
+  const chips = page.getByRole('list', { name: 'Filtros ativos' });
+  await expect(chips.getByRole('listitem')).toHaveText(['Vermelho ×', 'CMC ≤ 5 ×']);
+  await chips.getByRole('button', { name: 'Remover filtro de CMC' }).click();
+  await expect(page).not.toHaveURL(/cmcMax/);
+  await expect(page).toHaveURL(/[?&]colors=R/);
+  expect(api.searches.at(-1)?.get('cmcMax')).toBeNull();
+});
+
+test('relevance has no direction to flip', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/?q=lightning');
+  await expect(page.getByLabel('Ordenar por')).toHaveValue('relevance');
+  await expect(page.getByRole('button', { name: 'Ordem crescente' })).toBeDisabled();
 });

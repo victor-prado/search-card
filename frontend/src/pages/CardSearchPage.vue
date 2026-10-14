@@ -27,19 +27,88 @@
 
       <section ref="resultsEl" aria-label="Resultados" class="results">
         <div class="results__head">
-          <div class="results__summary">
-            <span class="results__count font-display" aria-live="polite">{{ countLabel }}</span>
-            <span v-for="label in chips" :key="label" class="results__chip">{{ label }}</span>
+          <div class="results__count">
+            <!-- Zé's drop, cheering: he found them -->
+            <svg
+              class="results__ze"
+              width="34"
+              height="38"
+              viewBox="0 0 100 112"
+              aria-hidden="true"
+            >
+              <path :d="DROP" fill="#7B5CFF" />
+              <path
+                d="M33 74 Q39 66 45 74"
+                stroke="#24164A"
+                stroke-width="6"
+                stroke-linecap="round"
+                fill="none"
+              />
+              <path
+                d="M55 74 Q61 66 67 74"
+                stroke="#24164A"
+                stroke-width="6"
+                stroke-linecap="round"
+                fill="none"
+              />
+              <path
+                d="M40 82 Q50 99 60 82 Z"
+                fill="#24164A"
+                stroke="#24164A"
+                stroke-width="3"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span class="results__count-text font-display" aria-live="polite">{{
+              countLabel
+            }}</span>
           </div>
-          <div v-if="isDesktop" class="results__sort">
-            <label :for="`${uid}-sort`" class="results__sort-label">Ordenar por</label>
-            <select :id="`${uid}-sort`" class="select-control" :value="sortValue" @change="onSort">
-              <option v-for="o in sortOptions" :key="o.value" :value="o.value">
-                {{ o.label }}
-              </option>
-            </select>
-          </div>
+          <SortControl
+            v-if="isDesktop"
+            :sort="currentSort"
+            :dir="currentDir"
+            :options="sorts"
+            @update:sort="(sort) => update(withSort(state, sort))"
+            @update:dir="(dir) => update(withDirection(state, dir))"
+          />
         </div>
+
+        <ul v-if="chips.length" class="chips" aria-label="Filtros ativos">
+          <li v-for="chip in chips" :key="chip.key" class="chip">
+            <span v-for="c in chip.colors ?? []" :key="c" class="chip__drop" aria-hidden="true">
+              <svg v-if="c !== 'C'" width="14" height="16" viewBox="0 0 100 112">
+                <path
+                  :d="DROP"
+                  :fill="`var(--mana-${c.toLowerCase()})`"
+                  stroke="#24164A"
+                  stroke-width="8"
+                />
+              </svg>
+              <svg v-else width="14" height="14" viewBox="0 0 24 24">
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="9"
+                  fill="#DCD6E6"
+                  stroke="#8A80A3"
+                  stroke-width="2"
+                  stroke-dasharray="3 2.5"
+                />
+              </svg>
+            </span>
+            {{ chip.label }}
+            <button
+              v-if="isDesktop"
+              type="button"
+              class="chip__remove"
+              :aria-label="chip.removeLabel"
+              :title="chip.removeLabel"
+              @click="update(removeChip(state, chip.key))"
+            >
+              ×
+            </button>
+          </li>
+        </ul>
 
         <q-linear-progress
           :style="{ visibility: loading ? 'visible' : 'hidden' }"
@@ -83,9 +152,12 @@
               />
             </div>
           </template>
-          <p class="results__note">
-            Preços são estimativas da impressão representativa de cada carta, atualizados uma vez
-            por dia.
+          <p v-if="isDesktop" class="results__note">
+            Preços são estimativas da impressão representativa de cada carta, atualizadas uma vez
+            por dia. Não são preço de venda.
+          </p>
+          <p v-else class="results__note">
+            Preços são estimativas atualizadas uma vez por dia. Não são preço de venda.
           </p>
         </template>
       </section>
@@ -114,17 +186,16 @@
         Filtros
         <span v-if="activeFilters" class="mobile-bar__badge tabular-nums">{{ activeFilters }}</span>
       </button>
-      <label :for="`${uid}-msort`" class="sr-only">Ordenar por</label>
-      <select
-        :id="`${uid}-msort`"
-        class="select-control mobile-bar__sort"
-        :value="sortValue"
-        @change="onSort"
-      >
-        <option v-for="o in sortOptions" :key="o.value" :value="o.value">
-          Ordenar: {{ SORT_SHORT_LABELS[o.value] }}
-        </option>
-      </select>
+      <SortControl
+        variant="toggle"
+        label="Ordenar"
+        label-hidden
+        :sort="currentSort"
+        :dir="currentDir"
+        :options="sorts"
+        @update:sort="(sort) => update(withSort(state, sort))"
+        @update:dir="(dir) => update(withDirection(state, dir))"
+      />
     </div>
 
     <q-dialog v-model="sheetOpen" position="bottom" @hide="countRequest?.abort()">
@@ -157,6 +228,21 @@
         </div>
         <div class="sheet__body">
           <FilterPanel ref="sheetPanel" v-model="draft" />
+          <!-- Sorting rides along with the filters: it applies on "Ver N resultados" too -->
+          <div class="sheet__sort">
+            <span class="sheet__sort-title" aria-hidden="true">Ordenar por</span>
+            <SortControl
+              label-hidden
+              :sort="effectiveSort(draftState)"
+              :dir="sortDirection(draftState)"
+              :options="sorts"
+              class="sheet__sort-control"
+              @update:sort="(sort) => (draftSort = withSort(state, sort))"
+              @update:dir="
+                (dir) => (draftSort = { ...draftSort, ...withDirection(draftState, dir) })
+              "
+            />
+          </div>
         </div>
         <div class="sheet__actions">
           <button type="button" class="primary-btn" @click="applySheet">{{ applyLabel }}</button>
@@ -168,25 +254,30 @@
 
 <script setup lang="ts">
 import { useQuasar } from 'quasar';
-import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import CardResults from '@/components/CardResults.vue';
 import FilterPanel from '@/components/FilterPanel.vue';
 import SearchBox from '@/components/SearchBox.vue';
 import SearchHero from '@/components/SearchHero.vue';
+import SortControl from '@/components/SortControl.vue';
 import { ApiError, cardApi, isCanceled } from '@/services/api';
-import type { CardSort, CardSuggestion, CardSummary, Page } from '@/types/api';
+import type { CardSuggestion, CardSummary, Page } from '@/types/api';
 import { debounce } from '@/utils/debounce';
 import {
-  SORT_LABELS,
-  SORT_SHORT_LABELS,
-  activeFilterLabels,
-  canSortByRelevance,
+  activeFilterChips,
+  effectiveSort,
   emptyFilters,
   filterCount,
   fromQuery,
+  removeChip,
+  resultCountLabel,
+  sortDirection,
+  sortOptions,
   toQuery,
   toSearchParams,
+  withDirection,
+  withSort,
   type SearchFilters,
   type SearchState,
 } from '@/utils/search-state';
@@ -198,7 +289,6 @@ import {
 const route = useRoute();
 const router = useRouter();
 const $q = useQuasar();
-const uid = useId();
 
 const isDesktop = computed(() => $q.screen.gt.sm);
 const state = computed(() => fromQuery(route.query));
@@ -211,7 +301,10 @@ function update(patch: Partial<SearchState>) {
 
 const activeFilters = computed(() => filterCount(state.value.filters));
 const hasFilters = computed(() => activeFilters.value > 0);
-const chips = computed(() => activeFilterLabels(state.value));
+const chips = computed(() => activeFilterChips(state.value));
+
+const DROP =
+  'M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z';
 
 /**
  * Opens a suggested card. The typed text goes into the URL first, so "back" returns to that search
@@ -266,9 +359,8 @@ async function load() {
 watch(() => JSON.stringify(params.value), load, { immediate: true });
 
 const countLabel = computed(() => {
-  if (!page.value) return loading.value ? 'Buscando…' : '';
-  const n = page.value.totalElements;
-  return `${n.toLocaleString('pt-BR')} ${n === 1 ? 'carta' : 'cartas'}`;
+  if (!page.value) return loading.value ? 'O Zé está procurando…' : '';
+  return resultCountLabel(page.value.totalElements);
 });
 
 function goToPage(n: number) {
@@ -278,36 +370,23 @@ function goToPage(n: number) {
 
 // ─── sort ────────────────────────────────────────────────
 
-const sortOptions = computed(() =>
-  (Object.keys(SORT_LABELS) as CardSort[])
-    .filter((s) => s !== 'relevance' || canSortByRelevance(state.value))
-    .map((s) => ({ value: s, label: SORT_LABELS[s] })),
-);
-
-const defaultSort = computed<CardSort>(() =>
-  canSortByRelevance(state.value) ? 'relevance' : 'name',
-);
-
-const sortValue = computed(() => {
-  const s = state.value.sort;
-  return s && sortOptions.value.some((o) => o.value === s) ? s : defaultSort.value;
-});
-
-function onSort(e: Event) {
-  const value = (e.target as HTMLSelectElement).value as CardSort;
-  update({ sort: value === defaultSort.value ? null : value });
-}
+const sorts = computed(() => sortOptions(state.value));
+const currentSort = computed(() => effectiveSort(state.value));
+const currentDir = computed(() => sortDirection(state.value));
 
 // ─── mobile filter sheet ─────────────────────────────────
 
 const sheetOpen = ref(false);
 const sheetPanel = ref<InstanceType<typeof FilterPanel>>();
 const draft = ref<SearchFilters>(emptyFilters());
+const draftSort = ref<Pick<SearchState, 'sort' | 'dir'>>({ sort: null, dir: null });
+const draftState = computed(() => ({ ...state.value, ...draftSort.value }));
 const draftCount = ref<number | null>(null);
 let countRequest: AbortController | undefined;
 
 function openSheet() {
   draft.value = { ...state.value.filters };
+  draftSort.value = { sort: state.value.sort, dir: state.value.dir };
   draftCount.value = page.value?.totalElements ?? null;
   sheetOpen.value = true;
 }
@@ -338,7 +417,7 @@ function applySheet() {
   sheetPanel.value?.flush();
   countDraft.cancel();
   sheetOpen.value = false;
-  update({ filters: draft.value });
+  update({ filters: draft.value, ...draftSort.value });
 }
 
 onBeforeUnmount(() => {
@@ -388,24 +467,6 @@ onBeforeUnmount(() => {
 }
 
 // ─── shared controls (mockup styles) ───
-
-.select-control {
-  min-height: var(--control-height);
-  padding: 0 12px;
-  background: var(--surface);
-  color: var(--text);
-  border: 2px solid var(--border);
-  border-radius: var(--radius);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 600;
-
-  &:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--focus-ring);
-  }
-}
 
 .link-btn {
   min-height: 44px;
@@ -511,50 +572,113 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 10px;
-}
-
-.results__summary {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
 .results__count {
-  font-size: 22px;
-  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 
-  @media (max-width: 599px) {
-    margin-right: 4px;
-    font-size: 18px;
+.results__ze {
+  flex: none;
+}
+
+.results__count-text {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+
+  @media (max-width: 1023px) {
+    font-size: 21px;
   }
 }
 
-.results__chip {
-  padding: 4px 10px;
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+
+  // Phones: one scrolling row, as in the mockup
+  @media (max-width: 1023px) {
+    flex-wrap: nowrap;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+}
+
+.chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 6px 4px 14px;
   border-radius: var(--radius-pill);
   background: var(--surface-active);
   color: var(--text);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
 
-  @media (max-width: 599px) {
-    padding: 3px 9px;
-    font-size: 12px;
+  @media (max-width: 1023px) {
+    min-height: 0;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 800;
   }
 }
 
-.results__sort {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.chip__drop {
+  display: inline-flex;
+
+  & + .chip__drop {
+    margin-left: -2px;
+  }
+
+  svg {
+    display: block;
+  }
 }
 
-.results__sort-label {
-  font-size: 13px;
-  color: var(--text-muted);
+.chip__remove {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-left: 2px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  // A 44px touch target around the 28px circle
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+  }
 }
 
 .results__progress {
@@ -593,9 +717,14 @@ onBeforeUnmount(() => {
 }
 
 .results__note {
-  margin: 12px 0 0;
+  margin: 14px 0 0;
   font-size: 13px;
-  color: var(--text-muted);
+  color: var(--text-secondary);
+
+  @media (max-width: 1023px) {
+    font-size: 12px;
+    line-height: 1.5;
+  }
 }
 
 // ─── mobile ───
@@ -604,29 +733,28 @@ onBeforeUnmount(() => {
   position: sticky;
   bottom: 0;
   z-index: 5;
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  padding: 14px 16px 22px;
+  padding: 12px 16px;
   background: var(--surface);
   border-top: 1px solid var(--border);
   box-shadow: 0 -4px 16px rgba(36, 22, 74, 0.08);
 }
 
-.mobile-bar__filters,
-.mobile-bar__sort {
-  flex: 1 1 0;
+.mobile-bar__filters {
   min-width: 0;
-}
-
-.mobile-bar__sort {
-  min-height: 48px;
-  padding: 0 8px;
-  border-radius: 12px;
-  font-size: 14px;
+  border-radius: 14px;
+  font-weight: 800;
 }
 
 .mobile-bar__badge {
-  padding: 1px 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
   border-radius: var(--radius-pill);
   background: var(--accent);
   color: var(--on-accent);
@@ -680,6 +808,39 @@ onBeforeUnmount(() => {
 .sheet__body {
   overflow-y: auto;
   padding: 8px 16px 16px;
+}
+
+.sheet__sort {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.sheet__sort-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-secondary);
+}
+
+.sheet__sort-control :deep(.sort-control__select) {
+  flex: 1 1 auto;
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: 14px;
+  font-size: 16px;
+}
+
+.sheet__sort-control :deep(.sort-control__dirs) {
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg);
+  border-radius: 14px;
+}
+
+.sheet__sort-control :deep(.sort-control__dir) {
+  min-height: 44px;
+  border-radius: 10px;
 }
 
 .sheet__actions {
