@@ -472,12 +472,123 @@
         "status": "review",
         "subtasks": [],
         "updatedAt": "2026-10-14T22:10:00.000Z"
+      },
+      {
+        "id": "34",
+        "title": "Docs: cartas em português no PRD e na arquitetura",
+        "description": "Registrar a decisão de mostrar o nome, o tipo e o texto impressos em português, sem mudar o 'uma carta = um resultado'.",
+        "details": "- PRD §3.1/§3.2 (nova subseção, como a §3.4): a tradução é um atributo da carta (uma por carta, da impressão pt escolhida), não um navegador de impressões; texto impresso não é Oracle (pode não ter erratas), o Oracle em inglês continua a referência; preço continua o da impressão representativa; sem tradução, tudo em inglês.\n- arquitetura.md: §4.2 (sync de traduções), §4.3 (campos novos na API), §4.5 (fluxo do segundo sync), §6 (tabela card_translations), §5.1 (telas).\n- Medições de 2026-10-15 (bulk all_cards: 401 MB gz, 3 GB descompactado, 546 mil linhas; 39,6 mil impressões em pt): 25,3 mil das 34,7 mil cartas do catálogo (73%) têm impressão em português; 25,1 mil com nome e 21,7 mil com texto. Por formato: Standard 30%, Pioneer 76%, Modern 83%, Commander 79%, Pauper 85%, Legacy 79%. A última edição em português no Scryfall é MH3 (junho de 2024), então cartas novas não terão tradução. Imagens das impressões pt: 73% lowres, 27% placeholder. ~40% dos nomes pt têm acento. Os campos traduzidos somam ~10 MB; o banco tem ~86 MB depois do sync, de 1 GB.",
+        "testStrategy": "Revisão do texto: PRD e arquitetura sem contradição com §3.3 (escopo) e §8 (Scryfall: imagem sem alteração, crédito do artista).",
+        "priority": "high",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-15T21:00:00.000Z"
+      },
+      {
+        "id": "35",
+        "title": "Backend: tabela e sync das traduções em português",
+        "description": "Migração V6 e um segundo job que lê o bulk All Cards em streaming e guarda uma tradução por carta.",
+        "details": "- V6__card_translations.sql (git pull antes): card_translations (oracle_id FK em cached_cards(oracle_id) ON DELETE/UPDATE CASCADE, lang VARCHAR(5), printed_name, printed_type_line, printed_text, faces JSONB [{printed_name, printed_type_line, printed_text}] por face_index, image_url (null se image_status = placeholder), set_code, released_at, PRIMARY KEY (oracle_id, lang)). CREATE EXTENSION unaccent + função imutável f_unaccent para os índices; índice GIN trigram em f_unaccent(lower(printed_name)).\n- ScryfallClient: tipo ALL_CARDS (\"all_cards\"); ScryfallCard ganha lang, printed_name, printed_type_line, printed_text (também em Face) e image_status.\n- Job separado (ex.: sync/service/TranslationSyncService), fora da transação do sync do catálogo: uma falha não toca no catálogo. Roda depois de um sync do catálogo e só se o último sucesso tiver mais de TRANSLATION_SYNC_MAX_AGE (padrão 7 dias) — o backend gratuito acorda várias vezes por dia e não pode baixar 401 MB a cada vez. Registro em sync_runs (coluna kind ou tabela própria).\n- Streaming: antes do parse, descartar a linha que não contém \"lang\":\"pt\" (filtro barato; 0,1 CPU no Render). Ignorar oracle_id fora do catálogo e os layouts já ignorados.\n- Escolha por carta: preferir a impressão com nome traduzido (printed_name diferente do nome inglês: a impressão pt de Delver of Secrets em MID vem com os nomes em inglês, a de ISD com 'Investigador de Segredos'), depois com texto, depois com imagem real, depois a mais recente. Faces: nome da carta = printed_name das faces unidos por ' // '.\n- Substituir tudo numa transação (delete + insert em lote), idempotente.\n- Configuração: TRANSLATION_SYNC_ENABLED, TRANSLATION_SYNC_MAX_AGE no .env.example, application.properties e arquitetura §4.6.\n- Medições de 2026-10-15 (bulk all_cards: 401 MB gz, 3 GB descompactado, 546 mil linhas; 39,6 mil impressões em pt): 25,3 mil das 34,7 mil cartas do catálogo (73%) têm impressão em português; 25,1 mil com nome e 21,7 mil com texto. Por formato: Standard 30%, Pioneer 76%, Modern 83%, Commander 79%, Pauper 85%, Legacy 79%. A última edição em português no Scryfall é MH3 (junho de 2024), então cartas novas não terão tradução. Imagens das impressões pt: 73% lowres, 27% placeholder. ~40% dos nomes pt têm acento. Os campos traduzidos somam ~10 MB; o banco tem ~86 MB depois do sync, de 1 GB.",
+        "testStrategy": "./gradlew test: parse de linhas pt reais (carta simples, DFC, split/aventura, impressão com nome em inglês, placeholder), escolha da melhor impressão, filtro de linha, pulo por idade, falha sem afetar o catálogo. Medir com o simulador da instância gratuita (docs/deploy-render.md): tempo, pico de memória e pg_total_relation_size da tabela nova.",
+        "priority": "high",
+        "dependencies": [
+          "34"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-15T21:00:00.000Z"
+      },
+      {
+        "id": "36",
+        "title": "Backend: busca e autocomplete pelo nome em português",
+        "description": "q e o autocomplete casam com o nome em inglês ou em português, sem diferenciar acentos.",
+        "details": "- Autocomplete: prefixo e trigram também em f_unaccent(lower(printed_name)); resposta ganha printedName e matchedLang (para a sugestão mostrar 'Raio' com 'Lightning Bolt' ao lado). Sem duplicar a carta quando os dois nomes casam.\n- Busca (q): relevância = a melhor entre o nome inglês e o português (NameMatch por face, como hoje); sort=name continua pelo nome inglês.\n- Itens da busca ganham printedName (null sem tradução).\n- Manter o alvo de < 200 ms no autocomplete: EXPLAIN com os índices novos; registrar em docs/performance.md.\n- Casos de relevância: 'raio' → Lightning Bolt, 'contramagica' → Counterspell, 'anel solar' → Sol Ring, 'pisar' → Bonecrusher Giant // Stomp.",
+        "testStrategy": "SearchRelevanceTests com os casos acima, busca sem acento, carta sem tradução inalterada; autocomplete medido no catálogo real (perf/search-load.js ou EXPLAIN ANALYZE).",
+        "priority": "high",
+        "dependencies": [
+          "35"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-15T21:00:00.000Z"
+      },
+      {
+        "id": "37",
+        "title": "Backend: tradução no detalhe da carta",
+        "description": "GET /api/cards/{id} traz a tradução em português quando existir.",
+        "details": "- Campo translations: { pt: { printedName, printedTypeLine, printedText, faces[], imageUrl, setCode, releasedAt } } ou {} — formato que aceita outros idiomas depois sem mudar a API.\n- Faces na mesma ordem de face_index do detalhe.\n- Atualizar types/api.ts no frontend junto e arquitetura §4.3.",
+        "testStrategy": "Testes de controller: carta com tradução (simples e DFC), sem tradução ({}), carta pelo oracle_id.",
+        "priority": "medium",
+        "dependencies": [
+          "35"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-15T21:00:00.000Z"
+      },
+      {
+        "id": "38",
+        "title": "Frontend: nome em português na busca",
+        "description": "Sugestões e resultados mostram o nome em português quando houver.",
+        "details": "- Sugestão: o nome que casou em destaque e o outro em tom secundário ('Raio · Lightning Bolt').\n- Tabela e cartões do mobile: nome em português como linha secundária, como o verso das DFC hoje.\n- Dica do campo no modo nome: 'Nome em inglês ou português'.\n- Atualizar o mockup (docs/mockup/mockup.html) antes, no visual Mana Bem.",
+        "testStrategy": "npm run lint:check, typecheck, test; E2E com 'raio' no autocomplete e nos resultados (respostas simuladas capturadas da API real); a11y.spec sem violações.",
+        "priority": "medium",
+        "dependencies": [
+          "36"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-15T21:00:00.000Z"
+      },
+      {
+        "id": "39",
+        "title": "Frontend: detalhe com Inglês / Português",
+        "description": "Seletor de idioma no detalhe para as faces e, opcionalmente, a imagem.",
+        "details": "- Segmentado Inglês / Português (só com tradução), lembrado por visitante (localStorage, com try/catch) e na query string (lang=pt) para o link compartilhado.\n- Em Português: nome, tipo e texto impressos por face, com o aviso 'Texto impresso em português; pode não ter as erratas atuais. As regras valem pelo texto Oracle (inglês).' e o Oracle a um clique.\n- Imagem pt só se image_url não for nulo (sem placeholder), sem alteração e com crédito do artista; impressão (set · ano) da tradução indicada.\n- Custo, P/R, legalidade e preço não mudam.\n- Mockup atualizado antes.",
+        "testStrategy": "Vitest e E2E: carta simples e DFC em pt, carta sem tradução (sem seletor), virar a face em pt, a11y.spec sem violações.",
+        "priority": "medium",
+        "dependencies": [
+          "37",
+          "38"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-15T21:00:00.000Z"
+      },
+      {
+        "id": "40",
+        "title": "Deploy e medição das traduções no Render",
+        "description": "Subir o sync de traduções e conferir disco, memória e tempo no plano atual.",
+        "details": "- Variáveis novas no render.yaml e docs/deploy-render.md.\n- Conferir no painel: uso do disco antes/depois (esperado ~+30 MB com índices, de 1 GB), pico de memória do primeiro sync de traduções nos 512 MB, duração.\n- CLAUDE.md (Estado atual) e frontend/README.md.",
+        "testStrategy": "Em produção: 'raio' no autocomplete, detalhe de Lightning Bolt e de uma DFC em português no desktop e no celular; segundo acordar do backend não baixa o bulk de novo.",
+        "priority": "low",
+        "dependencies": [
+          "39"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-15T21:00:00.000Z"
+      },
+      {
+        "id": "41",
+        "title": "Busca no texto em português (opcional)",
+        "description": "O modo Texto da carta também procura no texto impresso em português.",
+        "details": "- Índice trigram em f_unaccent(lower(printed_text)) (~+15 MB; medir antes).\n- Só depois de ver uso real das tarefas 36–39; o texto pt cobre 21,7 mil cartas e não acompanha erratas.",
+        "testStrategy": "SearchRelevanceTests: 'compre um card' acha cartas que compram; tempo da busca em docs/performance.md.",
+        "priority": "low",
+        "dependencies": [
+          "36"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-15T21:00:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-10-14T22:10:00.000Z",
-      "taskCount": 33,
+      "lastModified": "2026-10-15T21:00:00.000Z",
+      "taskCount": 41,
       "completedCount": 32,
       "tags": [
         "master"
