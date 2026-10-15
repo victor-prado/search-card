@@ -1,6 +1,6 @@
 # Feedback e agradecimentos
 
-O diálogo "Dar feedback" grava na tabela `feedback` (`POST /api/feedback`). Quem deixa o nome pode aparecer nos **Agradecimentos** da página Sobre, mas só depois que você aprova o nome à mão: a rota é pública e sem login, então um nome nunca vai ao ar sozinho (palavrão, nome de outra pessoa, spam).
+O diálogo "Opine" grava na tabela `feedback` (`POST /api/feedback`). Quem deixa o nome pode aparecer nos **Agradecimentos** da página Sobre, mas só depois que você aprova o nome à mão: a rota é pública e sem login, então um nome nunca vai ao ar sozinho (palavrão, nome de outra pessoa, spam).
 
 A página Sobre lê `GET /api/thanks`, que devolve os nomes com `thanks_approved = true`, uma vez cada (sem diferenciar maiúsculas), na ordem do primeiro feedback aprovado de cada pessoa. A resposta fica em cache por 5 minutos: uma aprovação aparece na página em até 5 minutos.
 
@@ -66,7 +66,7 @@ DELETE FROM feedback WHERE id IN (12);
 
 Depois de um deploy que mexa no feedback (ou ao ligar a cópia no GitHub):
 
-1. **Envio:** no site, "Dar feedback" → escreva algo, deixe um nome de teste e envie. Com o backend dormindo, o Zé avisa que está acordando o servidor; o envio espera até 90 s.
+1. **Envio:** no site, "Opine" → escreva algo, deixe um nome de teste e envie. Com o backend dormindo, o Zé avisa que está acordando o servidor; o envio espera até 90 s.
 2. **Banco:** `SELECT id, name, thanks_approved, created_at FROM feedback ORDER BY id DESC LIMIT 5;` mostra a linha nova.
 3. **GitHub** (se ligado): a issue "Feedback N" aparece no repositório e chega o e-mail. No log do backend: `Feedback N copied to GitHub issue #M`.
 4. **Agradecimentos:** aprove o nome (`UPDATE … SET thanks_approved = true WHERE id = N;`); em até 5 minutos ele aparece em `/sobre`.

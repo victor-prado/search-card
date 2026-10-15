@@ -154,7 +154,7 @@ export interface ProblemDetail {
   instance?: string;
 }
 
-/** POST /feedback: the "Dar feedback" dialog. At least `usage` or `message` must have text. */
+/** POST /feedback: the "Opine" dialog. At least `usage` or `message` must have text. */
 export interface FeedbackForm {
   /** "Para que você usaria o Mana Bem?" (up to 2000 characters) */
   usage?: string;

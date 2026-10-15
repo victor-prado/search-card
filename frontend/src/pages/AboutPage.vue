@@ -94,7 +94,7 @@
       </p>
       <button type="button" class="about__feedback" @click="feedback.open">
         <FeedbackIcon />
-        Dar feedback
+        Opine
       </button>
     </section>
 
@@ -135,7 +135,9 @@
         <ul class="about__thanks">
           <li v-for="name in thanks" :key="name">{{ name }}</li>
         </ul>
-        <p class="about__thanks-note">Quer tirar seu nome daqui? Mande um feedback pedindo.</p>
+        <p class="about__thanks-note">
+          Quer tirar seu nome daqui? Mande um recado pelo Opine pedindo.
+        </p>
       </template>
       <p v-else>
         Valeu a todo mundo que está ajudando o Mana Bem no beta com ideias, problemas encontrados e

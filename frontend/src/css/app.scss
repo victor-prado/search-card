@@ -5,7 +5,7 @@
   // Brand
   --brand: #7b5cff; // Roxo Mana: logo, search field border, chart line — never under small white text
   --ink: #24164a; // Tinta: text and dark surfaces (footer)
-  --yellow: #ffc14d; // Amarelo Zé: "Dar feedback", highlights
+  --yellow: #ffc14d; // Amarelo Zé: "Opine", highlights
   --lilac: #c3b3ff; // purple on dark backgrounds
   --tip-bg: #fff4dc; // Zé's tip box
   --danger: #d23b3b;
@@ -42,6 +42,15 @@
   --mana-b: #5c5370; // Breu
   --mana-r: #e5533d; // Brasa
   --mana-g: #2fa36b; // Mata
+  // Header bar: the five Manas, twice (border-image on the bottom border, 2px)
+  --manas-bar: repeating-linear-gradient(
+    90deg,
+    var(--mana-w) 0 10%,
+    var(--mana-u) 10% 20%,
+    var(--mana-b) 20% 30%,
+    var(--mana-r) 30% 40%,
+    var(--mana-g) 40% 50%
+  );
 
   // Type
   --font-sans: 'Nunito Sans', system-ui, sans-serif;

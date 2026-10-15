@@ -64,9 +64,9 @@ test('search: filter sheet (mobile)', async ({ page }, info) => {
 
 test('feedback dialog: the form and the thanks', async ({ page }) => {
   await page.goto('/sobre');
-  await page.getByRole('main').getByRole('button', { name: 'Dar feedback' }).click();
+  await page.getByRole('main').getByRole('button', { name: 'Opine' }).click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog.getByRole('heading', { name: 'Dar feedback' })).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Conta pra gente' })).toBeVisible();
   await page.waitForTimeout(400); // the dialog's entry transition
   await audit(page);
 

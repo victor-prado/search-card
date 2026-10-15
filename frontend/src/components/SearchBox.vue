@@ -143,7 +143,7 @@ import { debounce } from '@/utils/debounce';
 import type { SearchMode } from '@/utils/search-state';
 
 /**
- * The search field (mockup: "Nome da carta" / "Texto Oracle" toggle + one input). Name mode suggests
+ * The search field (mockup: "Nome da carta" / "Texto da carta" toggle + one input). Name mode suggests
  * cards while typing (debounced, < 200 ms on the backend); picking one emits `open`. The
  * typed text is committed with `search` after a pause, on Enter or on "Ver todos os resultados".
  */
@@ -157,7 +157,7 @@ const emit = defineEmits<{
 
 const MODES = [
   { value: 'name', label: 'Nome da carta', short: 'Nome' },
-  { value: 'oracle', label: 'Texto Oracle', short: 'Texto Oracle' },
+  { value: 'oracle', label: 'Texto da carta', short: 'Texto' },
 ] as const;
 
 const SUGGEST_DELAY = 200;
@@ -177,7 +177,7 @@ const active = ref(-1);
 let controller: AbortController | undefined;
 
 const label = computed(() =>
-  props.mode === 'name' ? 'Buscar pelo nome da carta' : 'Buscar no texto Oracle das cartas',
+  props.mode === 'name' ? 'Buscar pelo nome da carta' : 'Buscar no texto da carta',
 );
 const hint = computed(() =>
   props.mode === 'name' ? 'tolerante a erros de digitação' : 'busca no texto das cartas',
@@ -295,7 +295,7 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
-// ─── "Nome da carta" / "Texto Oracle": a segmented control (mockup) ───
+// ─── "Nome da carta" / "Texto da carta": a segmented control (mockup) ───
 
 .search-box__modes {
   display: inline-flex;

@@ -67,7 +67,7 @@
           >
           <button type="button" class="app-feedback" @click="feedback.open">
             <FeedbackIcon />
-            {{ isPhone ? 'Feedback' : 'Dar feedback' }}
+            Opine
           </button>
         </nav>
       </div>
@@ -115,7 +115,7 @@ import { useFeedbackDialog } from '@/composables/feedback-dialog';
 
 /**
  * Header and footer of the mockup. The header changes with the screen: logo + "Sobre" (desktop) and
- * "Dar feedback" on the search and the "Sobre" page; on the card detail, a "Buscar outra carta" field (desktop) or a way
+ * "Opine" on the search and the "Sobre" page; on the card detail, a "Buscar outra carta" field (desktop) or a way
  * back to the search (phone). The footer keeps the Scryfall attribution (PRD §8) and the beta notice,
  * plus the link to "Sobre" on phones.
  */
@@ -142,11 +142,13 @@ function searchOther() {
   position: static;
   background: var(--surface);
   color: var(--text);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 2px solid transparent;
+  border-image: var(--manas-bar) 1;
 }
 
+// Phone search: the bar goes under the toggle and field, which continue the header
 .app-header--joined {
-  border-bottom-color: transparent;
+  border-image: none;
 }
 
 .app-header__inner {

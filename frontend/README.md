@@ -1,6 +1,6 @@
 # MTG Card Search — frontend
 
-PWA em Quasar (Vue 3 + TypeScript) com as duas telas do PRD — busca (`/`) e detalhe da carta (`/cards/:id`) —, a página Sobre (`/sobre`, com os agradecimentos) e o diálogo "Dar feedback". Segue o mockup [`docs/mockup/mockup.html`](../docs/mockup/mockup.html); visão geral em [`arquitetura.md`](../arquitetura.md) §5.
+PWA em Quasar (Vue 3 + TypeScript) com as duas telas do PRD — busca (`/`) e detalhe da carta (`/cards/:id`) —, a página Sobre (`/sobre`, com os agradecimentos) e o diálogo "Opine". Segue o mockup [`docs/mockup/mockup.html`](../docs/mockup/mockup.html); visão geral em [`arquitetura.md`](../arquitetura.md) §5.
 
 ## Rodando
 

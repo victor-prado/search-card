@@ -61,7 +61,9 @@ test('the thanks list shows the approved names', async ({ page }) => {
   const thanks = page.getByRole('region', { name: 'Agradecimentos' });
   await expect(thanks.getByRole('listitem')).toHaveText(['Ana', 'Bruno', 'Carla Souza']);
   await expect(thanks).toContainText('Valeu a todo mundo que ajudou o Mana Bem no beta');
-  await expect(thanks).toContainText('Quer tirar seu nome daqui? Mande um feedback pedindo.');
+  await expect(thanks).toContainText(
+    'Quer tirar seu nome daqui? Mande um recado pelo Opine pedindo.',
+  );
 });
 
 test('nobody to thank yet: the section explains how to get a name in it', async ({ page }) => {

@@ -8,7 +8,7 @@ import { RARITY_LABELS, colorList, formatLabel } from './format';
  * and the API parameters; it has no Vue or network code.
  */
 
-/** Which field the search box searches (the mockup's "Nome da carta" / "Texto Oracle" toggle). */
+/** Which field the search box searches (the mockup's "Nome da carta" / "Texto da carta" toggle). */
 export type SearchMode = 'name' | 'oracle';
 
 /**

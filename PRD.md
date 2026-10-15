@@ -45,7 +45,7 @@ Any Magic player, judge, or brewer who wants to look up a card faster or in more
 
 ### 3.4 Beta Feedback (added with the Mana Bem mockup)
 
-- A "Dar feedback" dialog asks what the person would use the app for and anything else they want to say, plus an optional name. No account, login, e-mail or IP is stored: it is an anonymous form, not a user record, so §3.3 still holds.
+- An "Opine" (feedback) dialog asks what the person would use the app for and anything else they want to say, plus an optional name. No account, login, e-mail or IP is stored: it is an anonymous form, not a user record, so §3.3 still holds.
 - A name appears in the thanks on the "Sobre" page only after it is approved by hand. Anyone can ask (by sending another feedback) for their feedback or name to be removed.
 - Each feedback is stored in its own `feedback` table and copied as an issue to a private GitHub repository, which also notifies the maintainer by e-mail.
 

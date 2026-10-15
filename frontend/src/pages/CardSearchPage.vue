@@ -396,7 +396,7 @@ const emptyActions = computed(() => {
   const switchTo = empty.value.switchTo;
   if (switchTo) {
     actions.push({
-      label: switchTo === 'oracle' ? 'Buscar no texto Oracle' : 'Buscar pelo nome',
+      label: switchTo === 'oracle' ? 'Buscar no texto da carta' : 'Buscar pelo nome',
       primary: true,
       onClick: () => update({ mode: switchTo }),
     });
@@ -494,7 +494,8 @@ onBeforeUnmount(() => {
     padding-bottom: 14px;
     margin-bottom: 14px;
     background: var(--surface);
-    border-bottom: 1px solid var(--border);
+    border-bottom: 2px solid transparent;
+    border-image: var(--manas-bar) 1;
   }
 }
 

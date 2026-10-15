@@ -19,7 +19,7 @@ test('a new search shows Zé thinking and a skeleton until the results arrive', 
   await expect(status).toBeHidden();
 });
 
-test('nothing found: Zé says so and takes the words to the Oracle text', async ({ page }) => {
+test('nothing found: Zé says so and takes the words to the card text', async ({ page }) => {
   const api = await mockApi(page);
   await page.goto('/?q=xyzzy%20drag%C3%A3o&colors=U');
 
@@ -28,12 +28,12 @@ test('nothing found: Zé says so and takes the words to the Oracle text', async 
   await expect(empty).toContainText('Nenhuma carta com o nome “xyzzy dragão”.');
   await expect(empty.getByRole('button', { name: 'Limpar filtros' })).toBeVisible();
 
-  await empty.getByRole('button', { name: 'Buscar no texto Oracle' }).click();
+  await empty.getByRole('button', { name: 'Buscar no texto da carta' }).click();
   await expect(page).toHaveURL(/[?&]text=xyzzy/);
   expect(api.searches.at(-1)?.get('text')).toBe('xyzzy dragão');
-  await expect(
-    page.getByRole('combobox', { name: 'Buscar no texto Oracle das cartas' }),
-  ).toHaveValue('xyzzy dragão');
+  await expect(page.getByRole('combobox', { name: 'Buscar no texto da carta' })).toHaveValue(
+    'xyzzy dragão',
+  );
   await expect(page.getByText('Nenhuma carta com “xyzzy dragão” no texto.')).toBeVisible();
 
   await page.getByRole('button', { name: 'Limpar filtros' }).click();

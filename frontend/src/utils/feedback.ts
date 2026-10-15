@@ -20,7 +20,7 @@ export const emptyFeedback = (): FeedbackDraft => ({
   website: '',
 });
 
-/** "Enviar" needs text in one of the two questions (mockup "Dar feedback"). */
+/** "Enviar" needs text in one of the two questions (mockup "Opine"). */
 export const canSendFeedback = (draft: FeedbackDraft): boolean =>
   draft.usage.trim() !== '' || draft.message.trim() !== '';
 

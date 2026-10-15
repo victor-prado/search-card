@@ -103,7 +103,7 @@ com.victor.mtgcardsearch
 ├── card/      # cached_cards + card_faces: busca, autocomplete, detalhe
 ├── price/     # price_history: endpoint de tendência
 ├── sync/      # job Scryfall: manifesto bulk, download, parse em streaming, upsert, snapshot de preço
-├── feedback/  # "Dar feedback": recebe e guarda o que o usuário escreveu, com limite por IP
+├── feedback/  # "Opine": recebe e guarda o que o usuário escreveu, com limite por IP
 └── common/    # erros, paginação, configuração (CORS, Scryfall client), utilitários
 ```
 
@@ -116,7 +116,7 @@ Não existem pacotes `auth`, `user`, `collection`, `deck`, `allocation` nem `imp
 | `sync` | Baixa o bulk **Oracle Cards** (uma linha por carta única, já colapsada na impressão representativa — **não** o Default Cards). Upsert em lote de cartas e faces, grava o snapshot diário de preço. Envia `User-Agent` e `Accept` em toda chamada ao Scryfall. | `cached_cards`, `card_faces`, `price_history` |
 | `card` | Autocomplete < 200 ms (`pg_trgm` sobre `name`), busca por oracle text, filtros estruturados, ordenação, detalhe com todas as faces e a tabela de legalidade crua do Scryfall. | `cached_cards`, `card_faces` |
 | `price` | Série histórica de preço da impressão representativa para o gráfico de tendência. | `price_history` |
-| `feedback` | Recebe o diálogo "Dar feedback" (`POST /api/feedback`): valida, limita envios por IP (em memória) e grava; depois do commit, em outra thread, copia cada um para uma issue num repositório privado do GitHub (tarefa 30, `feedback/github/`). Lista os nomes aprovados à mão para os agradecimentos (`GET /api/thanks`, tarefa 32). | `feedback` |
+| `feedback` | Recebe o diálogo "Opine" (`POST /api/feedback`): valida, limita envios por IP (em memória) e grava; depois do commit, em outra thread, copia cada um para uma issue num repositório privado do GitHub (tarefa 30, `feedback/github/`). Lista os nomes aprovados à mão para os agradecimentos (`GET /api/thanks`, tarefa 32). | `feedback` |
 | `common` | Tratamento de erros, paginação, CORS para a origem do frontend, `/health` (Actuator). | — |
 
 ### 4.3 API (proposta)
@@ -227,7 +227,7 @@ O PRD define **duas telas**:
 | Sobre — desktop e mobile | Página estática (rota `/sobre`, `AboutPage`, tarefa 28), aberta pelo "Sobre" do cabeçalho no desktop e pelo "Sobre o projeto" do rodapé no mobile): o que o app faz, a história do Zé e das Manas, aviso de beta com o botão "Opine", origem dos dados (Scryfall, preço estimado), autoria (foto e nome) e agradecimentos a quem deu feedback e quis aparecer, e o aviso da Política de Conteúdo de Fãs da Wizards. Os nomes vêm de `GET /api/thanks` (tarefa 32); sem nenhum aprovado, ou se a API falhar, a seção diz que quem deixar o nome junto com o feedback aparece ali, e o resto da página não depende disso |
 | Opine — diálogo | Abre pelo "Opine" do cabeçalho e da tela Sobre (no celular, em tela cheia), com o título "Conta pra gente": "Para que você usaria o Mana Bem?", "Diga o que quiser" e "Seu nome (opcional)" — quem deixa o nome pode aparecer nos agradecimentos da tela Sobre, depois de aprovado à mão. "Enviar" só com texto em uma das perguntas; depois, o Zé agradece (pelo nome, se houver). Vai para `POST /api/feedback` (tarefas 29 e 31) |
 
-No mockup, "Dar feedback" virou **"Opine"** (título do diálogo "Conta pra gente"), "Texto Oracle" virou **"Texto da carta"** ("Texto" no seletor do celular) e o cabeçalho ganhou a barra das cinco cores; o app ainda usa os nomes antigos e a borda clara de 1 px no cabeçalho.
+"Dar feedback" virou **"Opine"** (título do diálogo "Conta pra gente"), "Texto Oracle" virou **"Texto da carta"** ("Texto" no seletor do celular) e o cabeçalho ganhou a barra das cinco cores (`--manas-bar` em `css/app.scss`, `border-image` de 2 px; na busca do celular ela fica embaixo do seletor e do campo, que continuam o cabeçalho) — no mockup e no app.
 
 Símbolos de custo de mana: os oficiais, pelo pacote `mana-font` (tarefa 21) — `css/mana-symbols.scss` importa só as partes de custo e de indicador de cor, com a fonte em woff2 (187 KB, offline no PWA); `utils/mana.ts` traduz cada símbolo do Scryfall para a classe do mana-font (um teste confere todas contra o CSS do pacote) e o que a fonte não tiver vira um círculo com texto. O indicador de cor das faces usa o círculo oficial (`ms-ci`). As cores das Manas ficam para a interface (filtros de cor); a raridade usa o diamante na cor da raridade (preto, prata, dourado, laranja), sempre com o nome ao lado (`RarityBadge`) — ver `docs/marca/README.md`.
 
@@ -280,7 +280,7 @@ Tela de busca (tarefa 14) — decisões onde o mockup não é explícito:
 - **Raridade:** as quatro caixas marcadas (padrão) = sem filtro; a última marcada não desmarca. *special*/*bonus* só aparecem sem filtro.
 - **Ordenação:** "Relevância" só com busca por nome (é o padrão nesse caso; senão, nome). Direção: ao trocar o critério, vale a mais natural (preço e lançamento do maior/mais novo, nome e CMC crescentes); ao lado, o par crescente/decrescente (`dir` na query string só quando foge da natural; `SortControl`). Relevância não tem direção (os botões ficam desabilitados).
 - **Resultados (tarefa 24):** "O Zé achou N cartas" com a gotinha do Zé; chips dos filtros ativos (`activeFilterChips`) com × no desktop para tirar só aquele filtro (`removeChip`), e numa linha rolável no celular; tabela Carta · Custo · Raridade · Preço (USD) com o verso em tom secundário e o selo DFC; no celular, cartões com custo e raridade à esquerda e "US$" à direita. Aviso de preço completo no desktop, curto no celular.
-- **Carregando, vazio e erro (tarefa 25):** uma busca nova (primeira ou com outras palavras/modo) mostra o Zé pensando, "O Zé está procurando…" com o resumo (`searchSummary`) e a lista em esqueleto (`SearchLoading`); paginar, filtrar ou ordenar mantém os resultados antigos esmaecidos. Sem resultado: o Zé "ops" (`ZeMessage`) com o texto do modo (`emptyResult`), "Buscar no texto Oracle" / "Buscar pelo nome" (leva o termo para o outro modo) e "Limpar filtros" (só com filtros). Erro da API, carta inexistente no detalhe e rota desconhecida (`ErrorNotFound`) usam o mesmo padrão, com "Tentar de novo" ou "Buscar cartas". Animações do Zé e do esqueleto param com `prefers-reduced-motion`.
+- **Carregando, vazio e erro (tarefa 25):** uma busca nova (primeira ou com outras palavras/modo) mostra o Zé pensando, "O Zé está procurando…" com o resumo (`searchSummary`) e a lista em esqueleto (`SearchLoading`); paginar, filtrar ou ordenar mantém os resultados antigos esmaecidos. Sem resultado: o Zé "ops" (`ZeMessage`) com o texto do modo (`emptyResult`), "Buscar no texto da carta" / "Buscar pelo nome" (leva o termo para o outro modo) e "Limpar filtros" (só com filtros). Erro da API, carta inexistente no detalhe e rota desconhecida (`ErrorNotFound`) usam o mesmo padrão, com "Tentar de novo" ou "Buscar cartas". Animações do Zé e do esqueleto param com `prefers-reduced-motion`.
 - **Quando busca:** texto e campos digitados aplicam após uma pausa (500 ms na busca, 400 ms nos filtros); botões, caixas e selects, na hora. Sugestões no modo nome a partir de 2 letras (200 ms de debounce, requisição anterior cancelada); escolher uma abre o detalhe.
 - **Mobile (< 1024 px):** lista em cartões, barra fixa com Filtros (com o número de filtros ativos), ordenação e um botão que inverte a direção; os filtros abrem numa gaveta e só valem em "Ver N resultados" (contagem ao vivo) — a gaveta também tem "Ordenar por" com direção, que vale junto.
 - **Topo (tarefa 22):** cartão de boas-vindas (`SearchHero`: "Pra você mandar bem no Magic" + o Zé com três cartas genéricas) no desktop e tablet; no celular ele some da tela mas o título fica para leitor de tela, e o seletor Nome/Oracle e o campo continuam o cabeçalho branco. O rótulo do campo é só para leitor de tela; a dica à direita diz o que o modo faz.
@@ -295,7 +295,7 @@ Tela de detalhe (tarefa 15) — decisões onde o mockup não é explícito:
 - **Visual do mockup (tarefa 26):** coluna da imagem com sombra, botão "Ver verso"/"Ver frente" com borda roxa, créditos (no celular numa linha só) e a "Dica do Zé" nas cartas de duas faces; título 44 px (32 px no celular) com o verso em lilás; selos de layout e CMC e a identidade com os símbolos oficiais; carta de uma face mostra a linha de tipo sob o título, e o painel só aparece se houver texto ou P/R. Faces em cartões brancos (a face mostrada com borda roxa) e P/R em selo. Preço com o período em segmentado (largura toda no celular, com a nota no fim) e grade tracejada no gráfico. Legalidade em grade `auto-fill` de 180 px; no celular o título é só "Legalidade".
 - **Voltar:** se a página veio da busca, "Voltar aos resultados" faz `router.back()` e a busca volta como estava; aberta por link direto, vira "Buscar cartas" e vai para `/`. No celular o link fica no cabeçalho, como "Busca" (`composables/back-to-search.ts`).
 
-Diálogo "Dar feedback" (tarefa 31) — decisões onde o mockup não é explícito:
+Diálogo "Opine" (tarefa 31) — decisões onde o mockup não é explícito:
 
 - **Um diálogo só** (`FeedbackDialog`, no `MainLayout`), aberto pelo botão do cabeçalho e pelo da página Sobre (`composables/feedback-dialog.ts`). Tela cheia abaixo de 600 px, como no mockup, com Cancelar/Enviar lado a lado no rodapé.
 - **Rascunho:** fechar sem enviar guarda o que foi escrito; só um envio bem-sucedido limpa o formulário.
@@ -307,7 +307,7 @@ Diálogo "Dar feedback" (tarefa 31) — decisões onde o mockup não é explíci
 
 Cabeçalho e rodapé (tarefa 20):
 
-- **Cabeçalho:** logo + selo Beta; na busca e na página Sobre, o link "Sobre" (desktop; destacado na própria página). O botão amarelo "Dar feedback" ("Feedback" no celular) abre o diálogo de feedback (tarefa 31), também na busca e na página Sobre, e no celular; o "Apoie o projeto" e `QCLI_SUPPORT_URL` saíram (tarefa 28). No detalhe, um campo "Buscar outra carta" (desktop; Enter abre a busca por nome) ou "Busca" à esquerda do logo (celular). No celular as variações têm a mesma altura: se o cabeçalho muda de altura entre telas, o `QLayout` remede num laço de `ResizeObserver`.
+- **Cabeçalho:** logo + selo Beta; na busca e na página Sobre, o link "Sobre" (desktop; destacado na própria página). O botão amarelo "Opine" abre o diálogo de feedback (tarefa 31), também na busca e na página Sobre, e no celular; o "Apoie o projeto" e `QCLI_SUPPORT_URL` saíram (tarefa 28). No detalhe, um campo "Buscar outra carta" (desktop; Enter abre a busca por nome) ou "Busca" à esquerda do logo (celular). No celular as variações têm a mesma altura: se o cabeçalho muda de altura entre telas, o `QLayout` remede num laço de `ResizeObserver`.
 - **Sobre (tarefa 28):** a página `/sobre` do mockup (`AboutPage`), no lugar do diálogo da tarefa 20. Abre pelo "Sobre" do cabeçalho (desktop) ou pelo "Sobre o projeto" do rodapé (celular, menos na própria página). "Voltar para a busca" volta aos mesmos resultados quando veio de uma busca e abre uma busca nova nos outros casos (`composables/back-to-search.ts`); o título da aba vira "Sobre · Mana Bem". A foto do autor está em `assets/autor.jpg` (288 px, 17 KB).
 - **Rodapé:** fundo Tinta, atribuição ao Scryfall e "Versão beta · Mana Bem é um projeto de fã…".
 - **Imagem:** a versão `normal` do Scryfall, só com os cantos arredondados como o próprio Scryfall exibe; crédito do artista e impressão representativa (set · raridade) logo abaixo. O título da aba passa a ser o nome da carta.
@@ -323,7 +323,7 @@ Schema de referência no PRD §4. Tabelas:
 | `cached_cards` | Uma linha por carta única (Oracle Cards), com a impressão representativa | `sync` escreve, `card` lê |
 | `card_faces` | Faces secundárias de DFC / split / adventure (`face_index` 0 = frente) | `sync` escreve, `card` lê |
 | `price_history` | Snapshot diário de `price_usd` da impressão representativa | `sync` escreve, `price` lê |
-| `feedback` | O que o usuário escreveu no diálogo "Dar feedback" (as duas respostas, o nome opcional e `thanks_approved`), sem IP nem contato. Não se reconstrói | `feedback` escreve e lê os nomes aprovados; a aprovação é à mão, por SQL ([`docs/feedback.md`](docs/feedback.md)) |
+| `feedback` | O que o usuário escreveu no diálogo "Opine" (as duas respostas, o nome opcional e `thanks_approved`), sem IP nem contato. Não se reconstrói | `feedback` escreve e lê os nomes aprovados; a aprovação é à mão, por SQL ([`docs/feedback.md`](docs/feedback.md)) |
 
 Convenções:
 

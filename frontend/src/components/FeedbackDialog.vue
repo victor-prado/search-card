@@ -1,5 +1,5 @@
 <template>
-  <!-- "Dar feedback" (mockup "Dar feedback — diálogo"): full screen on phones -->
+  <!-- "Opine" (mockup "Opine — diálogo"): full screen on phones -->
   <q-dialog
     v-model="isOpen"
     :maximized="isPhone"
@@ -11,7 +11,7 @@
       <form v-if="state !== 'sent'" class="feedback__form" novalidate @submit.prevent="send">
         <div class="feedback__head">
           <ZeManinha :size="52" />
-          <h2 id="feedback-title" class="feedback__title font-display">Dar feedback</h2>
+          <h2 id="feedback-title" class="feedback__title font-display">Conta pra gente</h2>
           <button
             v-close-popup
             type="button"
@@ -166,7 +166,7 @@ import {
 } from '@/utils/feedback';
 
 /**
- * The "Dar feedback" dialog, sent to POST /api/feedback: form → sending → Zé thanks (by name, if
+ * The "Opine" dialog, sent to POST /api/feedback: form → sending → Zé thanks (by name, if
  * given). A failed send keeps what was written and offers "Tentar de novo". What was written also
  * stays when the dialog is closed without sending; it is cleared only after a successful send.
  */

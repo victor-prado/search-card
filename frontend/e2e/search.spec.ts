@@ -123,7 +123,7 @@ test('card detail: the header searches for another card', async ({ page }) => {
   expect(api.searches.at(-1)?.get('q')).toBe('lightning');
 });
 
-test('top of the search: welcome heading and the "Texto Oracle" mode', async ({ page }) => {
+test('top of the search: welcome heading and the "Texto da carta" mode', async ({ page }) => {
   const api = await mockApi(page);
   await page.goto('/');
 
@@ -131,12 +131,12 @@ test('top of the search: welcome heading and the "Texto Oracle" mode', async ({ 
     page.getByRole('heading', { level: 1, name: 'Pra você mandar bem no Magic' }),
   ).toBeVisible();
 
-  await page.getByRole('button', { name: 'Texto Oracle' }).click();
-  await expect(page.getByRole('button', { name: 'Texto Oracle' })).toHaveAttribute(
+  await page.getByRole('button', { name: /^Texto( da carta)?$/ }).click();
+  await expect(page.getByRole('button', { name: /^Texto( da carta)?$/ })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
-  const field = page.getByRole('combobox', { name: 'Buscar no texto Oracle das cartas' });
+  const field = page.getByRole('combobox', { name: 'Buscar no texto da carta' });
   await field.fill('transform');
   await field.press('Enter');
 

@@ -1,5 +1,5 @@
 <template>
-  <!-- Speech bubble of the "Dar feedback" buttons (mockup) -->
+  <!-- Speech bubble of the "Opine" buttons (mockup) -->
   <svg
     width="18"
     height="18"

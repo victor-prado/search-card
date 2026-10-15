@@ -1,24 +1,21 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mockApi } from './mock-api';
 
-// The "Dar feedback" dialog: opened from the header or the "Sobre" page, sent to POST /api/feedback.
+// The "Opine" dialog: opened from the header or the "Sobre" page, sent to POST /api/feedback.
 
-async function openFromHeader(page: Page, mobile: boolean) {
-  await page
-    .getByRole('banner')
-    .getByRole('button', { name: mobile ? 'Feedback' : 'Dar feedback' })
-    .click();
+async function openFromHeader(page: Page) {
+  await page.getByRole('banner').getByRole('button', { name: 'Opine' }).click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog.getByRole('heading', { name: 'Dar feedback' })).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Conta pra gente' })).toBeVisible();
   return dialog;
 }
 
 test('sends with a name: Zé thanks by name, and the form starts empty next time', async ({
   page,
-}, info) => {
+}) => {
   const api = await mockApi(page);
   await page.goto('/');
-  const dialog = await openFromHeader(page, info.project.name === 'mobile');
+  const dialog = await openFromHeader(page);
 
   const send = dialog.getByRole('button', { name: 'Enviar' });
   await expect(send).toBeDisabled();
@@ -43,7 +40,7 @@ test('sends with a name: Zé thanks by name, and the form starts empty next time
 
   await dialog.getByRole('button', { name: 'Voltar ao Mana Bem' }).click();
   await expect(dialog).toBeHidden();
-  const again = await openFromHeader(page, info.project.name === 'mobile');
+  const again = await openFromHeader(page);
   await expect(again.getByLabel('Diga o que quiser')).toHaveValue('');
   await expect(again.getByLabel('Seu nome (opcional)')).toHaveValue('');
 });
@@ -51,7 +48,7 @@ test('sends with a name: Zé thanks by name, and the form starts empty next time
 test('sends without a name from the "Sobre" page', async ({ page }) => {
   const api = await mockApi(page);
   await page.goto('/sobre');
-  await page.getByRole('main').getByRole('button', { name: 'Dar feedback' }).click();
+  await page.getByRole('main').getByRole('button', { name: 'Opine' }).click();
 
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Diga o que quiser').fill('Faltou o filtro por artista');
@@ -64,13 +61,11 @@ test('sends without a name from the "Sobre" page', async ({ page }) => {
   expect(api.feedbacks).toEqual([{ message: 'Faltou o filtro por artista' }]);
 });
 
-test('a failed send keeps what was written, and "Tentar de novo" sends it', async ({
-  page,
-}, info) => {
+test('a failed send keeps what was written, and "Tentar de novo" sends it', async ({ page }) => {
   const api = await mockApi(page);
   api.feedbackStatus = 500;
   await page.goto('/');
-  const dialog = await openFromHeader(page, info.project.name === 'mobile');
+  const dialog = await openFromHeader(page);
 
   await dialog.getByLabel('Diga o que quiser').fill('Achei um problema');
   await dialog.getByRole('button', { name: 'Enviar' }).click();
@@ -87,23 +82,21 @@ test('a failed send keeps what was written, and "Tentar de novo" sends it', asyn
   expect(api.feedbacks).toHaveLength(2);
 });
 
-test('too many sends: Zé asks to wait', async ({ page }, info) => {
+test('too many sends: Zé asks to wait', async ({ page }) => {
   const api = await mockApi(page);
   api.feedbackStatus = 429;
   await page.goto('/');
-  const dialog = await openFromHeader(page, info.project.name === 'mobile');
+  const dialog = await openFromHeader(page);
   await dialog.getByLabel('Diga o que quiser').fill('oi');
   await dialog.getByRole('button', { name: 'Enviar' }).click();
   await expect(dialog.getByRole('alert')).toContainText('Muitos recados seguidos daqui');
 });
 
-test('a slow backend: the form locks and Zé says the server is waking up', async ({
-  page,
-}, info) => {
+test('a slow backend: the form locks and Zé says the server is waking up', async ({ page }) => {
   const api = await mockApi(page);
   api.feedbackDelay = 6000;
   await page.goto('/');
-  const dialog = await openFromHeader(page, info.project.name === 'mobile');
+  const dialog = await openFromHeader(page);
   await dialog.getByLabel('Diga o que quiser').fill('oi');
   await dialog.getByRole('button', { name: 'Enviar' }).click();
 
@@ -119,21 +112,16 @@ test('a slow backend: the form locks and Zé says the server is waking up', asyn
   );
 });
 
-test('closing without sending keeps the draft; focus goes back to the button', async ({
-  page,
-}, info) => {
+test('closing without sending keeps the draft; focus goes back to the button', async ({ page }) => {
   const api = await mockApi(page);
   await page.goto('/');
-  const mobile = info.project.name === 'mobile';
-  const dialog = await openFromHeader(page, mobile);
+  const dialog = await openFromHeader(page);
   await dialog.getByLabel('Diga o que quiser').fill('rascunho');
   await dialog.getByRole('button', { name: 'Cancelar' }).click();
 
   await expect(dialog).toBeHidden();
-  await expect(
-    page.getByRole('banner').getByRole('button', { name: mobile ? 'Feedback' : 'Dar feedback' }),
-  ).toBeFocused();
-  const again = await openFromHeader(page, mobile);
+  await expect(page.getByRole('banner').getByRole('button', { name: 'Opine' })).toBeFocused();
+  const again = await openFromHeader(page);
   await expect(again.getByLabel('Diga o que quiser')).toHaveValue('rascunho');
   expect(api.feedbacks).toEqual([]);
 });
@@ -142,7 +130,7 @@ test('full screen on phones', async ({ page }, info) => {
   test.skip(info.project.name !== 'mobile', 'phones only');
   await mockApi(page);
   await page.goto('/');
-  const dialog = await openFromHeader(page, true);
+  const dialog = await openFromHeader(page);
   const panel = dialog.locator('.feedback');
   const viewport = page.viewportSize();
   // Measured after the entry transition (it scales the panel up)
