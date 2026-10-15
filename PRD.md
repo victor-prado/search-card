@@ -49,6 +49,15 @@ Any Magic player, judge, or brewer who wants to look up a card faster or in more
 - A name appears in the thanks on the "Sobre" page only after it is approved by hand. Anyone can ask (by sending another feedback) for their feedback or name to be removed.
 - Each feedback is stored in its own `feedback` table and copied as an issue to a private GitHub repository, which also notifies the maintainer by e-mail.
 
+### 3.5 Cards in Portuguese (added 2026-10-15)
+
+- Search by name accepts the **official Portuguese name** as well as the English one, ignoring accents ("raio" finds Lightning Bolt, "contramagica" finds Counterspell).
+- The detail view can switch the faces between English and the **official printed Portuguese** name, type line and text, plus that printing's image when Scryfall has a real one (not a placeholder).
+- The translation is an attribute of the card, not a printing: each card keeps **one** Portuguese version (the best Portuguese printing Scryfall has), so "one card = one result" and §3.3 still hold. Mana cost, P/T, legality and price stay those of the representative printing.
+- Printed text is not Oracle text: it can predate errata. The Portuguese view says so, and the English Oracle text remains the reference, one click away.
+- **Only official translations.** Machine-translating the Oracle text was considered and set aside: the app would start generating its own card text, and a wrong translation can mislead on a rule.
+- Cards never printed in Portuguese show everything in English, with a notice saying the card was not printed in Portuguese. Coverage measured on 2026-10-15: 73% of the catalog (25.3k of 34.7k cards; Standard 30%, Modern 83%, Commander 79%). Scryfall's last Portuguese printing is from *Modern Horizons 3* (June 2024), so newer cards have no translation and the share will shrink over time.
+
 ---
 
 ## 4. Technical Architecture
@@ -58,7 +67,7 @@ Any Magic player, judge, or brewer who wants to look up a card faster or in more
 - **Frontend:** Quasar Framework (Vue 3, TypeScript) → PWA & mobile web. Two screens: search + filters, and card detail.
 - **Backend:** Kotlin + Spring Boot 4.x (Spring Web, Spring Data JPA) — Spring Boot 3.5, the last 3.x line, reached open-source end-of-life on June 30, 2026, so a new project starting now should target the current 4.x line (4.1.x as of this writing) rather than an unsupported one. **No Spring Security needed** — there's nothing to authenticate.
 - **Database:** PostgreSQL 16+ (`pg_trgm` for fuzzy/full-text search).
-- **Ingestion:** Scheduled Spring job, once daily, pulling Scryfall's **Oracle Cards** bulk file — one row per unique card, already collapsed to a single representative printing. (Not the Default Cards file, which would give one row per printing — that's what §3 deliberately excludes.)
+- **Ingestion:** Scheduled Spring job, once daily, pulling Scryfall's **Oracle Cards** bulk file — one row per unique card, already collapsed to a single representative printing. (Not the Default Cards file, which would give one row per printing — that's what §3 deliberately excludes.) A second job, at most weekly, streams the **All Cards** file only to keep one official Portuguese translation per card (§3.5); only the Portuguese lines are parsed.
 - **Hosting:** Render (web service + managed Postgres, same project) — see §8.
 - **Schema Migrations:** Flyway, versioned SQL, applied automatically on deploy.
 
@@ -108,6 +117,20 @@ CREATE TABLE price_history (
     price_usd NUMERIC(10,2),
     captured_at DATE NOT NULL,
     UNIQUE(card_id, captured_at)
+);
+
+-- Official Portuguese text, one row per card (§3.5) — not a printings table
+CREATE TABLE card_translations (
+    oracle_id VARCHAR(64) REFERENCES cached_cards(oracle_id) ON DELETE CASCADE,
+    lang VARCHAR(5) NOT NULL,             -- 'pt'
+    printed_name VARCHAR(255),
+    printed_type_line VARCHAR(255),
+    printed_text TEXT,
+    faces JSONB,                          -- printed name/type/text per face, by face_index
+    image_url TEXT,                       -- null when Scryfall only has a placeholder
+    set_code VARCHAR(10),
+    released_at DATE,
+    PRIMARY KEY (oracle_id, lang)
 );
 ```
 

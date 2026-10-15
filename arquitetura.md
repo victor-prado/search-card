@@ -8,7 +8,7 @@
 
 Ferramenta de busca e consulta de cartas de Magic: The Gathering, sem anúncios e sem conta de usuário. Para cada carta mostra oracle text, **uma** imagem e **um** preço representativos (a impressão canônica escolhida pelo Scryfall), tabela de legalidade em todos os formatos e a tendência de preço.
 
-**Uma carta = um resultado.** Não há navegador de impressões, comparação por edição, coleção, decks, login nem monetização (PRD §3.3).
+**Uma carta = um resultado.** Não há navegador de impressões, comparação por edição, coleção, decks, login nem monetização (PRD §3.3). Quando a carta foi impressa em português, ela guarda **uma** tradução oficial (nome, tipo e texto impressos), como atributo da carta e não como impressão (PRD §3.5, tarefas 34–41).
 
 ```text
 ┌──────────────────────┐    HTTPS/JSON     ┌───────────────────────────────┐   JDBC   ┌──────────────────┐
@@ -113,7 +113,7 @@ Não existem pacotes `auth`, `user`, `collection`, `deck`, `allocation` nem `imp
 
 | Módulo | Responsabilidade principal | Tabelas |
 |---|---|---|
-| `sync` | Baixa o bulk **Oracle Cards** (uma linha por carta única, já colapsada na impressão representativa — **não** o Default Cards). Upsert em lote de cartas e faces, grava o snapshot diário de preço. Envia `User-Agent` e `Accept` em toda chamada ao Scryfall. | `cached_cards`, `card_faces`, `price_history` |
+| `sync` | Baixa o bulk **Oracle Cards** (uma linha por carta única, já colapsada na impressão representativa — **não** o Default Cards). Upsert em lote de cartas e faces, grava o snapshot diário de preço. Envia `User-Agent` e `Accept` em toda chamada ao Scryfall. Num segundo job, no máximo semanal, lê o bulk **All Cards** só para guardar a tradução oficial em português de cada carta (§4.5, proposta da tarefa 35). | `cached_cards`, `card_faces`, `price_history`, `card_translations` |
 | `card` | Autocomplete < 200 ms (`pg_trgm` sobre `name`), busca por oracle text, filtros estruturados, ordenação, detalhe com todas as faces e a tabela de legalidade crua do Scryfall. | `cached_cards`, `card_faces` |
 | `price` | Série histórica de preço da impressão representativa para o gráfico de tendência. | `price_history` |
 | `feedback` | Recebe o diálogo "Opine" (`POST /api/feedback`): valida, limita envios por IP (em memória) e grava; depois do commit, em outra thread, copia cada um para uma issue num repositório privado do GitHub (tarefa 30, `feedback/github/`). Lista os nomes aprovados à mão para os agradecimentos (`GET /api/thanks`, tarefa 32). | `feedback` |
@@ -125,9 +125,9 @@ Sem autenticação. Prefixo `/api`. Só leitura, menos o envio de feedback.
 
 | Método e rota | Descrição |
 |---|---|
-| `GET /api/cards/autocomplete?q=&limit=` | `[{id, name, typeLine, manaCost}]` (tipo e custo aparecem na sugestão, como no mockup): primeiro os nomes que começam com `q`, depois os parecidos (trigram); `limit` padrão 10, máx. 25. Alvo < 200 ms; o frontend faz debounce. |
-| `GET /api/cards/search` | Busca paginada. Parâmetros: `q` (nome, fuzzy), `text` (oracle text; todos os termos, `"frase entre aspas"`), `colors` + `colorMatch`, `identity` + `identityMatch`, `type` (todos os termos), `cmcMin`, `cmcMax`, `rarity` (uma ou mais), `format` (+ `legality`, padrão `legal`), `sort` (`relevance` — padrão com `q` \| `name` — padrão sem `q` \| `cmc` \| `price` \| `released`), `dir`, `page`, `size` (1–100, padrão 20). |
-| `GET /api/cards/{id}` | Detalhe: campos da carta (incl. poder/resistência, lealdade, defesa), faces ordenadas por `face_index`, `legalities` na ordem de formatos do Scryfall, imagem, artista, preço, `setCode`. Aceita também o `oracle_id`. 404 se não existir. |
+| `GET /api/cards/autocomplete?q=&limit=` | `[{id, name, typeLine, manaCost}]` (tipo e custo aparecem na sugestão, como no mockup): primeiro os nomes que começam com `q`, depois os parecidos (trigram); `limit` padrão 10, máx. 25. Alvo < 200 ms; o frontend faz debounce. Proposta (tarefa 36): casa também com o nome em português, sem acento, e cada item ganha `printedName` e `matchedLang` (`en` \| `pt`), sem repetir a carta quando os dois nomes casam. |
+| `GET /api/cards/search` | Busca paginada. Parâmetros: `q` (nome, fuzzy), `text` (oracle text; todos os termos, `"frase entre aspas"`), `colors` + `colorMatch`, `identity` + `identityMatch`, `type` (todos os termos), `cmcMin`, `cmcMax`, `rarity` (uma ou mais), `format` (+ `legality`, padrão `legal`), `sort` (`relevance` — padrão com `q` \| `name` — padrão sem `q` \| `cmc` \| `price` \| `released`), `dir`, `page`, `size` (1–100, padrão 20). Proposta (tarefa 36): `q` casa com o nome em inglês ou em português (a relevância é a melhor das duas) e cada item ganha `printedName` (`null` sem tradução); `sort=name` continua pelo nome em inglês. |
+| `GET /api/cards/{id}` | Detalhe: campos da carta (incl. poder/resistência, lealdade, defesa), faces ordenadas por `face_index`, `legalities` na ordem de formatos do Scryfall, imagem, artista, preço, `setCode`. Aceita também o `oracle_id`. 404 se não existir. Proposta (tarefa 37): `translations` = `{pt: {printedName, printedTypeLine, printedText, faces[], imageUrl, setCode, releasedAt}}`, ou `{}` sem tradução — o formato aceita outro idioma depois sem mudar a API. |
 | `GET /api/cards/{id}/prices?days=` | `[{date, priceUsd}]` dos últimos `days` dias (padrão 90, máx. 3650), hoje incluído (UTC), do mais antigo ao mais novo. Aceita também o `oracle_id`. 404 se a carta não existir; `[]` se não houver histórico. |
 | `POST /api/feedback` | Corpo JSON `{usage, message, name, website}`, todos opcionais: pelo menos `usage` ou `message` com texto (até 2000 caracteres cada), `name` até 60. Espaços nas pontas são cortados e campo em branco vira `null`. `201` sem corpo; `400` com o que corrigir; `429` com `Retry-After` depois de 5 envios do mesmo IP em 1 hora (`FEEDBACK_RATE_LIMIT_MAX` / `_WINDOW`). `website` é uma armadilha para robôs (escondida no formulário): preenchida, a resposta é `201` e nada é gravado. |
 | `GET /api/thanks` | `["Ana", "Bruno"]`: os nomes aprovados à mão (`thanks_approved`) para os agradecimentos da página Sobre, uma vez cada (sem diferenciar maiúsculas), na ordem do primeiro feedback aprovado de cada pessoa. `Cache-Control: public, max-age=300`. Moderação em [`docs/feedback.md`](docs/feedback.md). |
@@ -147,6 +147,7 @@ Notas:
 ### 4.4 Busca
 
 - **Nome:** `pg_trgm` (similaridade de palavra `<%`, ou `ILIKE` para prefixo) sobre `idx_cards_name_trgm`. Tolerante a erro de digitação. A ordenação por relevância trata cada face (partes do nome separadas por ` // `) como um nome: "stomp" traz Bonecrusher Giant // Stomp primeiro (`NameMatch` em `common/Sql.kt`; casos em `docs/performance.md`).
+- **Nome em português** (proposta, tarefa 36): o mesmo casamento sobre `card_translations.printed_name`, sem diferenciar acentos (~40% dos nomes em português têm acento): extensão `unaccent` com uma função imutável (`f_unaccent`) para poder entrar no índice GIN trigram. Casos: "raio" → Lightning Bolt, "contramagica" → Counterspell, "anel solar" → Sol Ring, "pisar" → Bonecrusher Giant // Stomp.
 - **Ordenação e legalidade** (V4, Fase 4): `idx_cards_name_sort (name, id)` serve a busca sem filtro e qualquer busca por nome; `idx_cards_legalities` usa `jsonb_path_ops`. Medições em [`docs/performance.md`](docs/performance.md).
 - **Oracle text:** o schema do PRD indexa `oracle_text` com trigram (`idx_cards_oracle_text_trgm`), o que atende buscas por trecho (`ILIKE '%draw a card%'`). Se a relevância de frases em linguagem natural ("cartas que compram ao entrar") se mostrar insuficiente (na Fase 4 o trigram respondeu em ~12 ms e as frases funcionaram), adicionar em nova migração uma coluna `tsvector` gerada + índice GIN — sem mudar a API.
 - **Faces:** cartas DFC/split/adventure podem ter `oracle_text` nulo no nível da carta (o texto fica nas faces). O sync deve preencher `cached_cards.oracle_text` com a concatenação dos textos das faces para que a busca as encontre; o detalhe continua lendo `card_faces`.
@@ -181,6 +182,27 @@ Em aberto:
 
 - **Cartas que somem do bulk** (raro): o upsert não remove nada. Definir se ficam como estão ou se são apagadas ao fim do sync.
 
+### 4.5.1 Traduções em português (proposta, tarefa 35)
+
+Só o bulk **All Cards** tem as impressões em outros idiomas (o Oracle Cards e o Default Cards não têm). Medido em 2026-10-15: 401 MB compactado, 3 GB aberto, 546 mil linhas, das quais 39,6 mil em português (`lang = "pt"`). Cada impressão traz `printed_name`, `printed_type_line` e `printed_text`, também por face (`card_faces[]`), e o `oracle_id` liga a tradução à carta do catálogo.
+
+```text
+depois de um sync do catálogo, se o último sync de traduções com sucesso tem mais de TRANSLATION_SYNC_MAX_AGE (7 dias)
+  ├─ GET /bulk-data → entrada type = "all_cards"
+  ├─ stream do .jsonl.gz; linha sem "lang":"pt" é descartada antes do parse (0,1 CPU no Render)
+  │    └─ oracle_id fora do catálogo ou layout ignorado (§4.5) → descarta
+  ├─ por carta, a melhor impressão em português:
+  │    nome traduzido (printed_name ≠ nome inglês) > com texto > com imagem real > mais recente
+  └─ numa transação própria: substitui card_translations inteira (delete + insert em lote)
+```
+
+- **Separado do sync do catálogo:** uma falha aqui não toca no catálogo, e o catálogo não espera o download de 401 MB.
+- **Por que no máximo semanal:** o backend gratuito acorda várias vezes por dia (cada vez roda o sync, §7) e não pode baixar o All Cards a cada vez. O Scryfall não tem impressão em português depois de *Modern Horizons 3* (junho de 2024), então as traduções quase não mudam.
+- **Nome traduzido:** algumas impressões em português vêm com o nome em inglês (a de Delver of Secrets em MID; a de ISD traz "Investigador de Segredos"), daí a preferência pela que tem o nome diferente do inglês. Nome de carta com faces = os `printed_name` das faces unidos por ` // `.
+- **Imagem:** das impressões escolhidas, ~73% têm imagem `lowres` e ~27% só `placeholder`; nesse caso `image_url` fica nulo e o detalhe usa a imagem em inglês.
+- **Cobertura:** 25,3 mil das 34,7 mil cartas do catálogo (73%) têm impressão em português; 25,1 mil com nome e 21,7 mil com texto traduzido. Por formato: Standard 30%, Pioneer 76%, Modern 83%, Commander 79%, Legacy 79%, Pauper 85%.
+- **Só tradução oficial** (PRD §3.5): não há tradução automática do Oracle.
+
 ### 4.6 Configuração
 
 Variáveis de ambiente (todas no `.env.example`; o `application.properties` lê o `.env` local via `spring.config.import`):
@@ -196,6 +218,7 @@ Variáveis de ambiente (todas no `.env.example`; o `application.properties` lê 
 | `FEEDBACK_RATE_LIMIT_MAX` / `FEEDBACK_RATE_LIMIT_WINDOW` | Limite de feedbacks por IP (padrão 5 em `1h`) |
 | `FEEDBACK_CLIENT_IP_HEADER` | Header com o IP real do cliente para esse limite (padrão `CF-Connecting-IP`, o do Cloudflare na frente do Render; vazio = endereço da conexão) |
 | `FEEDBACK_GITHUB_TOKEN` / `FEEDBACK_GITHUB_REPO` | Cópia de cada feedback como issue (token fine-grained só com Issues no repositório `dono/nome`); vazias, a cópia fica desligada — ver [`docs/feedback.md`](docs/feedback.md) |
+| `TRANSLATION_SYNC_ENABLED` / `TRANSLATION_SYNC_MAX_AGE` | Proposta (tarefa 35): liga o sync das traduções em português e diz de quanto em quanto tempo, no mínimo, ele baixa o All Cards (padrão `7d`) — §4.5.1 |
 
 HikariCP com ~10 conexões (PRD §7).
 
@@ -237,6 +260,12 @@ Campos que o mockup pede além do schema do PRD — adicionados na migração `V
 - **Cores e indicador de cor por face** (`card_faces.colors`, `card_faces.color_indicator`) e `cached_cards.color_indicator` (ex.: Dryad Arbor).
 
 Se algo do mockup contrariar o PRD, o PRD vence.
+
+**Cartas em português** (PRD §3.5, propostas das tarefas 38–39; o mockup ganha essas telas antes):
+
+- **Busca:** o campo no modo nome aceita o nome em português ("Nome em inglês ou português"). A sugestão destaca o nome que casou e mostra o outro em tom secundário ("Raio · Lightning Bolt"); na tabela e nos cartões do celular, o nome em português vai como linha secundária, como o verso das DFC.
+- **Detalhe:** com tradução, um segmentado **Inglês / Português** sobre as faces, lembrado por visitante (`localStorage`) e na query string (`lang=pt`, para o link compartilhado). Em português, nome, tipo e texto impressos por face, com o aviso de que o texto impresso pode não ter as erratas e o Oracle em inglês a um clique; a imagem em português só quando existe (sem placeholder), sem alteração e com o crédito do artista. Custo, P/R, legalidade e preço não mudam.
+- **Sem tradução** (~27% do catálogo, e toda carta depois de MH3): sem o seletor, e um aviso discreto junto das faces: "Esta carta não foi impressa em português. O texto aparece em inglês, como no Oracle."
 
 **Identidade Mana Bem aplicada (tarefas 18–27):** tema claro com os tokens de `css/app.scss` (Lavanda, Tinta, Roxo Mana/Profundo, Amarelo Zé, as Manas); Fredoka 700 nos títulos e Nunito Sans no texto, auto-hospedadas (`@fontsource`, só os pesos usados); o Zé Maninha nas telas de boas-vindas, carregando ("pensando"), sem resultado e erro ("ops") e nas dicas ("piscadinha"). As Manas são da interface (filtros de cor, chips); custos e indicadores de cor usam sempre os símbolos oficiais (mana-font). Os ícones dos componentes do Quasar (setas da paginação) vêm do conjunto `svg-material-icons`, sem fonte de ícones.
 
@@ -324,6 +353,7 @@ Schema de referência no PRD §4. Tabelas:
 | `card_faces` | Faces secundárias de DFC / split / adventure (`face_index` 0 = frente) | `sync` escreve, `card` lê |
 | `price_history` | Snapshot diário de `price_usd` da impressão representativa | `sync` escreve, `price` lê |
 | `feedback` | O que o usuário escreveu no diálogo "Opine" (as duas respostas, o nome opcional e `thanks_approved`), sem IP nem contato. Não se reconstrói | `feedback` escreve e lê os nomes aprovados; a aprovação é à mão, por SQL ([`docs/feedback.md`](docs/feedback.md)) |
+| `card_translations` | Proposta (tarefa 35): a tradução oficial em português de cada carta que tem uma (nome, tipo e texto impressos, faces em JSONB, imagem, set e data da impressão escolhida), chave `(oracle_id, lang)`. Reconstruível pelo sync. ~25 mil linhas, ~10 MB de dados (~30 MB com índices) | `sync` escreve, `card` lê |
 
 Convenções:
 

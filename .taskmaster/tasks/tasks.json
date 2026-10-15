@@ -481,9 +481,9 @@
         "testStrategy": "Revisão do texto: PRD e arquitetura sem contradição com §3.3 (escopo) e §8 (Scryfall: imagem sem alteração, crédito do artista).",
         "priority": "high",
         "dependencies": [],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-10-15T22:00:00.000Z"
+        "updatedAt": "2026-10-15T23:00:00.000Z"
       },
       {
         "id": "35",
@@ -587,9 +587,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-10-15T22:00:00.000Z",
+      "lastModified": "2026-10-15T23:00:00.000Z",
       "taskCount": 41,
-      "completedCount": 32,
+      "completedCount": 33,
       "tags": [
         "master"
       ]
