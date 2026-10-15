@@ -41,7 +41,7 @@ a { color: #5B3FE0; } a:hover { color: #24164A; }
 <header class="capa">
 <h1>Mana Bem — mockup</h1>
 <p>Telas de busca, detalhe de cartas e sobre, no desktop e no mobile, e o diálogo de feedback, com a identidade visual Mana Bem (logo, Zé Maninha e as Manas, paleta e tipografia em <code>docs/marca/</code>). Imagens de cartas e preços são ilustrativos; no app, imagens, preços e legalidade vêm do Scryfall.</p>
-<ul><li><a href="#busca-desktop">Busca — desktop</a></li><li><a href="#detalhe-desktop">Detalhe da carta (DFC) — desktop</a></li><li><a href="#vazio-desktop">Sem resultado — desktop</a></li><li><a href="#sobre-desktop">Sobre — desktop</a></li><li><a href="#feedback-dialogo">Dar feedback — diálogo</a></li><li><a href="#autocompletar-mobile">Busca + autocompletar — mobile</a></li><li><a href="#resultados-mobile">Resultados — mobile</a></li><li><a href="#filtros-mobile">Gaveta de filtros — mobile</a></li><li><a href="#detalhe-mobile">Detalhe da carta — mobile</a></li><li><a href="#carregando-mobile">Carregando — mobile</a></li><li><a href="#vazio-mobile">Sem resultado — mobile</a></li><li><a href="#sobre-mobile">Sobre — mobile</a></li></ul>
+<ul><li><a href="#busca-desktop">Busca — desktop</a></li><li><a href="#detalhe-desktop">Detalhe da carta (DFC) — desktop</a></li><li><a href="#vazio-desktop">Sem resultado — desktop</a></li><li><a href="#sobre-desktop">Sobre — desktop</a></li><li><a href="#feedback-dialogo">Opine — diálogo</a></li><li><a href="#autocompletar-mobile">Busca + autocompletar — mobile</a></li><li><a href="#resultados-mobile">Resultados — mobile</a></li><li><a href="#filtros-mobile">Gaveta de filtros — mobile</a></li><li><a href="#detalhe-mobile">Detalhe da carta — mobile</a></li><li><a href="#carregando-mobile">Carregando — mobile</a></li><li><a href="#vazio-mobile">Sem resultado — mobile</a></li><li><a href="#sobre-mobile">Sobre — mobile</a></li></ul>
 </header>
 
 <main>
@@ -52,7 +52,7 @@ a { color: #5B3FE0; } a:hover { color: #24164A; }
 <div class="moldura moldura--desktop">
 <div style="min-height: 0; background: #F5F2FB; font-family: 'Nunito Sans', sans-serif; color: #24164A; display: flex; flex-direction: column">
 
-  <header style="background: #FFFFFF; border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: #E4DDF2; border-top-width: 0px; border-right-width: 0px; border-left-width: 0px; border-style: solid">
+  <header style="background: #FFFFFF; border-bottom: 2px solid transparent; border-image: repeating-linear-gradient(90deg, #F2DC9B 0 10%, #4A9BEA 10% 20%, #5C5370 20% 30%, #E5533D 30% 40%, #2FA36B 40% 50%) 1">
     <div style="max-width: 1280px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
       <a href="#busca-desktop" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #24164A">
         <svg width="44" height="50" viewBox="-14 -20 128 144" aria-hidden="true">
@@ -66,7 +66,7 @@ a { color: #5B3FE0; } a:hover { color: #24164A; }
       </a>
       <nav style="display: flex; align-items: center; gap: 8px">
         <a href="#sobre-desktop" style="padding: 10px 14px; font-weight: 700; font-size: 15px; text-decoration: none; color: #24164A; border-radius: 10px">Sobre</a>
-        <button type="button" data-feedback="abrir" style="display: flex; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box; padding: 0 18px; font-weight: 800; font-size: 15px; text-decoration: none; color: #24164A; background: #FFC14D; border-radius: 999px; border: 0; cursor: pointer; font-family: 'Nunito Sans', sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.5-5.2A8.5 8.5 0 1 1 21 11.5z"></path><path d="M8.5 10.5h7M8.5 14h4.5"></path></svg>Dar feedback</button>
+        <button type="button" data-feedback="abrir" style="display: flex; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box; padding: 0 18px; font-weight: 800; font-size: 15px; text-decoration: none; color: #24164A; background: #FFC14D; border-radius: 999px; border: 0; cursor: pointer; font-family: 'Nunito Sans', sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.5-5.2A8.5 8.5 0 1 1 21 11.5z"></path><path d="M8.5 10.5h7M8.5 14h4.5"></path></svg>Opine</button>
       </nav>
     </div>
   </header>
@@ -107,11 +107,11 @@ a { color: #5B3FE0; } a:hover { color: #24164A; }
       </div>
       <div role="group" aria-label="Buscar por" style="display: flex; align-self: flex-start; background: #E9E4F3; border-radius: 14px; padding: 4px; gap: 4px">
         <button style="border: 0; border-radius: 10px; padding: 0 16px; min-height: 40px; background: transparent; color: #4A4260; font: 700 15px 'Nunito Sans', sans-serif; cursor: pointer">Nome da carta</button>
-        <button style="border: 0; border-radius: 10px; padding: 0 16px; min-height: 40px; background: #5B3FE0; color: #FFFFFF; font: 700 15px 'Nunito Sans', sans-serif; cursor: pointer">Texto Oracle</button>
+        <button style="border: 0; border-radius: 10px; padding: 0 16px; min-height: 40px; background: #5B3FE0; color: #FFFFFF; font: 700 15px 'Nunito Sans', sans-serif; cursor: pointer">Texto da carta</button>
       </div>
       <label style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 2px solid #7B5CFF; border-radius: 16px; padding: 0 18px; min-height: 56px">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5B3FE0" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
-        <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Buscar no texto Oracle</span>
+        <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Buscar no texto da carta</span>
         <input type="search" value="transform" style="flex: 1; border: 0; outline: none; font: 600 18px 'Nunito Sans', sans-serif; color: #24164A; background: transparent; min-width: 0">
         <span style="font-size: 13px; font-weight: 600; color: #4A4260">busca no texto das cartas</span>
       </label>
@@ -276,7 +276,7 @@ a { color: #5B3FE0; } a:hover { color: #24164A; }
 <div class="moldura moldura--desktop">
 <div style="min-height: 0; background: #F5F2FB; font-family: 'Nunito Sans', sans-serif; color: #24164A; display: flex; flex-direction: column">
 
-  <header style="background: #FFFFFF; border-bottom: 1px solid #E4DDF2">
+  <header style="background: #FFFFFF; border-bottom: 2px solid transparent; border-image: repeating-linear-gradient(90deg, #F2DC9B 0 10%, #4A9BEA 10% 20%, #5C5370 20% 30%, #E5533D 30% 40%, #2FA36B 40% 50%) 1">
     <div style="max-width: 1280px; margin: 0 auto; padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px">
       <a href="#busca-desktop" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #24164A">
         <svg width="44" height="50" viewBox="-14 -20 128 144" aria-hidden="true">
@@ -409,7 +409,7 @@ a { color: #5B3FE0; } a:hover { color: #24164A; }
 <div class="moldura moldura--desktop">
 <div style="min-height: 0; background: #F5F2FB; font-family: 'Nunito Sans', sans-serif; color: #24164A; display: flex; flex-direction: column">
 
-  <header style="background: #FFFFFF; border-bottom: 1px solid #E4DDF2">
+  <header style="background: #FFFFFF; border-bottom: 2px solid transparent; border-image: repeating-linear-gradient(90deg, #F2DC9B 0 10%, #4A9BEA 10% 20%, #5C5370 20% 30%, #E5533D 30% 40%, #2FA36B 40% 50%) 1">
     <div style="max-width: 1280px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
       <a href="#busca-desktop" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #24164A">
         <svg width="44" height="50" viewBox="-14 -20 128 144" aria-hidden="true">
@@ -423,7 +423,7 @@ a { color: #5B3FE0; } a:hover { color: #24164A; }
       </a>
       <nav style="display: flex; align-items: center; gap: 8px">
         <a href="#sobre-desktop" style="padding: 10px 14px; font-weight: 700; font-size: 15px; text-decoration: none; color: #24164A; border-radius: 10px">Sobre</a>
-        <button type="button" data-feedback="abrir" style="display: flex; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box; padding: 0 18px; font-weight: 800; font-size: 15px; text-decoration: none; color: #24164A; background: #FFC14D; border-radius: 999px; border: 0; cursor: pointer; font-family: 'Nunito Sans', sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.5-5.2A8.5 8.5 0 1 1 21 11.5z"></path><path d="M8.5 10.5h7M8.5 14h4.5"></path></svg>Dar feedback</button>
+        <button type="button" data-feedback="abrir" style="display: flex; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box; padding: 0 18px; font-weight: 800; font-size: 15px; text-decoration: none; color: #24164A; background: #FFC14D; border-radius: 999px; border: 0; cursor: pointer; font-family: 'Nunito Sans', sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.5-5.2A8.5 8.5 0 1 1 21 11.5z"></path><path d="M8.5 10.5h7M8.5 14h4.5"></path></svg>Opine</button>
       </nav>
     </div>
   </header>
@@ -432,7 +432,7 @@ a { color: #5B3FE0; } a:hover { color: #24164A; }
     <div style="display: flex; flex-direction: column; gap: 12px">
       <div role="group" aria-label="Buscar por" style="display: flex; align-self: flex-start; background: #E9E4F3; border-radius: 14px; padding: 4px; gap: 4px">
         <button style="border: 0; border-radius: 10px; padding: 0 16px; min-height: 40px; background: #5B3FE0; color: #FFFFFF; font: 700 15px 'Nunito Sans', sans-serif; cursor: pointer">Nome da carta</button>
-        <button style="border: 0; border-radius: 10px; padding: 0 16px; min-height: 40px; background: transparent; color: #4A4260; font: 700 15px 'Nunito Sans', sans-serif; cursor: pointer">Texto Oracle</button>
+        <button style="border: 0; border-radius: 10px; padding: 0 16px; min-height: 40px; background: transparent; color: #4A4260; font: 700 15px 'Nunito Sans', sans-serif; cursor: pointer">Texto da carta</button>
       </div>
       <label style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 2px solid #7B5CFF; border-radius: 16px; padding: 0 18px; min-height: 56px">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5B3FE0" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
@@ -455,7 +455,7 @@ a { color: #5B3FE0; } a:hover { color: #24164A; }
       <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 34px; line-height: 1.1">Ops, o Zé não achou nada</h1>
       <p style="margin: 0; max-width: 480px; font-size: 17px; line-height: 1.55; color: #4A4260">Nenhuma carta com o nome “xyzzy dragão”. Confira a grafia, tente só uma parte do nome ou procure no texto das cartas.</p>
       <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px">
-        <a href="#busca-desktop" style="min-height: 48px; display: flex; align-items: center; padding: 0 22px; background: #5B3FE0; color: #FFFFFF; border-radius: 14px; font-weight: 800; font-size: 16px; text-decoration: none">Buscar no texto Oracle</a>
+        <a href="#busca-desktop" style="min-height: 48px; display: flex; align-items: center; padding: 0 22px; background: #5B3FE0; color: #FFFFFF; border-radius: 14px; font-weight: 800; font-size: 16px; text-decoration: none">Buscar no texto da carta</a>
         <a href="#busca-desktop" style="min-height: 48px; display: flex; align-items: center; padding: 0 22px; background: #FFFFFF; color: #5B3FE0; border: 2px solid #E4DDF2; border-radius: 14px; font-weight: 800; font-size: 16px; text-decoration: none">Limpar filtros</a>
       </div>
     </div>
@@ -476,7 +476,7 @@ a { color: #5B3FE0; } a:hover { color: #24164A; }
 <div class="moldura moldura--desktop">
 <div style="min-height: 0; background: #F5F2FB; font-family: 'Nunito Sans', sans-serif; color: #24164A; display: flex; flex-direction: column">
 
-  <header style="background: #FFFFFF; border-bottom: 1px solid #E4DDF2">
+  <header style="background: #FFFFFF; border-bottom: 2px solid transparent; border-image: repeating-linear-gradient(90deg, #F2DC9B 0 10%, #4A9BEA 10% 20%, #5C5370 20% 30%, #E5533D 30% 40%, #2FA36B 40% 50%) 1">
     <div style="max-width: 1280px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
       <a href="#busca-desktop" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #24164A">
         <svg width="44" height="50" viewBox="-14 -20 128 144" aria-hidden="true">
@@ -490,7 +490,7 @@ a { color: #5B3FE0; } a:hover { color: #24164A; }
       </a>
       <nav style="display: flex; align-items: center; gap: 8px">
         <a href="#sobre-desktop" aria-current="page" style="padding: 10px 14px; font-weight: 800; font-size: 15px; text-decoration: none; color: #5B3FE0; background: #F0EBFF; border-radius: 10px">Sobre</a>
-        <button type="button" data-feedback="abrir" style="display: flex; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box; padding: 0 18px; font-weight: 800; font-size: 15px; text-decoration: none; color: #24164A; background: #FFC14D; border-radius: 999px; border: 0; cursor: pointer; font-family: 'Nunito Sans', sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.5-5.2A8.5 8.5 0 1 1 21 11.5z"></path><path d="M8.5 10.5h7M8.5 14h4.5"></path></svg>Dar feedback</button>
+        <button type="button" data-feedback="abrir" style="display: flex; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box; padding: 0 18px; font-weight: 800; font-size: 15px; text-decoration: none; color: #24164A; background: #FFC14D; border-radius: 999px; border: 0; cursor: pointer; font-family: 'Nunito Sans', sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.5-5.2A8.5 8.5 0 1 1 21 11.5z"></path><path d="M8.5 10.5h7M8.5 14h4.5"></path></svg>Opine</button>
       </nav>
     </div>
   </header>
@@ -528,7 +528,7 @@ a { color: #5B3FE0; } a:hover { color: #24164A; }
     <section style="background: #FFFFFF; border-radius: 20px; padding: 28px 32px; display: flex; flex-direction: column; gap: 12px; background: #FFF4DC">
       <h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 24px">Estamos em beta</h2>
       <p style="margin: 0; font-size: 17px; line-height: 1.6">O Mana Bem ainda está crescendo. Algumas coisas podem mudar, e você pode encontrar um problema ou outro pelo caminho. Achou algo estranho ou tem uma ideia? Conta pra gente: cada relato ajuda o Zé a melhorar.</p>
-      <button type="button" data-feedback="abrir" style="align-self: flex-start; display: flex; align-items: center; gap: 8px; min-height: 48px; box-sizing: border-box; padding: 0 18px; font-weight: 800; font-size: 16px; text-decoration: none; color: #FFFFFF; background: #5B3FE0; border-radius: 999px; border: 0; cursor: pointer; font-family: 'Nunito Sans', sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.5-5.2A8.5 8.5 0 1 1 21 11.5z"></path><path d="M8.5 10.5h7M8.5 14h4.5"></path></svg>Dar feedback</button>
+      <button type="button" data-feedback="abrir" style="align-self: flex-start; display: flex; align-items: center; gap: 8px; min-height: 48px; box-sizing: border-box; padding: 0 18px; font-weight: 800; font-size: 16px; text-decoration: none; color: #FFFFFF; background: #5B3FE0; border-radius: 999px; border: 0; cursor: pointer; font-family: 'Nunito Sans', sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.5-5.2A8.5 8.5 0 1 1 21 11.5z"></path><path d="M8.5 10.5h7M8.5 14h4.5"></path></svg>Opine</button>
     </section>
 
     <section style="background: #FFFFFF; border-radius: 20px; padding: 28px 32px; display: flex; flex-direction: column; gap: 12px">
@@ -550,7 +550,7 @@ a { color: #5B3FE0; } a:hover { color: #24164A; }
       <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px">
         <li style="background: #F0EBFF; color: #5B3FE0; border-radius: 999px; padding: 6px 14px; font-size: 15px; font-weight: 800">Ana</li><li style="background: #F0EBFF; color: #5B3FE0; border-radius: 999px; padding: 6px 14px; font-size: 15px; font-weight: 800">Bruno</li><li style="background: #F0EBFF; color: #5B3FE0; border-radius: 999px; padding: 6px 14px; font-size: 15px; font-weight: 800">Carla Souza</li><li style="background: #F0EBFF; color: #5B3FE0; border-radius: 999px; padding: 6px 14px; font-size: 15px; font-weight: 800">Diego</li>
       </ul>
-      <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #4A4260">Quer tirar seu nome daqui? Mande um feedback pedindo.</p>
+      <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #4A4260">Quer tirar seu nome daqui? Mande um recado pelo Opine pedindo.</p>
     </section>
 
     <p style="margin: 4px 4px 0; font-size: 14px; line-height: 1.55; color: #4A4260"><em>O Mana Bem é Conteúdo de Fãs não oficial, permitido pela Política de Conteúdo de Fãs. Não é aprovado nem endossado pela Wizards. Partes dos materiais utilizados são propriedade da Wizards of the Coast. ©Wizards of the Coast LLC.</em></p>
@@ -567,14 +567,14 @@ a { color: #5B3FE0; } a:hover { color: #24164A; }
 </section>
 
 <section class="tela tela--desktop" id="feedback-dialogo" aria-labelledby="feedback-dialogo-titulo">
-<h3 class="tela__titulo" id="feedback-dialogo-titulo">Dar feedback — diálogo</h3>
+<h3 class="tela__titulo" id="feedback-dialogo-titulo">Opine — diálogo</h3>
 <div class="feedback-previa" inert><figure class="feedback-previa__estado"><figcaption>Preenchendo</figcaption><div class="feedback__painel" style="box-sizing: border-box; width: 100%; max-width: 560px; background: #FFFFFF; border-radius: 24px; padding: 24px 28px 28px; display: flex; flex-direction: column; gap: 18px; box-shadow: 0 24px 60px rgba(36, 22, 74, 0.35)">
 
     <div class="feedback__bloco" data-estado="form">
       <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
         <div style="display: flex; align-items: center; gap: 12px">
           <svg width="46" height="52" viewBox="-14 -20 128 144" aria-hidden="true" style="flex: none"><path d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#7B5CFF"></path><circle cx="39" cy="72" r="6.5" fill="#24164A"></circle><circle cx="61" cy="72" r="6.5" fill="#24164A"></circle><path d="M42 84 Q50 93 58 84" stroke="#24164A" stroke-width="6" stroke-linecap="round" fill="none"></path><path transform="translate(5.5 6.5) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#F2DC9B" stroke="#24164A" stroke-width="12"></path><path transform="translate(18.5 -11) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#4A9BEA" stroke="#24164A" stroke-width="12"></path><path transform="translate(39.5 -19) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#5C5370" stroke="#24164A" stroke-width="12"></path><path transform="translate(60.5 -11) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#E5533D" stroke="#24164A" stroke-width="12"></path><path transform="translate(73.5 6.5) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#2FA36B" stroke="#24164A" stroke-width="12"></path></svg>
-          <h2 id="feedback-titulo-previa" style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 26px; line-height: 1.15">Dar feedback</h2>
+          <h2 id="feedback-titulo-previa" style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 26px; line-height: 1.15">Conta pra gente</h2>
         </div>
         <button type="button" aria-label="Fechar" data-feedback="fechar" style="flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 12px; background: #F5F2FB; color: #24164A; cursor: pointer">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
@@ -636,7 +636,7 @@ a { color: #5B3FE0; } a:hover { color: #24164A; }
       <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
         <div style="display: flex; align-items: center; gap: 12px">
           <svg width="46" height="52" viewBox="-14 -20 128 144" aria-hidden="true" style="flex: none"><path d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#7B5CFF"></path><circle cx="39" cy="72" r="6.5" fill="#24164A"></circle><circle cx="61" cy="72" r="6.5" fill="#24164A"></circle><path d="M42 84 Q50 93 58 84" stroke="#24164A" stroke-width="6" stroke-linecap="round" fill="none"></path><path transform="translate(5.5 6.5) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#F2DC9B" stroke="#24164A" stroke-width="12"></path><path transform="translate(18.5 -11) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#4A9BEA" stroke="#24164A" stroke-width="12"></path><path transform="translate(39.5 -19) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#5C5370" stroke="#24164A" stroke-width="12"></path><path transform="translate(60.5 -11) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#E5533D" stroke="#24164A" stroke-width="12"></path><path transform="translate(73.5 6.5) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#2FA36B" stroke="#24164A" stroke-width="12"></path></svg>
-          <h2 id="feedback-titulo-previa2" style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 26px; line-height: 1.15">Dar feedback</h2>
+          <h2 id="feedback-titulo-previa2" style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 26px; line-height: 1.15">Conta pra gente</h2>
         </div>
         <button type="button" aria-label="Fechar" data-feedback="fechar" style="flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 12px; background: #F5F2FB; color: #24164A; cursor: pointer">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
@@ -704,17 +704,17 @@ a { color: #5B3FE0; } a:hover { color: #24164A; }
 <div class="moldura moldura--mobile">
 <div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F2FB; font-family: 'Nunito Sans', sans-serif; color: #24164A; display: flex; flex-direction: column">
 
-  <header style="background: #FFFFFF; border-bottom: 1px solid #E4DDF2; padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 12px">
+  <header style="background: #FFFFFF; border-bottom: 2px solid transparent; border-image: repeating-linear-gradient(90deg, #F2DC9B 0 10%, #4A9BEA 10% 20%, #5C5370 20% 30%, #E5533D 30% 40%, #2FA36B 40% 50%) 1; padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 12px">
     <div style="display: flex; align-items: center; justify-content: space-between">
       <div style="display: flex; align-items: center; gap: 8px">
         <svg width="38" height="43" viewBox="-14 -20 128 144" aria-hidden="true" style="flex: none"><path d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#7B5CFF"></path><circle cx="39" cy="72" r="7" fill="#24164A"></circle><circle cx="61" cy="72" r="7" fill="#24164A"></circle><path d="M41 85 Q50 94 59 85" stroke="#24164A" stroke-width="7" stroke-linecap="round" fill="none"></path><path transform="translate(5.5 6.5) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#F2DC9B" stroke="#24164A" stroke-width="12"></path><path transform="translate(18.5 -11) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#4A9BEA" stroke="#24164A" stroke-width="12"></path><path transform="translate(39.5 -19) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#5C5370" stroke="#24164A" stroke-width="12"></path><path transform="translate(60.5 -11) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#E5533D" stroke="#24164A" stroke-width="12"></path><path transform="translate(73.5 6.5) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#2FA36B" stroke="#24164A" stroke-width="12"></path></svg>
         <span style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 22px">Mana <span style="color: #7B5CFF">Bem</span></span><span style="align-self: center; padding: 3px 9px; border-radius: 999px; background: #E9E4F3; color: #5B3FE0; font: 800 11px 'Nunito Sans', sans-serif; letter-spacing: 1px; text-transform: uppercase">Beta</span>
       </div>
-      <button type="button" data-feedback="abrir" style="min-height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 14px; background: #FFC14D; border-radius: 999px; font-weight: 800; font-size: 14px; color: #24164A; text-decoration: none; border: 0; cursor: pointer; font-family: 'Nunito Sans', sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.5-5.2A8.5 8.5 0 1 1 21 11.5z"></path><path d="M8.5 10.5h7M8.5 14h4.5"></path></svg>Feedback</button>
+      <button type="button" data-feedback="abrir" style="min-height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 14px; background: #FFC14D; border-radius: 999px; font-weight: 800; font-size: 14px; color: #24164A; text-decoration: none; border: 0; cursor: pointer; font-family: 'Nunito Sans', sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.5-5.2A8.5 8.5 0 1 1 21 11.5z"></path><path d="M8.5 10.5h7M8.5 14h4.5"></path></svg>Opine</button>
     </div>
     <div role="group" aria-label="Buscar por" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #E9E4F3; border-radius: 14px; padding: 4px; gap: 4px">
       <button style="border: 0; border-radius: 10px; min-height: 40px; background: #5B3FE0; color: #FFFFFF; font: 800 15px 'Nunito Sans', sans-serif; cursor: pointer">Nome</button>
-      <button style="border: 0; border-radius: 10px; min-height: 40px; background: transparent; color: #4A4260; font: 800 15px 'Nunito Sans', sans-serif; cursor: pointer">Texto Oracle</button>
+      <button style="border: 0; border-radius: 10px; min-height: 40px; background: transparent; color: #4A4260; font: 800 15px 'Nunito Sans', sans-serif; cursor: pointer">Texto</button>
     </div>
     <label style="display: flex; align-items: center; gap: 10px; background: #FFFFFF; border: 2px solid #7B5CFF; border-radius: 14px; padding: 0 6px 0 14px; min-height: 52px; box-shadow: 0 0 0 4px #E2DAFF">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B3FE0" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
@@ -775,21 +775,21 @@ a { color: #5B3FE0; } a:hover { color: #24164A; }
 <div class="moldura moldura--mobile">
 <div style="width: 390px; height: 1240px; box-sizing: border-box; background: #F5F2FB; font-family: 'Nunito Sans', sans-serif; color: #24164A; display: flex; flex-direction: column">
 
-  <header style="background: #FFFFFF; border-bottom: 1px solid #E4DDF2; padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 12px">
+  <header style="background: #FFFFFF; border-bottom: 2px solid transparent; border-image: repeating-linear-gradient(90deg, #F2DC9B 0 10%, #4A9BEA 10% 20%, #5C5370 20% 30%, #E5533D 30% 40%, #2FA36B 40% 50%) 1; padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 12px">
     <div style="display: flex; align-items: center; justify-content: space-between">
       <a href="#autocompletar-mobile" style="display: flex; align-items: center; gap: 8px; text-decoration: none; color: #24164A">
         <svg width="38" height="43" viewBox="-14 -20 128 144" aria-hidden="true" style="flex: none"><path d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#7B5CFF"></path><circle cx="39" cy="72" r="7" fill="#24164A"></circle><circle cx="61" cy="72" r="7" fill="#24164A"></circle><path d="M41 85 Q50 94 59 85" stroke="#24164A" stroke-width="7" stroke-linecap="round" fill="none"></path><path transform="translate(5.5 6.5) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#F2DC9B" stroke="#24164A" stroke-width="12"></path><path transform="translate(18.5 -11) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#4A9BEA" stroke="#24164A" stroke-width="12"></path><path transform="translate(39.5 -19) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#5C5370" stroke="#24164A" stroke-width="12"></path><path transform="translate(60.5 -11) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#E5533D" stroke="#24164A" stroke-width="12"></path><path transform="translate(73.5 6.5) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#2FA36B" stroke="#24164A" stroke-width="12"></path></svg>
         <span style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 22px">Mana <span style="color: #7B5CFF">Bem</span></span><span style="align-self: center; padding: 3px 9px; border-radius: 999px; background: #E9E4F3; color: #5B3FE0; font: 800 11px 'Nunito Sans', sans-serif; letter-spacing: 1px; text-transform: uppercase">Beta</span>
       </a>
-      <button type="button" data-feedback="abrir" style="min-height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 14px; background: #FFC14D; border-radius: 999px; font-weight: 800; font-size: 14px; color: #24164A; text-decoration: none; border: 0; cursor: pointer; font-family: 'Nunito Sans', sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.5-5.2A8.5 8.5 0 1 1 21 11.5z"></path><path d="M8.5 10.5h7M8.5 14h4.5"></path></svg>Feedback</button>
+      <button type="button" data-feedback="abrir" style="min-height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 14px; background: #FFC14D; border-radius: 999px; font-weight: 800; font-size: 14px; color: #24164A; text-decoration: none; border: 0; cursor: pointer; font-family: 'Nunito Sans', sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.5-5.2A8.5 8.5 0 1 1 21 11.5z"></path><path d="M8.5 10.5h7M8.5 14h4.5"></path></svg>Opine</button>
     </div>
     <div role="group" aria-label="Buscar por" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #E9E4F3; border-radius: 14px; padding: 4px; gap: 4px">
       <button style="border: 0; border-radius: 10px; min-height: 40px; background: transparent; color: #4A4260; font: 800 15px 'Nunito Sans', sans-serif; cursor: pointer">Nome</button>
-      <button style="border: 0; border-radius: 10px; min-height: 40px; background: #5B3FE0; color: #FFFFFF; font: 800 15px 'Nunito Sans', sans-serif; cursor: pointer">Texto Oracle</button>
+      <button style="border: 0; border-radius: 10px; min-height: 40px; background: #5B3FE0; color: #FFFFFF; font: 800 15px 'Nunito Sans', sans-serif; cursor: pointer">Texto</button>
     </div>
     <label style="display: flex; align-items: center; gap: 10px; background: #FFFFFF; border: 2px solid #E4DDF2; border-radius: 14px; padding: 0 14px; min-height: 50px">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B3FE0" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
-      <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Buscar no texto Oracle</span>
+      <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Buscar no texto da carta</span>
       <input type="search" value="transform" style="flex: 1; border: 0; outline: none; font: 600 17px 'Nunito Sans', sans-serif; color: #24164A; background: transparent; min-width: 0">
     </label>
   </header>
@@ -987,7 +987,7 @@ a { color: #5B3FE0; } a:hover { color: #24164A; }
 <div class="moldura moldura--mobile">
 <div style="width: 390px; height: 1480px; box-sizing: border-box; background: #F5F2FB; font-family: 'Nunito Sans', sans-serif; color: #24164A; display: flex; flex-direction: column">
 
-  <header style="background: #FFFFFF; border-bottom: 1px solid #E4DDF2; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between">
+  <header style="background: #FFFFFF; border-bottom: 2px solid transparent; border-image: repeating-linear-gradient(90deg, #F2DC9B 0 10%, #4A9BEA 10% 20%, #5C5370 20% 30%, #E5533D 30% 40%, #2FA36B 40% 50%) 1; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between">
     <a href="#autocompletar-mobile" style="display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 8px; text-decoration: none; font-weight: 800; font-size: 15px">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
       Busca
@@ -1078,14 +1078,14 @@ a { color: #5B3FE0; } a:hover { color: #24164A; }
 <div class="moldura moldura--mobile">
 <div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F2FB; font-family: 'Nunito Sans', sans-serif; color: #24164A; display: flex; flex-direction: column">
 
-  <header style="background: #FFFFFF; border-bottom: 1px solid #E4DDF2; padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 12px">
+  <header style="background: #FFFFFF; border-bottom: 2px solid transparent; border-image: repeating-linear-gradient(90deg, #F2DC9B 0 10%, #4A9BEA 10% 20%, #5C5370 20% 30%, #E5533D 30% 40%, #2FA36B 40% 50%) 1; padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 12px">
     <div style="display: flex; align-items: center; gap: 8px">
       <svg width="38" height="43" viewBox="-14 -20 128 144" aria-hidden="true" style="flex: none"><path d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#7B5CFF"></path><circle cx="39" cy="72" r="7" fill="#24164A"></circle><circle cx="61" cy="72" r="7" fill="#24164A"></circle><path d="M41 85 Q50 94 59 85" stroke="#24164A" stroke-width="7" stroke-linecap="round" fill="none"></path><path transform="translate(5.5 6.5) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#F2DC9B" stroke="#24164A" stroke-width="12"></path><path transform="translate(18.5 -11) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#4A9BEA" stroke="#24164A" stroke-width="12"></path><path transform="translate(39.5 -19) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#5C5370" stroke="#24164A" stroke-width="12"></path><path transform="translate(60.5 -11) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#E5533D" stroke="#24164A" stroke-width="12"></path><path transform="translate(73.5 6.5) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#2FA36B" stroke="#24164A" stroke-width="12"></path></svg>
       <span style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 22px">Mana <span style="color: #7B5CFF">Bem</span></span><span style="align-self: center; padding: 3px 9px; border-radius: 999px; background: #E9E4F3; color: #5B3FE0; font: 800 11px 'Nunito Sans', sans-serif; letter-spacing: 1px; text-transform: uppercase">Beta</span>
     </div>
     <label style="display: flex; align-items: center; gap: 10px; background: #FFFFFF; border: 2px solid #E4DDF2; border-radius: 14px; padding: 0 14px; min-height: 50px">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B3FE0" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
-      <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Buscar no texto Oracle</span>
+      <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Buscar no texto da carta</span>
       <input type="search" value="draw a card" style="flex: 1; border: 0; outline: none; font: 600 17px 'Nunito Sans', sans-serif; color: #24164A; background: transparent; min-width: 0">
     </label>
   </header>
@@ -1137,13 +1137,13 @@ a { color: #5B3FE0; } a:hover { color: #24164A; }
 <div class="moldura moldura--mobile">
 <div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F2FB; font-family: 'Nunito Sans', sans-serif; color: #24164A; display: flex; flex-direction: column">
 
-  <header style="background: #FFFFFF; border-bottom: 1px solid #E4DDF2; padding: 12px 16px; display: flex; flex-direction: column; gap: 12px">
+  <header style="background: #FFFFFF; border-bottom: 2px solid transparent; border-image: repeating-linear-gradient(90deg, #F2DC9B 0 10%, #4A9BEA 10% 20%, #5C5370 20% 30%, #E5533D 30% 40%, #2FA36B 40% 50%) 1; padding: 12px 16px; display: flex; flex-direction: column; gap: 12px">
     <div style="display: flex; align-items: center; justify-content: space-between">
       <div style="display: flex; align-items: center; gap: 8px">
         <svg width="38" height="43" viewBox="-14 -20 128 144" aria-hidden="true" style="flex: none"><path d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#7B5CFF"></path><circle cx="39" cy="72" r="7" fill="#24164A"></circle><circle cx="61" cy="72" r="7" fill="#24164A"></circle><path d="M41 85 Q50 94 59 85" stroke="#24164A" stroke-width="7" stroke-linecap="round" fill="none"></path><path transform="translate(5.5 6.5) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#F2DC9B" stroke="#24164A" stroke-width="12"></path><path transform="translate(18.5 -11) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#4A9BEA" stroke="#24164A" stroke-width="12"></path><path transform="translate(39.5 -19) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#5C5370" stroke="#24164A" stroke-width="12"></path><path transform="translate(60.5 -11) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#E5533D" stroke="#24164A" stroke-width="12"></path><path transform="translate(73.5 6.5) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#2FA36B" stroke="#24164A" stroke-width="12"></path></svg>
         <span style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 22px">Mana <span style="color: #7B5CFF">Bem</span></span><span style="align-self: center; padding: 3px 9px; border-radius: 999px; background: #E9E4F3; color: #5B3FE0; font: 800 11px 'Nunito Sans', sans-serif; letter-spacing: 1px; text-transform: uppercase">Beta</span>
       </div>
-      <button type="button" data-feedback="abrir" style="min-height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 14px; background: #FFC14D; border-radius: 999px; font-weight: 800; font-size: 14px; color: #24164A; text-decoration: none; border: 0; cursor: pointer; font-family: 'Nunito Sans', sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.5-5.2A8.5 8.5 0 1 1 21 11.5z"></path><path d="M8.5 10.5h7M8.5 14h4.5"></path></svg>Feedback</button>
+      <button type="button" data-feedback="abrir" style="min-height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 14px; background: #FFC14D; border-radius: 999px; font-weight: 800; font-size: 14px; color: #24164A; text-decoration: none; border: 0; cursor: pointer; font-family: 'Nunito Sans', sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.5-5.2A8.5 8.5 0 1 1 21 11.5z"></path><path d="M8.5 10.5h7M8.5 14h4.5"></path></svg>Opine</button>
     </div>
     <label style="display: flex; align-items: center; gap: 10px; background: #FFFFFF; border: 2px solid #7B5CFF; border-radius: 14px; padding: 0 14px; min-height: 50px">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B3FE0" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
@@ -1166,7 +1166,7 @@ a { color: #5B3FE0; } a:hover { color: #24164A; }
     <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 26px; line-height: 1.15">Ops, o Zé não achou nada</h1>
     <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #4A4260">Nenhuma carta com esse nome. Confira a grafia ou tente buscar só uma parte do nome.</p>
     <div style="display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 6px">
-      <a href="#resultados-mobile" style="min-height: 48px; display: flex; align-items: center; justify-content: center; background: #5B3FE0; color: #FFFFFF; border-radius: 14px; font-weight: 700; font-size: 16px; text-decoration: none">Buscar no texto Oracle</a>
+      <a href="#resultados-mobile" style="min-height: 48px; display: flex; align-items: center; justify-content: center; background: #5B3FE0; color: #FFFFFF; border-radius: 14px; font-weight: 700; font-size: 16px; text-decoration: none">Buscar no texto da carta</a>
       <a href="#autocompletar-mobile" style="min-height: 48px; display: flex; align-items: center; justify-content: center; background: #FFFFFF; color: #5B3FE0; border: 2px solid #E4DDF2; border-radius: 14px; font-weight: 700; font-size: 16px; text-decoration: none">Limpar filtros</a>
     </div>
   </main>
@@ -1183,13 +1183,13 @@ a { color: #5B3FE0; } a:hover { color: #24164A; }
 <div class="moldura moldura--mobile">
 <div style="width: 390px; min-height: 844px; box-sizing: border-box; background: #F5F2FB; font-family: 'Nunito Sans', sans-serif; color: #24164A; display: flex; flex-direction: column">
 
-  <header style="background: #FFFFFF; border-bottom: 1px solid #E4DDF2; padding: 12px 16px; display: flex; flex-direction: column; gap: 12px">
+  <header style="background: #FFFFFF; border-bottom: 2px solid transparent; border-image: repeating-linear-gradient(90deg, #F2DC9B 0 10%, #4A9BEA 10% 20%, #5C5370 20% 30%, #E5533D 30% 40%, #2FA36B 40% 50%) 1; padding: 12px 16px; display: flex; flex-direction: column; gap: 12px">
     <div style="display: flex; align-items: center; justify-content: space-between">
       <div style="display: flex; align-items: center; gap: 8px">
         <svg width="38" height="43" viewBox="-14 -20 128 144" aria-hidden="true" style="flex: none"><path d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#7B5CFF"></path><circle cx="39" cy="72" r="7" fill="#24164A"></circle><circle cx="61" cy="72" r="7" fill="#24164A"></circle><path d="M41 85 Q50 94 59 85" stroke="#24164A" stroke-width="7" stroke-linecap="round" fill="none"></path><path transform="translate(5.5 6.5) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#F2DC9B" stroke="#24164A" stroke-width="12"></path><path transform="translate(18.5 -11) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#4A9BEA" stroke="#24164A" stroke-width="12"></path><path transform="translate(39.5 -19) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#5C5370" stroke="#24164A" stroke-width="12"></path><path transform="translate(60.5 -11) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#E5533D" stroke="#24164A" stroke-width="12"></path><path transform="translate(73.5 6.5) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#2FA36B" stroke="#24164A" stroke-width="12"></path></svg>
         <span style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 22px">Mana <span style="color: #7B5CFF">Bem</span></span><span style="align-self: center; padding: 3px 9px; border-radius: 999px; background: #E9E4F3; color: #5B3FE0; font: 800 11px 'Nunito Sans', sans-serif; letter-spacing: 1px; text-transform: uppercase">Beta</span>
       </div>
-      <button type="button" data-feedback="abrir" style="min-height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 14px; background: #FFC14D; border-radius: 999px; font-weight: 800; font-size: 14px; color: #24164A; text-decoration: none; border: 0; cursor: pointer; font-family: 'Nunito Sans', sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.5-5.2A8.5 8.5 0 1 1 21 11.5z"></path><path d="M8.5 10.5h7M8.5 14h4.5"></path></svg>Feedback</button>
+      <button type="button" data-feedback="abrir" style="min-height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 14px; background: #FFC14D; border-radius: 999px; font-weight: 800; font-size: 14px; color: #24164A; text-decoration: none; border: 0; cursor: pointer; font-family: 'Nunito Sans', sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.5-5.2A8.5 8.5 0 1 1 21 11.5z"></path><path d="M8.5 10.5h7M8.5 14h4.5"></path></svg>Opine</button>
     </div>
   </header>
 
@@ -1226,7 +1226,7 @@ a { color: #5B3FE0; } a:hover { color: #24164A; }
     <section style="background: #FFFFFF; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px; background: #FFF4DC">
       <h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 20px">Estamos em beta</h2>
       <p style="margin: 0; font-size: 15px; line-height: 1.6">O Mana Bem ainda está crescendo. Algumas coisas podem mudar, e você pode encontrar um problema ou outro pelo caminho. Achou algo estranho ou tem uma ideia? Conta pra gente: cada relato ajuda o Zé a melhorar.</p>
-      <button type="button" data-feedback="abrir" style="align-self: flex-start; display: flex; align-items: center; gap: 8px; min-height: 48px; box-sizing: border-box; padding: 0 18px; font-weight: 800; font-size: 16px; text-decoration: none; color: #FFFFFF; background: #5B3FE0; border-radius: 999px; border: 0; cursor: pointer; font-family: 'Nunito Sans', sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.5-5.2A8.5 8.5 0 1 1 21 11.5z"></path><path d="M8.5 10.5h7M8.5 14h4.5"></path></svg>Dar feedback</button>
+      <button type="button" data-feedback="abrir" style="align-self: flex-start; display: flex; align-items: center; gap: 8px; min-height: 48px; box-sizing: border-box; padding: 0 18px; font-weight: 800; font-size: 16px; text-decoration: none; color: #FFFFFF; background: #5B3FE0; border-radius: 999px; border: 0; cursor: pointer; font-family: 'Nunito Sans', sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.5-5.2A8.5 8.5 0 1 1 21 11.5z"></path><path d="M8.5 10.5h7M8.5 14h4.5"></path></svg>Opine</button>
     </section>
 
     <section style="background: #FFFFFF; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
@@ -1248,7 +1248,7 @@ a { color: #5B3FE0; } a:hover { color: #24164A; }
       <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px">
         <li style="background: #F0EBFF; color: #5B3FE0; border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 800">Ana</li><li style="background: #F0EBFF; color: #5B3FE0; border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 800">Bruno</li><li style="background: #F0EBFF; color: #5B3FE0; border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 800">Carla Souza</li><li style="background: #F0EBFF; color: #5B3FE0; border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 800">Diego</li>
       </ul>
-      <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #4A4260">Quer tirar seu nome daqui? Mande um feedback pedindo.</p>
+      <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #4A4260">Quer tirar seu nome daqui? Mande um recado pelo Opine pedindo.</p>
     </section>
 
     <p style="margin: 4px 4px 0; font-size: 12px; line-height: 1.55; color: #4A4260"><em>O Mana Bem é Conteúdo de Fãs não oficial, permitido pela Política de Conteúdo de Fãs. Não é aprovado nem endossado pela Wizards. Partes dos materiais utilizados são propriedade da Wizards of the Coast. ©Wizards of the Coast LLC.</em></p>
@@ -1271,7 +1271,7 @@ a { color: #5B3FE0; } a:hover { color: #24164A; }
       <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
         <div style="display: flex; align-items: center; gap: 12px">
           <svg width="46" height="52" viewBox="-14 -20 128 144" aria-hidden="true" style="flex: none"><path d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#7B5CFF"></path><circle cx="39" cy="72" r="6.5" fill="#24164A"></circle><circle cx="61" cy="72" r="6.5" fill="#24164A"></circle><path d="M42 84 Q50 93 58 84" stroke="#24164A" stroke-width="6" stroke-linecap="round" fill="none"></path><path transform="translate(5.5 6.5) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#F2DC9B" stroke="#24164A" stroke-width="12"></path><path transform="translate(18.5 -11) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#4A9BEA" stroke="#24164A" stroke-width="12"></path><path transform="translate(39.5 -19) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#5C5370" stroke="#24164A" stroke-width="12"></path><path transform="translate(60.5 -11) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#E5533D" stroke="#24164A" stroke-width="12"></path><path transform="translate(73.5 6.5) scale(0.21)" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#2FA36B" stroke="#24164A" stroke-width="12"></path></svg>
-          <h2 id="feedback-enviado" style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 26px; line-height: 1.15">Dar feedback</h2>
+          <h2 id="feedback-enviado" style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 26px; line-height: 1.15">Conta pra gente</h2>
         </div>
         <button type="button" aria-label="Fechar" data-feedback="fechar" style="flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 12px; background: #F5F2FB; color: #24164A; cursor: pointer">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
