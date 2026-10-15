@@ -7,7 +7,6 @@
   "orientation": "any",
   "background_color": "#F5F2FB",
   "theme_color": "#FFFFFF",
-  "display_override": ["fullscreen", "minimal-ui"],
   "display": "standalone",
   "icons": [
     {

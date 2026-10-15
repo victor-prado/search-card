@@ -180,7 +180,12 @@ export default defineConfig((/* ctx */) => {
       workboxMode: 'GenerateSW', // 'GenerateSW' or 'InjectManifest'
       // swFilename: 'sw.js',
       // manifestFilename: 'manifest.json',
-      // extendPWAManifestJson (json) {},
+      // Quasar adds display_override: ['fullscreen', 'minimal-ui'] by default. On Android, fullscreen
+      // hides the system bars (back/home) until the user swipes, so the installed app felt like a trap.
+      // Without it, the manifest's display: 'standalone' keeps the status and navigation bars visible.
+      extendPWAManifestJson(json) {
+        delete json.display_override;
+      },
       // useCredentialsForManifestTag: true,
       // Our own head tags: Quasar's default links apple-icon-* sizes and a Safari mask icon we don't ship.
       // index.html already has theme-color and the favicon/apple-touch-icon links.
