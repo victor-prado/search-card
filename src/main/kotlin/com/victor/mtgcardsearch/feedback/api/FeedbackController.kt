@@ -14,7 +14,10 @@ import org.springframework.web.bind.annotation.RestController
 import java.time.Duration
 
 @RestController
-class FeedbackController(private val feedbackService: FeedbackService) {
+class FeedbackController(
+    private val feedbackService: FeedbackService,
+    private val clientIp: ClientIpResolver,
+) {
 
     /**
      * The "Dar feedback" dialog: 201 without a body. 400 when both answers are empty or a field is
@@ -23,8 +26,7 @@ class FeedbackController(private val feedbackService: FeedbackService) {
     @PostMapping("/api/feedback")
     @ResponseStatus(HttpStatus.CREATED)
     fun submit(@RequestBody form: FeedbackForm, request: HttpServletRequest) {
-        // Behind Render's proxy, the real client IP comes from X-Forwarded-For (server.forward-headers-strategy)
-        feedbackService.submit(form, request.remoteAddr)
+        feedbackService.submit(form, clientIp.resolve(request))
     }
 
     /**

@@ -137,7 +137,7 @@ Notas:
 
 - **Erros** no formato RFC 9457 (`application/problem+json`: `type`, `title`, `status`, `detail`, `instance`): 400 para filtro, paginação ou parâmetro inválido (o `detail` diz o que corrigir), 404 para carta ou rota inexistente, 500 genérico (detalhes só no log). Ver `common/api/ApiExceptionHandler.kt`.
 - **CORS** só em `/api/**`, para as origens de `CORS_ALLOWED_ORIGINS` (separadas por vírgula), métodos `GET`/`HEAD`/`OPTIONS`, sem credenciais; em `/api/feedback`, `POST`/`OPTIONS` com o header `Content-Type`.
-- **IP do cliente** (limite do feedback): atrás do proxy do Render, vem do `X-Forwarded-For` lido pelo `RemoteIpValve` do Tomcat (`server.forward-headers-strategy=native`), da direita para a esquerda, pulando só proxies de rede privada — um `X-Forwarded-For` inventado pelo cliente não muda o IP (`FeedbackClientIpTests`). O IP fica só na memória do limitador: nunca vai para o banco nem para o log.
+- **IP do cliente** (limite do feedback): no Render, todo pedido passa pelo Cloudflare e pelo balanceador do Render, então o endereço da conexão — e o último IP público do `X-Forwarded-For` — é um servidor do Cloudflare que muda a cada pedido (em produção, 7 envios seguidos passaram). O IP vem do header `CF-Connecting-IP`, que o Cloudflare preenche e sobrescreve se o cliente mandar um (`feedback/api/ClientIpResolver.kt`, `FEEDBACK_CLIENT_IP_HEADER`); sem ele (local, testes), o endereço da conexão, com o `RemoteIpValve` do Tomcat (`server.forward-headers-strategy=native`) pulando só proxies de rede privada (`FeedbackClientIpTests`). O IP fica só na memória do limitador: nunca vai para o banco nem para o log.
 - **Resposta paginada** da busca: `{content, page, size, totalElements, totalPages}` (`page` começa em 0); cada item traz o `layout` (para o selo DFC da lista). Datas em ISO (`2026-10-07`), preços como número.
 - **Sem filtro por edição** (PRD §3.1): com uma impressão por carta, filtrar por set não significaria o que o jogador espera.
 - Filtro de legalidade usa o índice GIN em `legalities`, ex.: `legalities @> '{"commander":"legal"}'`.
@@ -194,6 +194,7 @@ Variáveis de ambiente (todas no `.env.example`; o `application.properties` lê 
 | `SYNC_RUN_ON_STARTUP` | `true` roda o sync também ao subir a aplicação (padrão `false`) |
 | `CORS_ALLOWED_ORIGINS` | Origem do frontend |
 | `FEEDBACK_RATE_LIMIT_MAX` / `FEEDBACK_RATE_LIMIT_WINDOW` | Limite de feedbacks por IP (padrão 5 em `1h`) |
+| `FEEDBACK_CLIENT_IP_HEADER` | Header com o IP real do cliente para esse limite (padrão `CF-Connecting-IP`, o do Cloudflare na frente do Render; vazio = endereço da conexão) |
 | `FEEDBACK_GITHUB_TOKEN` / `FEEDBACK_GITHUB_REPO` | Cópia de cada feedback como issue (token fine-grained só com Issues no repositório `dono/nome`); vazias, a cópia fica desligada — ver [`docs/feedback.md`](docs/feedback.md) |
 
 HikariCP com ~10 conexões (PRD §7).
