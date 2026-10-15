@@ -494,8 +494,7 @@ onBeforeUnmount(() => {
     padding-bottom: 14px;
     margin-bottom: 14px;
     background: var(--surface);
-    border-bottom: 2px solid transparent;
-    border-image: var(--manas-bar) 1;
+    border-bottom: 1px solid var(--border);
   }
 }
 

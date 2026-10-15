@@ -142,13 +142,11 @@ function searchOther() {
   position: static;
   background: var(--surface);
   color: var(--text);
-  border-bottom: 2px solid transparent;
-  border-image: var(--manas-bar) 1;
+  border-bottom: 1px solid var(--border);
 }
 
-// Phone search: the bar goes under the toggle and field, which continue the header
 .app-header--joined {
-  border-image: none;
+  border-bottom-color: transparent;
 }
 
 .app-header__inner {
