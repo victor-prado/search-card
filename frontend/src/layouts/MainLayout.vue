@@ -24,7 +24,7 @@
           Busca
         </a>
         <router-link to="/" class="app-brand" aria-label="Mana Bem, versão beta — início">
-          <AppLogo :size="36" />
+          <AppLogo :size="40" />
           <span class="app-beta" aria-hidden="true">Beta</span>
         </router-link>
         <span class="app-header__spacer" aria-hidden="true"></span>
@@ -347,7 +347,7 @@ function searchOther() {
   font-weight: 700;
 }
 
-// Touch targets of at least 44px without changing the layout (logo 36–40px tall, "Sobre o projeto" inline)
+// Touch targets of at least 44px without changing the layout (logo 40px tall on the phone, "Sobre o projeto" inline)
 .app-brand::after {
   content: '';
   position: absolute;
