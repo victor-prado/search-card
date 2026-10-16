@@ -41,7 +41,7 @@
           spellcheck="false"
           enterkeyhint="search"
           :placeholder="
-            mode === 'name' ? 'Ex.: Lightning Bolt ou Raio' : 'Ex.: draw a card when it enters'
+            mode === 'name' ? 'Ex.: Lightning Bolt ou Raio' : 'Ex.: draw a card ou compre um card'
           "
           :aria-expanded="listOpen"
           :aria-controls="listId"
@@ -184,7 +184,9 @@ const label = computed(() =>
   props.mode === 'name' ? 'Buscar pelo nome da carta' : 'Buscar no texto da carta',
 );
 const hint = computed(() =>
-  props.mode === 'name' ? 'em inglês ou português, tolera erros' : 'busca no texto das cartas',
+  props.mode === 'name'
+    ? 'em inglês ou português, tolera erros'
+    : 'no texto em inglês ou português',
 );
 const listOpen = computed(
   () =>

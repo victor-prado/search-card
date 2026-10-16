@@ -55,6 +55,18 @@ O custo extra está na ordenação: cada candidata calcula as similaridades cont
 
 Em produção (Render, 0,1 CPU, 2026-10-16), descontando ~190 ms de rede medidos no `/actuator/health`: autocomplete e buscas específicas respondem em poucos ms; as buscas amplas levam ~200 ms (`light`, `raio`) a ~350 ms (`dragon`). O autocomplete continua dentro da meta; a busca ampla é o primeiro candidato a otimizar se ficar lenta com mais uso.
 
+## Texto em português (tarefa 41)
+
+Localmente, mesmo catálogo, com o índice `idx_card_translations_text_trgm` (V8, 6,7 MB) — a consulta junta as cartas dos dois índices trigram de texto:
+
+| Consulta | Só inglês (antes) | Inglês + português |
+|---|---|---|
+| `text="draw a card"` (3.272 cartas) | 13 ms | 22 ms |
+| `text="compre um card"` (1.602) | — | 26 ms |
+| `text=dano` (termo curto, muitas cartas) | — | 44 ms |
+
+Sem o índice, só o lado em português de "compre um card" levava 77 ms (seq scan com `unaccent` em cada linha). No Render, com 0,1 CPU, as buscas amplas por texto devem ficar na mesma faixa das buscas amplas por nome (200–450 ms).
+
 ## Carga (k6)
 
 [`perf/search-load.js`](../perf/search-load.js): de 0 a 100 usuários virtuais em 20 s, 60 s em 100 e depois descida. Cada usuário digita um nome (um autocomplete por letra, a partir da 2ª), faz uma busca com filtros variados (incluindo a página 50 ordenada por preço), abre o detalhe de um resultado e a tendência de preço.

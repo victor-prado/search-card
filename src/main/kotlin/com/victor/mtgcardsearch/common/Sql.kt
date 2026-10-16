@@ -77,6 +77,22 @@ object BilingualNameMatch {
         "c.name",
     ).joinToString(",\n")
 
+    /**
+     * Cards whose English Oracle text has every one of `count` terms (`:text0`, `:text1`… — LIKE patterns),
+     * or whose Portuguese printed text has all of them, without accents (PRD §3.5). Each language matches
+     * on its own: "damage dano" finds nothing. A UNION of ids, like [WHERE], so each side uses its trigram
+     * index (idx_cards_oracle_text_trgm, idx_card_translations_text_trgm).
+     */
+    fun textWhere(count: Int): String {
+        val english = (0 until count).joinToString(" AND ") { "oracle_text ILIKE :text$it" }
+        val portuguese = (0 until count).joinToString(" AND ") { "f_unaccent(lower(tt.printed_text)) LIKE f_unaccent(lower(:text$it))" }
+        return """c.id IN (
+        SELECT id FROM cached_cards WHERE $english
+        UNION
+        SELECT ct.id FROM card_translations tt JOIN cached_cards ct ON ct.oracle_id = tt.oracle_id
+        WHERE tt.lang = 'pt' AND $portuguese)"""
+    }
+
     private fun either(english: String, portuguese: String) = "($english OR coalesce($portuguese, false)) DESC"
 
     private fun startsWith(name: String, query: String) =

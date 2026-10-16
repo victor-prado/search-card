@@ -48,16 +48,16 @@ class CardSearchServiceTests(
                 "", "", "rare", emptyMap(), null, null),
         ).forEach(em::persist)
         em.flush()
-        translate("Lightning Bolt", "Raio")
-        translate("Counterspell", "Contramágica")
+        translate("Lightning Bolt", "Raio", "Raio causa 3 pontos de dano a qualquer alvo.")
+        translate("Counterspell", "Contramágica", "Anule a mágica alvo.")
         translate("Llanowar Elves", "Elfos de Llanowar")
     }
 
     /** A Portuguese name, as the translation sync writes it (PRD §3.5). */
-    private fun translate(name: String, printedName: String) {
+    private fun translate(name: String, printedName: String, printedText: String? = null) {
         em.createNativeQuery(
-            "INSERT INTO card_translations (oracle_id, lang, printed_name) SELECT oracle_id, 'pt', ?1 FROM cached_cards WHERE name = ?2",
-        ).setParameter(1, printedName).setParameter(2, name).executeUpdate()
+            "INSERT INTO card_translations (oracle_id, lang, printed_name, printed_text) SELECT oracle_id, 'pt', ?1, ?3 FROM cached_cards WHERE name = ?2",
+        ).setParameter(1, printedName).setParameter(2, name).setParameter(3, printedText).executeUpdate()
     }
 
     // ─── name ───────────────────────────────────────────────
@@ -80,9 +80,27 @@ class CardSearchServiceTests(
     }
 
     @Test
+    fun `finds the Portuguese printed text too, without accents`() {
+        assertThat(names(SearchCriteria.of(text = "pontos de dano"))).containsExactly("Lightning Bolt")
+        assertThat(names(SearchCriteria.of(text = "magica alvo"))).containsExactly("Counterspell")
+        assertThat(names(SearchCriteria.of(text = "MÁGICA"))).containsExactly("Counterspell")
+        assertThat(names(SearchCriteria.of(text = "\"3 pontos\" alvo"))).containsExactly("Lightning Bolt")
+        // English still works the same, and the two languages do not mix in one search
+        assertThat(names(SearchCriteria.of(text = "damage"))).containsExactly("Fire // Ice", "Lightning Bolt")
+        assertThat(names(SearchCriteria.of(text = "damage dano"))).isEmpty()
+    }
+
+    @Test
+    fun `Portuguese text combines with the other filters`() {
+        assertThat(names(SearchCriteria.of(text = "alvo", colors = listOf("R")))).containsExactly("Lightning Bolt")
+        assertThat(names(SearchCriteria.of(text = "alvo", type = "instant"))).containsExactly("Counterspell", "Lightning Bolt")
+    }
+
+    @Test
     fun `treats LIKE wildcards in text literally`() {
         assertThat(names(SearchCriteria.of(text = "100%"))).isEmpty()
         assertThat(names(SearchCriteria.of(text = "_"))).isEmpty()
+        assertThat(names(SearchCriteria.of(text = "r_io"))).isEmpty() // not "Raio" in the Portuguese text either
     }
 
     @Test

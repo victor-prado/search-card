@@ -85,9 +85,9 @@ class CardSearchRepository(
             conditions += BilingualNameMatch.WHERE
             params.addValue("query", it)
         }
-        criteria.textTerms.forEachIndexed { i, term ->
-            conditions += "oracle_text ILIKE :text$i"
-            params.addValue("text$i", "%${escapeLike(term)}%")
+        if (criteria.textTerms.isNotEmpty()) {
+            conditions += BilingualNameMatch.textWhere(criteria.textTerms.size)
+            criteria.textTerms.forEachIndexed { i, term -> params.addValue("text$i", "%${escapeLike(term)}%") }
         }
         criteria.typeTerms.forEachIndexed { i, term ->
             conditions += "type_line ILIKE :type$i"

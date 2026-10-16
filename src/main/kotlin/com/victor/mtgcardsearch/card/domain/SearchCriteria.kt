@@ -9,7 +9,10 @@ import java.math.BigDecimal
 data class SearchCriteria(
     /** Fuzzy, typo-tolerant name. */
     val name: String? = null,
-    /** Oracle text: every term must appear; "quoted phrases" stay together. */
+    /**
+     * Card text: every term must appear, all in the English Oracle text or all in the Portuguese printed
+     * text (PRD §3.5); "quoted phrases" stay together.
+     */
     val textTerms: List<String> = emptyList(),
     val colors: ColorFilter? = null,
     val colorIdentity: ColorFilter? = null,

@@ -52,6 +52,7 @@ Any Magic player, judge, or brewer who wants to look up a card faster or in more
 ### 3.5 Cards in Portuguese (added 2026-10-15)
 
 - Search by name accepts the **official Portuguese name** as well as the English one, ignoring accents ("raio" finds Lightning Bolt, "contramagica" finds Counterspell).
+- Search by card text also looks in the **official printed Portuguese text**, ignoring accents ("compre um card"); every term must appear in one language.
 - The detail view can switch the faces between English and the **official printed Portuguese** name, type line and text, plus that printing's image when Scryfall has a real one (not a placeholder).
 - The translation is an attribute of the card, not a printing: each card keeps **one** Portuguese version (the best Portuguese printing Scryfall has), so "one card = one result" and §3.3 still hold. Mana cost, P/T, legality and price stay those of the representative printing.
 - Printed text is not Oracle text: it can predate errata. The Portuguese view says so, and the English Oracle text remains the reference, one click away.
