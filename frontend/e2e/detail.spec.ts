@@ -124,12 +124,12 @@ test('unknown card: a not-found message and a way back to search', async ({ page
   await expect(page).toHaveURL('/');
 });
 
-test('double-faced card: Zé tips the flip, and the identity uses the official symbol', async ({
+test('double-faced card: the tip explains the flip, and the identity uses the official symbol', async ({
   page,
 }) => {
   await page.goto(`/cards/${CARDS.delver.id}`);
 
-  const tip = page.getByRole('complementary', { name: 'Dica do Zé' });
+  const tip = page.getByRole('complementary', { name: 'Dica' });
   await expect(tip).toContainText('esta carta tem duas faces. Use “Ver verso”');
   await page.getByRole('button', { name: 'Ver verso' }).click();
   await expect(tip).toContainText('Use “Ver frente”');

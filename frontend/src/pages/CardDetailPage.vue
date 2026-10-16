@@ -99,31 +99,11 @@
             /></template>
           </span>
         </div>
-        <!-- Zé's tip: the second face is one tap away -->
-        <aside v-if="images.length > 1" class="detail__tip" aria-label="Dica do Zé">
-          <svg width="34" height="38" viewBox="0 0 100 112" aria-hidden="true">
-            <path
-              d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z"
-              fill="#7B5CFF"
-            />
-            <circle cx="39" cy="72" r="6" fill="#24164A" />
-            <path
-              d="M55 72 Q61 66 67 72"
-              stroke="#24164A"
-              stroke-width="5.5"
-              stroke-linecap="round"
-              fill="none"
-            />
-            <path
-              d="M42 84 Q50 93 58 84"
-              stroke="#24164A"
-              stroke-width="5.5"
-              stroke-linecap="round"
-              fill="none"
-            />
-          </svg>
+        <!-- The tip: the second face is one tap away -->
+        <aside v-if="images.length > 1" class="detail__tip" aria-label="Dica">
+          <img :src="gota" alt="" aria-hidden="true" width="34" height="35" draggable="false" />
           <p>
-            <strong>Dica do Zé:</strong> esta carta tem duas faces. Use “{{
+            <strong>Dica:</strong> esta carta tem duas faces. Use “{{
               shown === 0 ? 'Ver verso' : 'Ver frente'
             }}” para ver a outra.
           </p>
@@ -196,6 +176,7 @@
 <script setup lang="ts">
 import { useQuasar } from 'quasar';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import gota from '@/assets/marca/gota.svg';
 import CardFaces from '@/components/CardFaces.vue';
 import LegalityTable from '@/components/LegalityTable.vue';
 import ManaCost from '@/components/ManaCost.vue';
@@ -523,7 +504,8 @@ onBeforeUnmount(() => {
   background: var(--tip-bg);
   border-radius: 16px;
 
-  svg {
+  img {
+    display: block;
     flex: none;
   }
 
@@ -677,6 +659,11 @@ onBeforeUnmount(() => {
   font-size: 13px;
   line-height: 1.45;
   color: var(--text-secondary);
+
+  // On phones the row turns into a column, where a 240px basis would become 240px of height
+  @media (max-width: 599px) {
+    flex-basis: auto;
+  }
 }
 
 .detail__language-note--alone {
