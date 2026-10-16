@@ -39,6 +39,11 @@ data class CardDetail(
     val legalities: Map<String, String>,
     /** Faces in order (0 = front); empty for single-faced cards. */
     val faces: List<Face>,
+    /**
+     * Official printed text by language — today only "pt" (PRD §3.5) —, or empty when the card was never
+     * printed in another language. Printed text can predate errata: [oracleText] stays the reference.
+     */
+    val translations: Map<String, Translation> = emptyMap(),
 ) {
     data class Face(
         val index: Int,
@@ -53,6 +58,31 @@ data class CardDetail(
         val colors: List<String>?,
         val colorIndicator: List<String>?,
         /** Only for faces with their own image (transform / modal DFC); otherwise use the card's image. */
+        val imageUrl: String?,
+    )
+
+    /** One printing's official translation, chosen by the sync (arquitetura §4.5.1). */
+    data class Translation(
+        /** Faces joined by " // ", like [CardDetail.name]. */
+        val printedName: String?,
+        val printedTypeLine: String?,
+        /** Faces joined, like [CardDetail.oracleText]; show [faces] instead for multi-face cards. */
+        val printedText: String?,
+        /** Same order and indexes as [CardDetail.faces]; empty for single-faced cards. */
+        val faces: List<TranslationFace>,
+        /** That printing's image, or null when Scryfall only has a placeholder — then keep [CardDetail.imageUrl]. */
+        val imageUrl: String?,
+        /** The translated printing, not the representative one. */
+        val setCode: String?,
+        val releasedAt: LocalDate?,
+    )
+
+    data class TranslationFace(
+        val index: Int,
+        val printedName: String?,
+        val printedTypeLine: String?,
+        val printedText: String?,
+        /** Only for faces with their own image (transform / modal DFC). */
         val imageUrl: String?,
     )
 }

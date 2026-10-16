@@ -29,6 +29,7 @@ const base: CardDetail = {
   updatedAt: null,
   legalities: { standard: 'not_legal', modern: 'legal' },
   faces: [],
+  translations: {},
 };
 
 const face = (index: number, name: string, imageUrl: string | null = null) => ({

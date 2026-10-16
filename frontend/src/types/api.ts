@@ -18,12 +18,19 @@ export type CardSort = 'relevance' | 'name' | 'cmc' | 'price' | 'released';
 
 export type SortDirection = 'asc' | 'desc';
 
-/** `GET /api/cards/autocomplete` item. */
+/** Languages of the official translations; today only Portuguese (PRD §3.5). */
+export type TranslationLang = 'pt';
+
+/** `GET /api/cards/autocomplete` item (`card/domain/CardSuggestion.kt`). */
 export interface CardSuggestion {
   id: string;
   name: string;
   typeLine: string | null;
   manaCost: string | null;
+  /** Official Portuguese name; null when the card was never printed in Portuguese. */
+  printedName: string | null;
+  /** Which name matched what was typed: `name` (en) or `printedName` (pt). */
+  matchedLang: 'en' | TranslationLang;
 }
 
 /** One search result row (`card/domain/CardSummary.kt`). */
@@ -45,6 +52,8 @@ export interface CardSummary {
   artist: string | null;
   /** Estimate only, never a sale price (PRD §8). */
   priceUsd: number | null;
+  /** Official Portuguese name; null when the card was never printed in Portuguese. */
+  printedName: string | null;
 }
 
 /** A face of a multi-face card (`CardDetail.Face`). */
@@ -98,6 +107,37 @@ export interface CardDetail {
   legalities: Record<string, Legality>;
   /** Faces in order; empty for single-faced cards. */
   faces: CardFace[];
+  /**
+   * Official printed text by language; empty when the card was never printed in Portuguese (PRD §3.5).
+   * Printed text can predate errata: `oracleText` stays the reference.
+   */
+  translations: Partial<Record<TranslationLang, CardTranslation>>;
+}
+
+/** A translated face (`CardDetail.TranslationFace`), same `index` as in `CardDetail.faces`. */
+export interface CardTranslationFace {
+  index: number;
+  printedName: string | null;
+  printedTypeLine: string | null;
+  printedText: string | null;
+  /** Only for faces with their own image (transform / modal DFC). */
+  imageUrl: string | null;
+}
+
+/** One printing's official translation (`CardDetail.Translation`). */
+export interface CardTranslation {
+  /** Faces joined by " // ", like `CardDetail.name`. */
+  printedName: string | null;
+  printedTypeLine: string | null;
+  /** Faces joined; show `faces` instead for multi-face cards. */
+  printedText: string | null;
+  /** Empty for single-faced cards. */
+  faces: CardTranslationFace[];
+  /** Null when Scryfall only has a placeholder: then keep `CardDetail.imageUrl`. */
+  imageUrl: string | null;
+  /** The translated printing, not the representative one. */
+  setCode: string | null;
+  releasedAt: string | null;
 }
 
 /** `GET /api/cards/{id}/prices` item. */

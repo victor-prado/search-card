@@ -4,14 +4,21 @@ import com.victor.mtgcardsearch.card.domain.CachedCard
 import com.victor.mtgcardsearch.card.domain.CardDetail
 import com.victor.mtgcardsearch.card.domain.CardFace
 import com.victor.mtgcardsearch.card.repository.CachedCardRepository
+import com.victor.mtgcardsearch.card.repository.CardTranslationRepository
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
-/** Card detail: the representative printing, all faces and the legality table. Reads only the local catalog. */
+/**
+ * Card detail: the representative printing, all faces, the legality table and the official translations.
+ * Reads only the local catalog.
+ */
 @Service
 @Transactional(readOnly = true)
-class CardDetailService(private val cardRepository: CachedCardRepository) {
+class CardDetailService(
+    private val cardRepository: CachedCardRepository,
+    private val translationRepository: CardTranslationRepository,
+) {
 
     /**
      * The card with Scryfall ID [id], or null. Also accepts an oracle ID, so links keep working after
@@ -45,6 +52,7 @@ class CardDetailService(private val cardRepository: CachedCardRepository) {
         updatedAt = updatedAt,
         legalities = inScryfallOrder(legalities),
         faces = faces.map { it.toDetail() }, // @OrderBy faceIndex
+        translations = translationRepository.findByOracleId(oracleId),
     )
 
     private fun CardFace.toDetail() = CardDetail.Face(

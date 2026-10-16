@@ -523,9 +523,9 @@
         "dependencies": [
           "35"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-10-15T21:00:00.000Z"
+        "updatedAt": "2026-10-16T14:00:00.000Z"
       },
       {
         "id": "38",
@@ -545,7 +545,7 @@
         "id": "39",
         "title": "Frontend: detalhe com Inglês / Português",
         "description": "Seletor de idioma no detalhe para as faces e, opcionalmente, a imagem.",
-        "details": "- Segmentado Inglês / Português (só com tradução), lembrado por visitante (localStorage, com try/catch) e na query string (lang=pt) para o link compartilhado.\n- Em Português: nome, tipo e texto impressos por face, com o aviso 'Texto impresso em português; pode não ter as erratas atuais. As regras valem pelo texto Oracle (inglês).' e o Oracle a um clique.\n- Imagem pt só se image_url não for nulo (sem placeholder), sem alteração e com crédito do artista; impressão (set · ano) da tradução indicada.\n- Sem tradução (carta nunca impressa em português — toda carta depois de MH3, junho de 2024, e ~27% do catálogo): sem seletor, e um aviso discreto junto das faces: 'Esta carta não foi impressa em português. O texto aparece em inglês, como no Oracle.' Sem tradução automática (decisão de 2026-10-15, opção 1).\n- Custo, P/R, legalidade e preço não mudam.\n- Mockup atualizado antes.",
+        "details": "- Segmentado Inglês / Português (só com tradução), lembrado por visitante (localStorage, com try/catch) e na query string (lang=pt) para o link compartilhado.\n- Em Português: nome, tipo e texto impressos por face, com o aviso 'Texto impresso em português; pode não ter as erratas atuais. As regras valem pelo texto Oracle (inglês).' e o Oracle a um clique.\n- Imagem pt só se image_url não for nulo (sem placeholder), sem alteração e com crédito do artista; impressão (set · ano) da tradução indicada.\n- Sem tradução (carta nunca impressa em português — toda carta depois de MH3, junho de 2024, e ~27% do catálogo): sem seletor, e um aviso discreto junto das faces: 'Esta carta não foi impressa em português. O texto aparece em inglês, como no Oracle.' Sem tradução automática (decisão de 2026-10-15, opção 1).\n- Campo a campo: o que a tradução não tiver fica em inglês (a impressão em português de Fire // Ice só tem os nomes, 'Fogo // Gelo', sem tipo nem texto; ~3,4 mil das 25 mil traduções não têm texto).\n- Custo, P/R, legalidade e preço não mudam.\n- Mockup atualizado antes.",
         "testStrategy": "Vitest e E2E: carta simples e DFC em pt, carta sem tradução (sem seletor, com o aviso 'não foi impressa em português'), virar a face em pt, a11y.spec sem violações.",
         "priority": "medium",
         "dependencies": [
@@ -554,7 +554,7 @@
         ],
         "status": "pending",
         "subtasks": [],
-        "updatedAt": "2026-10-15T22:00:00.000Z"
+        "updatedAt": "2026-10-16T14:00:00.000Z"
       },
       {
         "id": "40",
@@ -587,9 +587,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-10-16T13:30:00.000Z",
+      "lastModified": "2026-10-16T14:00:00.000Z",
       "taskCount": 41,
-      "completedCount": 35,
+      "completedCount": 36,
       "tags": [
         "master"
       ]

@@ -43,8 +43,24 @@ class CardApiTests(
         listOf(bolt, counterspell, delver).forEach(em::persist)
         (0L..9L).forEach { em.persist(PriceHistory(bolt, TODAY.minusDays(it), BigDecimal("1.50"))) }
         em.flush()
-        em.createNativeQuery("INSERT INTO card_translations (oracle_id, lang, printed_name) SELECT oracle_id, 'pt', 'Raio' FROM cached_cards WHERE id = 'bolt-id'")
-            .executeUpdate()
+        em.createNativeQuery(
+            """
+            INSERT INTO card_translations (oracle_id, lang, printed_name, printed_type_line, printed_text, image_url, set_code, released_at)
+            VALUES ('bolt-oracle', 'pt', 'Raio', 'Mágica Instantânea', 'Raio causa 3 pontos de dano a qualquer alvo.',
+                'https://img.test/raio.jpg', 'clb', DATE '2022-06-10')
+            """.trimIndent(),
+        ).executeUpdate()
+        // As the sync stores it: faces out of order are fine, and a placeholder image is null
+        em.createNativeQuery(
+            """
+            INSERT INTO card_translations (oracle_id, lang, printed_name, printed_text, faces, set_code)
+            VALUES ('delver-oracle', 'pt', 'Investigador de Segredos // Aberração Insetídea', 'Olhe o card do topo.\n//\nVoar', CAST(:faces AS jsonb), 'isd')
+            """.trimIndent(),
+        ).setParameter(
+            "faces",
+            """[{"faceIndex": 1, "printedName": "Aberração Insetídea", "printedTypeLine": "Criatura — Humano Inseto", "printedText": "Voar", "imageUrl": "https://img.test/verso.jpg"},
+                {"faceIndex": 0, "printedName": "Investigador de Segredos", "printedTypeLine": "Criatura — Humano Mago", "printedText": "Olhe o card do topo.", "imageUrl": null}]""",
+        ).executeUpdate()
     }
 
     // ─── autocomplete ───────────────────────────────────────
@@ -118,6 +134,46 @@ class CardApiTests(
             }
             """,
         )
+    }
+
+    @Test
+    fun `detail brings the Portuguese translation of a single-faced card`() {
+        assertThat(mvc.get().uri("/api/cards/bolt-id")).hasStatusOk().bodyJson().extractingPath("$.translations").isEqualTo(
+            mapOf(
+                "pt" to mapOf(
+                    "printedName" to "Raio", "printedTypeLine" to "Mágica Instantânea",
+                    "printedText" to "Raio causa 3 pontos de dano a qualquer alvo.", "faces" to emptyList<Any>(),
+                    "imageUrl" to "https://img.test/raio.jpg", "setCode" to "clb", "releasedAt" to "2022-06-10",
+                ),
+            ),
+        )
+    }
+
+    @Test
+    fun `detail brings each translated face in face order`() {
+        assertThat(mvc.get().uri("/api/cards/delver-id")).hasStatusOk().bodyJson().isLenientlyEqualTo(
+            """
+            {
+              "translations": {"pt": {
+                "printedName": "Investigador de Segredos // Aberração Insetídea", "printedTypeLine": null, "imageUrl": null, "setCode": "isd",
+                "faces": [
+                  {"index": 0, "printedName": "Investigador de Segredos", "printedTypeLine": "Criatura — Humano Mago", "printedText": "Olhe o card do topo.", "imageUrl": null},
+                  {"index": 1, "printedName": "Aberração Insetídea", "printedTypeLine": "Criatura — Humano Inseto", "printedText": "Voar", "imageUrl": "https://img.test/verso.jpg"}
+                ]
+              }}
+            }
+            """,
+        )
+    }
+
+    @Test
+    fun `detail of a card never printed in Portuguese has no translations`() {
+        assertThat(mvc.get().uri("/api/cards/counterspell-id")).hasStatusOk().bodyJson().extractingPath("$.translations").isEqualTo(emptyMap<String, Any>())
+    }
+
+    @Test
+    fun `detail by oracle id keeps the translation`() {
+        assertThat(mvc.get().uri("/api/cards/bolt-oracle")).hasStatusOk().bodyJson().extractingPath("$.translations.pt.printedName").isEqualTo("Raio")
     }
 
     @Test
