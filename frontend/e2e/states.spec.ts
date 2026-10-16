@@ -1,14 +1,16 @@
 import { expect, test } from '@playwright/test';
 import { mockApi } from './mock-api';
 
-// Loading, empty and error states with Zé (mockup "Carregando" and "Sem resultado"), desktop and mobile.
+// Loading, empty and error states with the emblem (mockup "Carregando" and "Sem resultado"), desktop and mobile.
 
-test('a new search shows Zé thinking and a skeleton until the results arrive', async ({ page }) => {
+test('a new search shows the spinning emblem and a skeleton until the results arrive', async ({
+  page,
+}) => {
   const api = await mockApi(page);
   api.searchDelay = 1500;
   await page.goto('/?text=draw%20a%20card');
 
-  const status = page.getByRole('status').filter({ hasText: 'O Zé está procurando…' });
+  const status = page.getByRole('status').filter({ hasText: 'Procurando…' });
   await expect(status).toContainText('Cartas com “draw a card” no texto');
   await expect(page.getByRole('region', { name: 'Resultados' })).toHaveAttribute(
     'aria-busy',
@@ -19,12 +21,12 @@ test('a new search shows Zé thinking and a skeleton until the results arrive', 
   await expect(status).toBeHidden();
 });
 
-test('nothing found: Zé says so and takes the words to the card text', async ({ page }) => {
+test('nothing found: says so and takes the words to the card text', async ({ page }) => {
   const api = await mockApi(page);
   await page.goto('/?q=xyzzy%20drag%C3%A3o&colors=U');
 
-  const empty = page.getByRole('status').filter({ hasText: 'Ops, o Zé não achou nada' });
-  await expect(empty.getByRole('heading', { name: 'Ops, o Zé não achou nada' })).toBeVisible();
+  const empty = page.getByRole('status').filter({ hasText: 'Nenhuma carta encontrada' });
+  await expect(empty.getByRole('heading', { name: 'Nenhuma carta encontrada' })).toBeVisible();
   await expect(empty).toContainText('Nenhuma carta com o nome “xyzzy dragão”.');
   await expect(empty.getByRole('button', { name: 'Limpar filtros' })).toBeVisible();
 
@@ -40,22 +42,22 @@ test('nothing found: Zé says so and takes the words to the card text', async ({
   await expect(page).not.toHaveURL(/colors=/);
 });
 
-test('a server error: Zé "ops" and "Tentar de novo"', async ({ page }) => {
+test('a server error: a message and "Tentar de novo"', async ({ page }) => {
   const api = await mockApi(page);
   api.failSearches = true;
   await page.goto('/?q=lightning');
 
   const alert = page.getByRole('alert');
-  await expect(alert).toContainText('Ops, algo deu errado na busca');
+  await expect(alert).toContainText('Algo deu errado na busca');
 
   api.failSearches = false;
   await alert.getByRole('button', { name: 'Tentar de novo' }).click();
   await expect(page.getByText('81 cartas encontradas')).toBeVisible();
 });
 
-test('an unknown page: Zé "ops" and a way to search', async ({ page }) => {
+test('an unknown page: a message and a way to search', async ({ page }) => {
   await page.goto('/nao-existe');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ops, essa página não existe');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Essa página não existe');
   await page.getByRole('link', { name: 'Buscar cartas' }).click();
   await expect(page).toHaveURL('/');
 });

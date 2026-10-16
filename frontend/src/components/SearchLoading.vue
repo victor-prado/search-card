@@ -1,10 +1,25 @@
 <template>
-  <!-- Mockup "Carregando": Zé thinking, what he is looking for, and the results as a skeleton -->
+  <!-- Mockup "Carregando": the emblem with a spinning gold arc, what is being looked for, and the results as a skeleton -->
   <div class="search-loading">
     <div class="search-loading__status" role="status">
-      <ZeManinha expressao="pensando" :size="72" class="search-loading__ze" />
+      <span class="search-loading__mark" aria-hidden="true">
+        <img :src="emblema" alt="" width="64" height="64" draggable="false" />
+        <!-- Same view box as emblema.svg, so the arc runs over its ring -->
+        <svg width="64" height="64" viewBox="-2 -2 124 124" class="search-loading__arc">
+          <circle
+            cx="60"
+            cy="62"
+            r="50"
+            fill="none"
+            stroke="var(--gold-light)"
+            stroke-width="6"
+            stroke-linecap="round"
+            stroke-dasharray="70 245"
+          />
+        </svg>
+      </span>
       <div class="search-loading__text">
-        <span class="search-loading__title font-display">O Zé está procurando…</span>
+        <span class="search-loading__title font-display">Procurando…</span>
         <span class="search-loading__summary">{{ summary }}</span>
       </div>
     </div>
@@ -41,7 +56,7 @@
 </template>
 
 <script setup lang="ts">
-import ZeManinha from '@/components/ZeManinha.vue';
+import emblema from '@/assets/marca/emblema.svg';
 
 /** Shown while a new search loads; paging and refining keep the old results dimmed instead. */
 defineProps<{ summary: string; compact?: boolean }>();
@@ -78,8 +93,27 @@ function fade(i: number) {
   border-radius: var(--radius-lg);
 }
 
-.search-loading__ze {
-  animation: ze-bob 1.6s ease-in-out infinite;
+.search-loading__mark {
+  position: relative;
+  flex: none;
+  width: 64px;
+  height: 64px;
+
+  img,
+  svg {
+    display: block;
+  }
+}
+
+.search-loading__arc {
+  position: absolute;
+  inset: 0;
+
+  circle {
+    transform-box: view-box;
+    transform-origin: 60px 62px;
+    animation: arc-spin 1.6s linear infinite;
+  }
 }
 
 .search-loading__text {
@@ -188,15 +222,15 @@ function fade(i: number) {
   }
 }
 
-@keyframes ze-bob {
-  50% {
-    transform: translateY(-3px);
+@keyframes arc-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .bone,
-  .search-loading__ze {
+  .search-loading__arc circle {
     animation: none;
   }
 }

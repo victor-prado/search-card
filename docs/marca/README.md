@@ -50,7 +50,7 @@ Gerados por [`gerar-marca.py`](gerar-marca.py) (SVGs, também em `frontend/src/a
 | `svg/icone-app.svg` · `png/icone-app-512.png` · `-192` | Ícone do app (PWA): emblema em ouro claro sobre a Noite, cantos arredondados |
 | `svg/icone-app-maskable.svg` · `png/icone-app-maskable-512.png` · `png/icone-app-180.png` | Fundo cheio com margem segura: *maskable* do PWA e `apple-touch-icon` (o iOS arredonda os cantos sozinho) |
 
-O emblema com o arco de ouro girando (carregando) não é arquivo: é desenhado no componente da tarefa 47, para a animação parar com `prefers-reduced-motion`.
+O emblema com o arco de ouro girando (carregando) não é arquivo: é desenhado em `SearchLoading.vue` (o `emblema.svg` com um arco por cima), para a animação parar com `prefers-reduced-motion`.
 
 ## Cores
 

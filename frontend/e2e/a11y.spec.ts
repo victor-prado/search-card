@@ -38,7 +38,7 @@ test('search: autocomplete', async ({ page }) => {
 
 test('search: nothing found', async ({ page }) => {
   await page.goto('/?q=xyzzy&colors=U');
-  await expect(page.getByText('Ops, o Zé não achou nada')).toBeVisible();
+  await expect(page.getByText('Nenhuma carta encontrada')).toBeVisible();
   await audit(page);
 });
 
@@ -48,7 +48,7 @@ test('search: loading', async ({ page }) => {
     () => new Promise(() => {}), // never answers
   );
   await page.goto('/?text=draw%20a%20card');
-  await expect(page.getByText('O Zé está procurando…')).toBeVisible();
+  await expect(page.getByText('Procurando…')).toBeVisible();
   await audit(page);
 });
 

@@ -29,7 +29,7 @@ O router usa o modo `history` (URLs como `/cards/<id>`), então o servidor de pr
 
 ## Identidade visual
 
-O app está migrando da marca do Zé ([`docs/marca/historico/`](../docs/marca/historico/README.md)) para a Gota Arcana ([`docs/marca/`](../docs/marca/README.md)) nas tarefas 43–51; a paleta de joia e a Cinzel já entraram (tarefa 43): tokens de cor, raio e sombra em `src/css/app.scss` (use as variáveis CSS, não cores soltas; `--gold` só em contorno, nunca em texto), Cinzel nos títulos e Nunito Sans no texto (`src/boot/fonts.ts`), o mascote em `ZeManinha` (5 expressões) e as cinco cores como pedras em `ManaGem`. Custo de mana e indicador de cor usam sempre os símbolos oficiais (`ManaCost`, mana-font); estados de carregando, vazio e erro usam `SearchLoading` e `ZeMessage`.
+O app está migrando da marca do Zé ([`docs/marca/historico/`](../docs/marca/historico/README.md)) para a Gota Arcana ([`docs/marca/`](../docs/marca/README.md)) nas tarefas 43–51; a paleta de joia e a Cinzel já entraram (tarefa 43): tokens de cor, raio e sombra em `src/css/app.scss` (use as variáveis CSS, não cores soltas; `--gold` só em contorno, nunca em texto), Cinzel nos títulos e Nunito Sans no texto (`src/boot/fonts.ts`), o mascote em `ZeManinha` (5 expressões) e as cinco cores como pedras em `ManaGem`. Custo de mana e indicador de cor usam sempre os símbolos oficiais (`ManaCost`, mana-font); estados de carregando, vazio e erro usam `SearchLoading` (emblema com o arco de ouro girando) e `BrandMessage` (emblema apagado).
 
 Acessibilidade: foco visível em todo controle, alvos de toque de 44 px, ilustrações decorativas com `aria-hidden` e animações que respeitam `prefers-reduced-motion`. O `e2e/a11y.spec.ts` audita todas as telas com o axe.
 

@@ -119,7 +119,7 @@ test('split cards: one panel per part, even five of them', async ({ page }) => {
 test('unknown card: a not-found message and a way back to search', async ({ page }) => {
   await page.goto('/cards/does-not-exist');
 
-  await expect(page.getByRole('alert')).toContainText('Ops, o Zé não achou essa carta');
+  await expect(page.getByRole('alert')).toContainText('Carta não encontrada');
   await page.getByRole('main').getByRole('link', { name: 'Buscar cartas' }).last().click();
   await expect(page).toHaveURL('/');
 });

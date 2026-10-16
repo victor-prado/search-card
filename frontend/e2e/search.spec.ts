@@ -186,7 +186,9 @@ test('top of the search: welcome heading and the "Texto da carta" mode', async (
   await expect(page.getByRole('listbox', { name: 'Sugestões' })).toBeHidden();
 });
 
-test('filters: the Manas pick colors and Zé explains the relation to them', async ({ page }) => {
+test('filters: the gems pick colors and the tip explains the relation to them', async ({
+  page,
+}) => {
   const api = await mockApi(page);
   await page.goto('/?q=lightning');
   const filters = page.getByRole('complementary', { name: 'Filtros' });
@@ -208,9 +210,7 @@ test('filters: the Manas pick colors and Zé explains the relation to them', asy
   expect(api.searches.at(-1)?.get('identityMatch')).toBe('at_most');
 });
 
-test('results: Zé counts them, the sort flips and each chip removes its filter', async ({
-  page,
-}) => {
+test('results: the count, the sort flips and each chip removes its filter', async ({ page }) => {
   const api = await mockApi(page);
   await page.goto('/?q=lightning&colors=R&cmcMax=5');
   await expect(page.getByText('18 cartas encontradas')).toBeVisible();

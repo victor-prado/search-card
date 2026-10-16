@@ -24,7 +24,7 @@
       class="detail__progress"
     />
 
-    <ZeMessage
+    <BrandMessage
       v-if="error"
       alert
       :level="1"
@@ -201,7 +201,7 @@ import LegalityTable from '@/components/LegalityTable.vue';
 import ManaCost from '@/components/ManaCost.vue';
 import PriceTrendChart from '@/components/PriceTrendChart.vue';
 import RarityBadge from '@/components/RarityBadge.vue';
-import ZeMessage from '@/components/ZeMessage.vue';
+import BrandMessage from '@/components/BrandMessage.vue';
 import { ApiError, cardApi, isCanceled } from '@/services/api';
 import { useBackToSearch } from '@/composables/back-to-search';
 import { type CardLanguage, useCardLanguage } from '@/composables/card-language';
@@ -240,20 +240,20 @@ let request: AbortController | undefined;
 function describe(e: unknown) {
   if (e instanceof ApiError && e.isNotFound) {
     return {
-      title: 'Ops, o Zé não achou essa carta',
+      title: 'Carta não encontrada',
       detail: 'O link pode estar errado, ou a carta saiu do catálogo do Scryfall.',
       retry: false,
     };
   }
   if (e instanceof ApiError && e.status === null) {
     return {
-      title: 'Ops, o Zé não conseguiu falar com o servidor',
+      title: 'Não foi possível falar com o servidor',
       detail: 'Verifique sua conexão e tente de novo.',
       retry: true,
     };
   }
   return {
-    title: 'Ops, algo deu errado ao abrir a carta',
+    title: 'Algo deu errado ao abrir a carta',
     detail: 'Não é com você: tente de novo em instantes.',
     retry: true,
   };

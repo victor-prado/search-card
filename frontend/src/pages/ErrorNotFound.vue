@@ -1,10 +1,10 @@
 <template>
   <main class="not-found">
-    <ZeMessage
+    <BrandMessage
       alert
       :level="1"
       class="not-found__message"
-      title="Ops, essa página não existe"
+      title="Essa página não existe"
       text="O endereço pode estar errado. Que tal buscar uma carta?"
       :actions="[{ label: 'Buscar cartas', primary: true, to: '/' }]"
     />
@@ -12,7 +12,7 @@
 </template>
 
 <script setup lang="ts">
-import ZeMessage from '@/components/ZeMessage.vue';
+import BrandMessage from '@/components/BrandMessage.vue';
 </script>
 
 <style scoped lang="scss">

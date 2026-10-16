@@ -85,7 +85,7 @@
 
         <SearchLoading v-if="searching" :summary="summary" :compact="!isDesktop" />
 
-        <ZeMessage
+        <BrandMessage
           v-else-if="error"
           alert
           :title="error.title"
@@ -94,9 +94,9 @@
         />
 
         <template v-else-if="page">
-          <ZeMessage
+          <BrandMessage
             v-if="page.content.length === 0"
-            title="Ops, o Zé não achou nada"
+            title="Nenhuma carta encontrada"
             :text="empty.text"
             :actions="emptyActions"
             :class="{ 'results--stale': loading }"
@@ -234,7 +234,7 @@ import SearchBox from '@/components/SearchBox.vue';
 import SearchHero from '@/components/SearchHero.vue';
 import SearchLoading from '@/components/SearchLoading.vue';
 import SortControl from '@/components/SortControl.vue';
-import ZeMessage, { type ZeAction } from '@/components/ZeMessage.vue';
+import BrandMessage, { type MessageAction } from '@/components/BrandMessage.vue';
 import { ApiError, cardApi, isCanceled } from '@/services/api';
 import type { CardSuggestion, CardSummary, Page } from '@/types/api';
 import { debounce } from '@/utils/debounce';
@@ -307,15 +307,15 @@ const params = computed(() => toSearchParams(state.value));
 function describe(e: unknown) {
   if (e instanceof ApiError && e.status === null) {
     return {
-      title: 'Ops, o Zé não conseguiu falar com o servidor',
+      title: 'Não foi possível falar com o servidor',
       detail: 'Verifique sua conexão e tente de novo.',
     };
   }
   if (e instanceof ApiError && e.status === 400) {
-    return { title: 'Ops, a busca tem um filtro inválido', detail: e.detail };
+    return { title: 'A busca tem um filtro inválido', detail: e.detail };
   }
   return {
-    title: 'Ops, algo deu errado na busca',
+    title: 'Algo deu errado na busca',
     detail: 'Não é com você: tente de novo em instantes.',
   };
 }
@@ -343,7 +343,7 @@ async function load() {
 
 watch(() => JSON.stringify(params.value), load, { immediate: true });
 
-/** A new search (or the first): Zé thinking and a skeleton instead of stale results. */
+/** A new search (or the first): the spinning emblem and a skeleton instead of stale results. */
 const searching = computed(
   () => loading.value && (!page.value || shownKey.value !== searchKey.value),
 );
@@ -356,7 +356,7 @@ const countLabel = computed(() => (page.value ? resultCountLabel(page.value.tota
 
 const empty = computed(() => emptyResult(state.value));
 const emptyActions = computed(() => {
-  const actions: ZeAction[] = [];
+  const actions: MessageAction[] = [];
   const switchTo = empty.value.switchTo;
   if (switchTo) {
     actions.push({

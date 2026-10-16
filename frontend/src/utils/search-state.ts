@@ -418,7 +418,7 @@ export function isRarityChecked(rarities: readonly Rarity[], rarity: Rarity): bo
 
 // ─── loading and empty states ────────────────────────────
 
-/** What Zé is looking for, under "O Zé está procurando…": `Cartas com “draw a card” no texto`. */
+/** What is being looked for, under "Procurando…": `Cartas com “draw a card” no texto`. */
 export function searchSummary(state: Pick<SearchState, 'mode' | 'query' | 'filters'>): string {
   const text = state.query.trim();
   if (text) return `Cartas com “${text}” ${state.mode === 'oracle' ? 'no texto' : 'no nome'}`;
@@ -431,7 +431,7 @@ export interface EmptyResult {
   switchTo: SearchMode | null;
 }
 
-/** Zé's explanation when nothing was found, by mode (mockup "Sem resultado"). */
+/** The explanation when nothing was found, by mode (mockup "Sem resultado"). */
 export function emptyResult(state: Pick<SearchState, 'mode' | 'query' | 'filters'>): EmptyResult {
   const text = state.query.trim();
   const filtered = filterCount(state.filters) > 0;

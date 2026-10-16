@@ -1,23 +1,32 @@
 <template>
-  <!-- Zé with something to say (mockup "Sem resultado"): nothing found, an error, a missing page -->
-  <div class="ze-message" :role="alert ? 'alert' : 'status'">
-    <ZeManinha :expressao="expressao" :size="isPhone ? 158 : 169" :alt="ALTS[expressao]" />
-    <component :is="`h${level}`" class="ze-message__title font-display">{{ title }}</component>
-    <p v-if="text" class="ze-message__text">{{ text }}</p>
-    <div v-if="actions.length" class="ze-message__actions">
+  <!-- A message with the dimmed emblem (mockup "Sem resultado"): nothing found, an error, a missing page.
+       The emblem is decorative: the title says it all. -->
+  <div class="brand-message" :role="alert ? 'alert' : 'status'">
+    <img
+      :src="emblemaApagado"
+      alt=""
+      aria-hidden="true"
+      :width="isPhone ? 140 : 150"
+      :height="isPhone ? 140 : 150"
+      class="brand-message__mark"
+      draggable="false"
+    />
+    <component :is="`h${level}`" class="brand-message__title font-display">{{ title }}</component>
+    <p v-if="text" class="brand-message__text">{{ text }}</p>
+    <div v-if="actions.length" class="brand-message__actions">
       <template v-for="a in actions" :key="a.label">
         <router-link
           v-if="a.to"
           :to="a.to"
-          class="ze-message__btn"
-          :class="{ 'ze-message__btn--primary': a.primary }"
+          class="brand-message__btn"
+          :class="{ 'brand-message__btn--primary': a.primary }"
           >{{ a.label }}</router-link
         >
         <button
           v-else
           type="button"
-          class="ze-message__btn"
-          :class="{ 'ze-message__btn--primary': a.primary }"
+          class="brand-message__btn"
+          :class="{ 'brand-message__btn--primary': a.primary }"
           @click="a.onClick?.()"
         >
           {{ a.label }}
@@ -31,9 +40,9 @@
 import { useQuasar } from 'quasar';
 import { computed } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
-import ZeManinha, { type Expressao } from '@/components/ZeManinha.vue';
+import emblemaApagado from '@/assets/marca/emblema-apagado.svg';
 
-export interface ZeAction {
+export interface MessageAction {
   label: string;
   /** A link; otherwise a button that calls `onClick`. */
   to?: RouteLocationRaw;
@@ -45,30 +54,21 @@ withDefaults(
   defineProps<{
     title: string;
     text?: string | undefined;
-    actions?: ZeAction[];
-    expressao?: Expressao;
+    actions?: MessageAction[];
     /** Heading level: 1 when it is the page's only content, 2 under the search screen's h1. */
     level?: 1 | 2;
     /** Errors are announced right away; "nothing found" politely. */
     alert?: boolean;
   }>(),
-  { text: undefined, actions: () => [], expressao: 'ops', level: 2, alert: false },
+  { text: undefined, actions: () => [], level: 2, alert: false },
 );
-
-const ALTS: Record<Expressao, string> = {
-  feliz: 'Zé Maninha sorrindo',
-  piscadinha: 'Zé Maninha piscando',
-  pensando: 'Zé Maninha pensando',
-  comemorando: 'Zé Maninha comemorando',
-  ops: 'Zé Maninha com cara de ops',
-};
 
 const $q = useQuasar();
 const isPhone = computed(() => $q.screen.lt.sm);
 </script>
 
 <style scoped lang="scss">
-.ze-message {
+.brand-message {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -86,7 +86,12 @@ const isPhone = computed(() => $q.screen.lt.sm);
   }
 }
 
-.ze-message__title {
+.brand-message__mark {
+  display: block;
+  flex: none;
+}
+
+.brand-message__title {
   margin: 0;
   font-size: 29px;
   font-weight: 700;
@@ -98,7 +103,7 @@ const isPhone = computed(() => $q.screen.lt.sm);
   }
 }
 
-.ze-message__text {
+.brand-message__text {
   max-width: 480px;
   margin: 0;
   font-size: 17px;
@@ -111,7 +116,7 @@ const isPhone = computed(() => $q.screen.lt.sm);
   }
 }
 
-.ze-message__actions {
+.brand-message__actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -125,7 +130,7 @@ const isPhone = computed(() => $q.screen.lt.sm);
   }
 }
 
-.ze-message__btn {
+.brand-message__btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -151,7 +156,7 @@ const isPhone = computed(() => $q.screen.lt.sm);
   }
 }
 
-.ze-message__btn--primary {
+.brand-message__btn--primary {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--on-accent);
