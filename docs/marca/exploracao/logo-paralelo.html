@@ -1,0 +1,328 @@
+<title>Logo paralelo Mana Bem</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@800&family=Barlow+Condensed:ital,wght@1,800&family=Cinzel:wght@700&family=Fraunces:opsz,wght@9..144,700&family=Fredoka:wght@700&family=Nunito+Sans:wght@400;700;800&display=swap">
+<style>
+/* Layout: prancha de exploração — uma coluna de conceitos, cada um com logo no claro e no escuro, tamanhos pequenos e o logo aplicado no cabeçalho */
+:root{
+  --bg:#F5F2FB; --surface:#FFFFFF; --fg:#24164A; --muted:#5B4F80; --rule:#DDD4F5; --accent:#5B3FE0; --chip:#EDE7FF;
+  --font-ui:'Nunito Sans',system-ui,sans-serif; --font-head:'Fredoka','Nunito Sans',sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#140C2C;--surface:#1E1440;--fg:#EEE9FB;--muted:#B8ABE0;--rule:#3A2C6E;--accent:#C3B3FF;--chip:#2A1D58;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#140C2C;--surface:#1E1440;--fg:#EEE9FB;--muted:#B8ABE0;--rule:#3A2C6E;--accent:#C3B3FF;--chip:#2A1D58;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--font-ui)}
+.wrap{max-width:1080px;margin:0 auto;padding-block:40px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:56px}
+h1,h2{font-family:var(--font-head);font-weight:700;text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,4vw,40px)}
+h2{font-size:26px}
+p{margin:0;max-width:65ch}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.intro{display:grid;gap:14px}
+.compare{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px;align-items:center;background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:20px}
+.compare img{width:100%;max-width:260px}
+.compare p{color:var(--muted)}
+@media (max-width:640px){.compare{grid-template-columns:1fr}}
+.concept{display:grid;gap:20px;padding-top:32px;border-top:1px solid var(--rule)}
+.chead{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end;justify-content:space-between}
+.chead>div{display:grid;gap:6px;min-width:0}
+.mood{display:grid;grid-template-columns:auto auto;gap:4px 12px;font-size:13px;font-weight:700;color:var(--muted);align-items:center}
+.bar{display:flex;gap:3px}
+.bar i{width:18px;height:6px;border-radius:3px;background:var(--rule)}
+.bar i.on{background:var(--accent)}
+.why{display:grid;gap:6px;padding-left:20px;margin:0;color:var(--muted);max-width:70ch}
+.why b{color:var(--fg)}
+.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:760px){.panels{grid-template-columns:1fr}}
+.panel{border-radius:16px;padding:32px 24px;display:flex;align-items:center;justify-content:center;min-height:170px;overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:16px}
+@media (max-width:760px){.row{grid-template-columns:1fr}}
+.sizes{border-radius:16px;padding:20px 24px;display:flex;gap:22px;align-items:flex-end;flex-wrap:wrap}
+.sizes figure{margin:0;display:grid;gap:6px;justify-items:center;font-size:11px;color:#5B4F80;font-weight:700}
+.tile{width:76px;height:76px;border-radius:18px;display:grid;place-items:center}
+.appbar{border-radius:16px;overflow:hidden;border:1px solid #DDD4F5;background:#fff;align-self:stretch;display:grid;align-content:start}
+.appbar .top{display:flex;align-items:center;gap:16px;padding:12px 18px;border-bottom:1px solid #DDD4F5}
+.appbar .top .sp{flex:1}
+.appbar .lnk{font:700 14px var(--font-ui);color:#24164A}
+.appbar .opine{font:800 14px var(--font-ui);background:#FFC14D;color:#24164A;border-radius:999px;padding:7px 16px}
+.appbar .body{padding:18px;display:grid;gap:10px}
+.appbar .search{height:42px;border:2px solid #DDD4F5;border-radius:12px;display:flex;align-items:center;padding:0 14px;color:#8A80A8;font-size:14px}
+.appbar .foot{background:#24164A;color:#C3B3FF;font-size:11px;padding:8px 18px}
+@media (max-width:480px){.appbar .lnk{display:none}}
+
+/* Contextos de cor do logo: herdados pelas <use> via custom properties */
+.pl{--m-bg:#FFFFFF;--m-ink:#24164A;--m-line:#24164A;--m-text:#24164A;--m-sub:#6A5E92;--m-shield:#24164A;--m-shield-line:#24164A;background:#FFFFFF}
+.pd{--m-bg:#24164A;--m-ink:#24164A;--m-line:#C3B3FF;--m-text:#F5F2FB;--m-sub:#C3B3FF;--m-shield:#33236A;--m-shield-line:#C3B3FF;background:#24164A}
+.py{--m-bg:#FFC14D;--m-ink:#24164A;--m-line:#24164A;--m-text:#24164A;--m-sub:#24164A;--m-shield:#24164A;--m-shield-line:#24164A;background:#FFC14D}
+.pl.sizes{background:#FFFFFF;border:1px solid #DDD4F5}
+.small{--detail:0}
+
+.lockup{display:flex;align-items:center;gap:18px;color:var(--m-text);max-width:100%}
+.lockup svg.mark{width:96px;height:96px;flex:none}
+.lockup .words{display:grid;gap:6px;min-width:0}
+.lockup .name{line-height:.95;white-space:nowrap}
+.lockup .tag{font:800 10.5px/1.2 var(--font-ui);letter-spacing:.2em;text-transform:uppercase;color:var(--m-sub)}
+.wm-a{font:700 44px 'Cinzel',Georgia,serif;letter-spacing:.06em}
+.wm-b{font:800 46px 'Alegreya SC',Georgia,serif;letter-spacing:.02em}
+.wm-c{font:700 48px 'Fraunces',Georgia,serif;letter-spacing:-.01em}
+.wm-d{font:italic 800 54px 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.01em;text-transform:uppercase}
+.chips{display:flex;gap:4px}
+.chips i{width:22px;height:5px;transform:skewX(-20deg)}
+@media (max-width:520px){
+  .lockup{gap:12px}.lockup svg.mark{width:64px;height:64px}
+  .wm-a{font-size:30px}.wm-b{font-size:31px}.wm-c{font-size:33px}.wm-d{font-size:38px}
+  .lockup .tag{font-size:9px;letter-spacing:.14em}
+}
+.next{display:grid;gap:12px;background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:24px}
+.next ol{margin:0;padding-left:20px;display:grid;gap:6px;color:var(--muted)}
+.note{font-size:13px;color:var(--muted)}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- a gota do Zé, a mesma forma do logo atual -->
+    <path id="gota" d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z"/>
+    <path id="tachinha" d="M0 -7 L7 0 L0 7 L-7 0 Z"/>
+    <path id="estrela" d="M0 -7 Q1.4 -1.4 7 0 Q1.4 1.4 0 7 Q-1.4 1.4 -7 0 Q-1.4 -1.4 0 -7 Z"/>
+    <clipPath id="escudo-clip"><path d="M60 6 L104 18 V56 C104 86 86 104 60 116 C34 104 16 86 16 56 V18 Z"/></clipPath>
+    <clipPath id="lamina-baixo"><path d="M0 92 L120 62 V120 H0 Z"/></clipPath>
+
+    <!-- A · Gota Arcana -->
+    <symbol id="mark-a" viewBox="0 0 120 120">
+      <g style="opacity:var(--detail,1)">
+        <circle cx="60" cy="62" r="50" fill="none" stroke="var(--m-line)" stroke-width="2.5"/>
+        <circle cx="60" cy="62" r="43" fill="none" stroke="var(--m-line)" stroke-width="1" stroke-opacity=".35" stroke-dasharray="2 4"/>
+      </g>
+      <g transform="translate(28 24) scale(.64)">
+        <use href="#gota" fill="#7B5CFF"/>
+        <path d="M50 4 C56 16 86 46 86 70 C86 92 70 108 50 108 Z" fill="#5B3FE0"/>
+        <path d="M50 4 V44 M34 72 L14 70 M66 72 L86 70 M50 100 V108" stroke="#C3B3FF" stroke-opacity=".7" stroke-width="2.5" fill="none"/>
+        <path d="M50 44 L66 72 L50 100 L34 72 Z" fill="#C3B3FF"/>
+        <path d="M50 44 L66 72 L50 100 Z" fill="#9E86FF"/>
+      </g>
+      <g style="opacity:var(--detail,1)" stroke="var(--m-ink)" stroke-width="2">
+        <circle cx="60" cy="12" r="10" fill="var(--m-bg)" stroke="none"/><use href="#tachinha" x="60" y="12" fill="#F2DC9B"/>
+        <circle cx="107.6" cy="46.5" r="10" fill="var(--m-bg)" stroke="none"/><use href="#tachinha" x="107.6" y="46.5" fill="#4A9BEA"/>
+        <circle cx="89.4" cy="102.5" r="10" fill="var(--m-bg)" stroke="none"/><use href="#tachinha" x="89.4" y="102.5" fill="#5C5370"/>
+        <circle cx="30.6" cy="102.5" r="10" fill="var(--m-bg)" stroke="none"/><use href="#tachinha" x="30.6" y="102.5" fill="#E5533D"/>
+        <circle cx="12.4" cy="46.5" r="10" fill="var(--m-bg)" stroke="none"/><use href="#tachinha" x="12.4" y="46.5" fill="#2FA36B"/>
+      </g>
+    </symbol>
+
+    <!-- B · Estandarte -->
+    <symbol id="mark-b" viewBox="0 0 120 120">
+      <path d="M60 6 L104 18 V56 C104 86 86 104 60 116 C34 104 16 86 16 56 V18 Z" fill="var(--m-shield)" stroke="var(--m-shield-line)" stroke-width="3" stroke-linejoin="round"/>
+      <g clip-path="url(#escudo-clip)">
+        <rect x="16" y="0" width="17.6" height="27" fill="#F2DC9B"/>
+        <rect x="33.6" y="0" width="17.6" height="27" fill="#4A9BEA"/>
+        <rect x="51.2" y="0" width="17.6" height="27" fill="#5C5370"/>
+        <rect x="68.8" y="0" width="17.6" height="27" fill="#E5533D"/>
+        <rect x="86.4" y="0" width="17.6" height="27" fill="#2FA36B"/>
+        <rect x="0" y="27" width="120" height="3" fill="var(--m-shield-line)"/>
+      </g>
+      <g transform="translate(34 38) scale(.52)"><use href="#gota" fill="#7B5CFF"/></g>
+      <g style="opacity:var(--detail,1)">
+        <path d="M60 34 L64 40 V86 H56 V40 Z" fill="#FFC14D" stroke="#24164A" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M60 40 V84" stroke="#FFE3A6" stroke-width="1.5"/>
+        <rect x="43" y="86" width="34" height="6" rx="3" fill="#FFC14D" stroke="#24164A" stroke-width="2"/>
+        <rect x="57" y="92" width="6" height="11" fill="#FFC14D" stroke="#24164A" stroke-width="2"/>
+        <circle cx="60" cy="106" r="3.6" fill="#FFC14D" stroke="#24164A" stroke-width="2"/>
+      </g>
+      <path d="M60 6 L104 18 V56 C104 86 86 104 60 116 C34 104 16 86 16 56 V18 Z" fill="none" stroke="var(--m-shield-line)" stroke-width="3" stroke-linejoin="round"/>
+    </symbol>
+
+    <!-- C · Zé Arcano -->
+    <symbol id="mark-c" viewBox="0 0 120 120">
+      <g transform="translate(22 30) scale(.76)">
+        <use href="#gota" fill="#7B5CFF"/>
+        <path d="M22 58 C23 46 30 36 37 29" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <ellipse cx="50" cy="75" rx="25" ry="21" fill="#24164A"/>
+        <g style="opacity:var(--detail,1)">
+          <path d="M33 78 Q39 70 45 78 M55 78 Q61 70 67 78" stroke="#FFC14D" stroke-opacity=".28" stroke-width="11" stroke-linecap="round" fill="none"/>
+        </g>
+        <path d="M33 78 Q39 70 45 78 M55 78 Q61 70 67 78" stroke="#FFC14D" stroke-width="5" stroke-linecap="round" fill="none"/>
+      </g>
+      <g style="opacity:var(--detail,1)" stroke="var(--m-ink)" stroke-width="1.2" stroke-linejoin="round">
+        <use href="#estrela" x="12" y="54" fill="#F2DC9B"/>
+        <use href="#estrela" x="31" y="31" fill="#4A9BEA"/>
+        <use href="#estrela" x="60" y="20" fill="#5C5370"/>
+        <use href="#estrela" x="89" y="31" fill="#E5533D"/>
+        <use href="#estrela" x="108" y="54" fill="#2FA36B"/>
+      </g>
+    </symbol>
+
+    <!-- D · Lâmina de Mana -->
+    <symbol id="mark-d" viewBox="0 0 120 120">
+      <path id="ponta" d="M60 6 L94 72 C98 94 82 114 60 114 C38 114 22 94 26 72 Z" fill="#7B5CFF"/>
+      <path d="M60 6 L94 72 C98 94 82 114 60 114 C38 114 22 94 26 72 Z" fill="#5B3FE0" clip-path="url(#lamina-baixo)"/>
+      <path d="M48 64 L60 38" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/>
+      <path d="M8 95 L112 69 L112 76 L8 102 Z" fill="var(--m-bg)" transform="translate(0 -6)"/>
+      <g style="opacity:var(--detail,1)">
+        <use href="#estrela" x="104" y="64" fill="#FFC14D" transform="translate(104 64) scale(1.6) translate(-104 -64)"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<main class="wrap">
+  <header class="intro">
+    <span class="eyebrow">Mana Bem · exploração de marca</span>
+    <h1>Um logo paralelo, menos fofo e com mais magia</h1>
+    <p>Quatro caminhos para um logo que continue amigável mas tenha um pé no místico ou na batalha. Todos guardam alguma coisa da marca atual (a gota, o roxo, as cinco cores) para a troca não parecer outro app. Cada um aparece no fundo claro e no escuro, em tamanho de favicon e no cabeçalho do app.</p>
+  </header>
+
+  <section class="compare" aria-label="Logo atual">
+    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4NDYiIGhlaWdodD0iMjY0IiB2aWV3Qm94PSIwIDAgODQ2LjA2IDI2NC4wMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJNYW5hIEJlbSI+PHRpdGxlPk1hbmEgQmVtPC90aXRsZT48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNCAyNCkgc2NhbGUoMS41KSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTQgMjApIj48cGF0aCBkPSJNNTAgNCBDNDQgMTYgMTQgNDYgMTQgNzAgQzE0IDkyIDMwIDEwOCA1MCAxMDggQzcwIDEwOCA4NiA5MiA4NiA3MCBDODYgNDYgNTYgMTYgNTAgNCBaIiBmaWxsPSIjN0I1Q0ZGIi8+PHBhdGggZD0iTTI4IDY2IEMyOCA1NCAzNSA0NCA0MiAzNyIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utb3BhY2l0eT0iMC41NSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiLz48ZWxsaXBzZSBjeD0iMjkiIGN5PSI4MyIgcng9IjYiIHJ5PSIzLjYiIGZpbGw9IiNGRjhGQjAiIG9wYWNpdHk9IjAuOCIvPjxlbGxpcHNlIGN4PSI3MSIgY3k9IjgzIiByeD0iNiIgcnk9IjMuNiIgZmlsbD0iI0ZGOEZCMCIgb3BhY2l0eT0iMC44Ii8+PGNpcmNsZSBjeD0iMzkiIGN5PSI3MiIgcj0iNS4yIiBmaWxsPSIjMjQxNjRBIi8+PGNpcmNsZSBjeD0iNjEiIGN5PSI3MiIgcj0iNS4yIiBmaWxsPSIjMjQxNjRBIi8+PGNpcmNsZSBjeD0iNDAuOCIgY3k9IjcwLjIiIHI9IjEuNyIgZmlsbD0iI0ZGRkZGRiIvPjxjaXJjbGUgY3g9IjYyLjgiIGN5PSI3MC4yIiByPSIxLjciIGZpbGw9IiNGRkZGRkYiLz48cGF0aCBkPSJNNDIgODQgUTUwIDkzIDU4IDg0IiBzdHJva2U9IiMyNDE2NEEiIHN0cm9rZS13aWR0aD0iNC41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1LjUgNi41KSBzY2FsZSgwLjIxKSI+PHBhdGggZD0iTTUwIDQgQzQ0IDE2IDE0IDQ2IDE0IDcwIEMxNCA5MiAzMCAxMDggNTAgMTA4IEM3MCAxMDggODYgOTIgODYgNzAgQzg2IDQ2IDU2IDE2IDUwIDQgWiIgZmlsbD0iI0YyREM5QiIgc3Ryb2tlPSIjMjQxNjRBIiBzdHJva2Utd2lkdGg9IjgiLz48Y2lyY2xlIGN4PSIzOCIgY3k9IjcyIiByPSI4IiBmaWxsPSIjMjQxNjRBIi8+PGNpcmNsZSBjeD0iNjIiIGN5PSI3MiIgcj0iOCIgZmlsbD0iIzI0MTY0QSIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxOC41IC0xMSkgc2NhbGUoMC4yMSkiPjxwYXRoIGQ9Ik01MCA0IEM0NCAxNiAxNCA0NiAxNCA3MCBDMTQgOTIgMzAgMTA4IDUwIDEwOCBDNzAgMTA4IDg2IDkyIDg2IDcwIEM4NiA0NiA1NiAxNiA1MCA0IFoiIGZpbGw9IiM0QTlCRUEiIHN0cm9rZT0iIzI0MTY0QSIgc3Ryb2tlLXdpZHRoPSI4Ii8+PGNpcmNsZSBjeD0iMzgiIGN5PSI3MiIgcj0iOCIgZmlsbD0iIzI0MTY0QSIvPjxjaXJjbGUgY3g9IjYyIiBjeT0iNzIiIHI9IjgiIGZpbGw9IiMyNDE2NEEiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzkuNSAtMTkpIHNjYWxlKDAuMjEpIj48cGF0aCBkPSJNNTAgNCBDNDQgMTYgMTQgNDYgMTQgNzAgQzE0IDkyIDMwIDEwOCA1MCAxMDggQzcwIDEwOCA4NiA5MiA4NiA3MCBDODYgNDYgNTYgMTYgNTAgNCBaIiBmaWxsPSIjNUM1MzcwIiBzdHJva2U9IiMyNDE2NEEiIHN0cm9rZS13aWR0aD0iOCIvPjxjaXJjbGUgY3g9IjM4IiBjeT0iNzIiIHI9IjgiIGZpbGw9IiNGRkZGRkYiLz48Y2lyY2xlIGN4PSI2MiIgY3k9IjcyIiByPSI4IiBmaWxsPSIjRkZGRkZGIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDYwLjUgLTExKSBzY2FsZSgwLjIxKSI+PHBhdGggZD0iTTUwIDQgQzQ0IDE2IDE0IDQ2IDE0IDcwIEMxNCA5MiAzMCAxMDggNTAgMTA4IEM3MCAxMDggODYgOTIgODYgNzAgQzg2IDQ2IDU2IDE2IDUwIDQgWiIgZmlsbD0iI0U1NTMzRCIgc3Ryb2tlPSIjMjQxNjRBIiBzdHJva2Utd2lkdGg9IjgiLz48Y2lyY2xlIGN4PSIzOCIgY3k9IjcyIiByPSI4IiBmaWxsPSIjMjQxNjRBIi8+PGNpcmNsZSBjeD0iNjIiIGN5PSI3MiIgcj0iOCIgZmlsbD0iIzI0MTY0QSIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg3My41IDYuNSkgc2NhbGUoMC4yMSkiPjxwYXRoIGQ9Ik01MCA0IEM0NCAxNiAxNCA0NiAxNCA3MCBDMTQgOTIgMzAgMTA4IDUwIDEwOCBDNzAgMTA4IDg2IDkyIDg2IDcwIEM4NiA0NiA1NiAxNiA1MCA0IFoiIGZpbGw9IiMyRkEzNkIiIHN0cm9rZT0iIzI0MTY0QSIgc3Ryb2tlLXdpZHRoPSI4Ii8+PGNpcmNsZSBjeD0iMzgiIGN5PSI3MiIgcj0iOCIgZmlsbD0iIzI0MTY0QSIvPjxjaXJjbGUgY3g9IjYyIiBjeT0iNzIiIHI9IjgiIGZpbGw9IiMyNDE2NEEiLz48L2c+PC9nPjwvZz48cGF0aCBmaWxsPSIjMjQxNjRBIiBkPSJNMjUzLjEwNCAyMDYuMTAzOTk5OTk5OTk5OThRMjQ3LjQ3MiAyMDYuMTAzOTk5OTk5OTk5OTggMjQ1LjA0MDAwMDAwMDAwMDAyIDIwNC40NFEyNDIuNjA4IDIwMi43NzU5OTk5OTk5OTk5OCAyNDIuMDk2IDIwMC4wODc5OTk5OTk5OTk5N1EyNDEuNTg0IDE5Ny4zOTk5OTk5OTk5OTk5OCAyNDEuNTg0IDE5NC4zMjc5OTk5OTk5OTk5N1YxMjguMjc5OTk5OTk5OTk5OTdRMjQxLjU4NCAxMjUuNDYzOTk5OTk5OTk5OTggMjQyLjA5NiAxMjIuODM5OTk5OTk5OTk5OTdRMjQyLjYwOCAxMjAuMjE1OTk5OTk5OTk5OTggMjQ1LjA0MDAwMDAwMDAwMDAyIDExOC40ODc5OTk5OTk5OTk5N1EyNDcuNDcyIDExNi43NTk5OTk5OTk5OTk5OCAyNTMuMzYgMTE2Ljc1OTk5OTk5OTk5OTk4UTI1Ny4zMjggMTE2Ljc1OTk5OTk5OTk5OTk4IDI1OS4xODM5OTk5OTk5OTk5NyAxMTcuMjcxOTk5OTk5OTk5OThRMjYxLjA0IDExNy43ODM5OTk5OTk5OTk5OCAyNjEuODcyIDExOC41NTE5OTk5OTk5OTk5OFEyNjIuNzA0IDExOS4zMTk5OTk5OTk5OTk5OCAyNjMuNiAxMjAuMzQzOTk5OTk5OTk5OThMMjkwLjA5NiAxNTQuMzkySDI4OS4zMjhMMzE1LjY5NiAxMjAuNDcxOTk5OTk5OTk5OThRMzE2Ljk3NiAxMTkuMDYzOTk5OTk5OTk5OTggMzE4LjA2Mzk5OTk5OTk5OTk2IDExOC4yOTU5OTk5OTk5OTk5OFEzMTkuMTUyIDExNy41Mjc5OTk5OTk5OTk5OCAzMjEuMDA4MDAwMDAwMDAwMDQgMTE3LjE0Mzk5OTk5OTk5OTk4UTMyMi44NjQwMDAwMDAwMDAwMyAxMTYuNzU5OTk5OTk5OTk5OTggMzI2LjMyIDExNi43NTk5OTk5OTk5OTk5OFEzMzIuMDggMTE2Ljc1OTk5OTk5OTk5OTk4IDMzNC41MTIgMTE4LjQ4Nzk5OTk5OTk5OTk3UTMzNi45NDQgMTIwLjIxNTk5OTk5OTk5OTk4IDMzNy40NTYgMTIyLjkwMzk5OTk5OTk5OTk4UTMzNy45NjggMTI1LjU5MTk5OTk5OTk5OTk4IDMzNy45NjggMTI4LjUzNlYxOTQuNTgzOTk5OTk5OTk5OTdRMzM3Ljk2OCAxOTcuMzk5OTk5OTk5OTk5OTggMzM3LjQ1NiAyMDAuMDg3OTk5OTk5OTk5OTdRMzM2Ljk0NCAyMDIuNzc1OTk5OTk5OTk5OTggMzM0LjUxMiAyMDQuNDRRMzMyLjA4IDIwNi4xMDM5OTk5OTk5OTk5OCAzMjYuMTkyIDIwNi4xMDM5OTk5OTk5OTk5OFEzMjAuNDMyIDIwNi4xMDM5OTk5OTk5OTk5OCAzMTguMCAyMDQuMzc1OTk5OTk5OTk5OThRMzE1LjU2OCAyMDIuNjQ4IDMxNS4wNTYgMTk5Ljg5NlEzMTQuNTQ0IDE5Ny4xNDM5OTk5OTk5OTk5OCAzMTQuNTQ0IDE5NC4zMjc5OTk5OTk5OTk5N1YxNTcuOTc2TDI5OS41NjggMTc4LjMyNzk5OTk5OTk5OTk3UTI5OS4wNTYgMTc4Ljk2OCAyOTguMDMyIDE4MC4yNDhRMjk3LjAwOCAxODEuNTI4IDI5NS4wODc5OTk5OTk5OTk5NyAxODIuNTUyUTI5My4xNjggMTgzLjU3NiAyODkuNzEyIDE4My41NzZRMjg2LjI1NiAxODMuNTc2IDI4NC4yNzIgMTgyLjU1MlEyODIuMjg4IDE4MS41MjggMjgxLjI2NCAxODAuMzExOTk5OTk5OTk5OThRMjgwLjI0IDE3OS4wOTU5OTk5OTk5OTk5OCAyNzkuNzI4IDE3OC4zMjc5OTk5OTk5OTk5N0wyNjQuODggMTU4LjEwMzk5OTk5OTk5OTk4VjE5NC41ODM5OTk5OTk5OTk5N1EyNjQuODggMTk3LjM5OTk5OTk5OTk5OTk4IDI2NC4zNjggMjAwLjA4Nzk5OTk5OTk5OTk3UTI2My44NTYgMjAyLjc3NTk5OTk5OTk5OTk4IDI2MS40MjQgMjA0LjQ0UTI1OC45OTIgMjA2LjEwMzk5OTk5OTk5OTk4IDI1My4xMDQgMjA2LjEwMzk5OTk5OTk5OTk4WiBNMzk1LjMxMiAyMDUuOTc1OTk5OTk5OTk5OTdRMzg5LjU1MiAyMDUuOTc1OTk5OTk5OTk5OTcgMzg2LjggMjA0LjA1NTk5OTk5OTk5OTk4UTM4NC4wNDggMjAyLjEzNiAzODQuMTc2MDAwMDAwMDAwMDQgMTk5LjcwMzk5OTk5OTk5OTk4SDM4NS45NjhRMzg1LjMyODAwMDAwMDAwMDAzIDIwMC42IDM4My40NzIwMDAwMDAwMDAwNCAyMDIuMDcyUTM4MS42MTYwMDAwMDAwMDAwNCAyMDMuNTQzOTk5OTk5OTk5OTggMzc4LjU0NDAwMDAwMDAwMDA0IDIwNC43NlEzNzUuNDcyMDAwMDAwMDAwMDQgMjA1Ljk3NTk5OTk5OTk5OTk3IDM3MC45OTIgMjA1Ljk3NTk5OTk5OTk5OTk3UTM2NS4yMzIgMjA1Ljk3NTk5OTk5OTk5OTk3IDM1OS45MiAyMDMuMzUxOTk5OTk5OTk5OThRMzU0LjYwOCAyMDAuNzI3OTk5OTk5OTk5OTggMzUwLjQ0OCAxOTYuMTE5OTk5OTk5OTk5OThRMzQ2LjI4OCAxOTEuNTExOTk5OTk5OTk5OTcgMzQzLjg1NiAxODUuNjg4UTM0MS40MjQwMDAwMDAwMDAwNCAxNzkuODYzOTk5OTk5OTk5OTggMzQxLjQyNDAwMDAwMDAwMDA0IDE3My40NjRRMzQxLjQyNDAwMDAwMDAwMDA0IDE2Ny4xOTE5OTk5OTk5OTk5OCAzNDMuODU2IDE2MS40MzE5OTk5OTk5OTk5NlEzNDYuMjg4IDE1NS42NzE5OTk5OTk5OTk5NyAzNTAuNTEyMDAwMDAwMDAwMDYgMTUxLjEyOFEzNTQuNzM2MDAwMDAwMDAwMDUgMTQ2LjU4Mzk5OTk5OTk5OTk3IDM1OS45ODQwMDAwMDAwMDAwNCAxNDMuOTU5OTk5OTk5OTk5OThRMzY1LjIzMiAxNDEuMzM1OTk5OTk5OTk5OTggMzcwLjk5MiAxNDEuMzM1OTk5OTk5OTk5OThRMzc1LjM0NDAwMDAwMDAwMDA1IDE0MS4zMzU5OTk5OTk5OTk5OCAzNzguMzUyMDAwMDAwMDAwMDMgMTQyLjYxNTk5OTk5OTk5OTk5UTM4MS4zNiAxNDMuODk2IDM4My4yMTYgMTQ1LjQzMlEzODUuMDcyIDE0Ni45NjggMzg1LjcxMiAxNDcuOTkySDM4NC4zMDQwMDAwMDAwMDAwM1EzODQuMTc2MDAwMDAwMDAwMDQgMTQ0Ljc5MTk5OTk5OTk5OTk3IDM4Ni45MjggMTQyLjk5OTk5OTk5OTk5OTk3UTM4OS42OCAxNDEuMjA3OTk5OTk5OTk5OTcgMzk1LjQ0IDE0MS4yMDc5OTk5OTk5OTk5N1E0MDEuMjAwMDAwMDAwMDAwMDUgMTQxLjIwNzk5OTk5OTk5OTk3IDQwMy41NjgwMDAwMDAwMDAwNCAxNDIuOTM1OTk5OTk5OTk5OThRNDA1LjkzNjAwMDAwMDAwMDA0IDE0NC42NjQgNDA2LjQ0ODAwMDAwMDAwMDA0IDE0Ny4zNTE5OTk5OTk5OTk5OFE0MDYuOTYwMDAwMDAwMDAwMDQgMTUwLjA0IDQwNi45NjAwMDAwMDAwMDAwNCAxNTIuODU2VjE5NC40NTZRNDA2Ljk2MDAwMDAwMDAwMDA0IDE5Ny4yNzIgNDA2LjQ0ODAwMDAwMDAwMDA0IDE5OS45NTk5OTk5OTk5OTk5OFE0MDUuOTM2MDAwMDAwMDAwMDQgMjAyLjY0OCA0MDMuNTY4MDAwMDAwMDAwMDQgMjA0LjMxMTk5OTk5OTk5OTk4UTQwMS4yMDAwMDAwMDAwMDAwNSAyMDUuOTc1OTk5OTk5OTk5OTcgMzk1LjMxMiAyMDUuOTc1OTk5OTk5OTk5OTdaTTM3NC4xOTIgMTgyLjgwOFEzNzYuNjI0IDE4Mi44MDggMzc4LjYwODAwMDAwMDAwMDA2IDE4MS41MjhRMzgwLjU5MjAwMDAwMDAwMDA0IDE4MC4yNDggMzgxLjgwOCAxNzguMTM1OTk5OTk5OTk5OTdRMzgzLjAyNCAxNzYuMDIzOTk5OTk5OTk5OTcgMzgzLjAyNCAxNzMuNTkxOTk5OTk5OTk5OThRMzgzLjAyNCAxNzEuMDMxOTk5OTk5OTk5OTggMzgxLjgwOCAxNjguOTgzOTk5OTk5OTk5OThRMzgwLjU5MjAwMDAwMDAwMDA0IDE2Ni45MzU5OTk5OTk5OTk5OCAzNzguNTQ0MDAwMDAwMDAwMDQgMTY1LjY1NTk5OTk5OTk5OTk4UTM3Ni40OTYwMDAwMDAwMDAwNCAxNjQuMzc1OTk5OTk5OTk5OTggMzczLjkzNjAwMDAwMDAwMDA0IDE2NC4zNzU5OTk5OTk5OTk5OFEzNzEuMzc2MDAwMDAwMDAwMDMgMTY0LjM3NTk5OTk5OTk5OTk4IDM2OS4yNjQgMTY1LjY1NTk5OTk5OTk5OTk4UTM2Ny4xNTIwMDAwMDAwMDAwNCAxNjYuOTM1OTk5OTk5OTk5OTggMzY1Ljg3MjAwMDAwMDAwMDA3IDE2OS4wNDc5OTk5OTk5OTk5N1EzNjQuNTkyMDAwMDAwMDAwMDQgMTcxLjE1OTk5OTk5OTk5OTk3IDM2NC41OTIwMDAwMDAwMDAwNCAxNzMuNzE5OTk5OTk5OTk5OTdRMzY0LjU5MjAwMDAwMDAwMDA0IDE3Ni4xNTIgMzY1LjkzNjAwMDAwMDAwMDA0IDE3OC4yUTM2Ny4yODAwMDAwMDAwMDAwMyAxODAuMjQ4IDM2OS40NTYgMTgxLjUyOFEzNzEuNjMyIDE4Mi44MDggMzc0LjE5MiAxODIuODA4WiBNNDI0LjExMiAyMDYuMTAzOTk5OTk5OTk5OThRNDE4LjM1MjAwMDAwMDAwMDAzIDIwNi4xMDM5OTk5OTk5OTk5OCA0MTUuOTIgMjA0LjM3NTk5OTk5OTk5OTk4UTQxMy40ODggMjAyLjY0OCA0MTMuMDM5OTk5OTk5OTk5OTYgMTk5Ljk1OTk5OTk5OTk5OTk4UTQxMi41OTIgMTk3LjI3MiA0MTIuNTkyIDE5NC40NTZWMTUyLjM0NFE0MTIuNTkyIDE0OS41MjggNDEzLjEwNCAxNDYuOTY4UTQxMy42MTYgMTQ0LjQwOCA0MTYuMDQ4IDE0Mi44MDhRNDE4LjQ4IDE0MS4yMDc5OTk5OTk5OTk5NyA0MjQuMjQgMTQxLjIwNzk5OTk5OTk5OTk3UTQyOS40ODggMTQxLjIwNzk5OTk5OTk5OTk3IDQzMS44NTYgMTQyLjU1MTk5OTk5OTk5OTk2UTQzNC4yMjQgMTQzLjg5NiA0MzQuODY0MDAwMDAwMDAwMDMgMTQ1LjgxNTk5OTk5OTk5OTk3UTQzNS41MDQgMTQ3LjczNiA0MzUuNDQwMDAwMDAwMDAwMDUgMTQ5LjMzNTk5OTk5OTk5OTk4UTQzNS4zNzYwMDAwMDAwMDAwMyAxNTAuOTM1OTk5OTk5OTk5OTggNDM1LjYzMiAxNTEuMzJMNDM0LjYwOCAxNTIuMDg3OTk5OTk5OTk5OTdRNDM0LjQ4IDE1MC4xNjc5OTk5OTk5OTk5OCA0MzYuMDgwMDAwMDAwMDAwMDQgMTQ4LjI0OFE0MzcuNjggMTQ2LjMyNzk5OTk5OTk5OTk3IDQ0MC4zMDQgMTQ0LjcyNzk5OTk5OTk5OTk4UTQ0Mi45MjggMTQzLjEyOCA0NDUuOTM2MDAwMDAwMDAwMDQgMTQyLjE2Nzk5OTk5OTk5OTk4UTQ0OC45NDQgMTQxLjIwNzk5OTk5OTk5OTk3IDQ1MS42MzIgMTQxLjIwNzk5OTk5OTk5OTk3UTQ1OC4wMzIwMDAwMDAwMDAwNCAxNDEuMjA3OTk5OTk5OTk5OTcgNDYyLjg5NiAxNDMuNjRRNDY3Ljc2IDE0Ni4wNzE5OTk5OTk5OTk5NyA0NzEuMDI0IDE1MC40ODhRNDc0LjI4OCAxNTQuOTA0IDQ3NS45NTIgMTYwLjc5MTk5OTk5OTk5OTk3UTQ3Ny42MTYgMTY2LjY3OTk5OTk5OTk5OTk4IDQ3Ny42MTYgMTczLjU5MTk5OTk5OTk5OTk4VjE5NC41ODM5OTk5OTk5OTk5N1E0NzcuNjE2IDE5Ny4zOTk5OTk5OTk5OTk5OCA0NzcuMTA0IDIwMC4wODc5OTk5OTk5OTk5N1E0NzYuNTkyIDIwMi43NzU5OTk5OTk5OTk5OCA0NzQuMjI0IDIwNC40NFE0NzEuODU2IDIwNi4xMDM5OTk5OTk5OTk5OCA0NjUuOTY4IDIwNi4xMDM5OTk5OTk5OTk5OFE0NjAuMDgwMDAwMDAwMDAwMDQgMjA2LjEwMzk5OTk5OTk5OTk4IDQ1Ny42NDggMjA0LjM3NTk5OTk5OTk5OTk4UTQ1NS4yMTYgMjAyLjY0OCA0NTQuNzA0IDE5OS45NTk5OTk5OTk5OTk5OFE0NTQuMTkyIDE5Ny4yNzIgNDU0LjE5MiAxOTQuNDU2VjE3My41OTE5OTk5OTk5OTk5OFE0NTQuMTkyIDE3MC42NDc5OTk5OTk5OTk5NyA0NTMuMTA0MDAwMDAwMDAwMDQgMTY4LjU5OTk5OTk5OTk5OTk3UTQ1Mi4wMTYgMTY2LjU1MiA0NTAuMDMyMDAwMDAwMDAwMDQgMTY1LjQ2NFE0NDguMDQ4IDE2NC4zNzU5OTk5OTk5OTk5OCA0NDUuMTA0MDAwMDAwMDAwMDQgMTY0LjM3NTk5OTk5OTk5OTk4UTQ0Mi4yODggMTY0LjM3NTk5OTk5OTk5OTk4IDQ0MC4xNzYwMDAwMDAwMDAwNCAxNjUuNTI3OTk5OTk5OTk5OTZRNDM4LjA2NCAxNjYuNjc5OTk5OTk5OTk5OTggNDM2LjkxMjAwMDAwMDAwMDAzIDE2OC43Mjc5OTk5OTk5OTk5OFE0MzUuNzYgMTcwLjc3NTk5OTk5OTk5OTk4IDQzNS43NiAxNzMuNTkxOTk5OTk5OTk5OThWMTk0LjU4Mzk5OTk5OTk5OTk3UTQzNS43NiAxOTcuMzk5OTk5OTk5OTk5OTggNDM1LjI0OCAyMDAuMDg3OTk5OTk5OTk5OTdRNDM0LjczNiAyMDIuNzc1OTk5OTk5OTk5OTggNDMyLjM2OCAyMDQuNDRRNDMwLjAgMjA2LjEwMzk5OTk5OTk5OTk4IDQyNC4xMTIgMjA2LjEwMzk5OTk5OTk5OTk4WiBNNTM0Ljk2IDIwNS45NzU5OTk5OTk5OTk5N1E1MjkuMiAyMDUuOTc1OTk5OTk5OTk5OTcgNTI2LjQ0ODAwMDAwMDAwMDEgMjA0LjA1NTk5OTk5OTk5OTk4UTUyMy42OTYgMjAyLjEzNiA1MjMuODI0MDAwMDAwMDAwMSAxOTkuNzAzOTk5OTk5OTk5OThINTI1LjYxNlE1MjQuOTc2IDIwMC42IDUyMy4xMiAyMDIuMDcyUTUyMS4yNjQgMjAzLjU0Mzk5OTk5OTk5OTk4IDUxOC4xOTIgMjA0Ljc2UTUxNS4xMiAyMDUuOTc1OTk5OTk5OTk5OTcgNTEwLjY0MDAwMDAwMDAwMDA0IDIwNS45NzU5OTk5OTk5OTk5N1E1MDQuODgwMDAwMDAwMDAwMDUgMjA1Ljk3NTk5OTk5OTk5OTk3IDQ5OS41NjgwMDAwMDAwMDAwNCAyMDMuMzUxOTk5OTk5OTk5OThRNDk0LjI1NjAwMDAwMDAwMDAzIDIwMC43Mjc5OTk5OTk5OTk5OCA0OTAuMDk2IDE5Ni4xMTk5OTk5OTk5OTk5OFE0ODUuOTM2MDAwMDAwMDAwMDQgMTkxLjUxMTk5OTk5OTk5OTk3IDQ4My41MDQgMTg1LjY4OFE0ODEuMDcyMDAwMDAwMDAwMDYgMTc5Ljg2Mzk5OTk5OTk5OTk4IDQ4MS4wNzIwMDAwMDAwMDAwNiAxNzMuNDY0UTQ4MS4wNzIwMDAwMDAwMDAwNiAxNjcuMTkxOTk5OTk5OTk5OTggNDgzLjUwNCAxNjEuNDMxOTk5OTk5OTk5OTZRNDg1LjkzNjAwMDAwMDAwMDA0IDE1NS42NzE5OTk5OTk5OTk5NyA0OTAuMTYwMDAwMDAwMDAwMSAxNTEuMTI4UTQ5NC4zODQwMDAwMDAwMDAwNyAxNDYuNTgzOTk5OTk5OTk5OTcgNDk5LjYzMjAwMDAwMDAwMDA2IDE0My45NTk5OTk5OTk5OTk5OFE1MDQuODgwMDAwMDAwMDAwMDUgMTQxLjMzNTk5OTk5OTk5OTk4IDUxMC42NDAwMDAwMDAwMDAwNCAxNDEuMzM1OTk5OTk5OTk5OThRNTE0Ljk5MjAwMDAwMDAwMDEgMTQxLjMzNTk5OTk5OTk5OTk4IDUxOC4wIDE0Mi42MTU5OTk5OTk5OTk5OVE1MjEuMDA4IDE0My44OTYgNTIyLjg2NCAxNDUuNDMyUTUyNC43MiAxNDYuOTY4IDUyNS4zNiAxNDcuOTkySDUyMy45NTJRNTIzLjgyNDAwMDAwMDAwMDEgMTQ0Ljc5MTk5OTk5OTk5OTk3IDUyNi41NzYgMTQyLjk5OTk5OTk5OTk5OTk3UTUyOS4zMjgwMDAwMDAwMDAxIDE0MS4yMDc5OTk5OTk5OTk5NyA1MzUuMDg4MDAwMDAwMDAwMSAxNDEuMjA3OTk5OTk5OTk5OTdRNTQwLjg0ODAwMDAwMDAwMDEgMTQxLjIwNzk5OTk5OTk5OTk3IDU0My4yMTYwMDAwMDAwMDAxIDE0Mi45MzU5OTk5OTk5OTk5OFE1NDUuNTg0MDAwMDAwMDAwMSAxNDQuNjY0IDU0Ni4wOTYgMTQ3LjM1MTk5OTk5OTk5OTk4UTU0Ni42MDgwMDAwMDAwMDAxIDE1MC4wNCA1NDYuNjA4MDAwMDAwMDAwMSAxNTIuODU2VjE5NC40NTZRNTQ2LjYwODAwMDAwMDAwMDEgMTk3LjI3MiA1NDYuMDk2IDE5OS45NTk5OTk5OTk5OTk5OFE1NDUuNTg0MDAwMDAwMDAwMSAyMDIuNjQ4IDU0My4yMTYwMDAwMDAwMDAxIDIwNC4zMTE5OTk5OTk5OTk5OFE1NDAuODQ4MDAwMDAwMDAwMSAyMDUuOTc1OTk5OTk5OTk5OTcgNTM0Ljk2IDIwNS45NzU5OTk5OTk5OTk5N1pNNTEzLjg0IDE4Mi44MDhRNTE2LjI3MiAxODIuODA4IDUxOC4yNTYwMDAwMDAwMDAxIDE4MS41MjhRNTIwLjI0IDE4MC4yNDggNTIxLjQ1NiAxNzguMTM1OTk5OTk5OTk5OTdRNTIyLjY3MiAxNzYuMDIzOTk5OTk5OTk5OTcgNTIyLjY3MiAxNzMuNTkxOTk5OTk5OTk5OThRNTIyLjY3MiAxNzEuMDMxOTk5OTk5OTk5OTggNTIxLjQ1NiAxNjguOTgzOTk5OTk5OTk5OThRNTIwLjI0IDE2Ni45MzU5OTk5OTk5OTk5OCA1MTguMTkyIDE2NS42NTU5OTk5OTk5OTk5OFE1MTYuMTQ0IDE2NC4zNzU5OTk5OTk5OTk5OCA1MTMuNTg0MDAwMDAwMDAwMSAxNjQuMzc1OTk5OTk5OTk5OThRNTExLjAyNDAwMDAwMDAwMDA2IDE2NC4zNzU5OTk5OTk5OTk5OCA1MDguOTEyMDAwMDAwMDAwMDMgMTY1LjY1NTk5OTk5OTk5OTk4UTUwNi44MDAwMDAwMDAwMDAwNyAxNjYuOTM1OTk5OTk5OTk5OTggNTA1LjUyMDAwMDAwMDAwMDEgMTY5LjA0Nzk5OTk5OTk5OTk3UTUwNC4yNDAwMDAwMDAwMDAwNyAxNzEuMTU5OTk5OTk5OTk5OTcgNTA0LjI0MDAwMDAwMDAwMDA3IDE3My43MTk5OTk5OTk5OTk5N1E1MDQuMjQwMDAwMDAwMDAwMDcgMTc2LjE1MiA1MDUuNTg0MDAwMDAwMDAwMDYgMTc4LjJRNTA2LjkyODAwMDAwMDAwMDA1IDE4MC4yNDggNTA5LjEwNDAwMDAwMDAwMDA0IDE4MS41MjhRNTExLjI4MDAwMDAwMDAwMDAzIDE4Mi44MDggNTEzLjg0IDE4Mi44MDhaIi8+PHBhdGggZmlsbD0iIzdCNUNGRiIgZD0iTTU5My45NjgwMDAwMDAwMDAxIDIwNi4xMDM5OTk5OTk5OTk5OFE1ODguMjA4MDAwMDAwMDAwMSAyMDYuMTAzOTk5OTk5OTk5OTggNTg1Ljc3NjAwMDAwMDAwMDEgMjA0LjM3NTk5OTk5OTk5OTk4UTU4My4zNDQwMDAwMDAwMDAyIDIwMi42NDggNTgyLjgzMjAwMDAwMDAwMDEgMTk5Ljg5NlE1ODIuMzIwMDAwMDAwMDAwMiAxOTcuMTQzOTk5OTk5OTk5OTggNTgyLjMyMDAwMDAwMDAwMDIgMTk0LjJWMTI4LjE1MlE1ODIuMzIwMDAwMDAwMDAwMiAxMjUuMzM1OTk5OTk5OTk5OTggNTgyLjgzMjAwMDAwMDAwMDEgMTIyLjY0Nzk5OTk5OTk5OTk4UTU4My4zNDQwMDAwMDAwMDAyIDExOS45NTk5OTk5OTk5OTk5OCA1ODUuNzc2MDAwMDAwMDAwMSAxMTguMjMxOTk5OTk5OTk5OTdRNTg4LjIwODAwMDAwMDAwMDEgMTE2LjUwMzk5OTk5OTk5OTk4IDU5NC4wOTYwMDAwMDAwMDAxIDExNi41MDM5OTk5OTk5OTk5OEg2MjQuMDQ4MDAwMDAwMDAwMVE2MzEuODU2MDAwMDAwMDAwMSAxMTYuNTAzOTk5OTk5OTk5OTggNjM4LjAwMDAwMDAwMDAwMDEgMTIwLjI3OTk5OTk5OTk5OTk3UTY0NC4xNDQwMDAwMDAwMDAxIDEyNC4wNTU5OTk5OTk5OTk5OCA2NDcuNzI4MDAwMDAwMDAwMSAxMzAuMzI3OTk5OTk5OTk5OTdRNjUxLjMxMjAwMDAwMDAwMDEgMTM2LjU5OTk5OTk5OTk5OTk3IDY1MS4zMTIwMDAwMDAwMDAxIDE0My44OTZRNjUxLjMxMjAwMDAwMDAwMDEgMTQ2LjMyNzk5OTk5OTk5OTk3IDY1MC44NjQwMDAwMDAwMDAxIDE0OC44MjM5OTk5OTk5OTk5OFE2NTAuNDE2MDAwMDAwMDAwMiAxNTEuMzIgNjQ5LjQ1NjAwMDAwMDAwMDEgMTUzLjY4OFE2NDguNDk2MDAwMDAwMDAwMSAxNTYuMDU1OTk5OTk5OTk5OTggNjQ3LjA4ODAwMDAwMDAwMDIgMTU4LjIzMTk5OTk5OTk5OTk3UTY0OS4yNjQwMDAwMDAwMDAxIDE2MC45MiA2NTAuODAwMDAwMDAwMDAwMiAxNjQuMDU1OTk5OTk5OTk5OThRNjUyLjMzNjAwMDAwMDAwMDEgMTY3LjE5MTk5OTk5OTk5OTk4IDY1My4xMDQgMTcwLjQ1NTk5OTk5OTk5OTk2UTY1My44NzIwMDAwMDAwMDAxIDE3My43MTk5OTk5OTk5OTk5NyA2NTMuODcyMDAwMDAwMDAwMSAxNzcuMDQ3OTk5OTk5OTk5OTdRNjUzLjc0NDAwMDAwMDAwMDEgMTgzLjE5MTk5OTk5OTk5OTk4IDY1MS41MDQwMDAwMDAwMDAxIDE4OC41MDM5OTk5OTk5OTk5NlE2NDkuMjY0MDAwMDAwMDAwMSAxOTMuODE1OTk5OTk5OTk5OTcgNjQ1LjI5NiAxOTcuNzE5OTk5OTk5OTk5OTdRNjQxLjMyODAwMDAwMDAwMDEgMjAxLjYyNCA2MzYuMjA4MDAwMDAwMDAwMSAyMDMuODYzOTk5OTk5OTk5OThRNjMxLjA4ODAwMDAwMDAwMDIgMjA2LjEwMzk5OTk5OTk5OTk4IDYyNS4zMjgwMDAwMDAwMDAxIDIwNi4xMDM5OTk5OTk5OTk5OFpNNjA1Ljc0NDAwMDAwMDAwMDEgMTgyLjY3OTk5OTk5OTk5OTk4SDYyNC4wNDgwMDAwMDAwMDAxUTYyNC45NDQwMDAwMDAwMDAyIDE4Mi42Nzk5OTk5OTk5OTk5OCA2MjYuNDgwMDAwMDAwMDAwMSAxODIuMzU5OTk5OTk5OTk5OTlRNjI4LjAxNjAwMDAwMDAwMDEgMTgyLjA0IDYyOS4yMzIwMDAwMDAwMDAxIDE4MC41Njc5OTk5OTk5OTk5OFE2MzAuNDQ4MDAwMDAwMDAwMSAxNzkuMDk1OTk5OTk5OTk5OTggNjMwLjQ0ODAwMDAwMDAwMDEgMTc1LjY0UTYzMC40NDgwMDAwMDAwMDAxIDE3My44NDc5OTk5OTk5OTk5OCA2MzAuMTI4MDAwMDAwMDAwMiAxNzIuNjMyUTYyOS44MDgwMDAwMDAwMDAxIDE3MS40MTYgNjI5LjE2ODAwMDAwMDAwMDEgMTcwLjcxMlE2MjguNTI4MDAwMDAwMDAwMSAxNzAuMDA3OTk5OTk5OTk5OTggNjI3LjY5NjAwMDAwMDAwMDEgMTY5LjY4OFE2MjYuODY0MDAwMDAwMDAwMSAxNjkuMzY4IDYyNS43NzYwMDAwMDAwMDAxIDE2OS4yMzk5OTk5OTk5OTk5OFE2MjQuNjg4MDAwMDAwMDAwMSAxNjkuMTExOTk5OTk5OTk5OTcgNjIzLjQwODAwMDAwMDAwMDEgMTY5LjExMTk5OTk5OTk5OTk3SDYyMS43NDQwMDAwMDAwMDAxUTYxNi42MjQwMDAwMDAwMDAxIDE2OS4xMTE5OTk5OTk5OTk5NyA2MTQuNDQ4MDAwMDAwMDAwMSAxNjYuOTM1OTk5OTk5OTk5OThRNjEyLjI3MjAwMDAwMDAwMDIgMTY0Ljc2IDYxMi4yNzIwMDAwMDAwMDAyIDE1OS4yNTU5OTk5OTk5OTk5N1E2MTIuMjcyMDAwMDAwMDAwMiAxNTQuMDA3OTk5OTk5OTk5OTggNjE0LjY0MDAwMDAwMDAwMDEgMTUxLjg5NlE2MTcuMDA4MDAwMDAwMDAwMiAxNDkuNzg0IDYyMi4zODQwMDAwMDAwMDAxIDE0OS43ODRINjIzLjkyMDAwMDAwMDAwMDFRNjI0Ljk0NDAwMDAwMDAwMDIgMTQ5Ljc4NCA2MjUuNzEyMDAwMDAwMDAwMiAxNDkuNjU2UTYyNi40ODAwMDAwMDAwMDAxIDE0OS41MjggNjI2LjkyODAwMDAwMDAwMDEgMTQ5LjAxNlE2MjcuMzc2MDAwMDAwMDAwMSAxNDguNTA0IDYyNy42MzIwMDAwMDAwMDAxIDE0Ny41NDM5OTk5OTk5OTk5OFE2MjcuODg4MDAwMDAwMDAwMSAxNDYuNTgzOTk5OTk5OTk5OTcgNjI3Ljg4ODAwMDAwMDAwMDEgMTQ0LjkyUTYyNy44ODgwMDAwMDAwMDAxIDE0MS45NzYgNjI2LjU0NDAwMDAwMDAwMDEgMTQwLjk1MlE2MjUuMjAwMDAwMDAwMDAwMiAxMzkuOTI4IDYyMS4yMzIwMDAwMDAwMDAxIDEzOS45MjhINjA1Ljc0NDAwMDAwMDAwMDFaIE02OTEuMjQ4MDAwMDAwMDAwMiAyMDcuNjRRNjgxLjY0ODAwMDAwMDAwMDEgMjA3LjY0IDY3NC45OTIwMDAwMDAwMDAyIDIwNC41MDRRNjY4LjMzNjAwMDAwMDAwMDEgMjAxLjM2OCA2NjQuMjQwMDAwMDAwMDAwMSAxOTYuMzExOTk5OTk5OTk5OThRNjYwLjE0NDAwMDAwMDAwMDEgMTkxLjI1NTk5OTk5OTk5OTk3IDY1OC4yMjQwMDAwMDAwMDAyIDE4NS4zNjhRNjU2LjMwNDAwMDAwMDAwMDEgMTc5LjQ4IDY1Ni4zMDQwMDAwMDAwMDAxIDE3My45NzZRNjU2LjMwNDAwMDAwMDAwMDEgMTYzLjg2Mzk5OTk5OTk5OTk4IDY2MC43ODQwMDAwMDAwMDAxIDE1Ni4xODM5OTk5OTk5OTk5N1E2NjUuMjY0MDAwMDAwMDAwMSAxNDguNTA0IDY3My4yIDE0NC4xNTJRNjgxLjEzNjAwMDAwMDAwMDEgMTM5Ljc5OTk5OTk5OTk5OTk4IDY5MS4zNzYwMDAwMDAwMDAxIDEzOS43OTk5OTk5OTk5OTk5OFE2OTkuMzEyMDAwMDAwMDAwMSAxMzkuNzk5OTk5OTk5OTk5OTggNzA0Ljk0NDAwMDAwMDAwMDIgMTQyLjM1OTk5OTk5OTk5OTk5UTcxMC41NzYwMDAwMDAwMDAxIDE0NC45MiA3MTQuMDk2MDAwMDAwMDAwMSAxNDguODg3OTk5OTk5OTk5OThRNzE3LjYxNjAwMDAwMDAwMDEgMTUyLjg1NiA3MTkuMjgwMDAwMDAwMDAwMiAxNTcuMzM1OTk5OTk5OTk5OThRNzIwLjk0NDAwMDAwMDAwMDIgMTYxLjgxNTk5OTk5OTk5OTk3IDcyMC45NDQwMDAwMDAwMDAyIDE2NS42NTU5OTk5OTk5OTk5OFE3MjAuOTQ0MDAwMDAwMDAwMiAxNzIuOTUyIDcxNy4zNjAwMDAwMDAwMDAxIDE3Ni43OTE5OTk5OTk5OTk5N1E3MTMuNzc2MDAwMDAwMDAwMiAxODAuNjMxOTk5OTk5OTk5OTggNzA4LjE0NDAwMDAwMDAwMDEgMTgwLjYzMTk5OTk5OTk5OTk4SDY4MC44ODAwMDAwMDAwMDAxUTY4MS4zOTIwMDAwMDAwMDAyIDE4Mi42Nzk5OTk5OTk5OTk5OCA2ODIuOTkyMDAwMDAwMDAwMiAxODQuMTUyUTY4NC41OTIwMDAwMDAwMDAxIDE4NS42MjQgNjg3LjAyNDAwMDAwMDAwMDEgMTg2LjQ1NlE2ODkuNDU2MDAwMDAwMDAwMSAxODcuMjg3OTk5OTk5OTk5OTggNjkyLjI3MjAwMDAwMDAwMDIgMTg3LjI4Nzk5OTk5OTk5OTk4UTY5NS4wODgwMDAwMDAwMDAxIDE4Ny4yODc5OTk5OTk5OTk5OCA2OTcuMjY0MDAwMDAwMDAwMSAxODYuOTY3OTk5OTk5OTk5OTZRNjk5LjQ0MDAwMDAwMDAwMDIgMTg2LjY0Nzk5OTk5OTk5OTk3IDcwMS4wNDAwMDAwMDAwMDAyIDE4Ni4xMzU5OTk5OTk5OTk5N1E3MDIuNjQwMDAwMDAwMDAwMSAxODUuNjI0IDcwMy45ODQwMDAwMDAwMDAyIDE4NS4xMTJRNzA1LjMyODAwMDAwMDAwMDEgMTg0LjYgNzA2LjQxNjAwMDAwMDAwMDIgMTg0LjI3OTk5OTk5OTk5OTk3UTcwNy41MDQwMDAwMDAwMDAxIDE4My45NTk5OTk5OTk5OTk5OCA3MDguNTI4MDAwMDAwMDAwMSAxODMuOTU5OTk5OTk5OTk5OThRNzEwLjgzMjAwMDAwMDAwMDEgMTgzLjk1OTk5OTk5OTk5OTk4IDcxMi43NTIwMDAwMDAwMDAyIDE4NS40OTU5OTk5OTk5OTk5OFE3MTQuNjcyMDAwMDAwMDAwMSAxODcuMDMxOTk5OTk5OTk5OTggNzE2LjIwODAwMDAwMDAwMDEgMTkwLjEwMzk5OTk5OTk5OTk4UTcxNy4xMDQwMDAwMDAwMDAyIDE5MS43Njc5OTk5OTk5OTk5NyA3MTcuNDg4IDE5My4yMzk5OTk5OTk5OTk5OFE3MTcuODcyMDAwMDAwMDAwMSAxOTQuNzEyIDcxNy44NzIwMDAwMDAwMDAxIDE5NS45OTJRNzE3Ljg3MjAwMDAwMDAwMDEgMTk5LjgzMiA3MTQuNzM2MDAwMDAwMDAwMSAyMDIuMzkyUTcxMS42MDAwMDAwMDAwMDAxIDIwNC45NTIgNzA1LjcxMjAwMDAwMDAwMDEgMjA2LjI5NlE2OTkuODI0MDAwMDAwMDAwMSAyMDcuNjQgNjkxLjI0ODAwMDAwMDAwMDIgMjA3LjY0Wk02ODAuODgwMDAwMDAwMDAwMSAxNjguNTk5OTk5OTk5OTk5OTdINjk1LjIxNjAwMDAwMDAwMDFRNjk3LjAwODAwMDAwMDAwMDIgMTY4LjU5OTk5OTk5OTk5OTk3IDY5Ny44NDAwMDAwMDAwMDAxIDE2Ny44MzJRNjk4LjY3MjAwMDAwMDAwMDEgMTY3LjA2NCA2OTguNjcyMDAwMDAwMDAwMSAxNjUuNTI4UTY5OC42NzIwMDAwMDAwMDAxIDE2My44NjM5OTk5OTk5OTk5OCA2OTcuNzEyMDAwMDAwMDAwMiAxNjIuNzEyUTY5Ni43NTIwMDAwMDAwMDAyIDE2MS41NTk5OTk5OTk5OTk5NyA2OTUuMDg4MDAwMDAwMDAwMiAxNjAuOTgzOTk5OTk5OTk5OThRNjkzLjQyNDAwMDAwMDAwMDEgMTYwLjQwOCA2OTEuMTIwMDAwMDAwMDAwMSAxNjAuNDA4UTY4OC4wNDgwMDAwMDAwMDAxIDE2MC40MDggNjg1Ljc0NDAwMDAwMDAwMDEgMTYxLjYyMzk5OTk5OTk5OTk3UTY4My40NDAwMDAwMDAwMDAyIDE2Mi44Mzk5OTk5OTk5OTk5NyA2ODIuMjI0MDAwMDAwMDAwMiAxNjQuNjk1OTk5OTk5OTk5OTdRNjgxLjAwODAwMDAwMDAwMDIgMTY2LjU1MiA2ODAuODgwMDAwMDAwMDAwMSAxNjguNTk5OTk5OTk5OTk5OTdaIE03MzUuOTIwMDAwMDAwMDAwMiAyMDYuMjMxOTk5OTk5OTk5OTdRNzMwLjE2MDAwMDAwMDAwMDIgMjA2LjIzMTk5OTk5OTk5OTk3IDcyNy43MjgwMDAwMDAwMDAyIDIwNC41MDM5OTk5OTk5OTk5NlE3MjUuMjk2MDAwMDAwMDAwMiAyMDIuNzc1OTk5OTk5OTk5OTggNzI0Ljg0ODAwMDAwMDAwMDIgMjAwLjA4Nzk5OTk5OTk5OTk3UTcyNC40MDAwMDAwMDAwMDAxIDE5Ny4zOTk5OTk5OTk5OTk5OCA3MjQuNDAwMDAwMDAwMDAwMSAxOTQuNTgzOTk5OTk5OTk5OTdWMTUyLjcyNzk5OTk5OTk5OTk4UTcyNC40MDAwMDAwMDAwMDAxIDE0OS43ODQgNzI0LjkxMiAxNDcuMTU5OTk5OTk5OTk5OTdRNzI1LjQyNDAwMDAwMDAwMDEgMTQ0LjUzNTk5OTk5OTk5OTk3IDcyNy44NTYwMDAwMDAwMDAxIDE0Mi44NzE5OTk5OTk5OTk5NlE3MzAuMjg4MDAwMDAwMDAwMSAxNDEuMjA3OTk5OTk5OTk5OTcgNzM2LjE3NjAwMDAwMDAwMDIgMTQxLjIwNzk5OTk5OTk5OTk3UTc0MS45MzYwMDAwMDAwMDAxIDE0MS4yMDc5OTk5OTk5OTk5NyA3NDQuNTYwMDAwMDAwMDAwMiAxNDMuNDQ3OTk5OTk5OTk5OThRNzQ3LjE4NDAwMDAwMDAwMDIgMTQ1LjY4OCA3NDcuMTg0MDAwMDAwMDAwMiAxNTAuNjc5OTk5OTk5OTk5OThMNzQ1LjAwODAwMDAwMDAwMDIgMTUwLjA0UTc0NS4wMDgwMDAwMDAwMDAyIDE1MC4wNCA3NDUuOTY4MDAwMDAwMDAwMSAxNDguNjk1OTk5OTk5OTk5OTdRNzQ2LjkyODAwMDAwMDAwMDEgMTQ3LjM1MTk5OTk5OTk5OTk4IDc0OC43ODQwMDAwMDAwMDAxIDE0NS41NTk5OTk5OTk5OTk5N1E3NTAuNjQwMDAwMDAwMDAwMSAxNDMuNzY3OTk5OTk5OTk5OTcgNzUzLjMyODAwMDAwMDAwMDIgMTQyLjQyMzk5OTk5OTk5OTk4UTc1Ni4wMTYwMDAwMDAwMDAyIDE0MS4wNzk5OTk5OTk5OTk5OCA3NTkuNDcyMDAwMDAwMDAwMSAxNDEuMDc5OTk5OTk5OTk5OThRNzYzLjQ0MDAwMDAwMDAwMDIgMTQxLjA3OTk5OTk5OTk5OTk4IDc2Ni43NjgwMDAwMDAwMDAxIDE0Mi4xMDM5OTk5OTk5OTk5OFE3NzAuMDk2MDAwMDAwMDAwMSAxNDMuMTI4IDc3Mi44NDgwMDAwMDAwMDAyIDE0NS4yMzk5OTk5OTk5OTk5OFE3NzUuNjAwMDAwMDAwMDAwMSAxNDcuMzUxOTk5OTk5OTk5OTggNzc3LjY0ODAwMDAwMDAwMDEgMTUwLjQyMzk5OTk5OTk5OTk4UTc3OS4wNTYwMDAwMDAwMDAyIDE0OC43NiA3ODEuNDg4MDAwMDAwMDAwMiAxNDYuNTg0UTc4My45MjAwMDAwMDAwMDAyIDE0NC40MDggNzg3LjMxMjAwMDAwMDAwMDEgMTQyLjc0Mzk5OTk5OTk5OTk3UTc5MC43MDQwMDAwMDAwMDAyIDE0MS4wNzk5OTk5OTk5OTk5OCA3OTQuOTI4MDAwMDAwMDAwMSAxNDEuMDc5OTk5OTk5OTk5OThRODAyLjQ4MDAwMDAwMDAwMDEgMTQxLjA3OTk5OTk5OTk5OTk4IDgwNy43OTIwMDAwMDAwMDAxIDE0NC45MlE4MTMuMTA0MDAwMDAwMDAwMiAxNDguNzYgODE1Ljg1NjAwMDAwMDAwMDIgMTU2LjA1NTk5OTk5OTk5OTk4UTgxOC42MDgwMDAwMDAwMDAyIDE2My4zNTE5OTk5OTk5OTk5OCA4MTguNjA4MDAwMDAwMDAwMiAxNzMuNzE5OTk5OTk5OTk5OTdWMTk0LjU4Mzk5OTk5OTk5OTk3UTgxOC42MDgwMDAwMDAwMDAyIDE5Ny4zOTk5OTk5OTk5OTk5OCA4MTguMDk2MDAwMDAwMDAwMiAyMDAuMDg3OTk5OTk5OTk5OTdRODE3LjU4NDAwMDAwMDAwMDIgMjAyLjc3NTk5OTk5OTk5OTk4IDgxNS4xNTIwMDAwMDAwMDAyIDIwNC41MDM5OTk5OTk5OTk5NlE4MTIuNzIwMDAwMDAwMDAwMSAyMDYuMjMxOTk5OTk5OTk5OTcgODA2LjgzMjAwMDAwMDAwMDEgMjA2LjIzMTk5OTk5OTk5OTk3UTgwMS4wNzIwMDAwMDAwMDAxIDIwNi4yMzE5OTk5OTk5OTk5NyA3OTguNjQwMDAwMDAwMDAwMSAyMDQuNDRRNzk2LjIwODAwMDAwMDAwMDEgMjAyLjY0OCA3OTUuNzYwMDAwMDAwMDAwMSAxOTkuOTU5OTk5OTk5OTk5OThRNzk1LjMxMjAwMDAwMDAwMDEgMTk3LjI3MiA3OTUuMzEyMDAwMDAwMDAwMSAxOTQuNDU2VjE3My41OTE5OTk5OTk5OTk5OFE3OTUuMzEyMDAwMDAwMDAwMSAxNzAuNTE5OTk5OTk5OTk5OTggNzk0LjYwODAwMDAwMDAwMDIgMTY4LjUzNlE3OTMuOTA0MDAwMDAwMDAwMSAxNjYuNTUyIDc5Mi41NjAwMDAwMDAwMDAyIDE2NS41MjhRNzkxLjIxNjAwMDAwMDAwMDEgMTY0LjUwNCA3ODkuMTY4MDAwMDAwMDAwMSAxNjQuNTA0UTc4Ni45OTIwMDAwMDAwMDAyIDE2NC41MDQgNzg1LjY0ODAwMDAwMDAwMDEgMTY1LjM5OTk5OTk5OTk5OTk4UTc4NC4zMDQwMDAwMDAwMDAxIDE2Ni4yOTYgNzgzLjcyODAwMDAwMDAwMDEgMTY4LjI3OTk5OTk5OTk5OTk3UTc4My4xNTIwMDAwMDAwMDAyIDE3MC4yNjM5OTk5OTk5OTk5OCA3ODMuMTUyMDAwMDAwMDAwMiAxNzMuNzE5OTk5OTk5OTk5OTdWMTk0LjU4Mzk5OTk5OTk5OTk3UTc4My4xNTIwMDAwMDAwMDAyIDE5Ny4zOTk5OTk5OTk5OTk5OCA3ODIuNjQwMDAwMDAwMDAwMSAyMDAuMDg3OTk5OTk5OTk5OTdRNzgyLjEyODAwMDAwMDAwMDIgMjAyLjc3NTk5OTk5OTk5OTk4IDc3OS42OTYwMDAwMDAwMDAxIDIwNC41MDM5OTk5OTk5OTk5NlE3NzcuMjY0MDAwMDAwMDAwMSAyMDYuMjMxOTk5OTk5OTk5OTcgNzcxLjM3NjAwMDAwMDAwMDIgMjA2LjIzMTk5OTk5OTk5OTk3UTc2NS42MTYwMDAwMDAwMDAxIDIwNi4yMzE5OTk5OTk5OTk5NyA3NjMuMTg0MDAwMDAwMDAwMiAyMDQuNDRRNzYwLjc1MjAwMDAwMDAwMDIgMjAyLjY0OCA3NjAuMzA0MDAwMDAwMDAwMSAxOTkuOTU5OTk5OTk5OTk5OThRNzU5Ljg1NjAwMDAwMDAwMDEgMTk3LjI3MiA3NTkuODU2MDAwMDAwMDAwMSAxOTQuNDU2VjE3My41OTE5OTk5OTk5OTk5OFE3NTkuODU2MDAwMDAwMDAwMSAxNzAuNTE5OTk5OTk5OTk5OTggNzU5LjIxNjAwMDAwMDAwMDEgMTY4LjQ3MTk5OTk5OTk5OTk4UTc1OC41NzYwMDAwMDAwMDAxIDE2Ni40MjM5OTk5OTk5OTk5OCA3NTcuMjMyMDAwMDAwMDAwMiAxNjUuNDY0UTc1NS44ODgwMDAwMDAwMDAxIDE2NC41MDQgNzUzLjcxMjAwMDAwMDAwMDEgMTY0LjUwNFE3NTEuMTUyMDAwMDAwMDAwMiAxNjQuNTA0IDc0OS44NzIwMDAwMDAwMDAxIDE2NS43ODRRNzQ4LjU5MjAwMDAwMDAwMDEgMTY3LjA2NCA3NDguMTQ0MDAwMDAwMDAwMSAxNjkuMTExOTk5OTk5OTk5OTdRNzQ3LjY5NjAwMDAwMDAwMDEgMTcxLjE1OTk5OTk5OTk5OTk3IDc0Ny42OTYwMDAwMDAwMDAxIDE3My41OTE5OTk5OTk5OTk5OFYxOTQuNzEyUTc0Ny42OTYwMDAwMDAwMDAxIDE5Ny41MjggNzQ3LjE4NDAwMDAwMDAwMDIgMjAwLjIxNlE3NDYuNjcyMDAwMDAwMDAwMSAyMDIuOTA0IDc0NC4yNDAwMDAwMDAwMDAxIDIwNC41Njc5OTk5OTk5OTk5OFE3NDEuODA4MDAwMDAwMDAwMSAyMDYuMjMxOTk5OTk5OTk5OTcgNzM1LjkyMDAwMDAwMDAwMDIgMjA2LjIzMTk5OTk5OTk5OTk3WiIvPjwvc3ZnPgo=" alt="Logo atual: o Zé Maninha com a coroa das Manas e o nome Mana Bem em Fredoka">
+    <div style="display:grid;gap:8px">
+      <span class="eyebrow">Hoje</span>
+      <p>O Zé com bochechas e olhos de brilho, cinco irmãs com carinha e a Fredoka arredondada. Funciona como mascote, mas no logo tudo fala a mesma língua de desenho infantil. A ideia aqui é tirar a carinha do logo e deixar o Zé como personagem das telas (carregando, sem resultado, dicas), onde o tom leve ajuda.</p>
+    </div>
+  </section>
+
+  <!-- A -->
+  <section class="concept" aria-labelledby="a-t">
+    <div class="chead">
+      <div><span class="eyebrow">Caminho A · místico</span><h2 id="a-t">Gota Arcana</h2></div>
+      <div class="mood" aria-label="Amigável 2 de 3, místico 3 de 3, batalha 1 de 3">
+        <span>Amigável</span><span class="bar"><i class="on"></i><i class="on"></i><i></i></span>
+        <span>Místico</span><span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i></span>
+        <span>Batalha</span><span class="bar"><i class="on"></i><i></i><i></i></span>
+      </div>
+    </div>
+    <ul class="why">
+      <li><b>A gota vira cristal lapidado</b>, com um diamante no coração: mana como pedra preciosa.</li>
+      <li><b>As cinco Manas viram tachinhas num anel</b>, na ordem real da roda de cores do Magic (branco no topo, depois azul, preto, vermelho e verde no sentido horário).</li>
+      <li><b>Cinzel</b> no nome, uma romana de inscrição: dá o ar de grimório sem virar fonte de RPG.</li>
+    </ul>
+    <div class="panels">
+      <div class="panel pl"><div class="lockup"><svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><use href="#mark-a"/></svg><div class="words"><span class="name wm-a">MANA BEM</span><span class="tag">Pra você mandar bem no Magic</span></div></div></div>
+      <div class="panel pd"><div class="lockup"><svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><use href="#mark-a"/></svg><div class="words"><span class="name wm-a">MANA BEM</span><span class="tag">Pra você mandar bem no Magic</span></div></div></div>
+    </div>
+    <div class="row">
+      <div class="sizes pl">
+        <figure><svg width="64" height="64" aria-hidden="true"><use href="#mark-a"/></svg>64</figure>
+        <figure class="small"><svg width="32" height="32" aria-hidden="true"><use href="#mark-a"/></svg>32</figure>
+        <figure class="small"><svg width="16" height="16" aria-hidden="true"><use href="#mark-a"/></svg>16</figure>
+        <figure><div class="tile pd"><svg width="58" height="58" aria-hidden="true"><use href="#mark-a"/></svg></div>app</figure>
+      </div>
+      <div class="appbar pl">
+        <div class="top"><svg width="36" height="36" aria-hidden="true"><use href="#mark-a"/></svg><span class="wm-a" style="font-size:20px">MANA BEM</span><span class="sp"></span><span class="lnk">Sobre</span><span class="opine">Opine</span></div>
+        <div class="body"><div class="search">Ex.: Lightning Bolt ou Raio</div></div>
+        <div class="foot">Dados do Scryfall · Versão beta</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- B -->
+  <section class="concept" aria-labelledby="b-t">
+    <div class="chead">
+      <div><span class="eyebrow">Caminho B · batalha</span><h2 id="b-t">Estandarte</h2></div>
+      <div class="mood" aria-label="Amigável 2 de 3, místico 1 de 3, batalha 3 de 3">
+        <span>Amigável</span><span class="bar"><i class="on"></i><i class="on"></i><i></i></span>
+        <span>Místico</span><span class="bar"><i class="on"></i><i></i><i></i></span>
+        <span>Batalha</span><span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i></span>
+      </div>
+    </div>
+    <ul class="why">
+      <li><b>Um escudo de brasão</b> com as cinco cores na faixa de cima, que na heráldica se chama <i>chefe</i>: a casa de quem joga com qualquer cor.</li>
+      <li><b>A gota atravessada por uma espada dourada</b>, no Amarelo Zé: magia e combate no mesmo símbolo.</li>
+      <li><b>Alegreya SC</b> no nome, versalete de livro de aventura: tem peso, mas as curvas seguem simpáticas.</li>
+    </ul>
+    <div class="panels">
+      <div class="panel pl"><div class="lockup"><svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><use href="#mark-b"/></svg><div class="words"><span class="name wm-b">Mana Bem</span><span class="tag">Pra você mandar bem no Magic</span></div></div></div>
+      <div class="panel pd"><div class="lockup"><svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><use href="#mark-b"/></svg><div class="words"><span class="name wm-b">Mana Bem</span><span class="tag">Pra você mandar bem no Magic</span></div></div></div>
+    </div>
+    <div class="row">
+      <div class="sizes pl">
+        <figure><svg width="64" height="64" aria-hidden="true"><use href="#mark-b"/></svg>64</figure>
+        <figure class="small"><svg width="32" height="32" aria-hidden="true"><use href="#mark-b"/></svg>32</figure>
+        <figure class="small"><svg width="16" height="16" aria-hidden="true"><use href="#mark-b"/></svg>16</figure>
+        <figure><div class="tile py"><svg width="58" height="58" aria-hidden="true"><use href="#mark-b"/></svg></div>app</figure>
+      </div>
+      <div class="appbar pl">
+        <div class="top"><svg width="36" height="36" aria-hidden="true"><use href="#mark-b"/></svg><span class="wm-b" style="font-size:22px">Mana Bem</span><span class="sp"></span><span class="lnk">Sobre</span><span class="opine">Opine</span></div>
+        <div class="body"><div class="search">Ex.: Lightning Bolt ou Raio</div></div>
+        <div class="foot">Dados do Scryfall · Versão beta</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- C -->
+  <section class="concept" aria-labelledby="c-t">
+    <div class="chead">
+      <div><span class="eyebrow">Caminho C · amigável e místico</span><h2 id="c-t">Zé Arcano</h2></div>
+      <div class="mood" aria-label="Amigável 3 de 3, místico 2 de 3, batalha 1 de 3">
+        <span>Amigável</span><span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i></span>
+        <span>Místico</span><span class="bar"><i class="on"></i><i class="on"></i><i></i></span>
+        <span>Batalha</span><span class="bar"><i class="on"></i><i></i><i></i></span>
+      </div>
+    </div>
+    <ul class="why">
+      <li><b>O Zé cresceu e virou mago de capuz</b>: a gota é o manto, o rosto fica na sombra e só os olhos acendem, sorrindo.</li>
+      <li><b>A coroa das irmãs continua</b>, agora como cinco faíscas de quatro pontas em vez de gotinhas com carinha.</li>
+      <li><b>Fraunces</b> no nome, uma serifa macia: tem cara de livro antigo e ainda é calorosa. É o caminho que menos rompe com o que existe.</li>
+    </ul>
+    <div class="panels">
+      <div class="panel pl"><div class="lockup"><svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><use href="#mark-c"/></svg><div class="words"><span class="name wm-c">Mana Bem</span><span class="tag">Pra você mandar bem no Magic</span></div></div></div>
+      <div class="panel pd"><div class="lockup"><svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><use href="#mark-c"/></svg><div class="words"><span class="name wm-c">Mana Bem</span><span class="tag">Pra você mandar bem no Magic</span></div></div></div>
+    </div>
+    <div class="row">
+      <div class="sizes pl">
+        <figure><svg width="64" height="64" aria-hidden="true"><use href="#mark-c"/></svg>64</figure>
+        <figure class="small"><svg width="32" height="32" aria-hidden="true"><use href="#mark-c"/></svg>32</figure>
+        <figure class="small"><svg width="16" height="16" aria-hidden="true"><use href="#mark-c"/></svg>16</figure>
+        <figure><div class="tile pd"><svg width="58" height="58" aria-hidden="true"><use href="#mark-c"/></svg></div>app</figure>
+      </div>
+      <div class="appbar pl">
+        <div class="top"><svg width="36" height="36" aria-hidden="true"><use href="#mark-c"/></svg><span class="wm-c" style="font-size:23px">Mana Bem</span><span class="sp"></span><span class="lnk">Sobre</span><span class="opine">Opine</span></div>
+        <div class="body"><div class="search">Ex.: Lightning Bolt ou Raio</div></div>
+        <div class="foot">Dados do Scryfall · Versão beta</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- D -->
+  <section class="concept" aria-labelledby="d-t">
+    <div class="chead">
+      <div><span class="eyebrow">Caminho D · batalha, rápido</span><h2 id="d-t">Lâmina de Mana</h2></div>
+      <div class="mood" aria-label="Amigável 1 de 3, místico 2 de 3, batalha 3 de 3">
+        <span>Amigável</span><span class="bar"><i class="on"></i><i></i><i></i></span>
+        <span>Místico</span><span class="bar"><i class="on"></i><i class="on"></i><i></i></span>
+        <span>Batalha</span><span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i></span>
+      </div>
+    </div>
+    <ul class="why">
+      <li><b>A gota ganha ponta de lança</b> e um corte na diagonal, como se tivesse levado um golpe, com uma faísca amarela na saída.</li>
+      <li><b>As cinco cores viram uma faixa</b> de traços inclinados sob o nome, no ritmo de um placar de torneio.</li>
+      <li><b>Barlow Condensed</b> itálica e em caixa alta: velocidade e competição. É o mais esportivo e o que mais se afasta do tom atual.</li>
+    </ul>
+    <div class="panels">
+      <div class="panel pl"><div class="lockup"><svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><use href="#mark-d"/></svg><div class="words"><span class="name wm-d">Mana Bem</span><span class="chips" aria-hidden="true"><i style="background:#F2DC9B"></i><i style="background:#4A9BEA"></i><i style="background:#5C5370"></i><i style="background:#E5533D"></i><i style="background:#2FA36B"></i></span><span class="tag">Pra você mandar bem no Magic</span></div></div></div>
+      <div class="panel pd"><div class="lockup"><svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><use href="#mark-d"/></svg><div class="words"><span class="name wm-d">Mana Bem</span><span class="chips" aria-hidden="true"><i style="background:#F2DC9B"></i><i style="background:#4A9BEA"></i><i style="background:#8C82A3"></i><i style="background:#E5533D"></i><i style="background:#2FA36B"></i></span><span class="tag">Pra você mandar bem no Magic</span></div></div></div>
+    </div>
+    <div class="row">
+      <div class="sizes pl">
+        <figure><svg width="64" height="64" aria-hidden="true"><use href="#mark-d"/></svg>64</figure>
+        <figure class="small"><svg width="32" height="32" aria-hidden="true"><use href="#mark-d"/></svg>32</figure>
+        <figure class="small"><svg width="16" height="16" aria-hidden="true"><use href="#mark-d"/></svg>16</figure>
+        <figure><div class="tile py"><svg width="58" height="58" aria-hidden="true"><use href="#mark-d"/></svg></div>app</figure>
+      </div>
+      <div class="appbar pl">
+        <div class="top"><svg width="36" height="36" aria-hidden="true"><use href="#mark-d"/></svg><span class="wm-d" style="font-size:27px">Mana Bem</span><span class="sp"></span><span class="lnk">Sobre</span><span class="opine">Opine</span></div>
+        <div class="body"><div class="search">Ex.: Lightning Bolt ou Raio</div></div>
+        <div class="foot">Dados do Scryfall · Versão beta</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="next" aria-labelledby="n-t">
+    <h2 id="n-t">Para escolher</h2>
+    <p>Dá para misturar: o símbolo de um caminho com a letra de outro (o Zé Arcano com a Cinzel, por exemplo, fica mais sério). Escolhido o caminho, o próximo passo é:</p>
+    <ol>
+      <li>Refinar o desenho do símbolo e testar em 16 px de verdade, no favicon.</li>
+      <li>Passar o nome para contorno, como nos SVGs atuais, para não depender da fonte.</li>
+      <li>Gerar logo claro e escuro, favicon e ícones do PWA em <code>docs/marca/</code>.</li>
+      <li>Decidir se a fonte dos títulos do app acompanha o logo ou se a Fredoka fica nas telas.</li>
+    </ol>
+    <p class="note">Rascunho: as letras usam fontes do Google Fonts carregadas na página, não estão em contorno. Nenhum caminho usa símbolo oficial de mana, verso de carta ou logo do Magic.</p>
+  </section>
+</main>
