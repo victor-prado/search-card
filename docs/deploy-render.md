@@ -28,8 +28,9 @@ Depois de criado, todo push na `main` refaz o deploy do que mudou. Mudanças só
 3. **Acompanhar o primeiro deploy** (aba *Logs* do `mtg-card-search`):
    - o build da imagem leva alguns minutos;
    - a aplicação sobe em ~45 s. A instância gratuita tem só 0,1 CPU; sem o CDS do Dockerfile eram ~3 min;
-   - o Flyway cria o schema (`Successfully applied 4 migrations`);
+   - o Flyway cria o schema (`Successfully applied 7 migrations`);
    - logo depois, o primeiro sync baixa o catálogo do Scryfall: `Oracle Cards sync finished: Completed(cardsUpserted=…)`. Leva ~1,5 min e usa ~380 MB dos 512 MB. Durante o sync a API já responde, mas a busca volta vazia.
+   - em seguida, o sync das traduções em português: `Syncing Portuguese translations from All Cards…` e, depois, `Portuguese translations sync finished: Completed(translations=…)` (~25 mil). Ver [Traduções em português](#traduções-em-português).
 4. **Conferir as URLs:** abra o static site. Se a busca mostrar erro de conexão, compare as URLs reais dos dois serviços com as variáveis do passo 2. `QCLI_API_BASE_URL` entra no build: depois de trocá-la, faça *Manual Deploy* → *Clear build cache & deploy* no `mtg-card-search-web`. `CORS_ALLOWED_ORIGINS` vale no próximo restart do backend.
 
 ## Como verificar
@@ -37,6 +38,11 @@ Depois de criado, todo push na `main` refaz o deploy do que mudou. Mudanças só
 ```bash
 curl https://mtg-card-search-lt1p.onrender.com/actuator/health          # {"status":"UP",…}
 curl "https://mtg-card-search-lt1p.onrender.com/api/cards/search?q=lightning%20bolt&size=1"
+# Nome em português (tarefa 36): a primeira sugestão é Lightning Bolt, com "printedName":"Raio","matchedLang":"pt"
+curl "https://mtg-card-search-lt1p.onrender.com/api/cards/autocomplete?q=raio&limit=3"
+# Detalhe com a tradução (tarefas 37 e 39): translations.pt com printedName "Raio" e artist "Irina Nordsol"
+curl "https://mtg-card-search-lt1p.onrender.com/api/cards/search?q=raio&size=1"   # pega o id…
+curl "https://mtg-card-search-lt1p.onrender.com/api/cards/<id>"                    # …e abre o detalhe
 ```
 
 No site: busque uma carta, abra o detalhe e recarregue a página (o `/cards/<id>` precisa voltar, não dar 404). Confira também a atribuição ao Scryfall no rodapé.
@@ -44,6 +50,31 @@ No site: busque uma carta, abra o detalhe e recarregue a página (o `/cards/<id>
 ## Banco: plano pago
 
 O banco está no plano `0.1c-256mb`, com 1 GB de disco (`diskSizeGB`), desde 2026-10-14. O gratuito expirava 30 dias após a criação e não tinha backup: o catálogo se reconstrói com o sync, mas o histórico de preço (`price_history`) e o feedback dos usuários (tarefa 29) não. Confira no painel do banco se os backups estão ligados. Depois do primeiro sync, o banco ocupa ~86 MB; quem mais cresce é o `price_history` (~30 mil linhas/dia, ver `arquitetura.md` §6), então confira o uso do disco no painel de tempos em tempos.
+
+## Traduções em português
+
+O backend guarda a tradução oficial de cada carta impressa em português (PRD §3.5), lida do bulk **All Cards** do Scryfall (~400 MB compactado, 3 GB aberto) — ver `arquitetura.md` §4.5.1.
+
+- **Quando roda:** logo depois de cada sync do catálogo, mas só baixa o arquivo se o último sync de traduções com sucesso tiver mais de `TRANSLATION_SYNC_MAX_AGE` (7 dias, no `render.yaml`). Nas outras vezes que o backend acorda, só consulta o banco e escreve `Portuguese translations synced at …; next sync after …` no log.
+- **Quanto custa** (medido localmente num só núcleo, com as opções de JVM do `Dockerfile`): 49 s e 47 s de CPU, então no Render, com 0,1 CPU, **mais de 8 min**, durante os quais a API fica mais lenta. A memória do processo chegou a 433 MB (o catálogo, a 357 MB), dentro dos 512 MB da instância. Se o Render reiniciar o backend por falta de memória durante esse sync (*Events* → "Out of memory"), desligue com `TRANSLATION_SYNC_ENABLED=false`: o catálogo e as traduções que já estão no banco continuam.
+- **Disco:** `card_translations` ocupa ~17 MB (dados e índices) dos 1 GB do banco. Para conferir em produção:
+
+  ```sql
+  SELECT pg_size_pretty(pg_total_relation_size('card_translations')) AS traducoes,
+         pg_size_pretty(pg_database_size(current_database())) AS banco,
+         (SELECT count(*) FROM card_translations) AS cartas,
+         (SELECT count(*) FROM card_translations WHERE artist IS NOT NULL) AS com_artista;
+  SELECT kind, status, finished_at - started_at AS duracao, cards_upserted, error
+  FROM sync_runs ORDER BY id DESC LIMIT 5;
+  ```
+- **Falha:** fica no log (`Portuguese translations sync failed`) e numa linha `FAILED` em `sync_runs` (`kind = 'translations_pt'`); o catálogo não muda, as traduções anteriores ficam, e o próximo acordar tenta de novo.
+- **Forçar um sync agora** (por exemplo, para preencher uma coluna nova, como fez a migração V7): apague o registro do último sucesso e espere o backend acordar.
+
+  ```sql
+  DELETE FROM sync_runs WHERE kind = 'translations_pt';
+  ```
+
+  Para conectar no banco, ver [`feedback.md`](feedback.md#como-conectar-no-banco-do-render).
 
 ## Limites do plano gratuito (serviços)
 
