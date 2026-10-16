@@ -2,6 +2,7 @@ package com.victor.mtgcardsearch.card.service
 
 import com.victor.mtgcardsearch.card.domain.CachedCard
 import com.victor.mtgcardsearch.card.domain.SearchCriteria
+import com.victor.mtgcardsearch.card.repository.CardSearchRepository
 import jakarta.persistence.EntityManager
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
@@ -18,6 +19,7 @@ import java.time.LocalDate
 @Transactional
 class CardSearchServiceTests(
     @Autowired private val service: CardSearchService,
+    @Autowired private val repository: CardSearchRepository,
     @Autowired private val em: EntityManager,
 ) {
     @BeforeEach
@@ -46,6 +48,16 @@ class CardSearchServiceTests(
                 "", "", "rare", emptyMap(), null, null),
         ).forEach(em::persist)
         em.flush()
+        translate("Lightning Bolt", "Raio")
+        translate("Counterspell", "Contramágica")
+        translate("Llanowar Elves", "Elfos de Llanowar")
+    }
+
+    /** A Portuguese name, as the translation sync writes it (PRD §3.5). */
+    private fun translate(name: String, printedName: String) {
+        em.createNativeQuery(
+            "INSERT INTO card_translations (oracle_id, lang, printed_name) SELECT oracle_id, 'pt', ?1 FROM cached_cards WHERE name = ?2",
+        ).setParameter(1, printedName).setParameter(2, name).executeUpdate()
     }
 
     // ─── name ───────────────────────────────────────────────
@@ -213,6 +225,62 @@ class CardSearchServiceTests(
         assertThat(service.autocomplete("  ")).isEmpty()
         assertThat(service.autocomplete("l", limit = 2).map { it.name }).containsExactly("Lightning Bolt", "Llanowar Elves")
         assertThatThrownBy { service.autocomplete("l", limit = 0) }.isInstanceOf(IllegalArgumentException::class.java)
+    }
+
+    @Test
+    fun `autocomplete prefixes treat LIKE wildcards in the input literally`() {
+        assertThat(repository.suggestByPrefix("lightning", 10).map { it.name }).containsExactly("Lightning Bolt")
+        assertThat(repository.suggestByPrefix("light%", 10)).isEmpty()
+        assertThat(repository.suggestByPrefix("_ightning", 10)).isEmpty()
+        assertThat(repository.suggestByPrefix("r_io", 10)).isEmpty() // not "Raio" either
+        assertThat(service.autocomplete("%")).isEmpty()
+    }
+
+    // ─── Portuguese names (PRD §3.5) ────────────────────────
+
+    @Test
+    fun `finds a card by its Portuguese name, without accents`() {
+        assertThat(names(SearchCriteria.of(q = "raio"))).first().isEqualTo("Lightning Bolt")
+        assertThat(names(SearchCriteria.of(q = "contramagica"))).containsExactly("Counterspell")
+        assertThat(names(SearchCriteria.of(q = "Contramágica"))).containsExactly("Counterspell")
+        assertThat(names(SearchCriteria.of(q = "contramagika"))).containsExactly("Counterspell") // typo
+    }
+
+    @Test
+    fun `search results carry the Portuguese name, or null`() {
+        val results = service.search(SearchCriteria.of(type = "instant")).content.associate { it.name to it.printedName }
+
+        assertThat(results).containsEntry("Lightning Bolt", "Raio").containsEntry("Fire // Ice", null)
+    }
+
+    @Test
+    fun `combines a Portuguese name with filters and other sorts`() {
+        assertThat(names(SearchCriteria.of(q = "elfos", colors = listOf("G")))).containsExactly("Llanowar Elves")
+        assertThat(names(SearchCriteria.of(q = "elfos", colors = listOf("U")))).isEmpty()
+        assertThat(names(SearchCriteria.of(q = "raio", sort = "price"))).contains("Lightning Bolt")
+    }
+
+    @Test
+    fun `autocomplete matches Portuguese prefixes and says which name matched`() {
+        val raio = service.autocomplete("rai").single()
+        assertThat(raio.name).isEqualTo("Lightning Bolt")
+        assertThat(raio.printedName).isEqualTo("Raio")
+        assertThat(raio.matchedLang).isEqualTo("pt")
+
+        assertThat(service.autocomplete("contram").map { it.name to it.matchedLang }).containsExactly("Counterspell" to "pt")
+        assertThat(service.autocomplete("light").map { it.name to it.matchedLang }).containsExactly("Lightning Bolt" to "en")
+    }
+
+    @Test
+    fun `autocomplete lists a card once when both names match`() {
+        // "Llanowar" starts the English name and is a word of the Portuguese one
+        assertThat(service.autocomplete("llanowar").map { it.name to it.matchedLang }).containsExactly("Llanowar Elves" to "en")
+    }
+
+    @Test
+    fun `autocomplete falls back to fuzzy Portuguese matches`() {
+        assertThat(service.autocomplete("contramagika").map { it.name to it.matchedLang }).containsExactly("Counterspell" to "pt")
+        assertThat(service.autocomplete("elfo").map { it.name to it.matchedLang }).containsExactly("Llanowar Elves" to "pt")
     }
 
     private fun names(criteria: SearchCriteria): List<String> = service.search(criteria, size = 100).content.map { it.name }

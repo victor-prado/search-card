@@ -21,4 +21,6 @@ data class CardSummary(
     val artist: String?,
     /** Estimate only (PRD §8). */
     val priceUsd: BigDecimal?,
+    /** Official Portuguese name (PRD §3.5), or null when the card was never printed in Portuguese. */
+    val printedName: String? = null,
 )

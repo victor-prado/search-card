@@ -87,20 +87,6 @@ class CardRepositoryTests(
     }
 
     @Test
-    fun `prefix search is case-insensitive, alphabetical and limited`() {
-        assertThat(cards.findByNamePrefix("light", 10).map { it.name })
-            .containsExactly("Lightning Blast", "Lightning Bolt", "Lightning Helix")
-        assertThat(cards.findByNamePrefix("l", 1)).hasSize(1)
-    }
-
-    @Test
-    fun `prefix search treats LIKE wildcards in the input literally`() {
-        assertThat(cards.findByNamePrefix("100%", 10).map { it.name }).containsExactly("100% Raw Deal")
-        assertThat(cards.findByNamePrefix("%", 10)).isEmpty()
-        assertThat(cards.findByNamePrefix("_lack", 10)).isEmpty()
-    }
-
-    @Test
     fun `finds a card by oracle id`() {
         assertThat(cards.findByOracleId("oracle-id-delver")?.id).isEqualTo("id-delver")
         assertThat(cards.findByOracleId("missing")).isNull()

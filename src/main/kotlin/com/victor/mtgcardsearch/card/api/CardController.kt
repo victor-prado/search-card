@@ -1,6 +1,7 @@
 package com.victor.mtgcardsearch.card.api
 
 import com.victor.mtgcardsearch.card.domain.CardDetail
+import com.victor.mtgcardsearch.card.domain.CardSuggestion
 import com.victor.mtgcardsearch.card.domain.CardSummary
 import com.victor.mtgcardsearch.card.domain.SearchCriteria
 import com.victor.mtgcardsearch.card.service.CardDetailService
@@ -21,13 +22,12 @@ class CardController(
     private val searchService: CardSearchService,
     private val detailService: CardDetailService,
 ) {
-    /** Name suggestions while typing; the frontend debounces. */
+    /** Name suggestions while typing, in English or Portuguese; the frontend debounces. */
     @GetMapping("/autocomplete")
     fun autocomplete(
         @RequestParam q: String,
         @RequestParam(defaultValue = "${CardSearchService.AUTOCOMPLETE_LIMIT}") limit: Int,
-    ): List<CardSuggestion> =
-        searchService.autocomplete(q, limit).map { CardSuggestion(it.id, it.name, it.typeLine, it.manaCost) }
+    ): List<CardSuggestion> = searchService.autocomplete(q, limit)
 
     /**
      * Paged search; every filter is optional. Multi-value filters accept repeated params or comma lists
@@ -65,6 +65,3 @@ class CardController(
     fun detail(@PathVariable id: String): CardDetail =
         detailService.getCardDetail(id) ?: throw NotFoundException("Card '$id' not found")
 }
-
-/** One autocomplete suggestion; type line and mana cost help tell similar names apart. */
-data class CardSuggestion(val id: String, val name: String, val typeLine: String?, val manaCost: String?)

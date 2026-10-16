@@ -43,14 +43,19 @@ class CardApiTests(
         listOf(bolt, counterspell, delver).forEach(em::persist)
         (0L..9L).forEach { em.persist(PriceHistory(bolt, TODAY.minusDays(it), BigDecimal("1.50"))) }
         em.flush()
+        em.createNativeQuery("INSERT INTO card_translations (oracle_id, lang, printed_name) SELECT oracle_id, 'pt', 'Raio' FROM cached_cards WHERE id = 'bolt-id'")
+            .executeUpdate()
     }
 
     // ─── autocomplete ───────────────────────────────────────
 
     @Test
-    fun `autocomplete returns ids, names, type lines and mana costs`() {
+    fun `autocomplete returns ids, names, type lines, mana costs and the Portuguese name`() {
         assertThat(mvc.get().uri("/api/cards/autocomplete?q=light")).hasStatusOk().bodyJson().isStrictlyEqualTo(
-            """[{"id": "bolt-id", "name": "Lightning Bolt", "typeLine": "Instant", "manaCost": "{R}"}]""",
+            """[{"id": "bolt-id", "name": "Lightning Bolt", "typeLine": "Instant", "manaCost": "{R}", "printedName": "Raio", "matchedLang": "en"}]""",
+        )
+        assertThat(mvc.get().uri("/api/cards/autocomplete?q=raio")).hasStatusOk().bodyJson().isStrictlyEqualTo(
+            """[{"id": "bolt-id", "name": "Lightning Bolt", "typeLine": "Instant", "manaCost": "{R}", "printedName": "Raio", "matchedLang": "pt"}]""",
         )
     }
 
@@ -71,7 +76,7 @@ class CardApiTests(
                 "id": "bolt-id", "name": "Lightning Bolt", "layout": "normal", "manaCost": "{R}", "typeLine": "Instant",
                 "cmc": 1.00,
                 "colors": ["R"], "rarity": "common", "setCode": "tst", "releasedAt": "1993-08-05",
-                "imageUrl": "https://img.test/bolt.jpg", "artist": "Test Artist", "priceUsd": 1.50
+                "imageUrl": "https://img.test/bolt.jpg", "artist": "Test Artist", "priceUsd": 1.50, "printedName": "Raio"
               }]
             }
             """,

@@ -37,6 +37,22 @@ O que ficou de fora, de propósito:
 
 Para repetir as medições, rode `EXPLAIN (ANALYZE, BUFFERS)` no banco `searchcard` (`docker compose exec postgres psql -U searchcard`) com as consultas de `card/repository/CardSearchRepository.kt` e `CachedCardRepository.kt`.
 
+## Nomes em português (tarefa 36)
+
+Medido em 2026-10-16 no mesmo tipo de máquina, Postgres 16, com 34.705 cartas e 25.049 traduções (`EXPLAIN ANALYZE`, cache quente). A busca por nome passou a juntar as candidatas dos dois índices trigram (`idx_cards_name_trgm` e `idx_card_translations_name_trgm`) e a ordenar comparando os dois nomes.
+
+| Consulta | Só inglês (antes) | Inglês + português |
+|---|---|---|
+| Busca `dragon` (~400 candidatas) | 6 ms | 17–21 ms |
+| Busca `light` | 4,5 ms | 17–20 ms |
+| Busca `raio` (muitos "Raio …" em português) | 2 ms | 17 ms |
+| Busca `lightning bolt`, `contramagica`, `pisar`, `anel solar` | 1,6–2 ms | 1,5–4,5 ms |
+| Autocomplete, prefixo de 3+ letras (`rai`, `light`, `contram`) | — | 0,7–4 ms |
+| Autocomplete, prefixo de 2 letras (`ra`, `dr`) | — | 12–18 ms |
+| Autocomplete, fuzzy (`dragon` / `contramagika`) | 2,6 ms | 19 ms / 1,1 ms |
+
+O custo extra está na ordenação: cada candidata calcula as similaridades contra os dois nomes. Calcular o nome sem acento uma vez por linha (LATERAL) não mudou o tempo, então ele não vem do `unaccent`. Continua bem abaixo da meta de 200 ms do autocomplete; com 0,1 CPU no Render, as consultas amplas devem ficar perto de 100–200 ms, então é o primeiro lugar a olhar se a busca ficar lenta lá (por exemplo, ordenar só as N melhores por `word_similarity` antes dos outros critérios).
+
 ## Carga (k6)
 
 [`perf/search-load.js`](../perf/search-load.js): de 0 a 100 usuários virtuais em 20 s, 60 s em 100 e depois descida. Cada usuário digita um nome (um autocomplete por letra, a partir da 2ª), faz uma busca com filtros variados (incluindo a página 50 ordenada por preço), abre o detalhe de um resultado e a tendência de preço.
