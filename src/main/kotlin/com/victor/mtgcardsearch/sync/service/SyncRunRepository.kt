@@ -7,16 +7,28 @@ import java.time.Instant
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 
-/** The sync_runs log: one row per sync that ran (skipped syncs are not recorded). */
+/**
+ * The sync_runs log: one row per sync that ran (skipped syncs are not recorded), for each [kind] of sync:
+ * [CATALOG] (Oracle Cards) or [TRANSLATIONS] (the Portuguese text from All Cards).
+ */
 @Repository
 class SyncRunRepository(private val jdbc: JdbcTemplate) {
 
     /** Bulk updated_at of the newest successful sync, or null if the catalog was never synced. */
-    fun lastSuccessfulSourceUpdatedAt(): OffsetDateTime? =
+    fun lastSuccessfulSourceUpdatedAt(kind: String = CATALOG): OffsetDateTime? =
         jdbc.queryForObject(
-            "SELECT max(source_updated_at) FROM sync_runs WHERE status = 'SUCCESS'",
+            "SELECT max(source_updated_at) FROM sync_runs WHERE status = 'SUCCESS' AND kind = ?",
             Timestamp::class.java,
+            kind,
         )?.toInstant()?.atOffset(ZoneOffset.UTC)
+
+    /** When the newest successful sync of [kind] finished, or null if it never succeeded. */
+    fun lastSuccessfulFinishedAt(kind: String): Instant? =
+        jdbc.queryForObject(
+            "SELECT max(finished_at) FROM sync_runs WHERE status = 'SUCCESS' AND kind = ?",
+            Timestamp::class.java,
+            kind,
+        )?.toInstant()
 
     fun record(
         startedAt: Instant,
@@ -25,12 +37,14 @@ class SyncRunRepository(private val jdbc: JdbcTemplate) {
         cardsUpserted: Int? = null,
         cardsSkipped: Int? = null,
         error: String? = null,
+        kind: String = CATALOG,
     ) {
         jdbc.update(
             """
-            INSERT INTO sync_runs (started_at, finished_at, status, source_updated_at, cards_upserted, cards_skipped, error)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO sync_runs (kind, started_at, finished_at, status, source_updated_at, cards_upserted, cards_skipped, error)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """.trimIndent(),
+            kind,
             Timestamp.from(startedAt),
             Timestamp.from(Instant.now()),
             status,
@@ -39,5 +53,10 @@ class SyncRunRepository(private val jdbc: JdbcTemplate) {
             cardsSkipped,
             error,
         )
+    }
+
+    companion object {
+        const val CATALOG = "oracle_cards"
+        const val TRANSLATIONS = "translations_pt"
     }
 }

@@ -1,6 +1,7 @@
 package com.victor.mtgcardsearch.sync
 
 import com.victor.mtgcardsearch.sync.service.ScryfallSyncService
+import com.victor.mtgcardsearch.sync.service.TranslationSyncService
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.context.event.ApplicationReadyEvent
@@ -10,10 +11,15 @@ import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
 import java.time.Instant
 
-/** Triggers the sync: daily on `sync.cron`, and once at startup when `sync.run-on-startup=true`. */
+/**
+ * Triggers the sync: daily on `sync.cron`, and once at startup when `sync.run-on-startup=true`. Each run
+ * syncs the catalog, then the Portuguese translations — which only download when they are older than
+ * `translation-sync.max-age`, so most runs skip them after one query.
+ */
 @Component
 class SyncScheduler(
     private val syncService: ScryfallSyncService,
+    private val translationSyncService: TranslationSyncService,
     private val taskScheduler: TaskScheduler,
     @Value("\${sync.run-on-startup:false}") private val runOnStartup: Boolean,
 ) {
@@ -32,11 +38,17 @@ class SyncScheduler(
     }
 
     private fun runSafely() {
+        // Each already logs and records its failures in sync_runs; keep the scheduler alive for tomorrow's run.
+        // A failed catalog sync still lets the translations run: they attach to the catalog already in the database
         try {
             syncService.sync()
         } catch (e: Exception) {
-            // Already logged and recorded in sync_runs; keep the scheduler alive for tomorrow's run
             log.debug("Sync failed", e)
+        }
+        try {
+            translationSyncService.sync()
+        } catch (e: Exception) {
+            log.debug("Translation sync failed", e)
         }
     }
 }

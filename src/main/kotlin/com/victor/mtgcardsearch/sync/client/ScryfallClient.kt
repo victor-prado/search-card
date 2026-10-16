@@ -57,6 +57,9 @@ class ScryfallClient(builder: RestClient.Builder, properties: ScryfallProperties
         /** One entry per unique card, already collapsed to its representative printing (PRD §4). */
         const val ORACLE_CARDS = "oracle_cards"
 
+        /** Every printing in every language (~400 MB gzipped): read only for the Portuguese translations (§4.5.1). */
+        const val ALL_CARDS = "all_cards"
+
         private val GZIP = MediaType("application", "gzip")
         private const val BUFFER_SIZE = 64 * 1024
     }

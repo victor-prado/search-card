@@ -56,7 +56,7 @@ search-card/
 ├── src/main/kotlin/com/victor/mtgcardsearch/   # card · price · sync · common (ver §4)
 ├── src/main/resources/
 │   ├── application.properties
-│   └── db/migration/                   # V1__catalog.sql · V2__sync.sql · V3__card_stats.sql · V4__search_indexes.sql · V5__feedback.sql
+│   └── db/migration/                   # V1__catalog.sql · V2__sync.sql · V3__card_stats.sql · V4__search_indexes.sql · V5__feedback.sql · V6__card_translations.sql
 ├── src/test/kotlin/…                   # testes (banco searchcard_test), incl. ponta a ponta e relevância
 ├── perf/search-load.js                 # teste de carga (k6) — ver docs/performance.md
 ├── frontend/                           # Quasar (ver §5): telas de busca e de detalhe
@@ -113,7 +113,7 @@ Não existem pacotes `auth`, `user`, `collection`, `deck`, `allocation` nem `imp
 
 | Módulo | Responsabilidade principal | Tabelas |
 |---|---|---|
-| `sync` | Baixa o bulk **Oracle Cards** (uma linha por carta única, já colapsada na impressão representativa — **não** o Default Cards). Upsert em lote de cartas e faces, grava o snapshot diário de preço. Envia `User-Agent` e `Accept` em toda chamada ao Scryfall. Num segundo job, no máximo semanal, lê o bulk **All Cards** só para guardar a tradução oficial em português de cada carta (§4.5, proposta da tarefa 35). | `cached_cards`, `card_faces`, `price_history`, `card_translations` |
+| `sync` | Baixa o bulk **Oracle Cards** (uma linha por carta única, já colapsada na impressão representativa — **não** o Default Cards). Upsert em lote de cartas e faces, grava o snapshot diário de preço. Envia `User-Agent` e `Accept` em toda chamada ao Scryfall. Num segundo job, no máximo semanal, lê o bulk **All Cards** só para guardar a tradução oficial em português de cada carta (§4.5.1, tarefa 35). | `cached_cards`, `card_faces`, `price_history`, `card_translations` |
 | `card` | Autocomplete < 200 ms (`pg_trgm` sobre `name`), busca por oracle text, filtros estruturados, ordenação, detalhe com todas as faces e a tabela de legalidade crua do Scryfall. | `cached_cards`, `card_faces` |
 | `price` | Série histórica de preço da impressão representativa para o gráfico de tendência. | `price_history` |
 | `feedback` | Recebe o diálogo "Opine" (`POST /api/feedback`): valida, limita envios por IP (em memória) e grava; depois do commit, em outra thread, copia cada um para uma issue num repositório privado do GitHub (tarefa 30, `feedback/github/`). Lista os nomes aprovados à mão para os agradecimentos (`GET /api/thanks`, tarefa 32). | `feedback` |
@@ -182,7 +182,7 @@ Em aberto:
 
 - **Cartas que somem do bulk** (raro): o upsert não remove nada. Definir se ficam como estão ou se são apagadas ao fim do sync.
 
-### 4.5.1 Traduções em português (proposta, tarefa 35)
+### 4.5.1 Traduções em português (tarefa 35)
 
 Só o bulk **All Cards** tem as impressões em outros idiomas (o Oracle Cards e o Default Cards não têm). Medido em 2026-10-15: 401 MB compactado, 3 GB aberto, 546 mil linhas, das quais 39,6 mil em português (`lang = "pt"`). Cada impressão traz `printed_name`, `printed_type_line` e `printed_text`, também por face (`card_faces[]`), e o `oracle_id` liga a tradução à carta do catálogo.
 
@@ -196,12 +196,17 @@ depois de um sync do catálogo, se o último sync de traduções com sucesso tem
   └─ numa transação própria: substitui card_translations inteira (delete + insert em lote)
 ```
 
-- **Separado do sync do catálogo:** uma falha aqui não toca no catálogo, e o catálogo não espera o download de 401 MB.
+Decisões (implementadas na tarefa 35 — `sync/service/TranslationSyncService.kt`, `TranslationRecord.kt`, migração `V6__card_translations.sql`):
+
+- **Separado do sync do catálogo:** uma falha aqui não toca no catálogo, e o catálogo não espera o download de 401 MB. O `SyncScheduler` roda o catálogo e depois as traduções, cada um no seu `try` — se o catálogo falhar, as traduções ainda rodam sobre o catálogo que já está no banco. Com o catálogo vazio, não baixa nada (`EmptyCatalog`): as traduções se ligam às cartas por `oracle_id` (FK com `ON UPDATE CASCADE`).
+- **Download fora da transação:** o arquivo é lido e as melhores impressões ficam em memória (uma por carta); só a troca da tabela (delete + insert em lote) roda numa transação curta, com um advisory lock próprio (`mtg-card-search:translations`) — não o do catálogo, que fica preso durante todo o sync dele.
+- **`sync_runs.kind`** (V6): `oracle_cards` ou `translations_pt`. O catálogo continua pulando pelo `updated_at` do Oracle Cards; as traduções pulam pelo `finished_at` do último sucesso. `cards_upserted` = cartas com tradução, `cards_skipped` = impressões em português não usadas (de cartas fora do catálogo, sem nada traduzido ou trocadas por uma melhor).
 - **Por que no máximo semanal:** o backend gratuito acorda várias vezes por dia (cada vez roda o sync, §7) e não pode baixar o All Cards a cada vez. O Scryfall não tem impressão em português depois de *Modern Horizons 3* (junho de 2024), então as traduções quase não mudam.
 - **Nome traduzido:** algumas impressões em português vêm com o nome em inglês (a de Delver of Secrets em MID; a de ISD traz "Investigador de Segredos"), daí a preferência pela que tem o nome diferente do inglês. Nome de carta com faces = os `printed_name` das faces unidos por ` // `.
 - **Imagem:** das impressões escolhidas, ~73% têm imagem `lowres` e ~27% só `placeholder`; nesse caso `image_url` fica nulo e o detalhe usa a imagem em inglês.
 - **Cobertura:** 25,3 mil das 34,7 mil cartas do catálogo (73%) têm impressão em português; 25,1 mil com nome e 21,7 mil com texto traduzido. Por formato: Standard 30%, Pioneer 76%, Modern 83%, Commander 79%, Legacy 79%, Pauper 85%.
 - **Só tradução oficial** (PRD §3.5): não há tradução automática do Oracle.
+- **Medido em 2026-10-16** (jar local num só núcleo, com as opções de JVM do `Dockerfile` e heap de 358 MB): 25.049 cartas com tradução, de 39.543 impressões em português lidas; 49 s e 47 s de CPU — no Render, com 0,1 CPU, deve passar de 8 min, uma vez por semana. Memória do processo até 433 MB (o sync do catálogo, logo antes, chegou a 357 MB): o heap fica no teto de sempre, e o que cresce é o lixo das 546 mil linhas lidas, que o SerialGC recolhe. `card_translations` ocupa 17 MB (9,7 MB de dados e 7,4 MB de índices); o banco local inteiro, 103 MB. A busca sem acento (`f_unaccent(lower(printed_name)) % …`) usa o índice e responde em ~3 ms.
 
 ### 4.6 Configuração
 
@@ -218,7 +223,7 @@ Variáveis de ambiente (todas no `.env.example`; o `application.properties` lê 
 | `FEEDBACK_RATE_LIMIT_MAX` / `FEEDBACK_RATE_LIMIT_WINDOW` | Limite de feedbacks por IP (padrão 5 em `1h`) |
 | `FEEDBACK_CLIENT_IP_HEADER` | Header com o IP real do cliente para esse limite (padrão `CF-Connecting-IP`, o do Cloudflare na frente do Render; vazio = endereço da conexão) |
 | `FEEDBACK_GITHUB_TOKEN` / `FEEDBACK_GITHUB_REPO` | Cópia de cada feedback como issue (token fine-grained só com Issues no repositório `dono/nome`); vazias, a cópia fica desligada — ver [`docs/feedback.md`](docs/feedback.md) |
-| `TRANSLATION_SYNC_ENABLED` / `TRANSLATION_SYNC_MAX_AGE` | Proposta (tarefa 35): liga o sync das traduções em português e diz de quanto em quanto tempo, no mínimo, ele baixa o All Cards (padrão `7d`) — §4.5.1 |
+| `TRANSLATION_SYNC_ENABLED` / `TRANSLATION_SYNC_MAX_AGE` | Liga o sync das traduções em português (padrão `true`) e diz de quanto em quanto tempo, no mínimo, ele baixa o All Cards (padrão `7d`) — §4.5.1 |
 
 HikariCP com ~10 conexões (PRD §7).
 
@@ -353,7 +358,7 @@ Schema de referência no PRD §4. Tabelas:
 | `card_faces` | Faces secundárias de DFC / split / adventure (`face_index` 0 = frente) | `sync` escreve, `card` lê |
 | `price_history` | Snapshot diário de `price_usd` da impressão representativa | `sync` escreve, `price` lê |
 | `feedback` | O que o usuário escreveu no diálogo "Opine" (as duas respostas, o nome opcional e `thanks_approved`), sem IP nem contato. Não se reconstrói | `feedback` escreve e lê os nomes aprovados; a aprovação é à mão, por SQL ([`docs/feedback.md`](docs/feedback.md)) |
-| `card_translations` | Proposta (tarefa 35): a tradução oficial em português de cada carta que tem uma (nome, tipo e texto impressos, faces em JSONB, imagem, set e data da impressão escolhida), chave `(oracle_id, lang)`. Reconstruível pelo sync. ~25 mil linhas, ~10 MB de dados (~30 MB com índices) | `sync` escreve, `card` lê |
+| `card_translations` | A tradução oficial em português de cada carta que tem uma (nome, tipo e texto impressos, faces em JSONB, imagem, set e data da impressão escolhida), chave `(oracle_id, lang)`. Reconstruível pelo sync. ~25 mil linhas, 17 MB com índices (medido em 2026-10-16) | `sync` escreve, `card` lê |
 
 Convenções:
 
