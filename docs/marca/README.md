@@ -72,7 +72,7 @@ O emblema com o arco de ouro girando (carregando) não é arquivo: é desenhado 
 | Dica | `#F6EFDD` | Caixas de dica |
 | As pedras | ver tabela acima | Símbolo e filtros de cor |
 
-Cores de aviso (sucesso, erro) e das pílulas de legalidade seguem as do app até a tarefa 48 conferir contra o mockup.
+Cores de aviso e das pílulas de legalidade: sucesso `#17875A`, erro e Banida `#D23B3B`, Legal na ametista profunda, Restrita no ouro do botão (com texto Noite), Não legal só com contorno. O mockup só desenha Legal e Não legal.
 
 ## Tipografia
 

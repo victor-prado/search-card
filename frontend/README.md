@@ -1,6 +1,6 @@
 # MTG Card Search — frontend
 
-PWA em Quasar (Vue 3 + TypeScript) com as duas telas do PRD — busca (`/`) e detalhe da carta (`/cards/:id`) —, a página Sobre (`/sobre`, com os agradecimentos) e o diálogo "Opine". Segue o mockup [`docs/mockup/mockup.html`](../docs/mockup/mockup.html) (identidade Gota Arcana; até a migração das tarefas 43–51, o app ainda tem o visual do mockup anterior, [`historico/mockup-ze.html`](../docs/mockup/historico/mockup-ze.html)); visão geral em [`arquitetura.md`](../arquitetura.md) §5.
+PWA em Quasar (Vue 3 + TypeScript) com as duas telas do PRD — busca (`/`) e detalhe da carta (`/cards/:id`) —, a página Sobre (`/sobre`, com os agradecimentos) e o diálogo "Opine". Segue o mockup [`docs/mockup/mockup.html`](../docs/mockup/mockup.html) (identidade Gota Arcana; o anterior, com o Zé, em [`historico/mockup-ze.html`](../docs/mockup/historico/mockup-ze.html)); visão geral em [`arquitetura.md`](../arquitetura.md) §5.
 
 ## Rodando
 
