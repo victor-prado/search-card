@@ -208,11 +208,11 @@ describe('labels and toggles', () => {
     expect(removeChip(s, 'format').filters).toMatchObject({ format: null, cmcMax: 5 });
   });
 
-  it("counts the results in Zé's voice", () => {
-    expect(resultCountLabel(6)).toBe('O Zé achou 6 cartas');
-    expect(resultCountLabel(1)).toBe('O Zé achou 1 carta');
-    expect(resultCountLabel(1234)).toBe('O Zé achou 1.234 cartas');
-    expect(resultCountLabel(0)).toBe('O Zé não achou nenhuma carta');
+  it('counts the results', () => {
+    expect(resultCountLabel(6)).toBe('6 cartas encontradas');
+    expect(resultCountLabel(1)).toBe('1 carta encontrada');
+    expect(resultCountLabel(1234)).toBe('1.234 cartas encontradas');
+    expect(resultCountLabel(0)).toBe('Nenhuma carta encontrada');
   });
 
   it('toggles colors in WUBRG order, with colorless exclusive', () => {

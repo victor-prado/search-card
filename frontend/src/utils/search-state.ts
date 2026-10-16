@@ -371,10 +371,11 @@ export function removeChip(state: SearchState, key: ChipKey): Partial<SearchStat
   }
 }
 
-/** "O Zé achou 6 cartas" — the count above the results, in Zé's voice. */
+/** "6 cartas encontradas" — the count above the results. */
 export function resultCountLabel(n: number): string {
-  if (n === 0) return 'O Zé não achou nenhuma carta';
-  return `O Zé achou ${n.toLocaleString('pt-BR')} ${n === 1 ? 'carta' : 'cartas'}`;
+  if (n === 0) return 'Nenhuma carta encontrada';
+  if (n === 1) return '1 carta encontrada';
+  return `${n.toLocaleString('pt-BR')} cartas encontradas`;
 }
 
 /** How many filter groups are set (the badge on the mobile "Filtros" button). */

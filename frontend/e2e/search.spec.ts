@@ -213,7 +213,7 @@ test('results: Zé counts them, the sort flips and each chip removes its filter'
 }) => {
   const api = await mockApi(page);
   await page.goto('/?q=lightning&colors=R&cmcMax=5');
-  await expect(page.getByText('O Zé achou 18 cartas')).toBeVisible();
+  await expect(page.getByText('18 cartas encontradas')).toBeVisible();
 
   await page.getByLabel('Ordenar por').selectOption({ label: 'Preço' });
   const desc = page.getByRole('button', { name: 'Ordem decrescente' });

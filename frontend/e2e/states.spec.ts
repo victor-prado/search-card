@@ -15,7 +15,7 @@ test('a new search shows Zé thinking and a skeleton until the results arrive', 
     'true',
   );
 
-  await expect(page.getByText('O Zé achou 81 cartas')).toBeVisible();
+  await expect(page.getByText('81 cartas encontradas')).toBeVisible();
   await expect(status).toBeHidden();
 });
 
@@ -50,7 +50,7 @@ test('a server error: Zé "ops" and "Tentar de novo"', async ({ page }) => {
 
   api.failSearches = false;
   await alert.getByRole('button', { name: 'Tentar de novo' }).click();
-  await expect(page.getByText('O Zé achou 81 cartas')).toBeVisible();
+  await expect(page.getByText('81 cartas encontradas')).toBeVisible();
 });
 
 test('an unknown page: Zé "ops" and a way to search', async ({ page }) => {

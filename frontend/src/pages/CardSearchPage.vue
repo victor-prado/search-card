@@ -28,37 +28,15 @@
       <section ref="resultsEl" aria-label="Resultados" class="results" :aria-busy="loading">
         <div v-if="showHead" class="results__head">
           <div class="results__count">
-            <!-- Zé's drop, cheering: he found them -->
-            <svg
-              class="results__ze"
-              width="34"
-              height="38"
-              viewBox="0 0 100 112"
+            <img
+              :src="gota"
+              alt=""
               aria-hidden="true"
-            >
-              <path :d="DROP" fill="#7B5CFF" />
-              <path
-                d="M33 74 Q39 66 45 74"
-                stroke="#24164A"
-                stroke-width="6"
-                stroke-linecap="round"
-                fill="none"
-              />
-              <path
-                d="M55 74 Q61 66 67 74"
-                stroke="#24164A"
-                stroke-width="6"
-                stroke-linecap="round"
-                fill="none"
-              />
-              <path
-                d="M40 82 Q50 99 60 82 Z"
-                fill="#24164A"
-                stroke="#24164A"
-                stroke-width="3"
-                stroke-linejoin="round"
-              />
-            </svg>
+              width="34"
+              height="35"
+              class="results__gota"
+              draggable="false"
+            />
             <span class="results__count-text font-display" aria-live="polite">{{
               countLabel
             }}</span>
@@ -249,6 +227,7 @@ import { useQuasar } from 'quasar';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import CardResults from '@/components/CardResults.vue';
+import gota from '@/assets/marca/gota.svg';
 import FilterPanel from '@/components/FilterPanel.vue';
 import ManaGem from '@/components/ManaGem.vue';
 import SearchBox from '@/components/SearchBox.vue';
@@ -299,9 +278,6 @@ function update(patch: Partial<SearchState>) {
 const activeFilters = computed(() => filterCount(state.value.filters));
 const hasFilters = computed(() => activeFilters.value > 0);
 const chips = computed(() => activeFilterChips(state.value));
-
-const DROP =
-  'M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z';
 
 /**
  * Opens a suggested card. The typed text goes into the URL first, so "back" returns to that search
@@ -614,7 +590,8 @@ onBeforeUnmount(() => {
   gap: 10px;
 }
 
-.results__ze {
+.results__gota {
+  display: block;
   flex: none;
 }
 

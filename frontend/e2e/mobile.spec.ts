@@ -44,7 +44,7 @@ test('opens a card from the list and comes back with "Busca"', async ({ page }) 
 test('bottom bar flips the sort, and the sheet sorts on "Ver N resultados"', async ({ page }) => {
   const api = await mockApi(page);
   await page.goto('/?text=damage');
-  await expect(page.getByText(/^O Zé achou/)).toBeVisible();
+  await expect(page.getByText(/^\d+ cartas? encontradas?$/)).toBeVisible();
 
   await page.getByRole('button', { name: 'Ordem crescente. Tocar para inverter' }).click();
   await expect(page).toHaveURL(/[?&]dir=desc/);

@@ -6,7 +6,7 @@ import { mockApi } from './mock-api';
 test('opens "Sobre" from the search and goes back to the same results', async ({ page }, info) => {
   await mockApi(page);
   await page.goto('/?q=lightning');
-  await expect(page.getByText(/^O Zé achou/)).toBeVisible();
+  await expect(page.getByText(/^\d+ cartas? encontradas?$/)).toBeVisible();
 
   if (info.project.name === 'mobile') {
     // Phones: no "Sobre" in the header, it is the footer's "Sobre o projeto"
@@ -44,7 +44,7 @@ test('opens "Sobre" from the search and goes back to the same results', async ({
   await page.getByRole('link', { name: 'Voltar para a busca' }).click();
   await expect(page).toHaveURL('/?q=lightning');
   await expect(page).not.toHaveTitle(/^Sobre/);
-  await expect(page.getByText(/^O Zé achou/)).toBeVisible();
+  await expect(page.getByText(/^\d+ cartas? encontradas?$/)).toBeVisible();
 });
 
 test('opened by a direct link, "Voltar para a busca" goes to a fresh search', async ({ page }) => {

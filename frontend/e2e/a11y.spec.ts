@@ -23,7 +23,7 @@ test.beforeEach(async ({ page }) => {
 
 test('search: welcome and results', async ({ page }) => {
   await page.goto('/?q=lightning&colors=R');
-  await expect(page.getByText(/^O Zé achou/)).toBeVisible();
+  await expect(page.getByText(/^\d+ cartas? encontradas?$/)).toBeVisible();
   await audit(page);
 });
 
@@ -55,7 +55,7 @@ test('search: loading', async ({ page }) => {
 test('search: filter sheet (mobile)', async ({ page }, info) => {
   test.skip(info.project.name !== 'mobile', 'the filter sheet is mobile only');
   await page.goto('/?q=lightning');
-  await expect(page.getByText(/^O Zé achou/)).toBeVisible();
+  await expect(page.getByText(/^\d+ cartas? encontradas?$/)).toBeVisible();
   await page.getByRole('button', { name: /^Filtros/ }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.waitForTimeout(400); // the dialog's entry transition
