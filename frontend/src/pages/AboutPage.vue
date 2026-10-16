@@ -79,7 +79,7 @@
       </p>
       <ul class="about__sisters">
         <li v-for="sister in SISTERS" :key="sister.color" class="about__sister">
-          <ManaDrop :color="sister.color" :size="20" />
+          <ManaGem :color="sister.color" :size="20" />
           {{ sister.name }} <span class="about__sister-color">· {{ sister.label }}</span>
         </li>
       </ul>
@@ -160,7 +160,7 @@ import { useQuasar } from 'quasar';
 import { computed, onBeforeUnmount, ref } from 'vue';
 import authorPhoto from '@/assets/autor.jpg';
 import FeedbackIcon from '@/components/FeedbackIcon.vue';
-import ManaDrop from '@/components/ManaDrop.vue';
+import ManaGem from '@/components/ManaGem.vue';
 import ZeManinha from '@/components/ZeManinha.vue';
 import { useBackToSearch } from '@/composables/back-to-search';
 import { useFeedbackDialog } from '@/composables/feedback-dialog';

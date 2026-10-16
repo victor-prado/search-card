@@ -75,27 +75,14 @@
 
         <ul v-if="chips.length" class="chips" aria-label="Filtros ativos">
           <li v-for="chip in chips" :key="chip.key" class="chip">
-            <span v-for="c in chip.colors ?? []" :key="c" class="chip__drop" aria-hidden="true">
-              <svg v-if="c !== 'C'" width="14" height="16" viewBox="0 0 100 112">
-                <path
-                  :d="DROP"
-                  :fill="`var(--mana-${c.toLowerCase()})`"
-                  stroke="#24164A"
-                  stroke-width="8"
-                />
-              </svg>
-              <svg v-else width="14" height="14" viewBox="0 0 24 24">
-                <circle
-                  cx="12"
-                  cy="12"
-                  r="9"
-                  fill="#DCD6E6"
-                  stroke="#8A80A3"
-                  stroke-width="2"
-                  stroke-dasharray="3 2.5"
-                />
-              </svg>
-            </span>
+            <ManaGem
+              v-for="c in chip.colors ?? []"
+              :key="c"
+              :color="c"
+              :size="16"
+              :framed="false"
+              class="chip__gem"
+            />
             {{ chip.label }}
             <button
               v-if="isDesktop"
@@ -263,6 +250,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import CardResults from '@/components/CardResults.vue';
 import FilterPanel from '@/components/FilterPanel.vue';
+import ManaGem from '@/components/ManaGem.vue';
 import SearchBox from '@/components/SearchBox.vue';
 import SearchHero from '@/components/SearchHero.vue';
 import SearchLoading from '@/components/SearchLoading.vue';
@@ -678,16 +666,8 @@ onBeforeUnmount(() => {
   }
 }
 
-.chip__drop {
-  display: inline-flex;
-
-  & + .chip__drop {
-    margin-left: -2px;
-  }
-
-  svg {
-    display: block;
-  }
+.chip__gem + .chip__gem {
+  margin-left: -2px;
 }
 
 .chip__remove {

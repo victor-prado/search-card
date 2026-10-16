@@ -67,7 +67,7 @@ function joinPt(words: string[]): string {
 }
 
 /**
- * Zé's tip under "Relação com as cores": what the marked colors will find with the chosen option,
+ * The tip under "Relação com as cores": what the marked colors will find with the chosen option,
  * e.g. "Cartas azuis, inclusive as que também têm outras cores."
  */
 export function colorScopeHint(scope: ColorScope, colors: readonly ColorFilterValue[]): string {
