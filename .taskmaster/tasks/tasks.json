@@ -583,12 +583,154 @@
         "status": "done",
         "subtasks": [],
         "updatedAt": "2026-10-16T19:00:00.000Z"
+      },
+      {
+        "id": "42",
+        "title": "Docs: adotar a identidade Gota Arcana",
+        "description": "Registrar a decisão de trocar a identidade Mana Bem (Zé Maninha) pela Gota Arcana e tornar mockup-arcana.html a referência do frontend.",
+        "details": "Referência: docs/mockup/mockup-arcana.html (gerado de mockup.html por docs/marca/exploracao/gerar-mockup-arcana.py — o mapeamento de cores, fontes e textos está no script) e docs/marca/exploracao/logo-paralelo.html.\n- docs/marca/README.md: nova identidade — a gota de cristal (ametista) no anel de ouro velho com as cinco cores como pedras (Pérola, Safira, Ônix, Rubi, Esmeralda), paleta de joia, Cinzel nos títulos, regras de uso. O Zé e as Manas saem; decidir se ficam documentados como histórico.\n- Decidir o destino de docs/mockup/mockup.html: arquivar (ex.: docs/mockup/mockup-ze.html) ou apagar; o mockup-arcana deixa de ser 'proposta paralela' (texto da capa) e vira o mockup.\n- arquitetura.md §5.1 e CLAUDE.md: trocar Zé/Manas/Fredoka pela nova identidade, sem reescrever o histórico das tarefas 18–27.\n- PRD: nada muda no escopo; conferir se algum trecho cita o Zé.",
+        "testStrategy": "Revisão de texto; links entre mockup, README da marca e arquitetura funcionando.",
+        "priority": "high",
+        "dependencies": [
+          "41"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-16T19:30:00.000Z"
+      },
+      {
+        "id": "43",
+        "title": "Tema Arcana: tokens, paleta e tipografia",
+        "description": "Trocar a paleta e a fonte dos títulos pelo tema de joia, base das outras tarefas.",
+        "details": "Referência: docs/mockup/mockup-arcana.html (gerado de mockup.html por docs/marca/exploracao/gerar-mockup-arcana.py — o mapeamento de cores, fontes e textos está no script) e docs/marca/exploracao/logo-paralelo.html.\n- frontend/src/css/app.scss: aplicar o mapa CORES do script — Tinta #24164A→#1A1035 (noite), Roxo Mana #7B5CFF→#5B34C9 (ametista), Roxo Profundo #5B3FE0→#4A2AB0, lilases (#C3B3FF→#B7A0FF, #A890FF→#8F72E8, #E2DAFF→#DCD0FF, #F0EBFF→#EFEAFB), Amarelo Zé #FFC14D→#D8B25C (botão Opine), caixa de dica #FFF4DC→#F6EFDD, fundos e bordas neutras (#F5F2FB→#F4F2F8, #E9E4F3→#E7E3EF, #E4DDF2→#E0DAEA…); novo token de ouro velho #A8822F (claro #D4AF5A) para contornos e o filete do rodapé. Renomear os tokens que levam o nome do Zé (ex.: --ze-yellow).\n- Cinzel 600/700 via @fontsource/cinzel no lugar de Fredoka (src/boot/fonts.ts), só o subconjunto latino em woff2; tamanhos de título ×0,86 (≥ 26 px) ou ×0,92 e letter-spacing 0.01em, como no script.\n- quasar.variables.scss ($primary etc.) e theme_color/background_color do manifest.\n- Rodapé: borda superior de 3 px em ouro velho.\n- Regra: ametista #5B34C9 e #4A2AB0 levam texto branco; ouro velho não leva texto pequeno (contraste ~3,4:1 em branco).",
+        "testStrategy": "lint:check, typecheck, test e build:pwa. Busca e detalhe em 1440 e 390 px sem nenhuma cor antiga (grep pelos hex do mapa em src/).",
+        "priority": "high",
+        "dependencies": [
+          "42"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-16T19:30:00.000Z"
+      },
+      {
+        "id": "44",
+        "title": "Marca no app: logo Gota Arcana, favicon e ícones do PWA",
+        "description": "Trocar o logo do Zé pelo da gota de cristal no app, na aba e no ícone instalado.",
+        "details": "Referência: docs/mockup/mockup-arcana.html (gerado de mockup.html por docs/marca/exploracao/gerar-mockup-arcana.py — o mapeamento de cores, fontes e textos está no script) e docs/marca/exploracao/logo-paralelo.html.\n- SVGs em frontend/src/assets/marca/ a partir das funções do script: gota (cristal), emblema (gota no anel com as cinco pedras), emblema apagado (vazio/erro), emblema com arco girando (carregando), emblema com faíscas (agradecimento) e a ilustração do topo (três cartas com moldura de ouro + emblema).\n- AppLogo: emblema + 'MANA BEM' em Cinzel (caixa alta, letter-spacing 0.06em, 0,78 do tamanho antigo); abaixo de ~38 px, só a gota. Selo Beta mantido.\n- favicon.svg, PNGs 16/32/180/192/512 e maskable em frontend/public/icons/ e docs/marca/svg|png, com o texto em contorno (sem depender da Cinzel instalada).\n- Título 'Mana Bem' e manifest sem mudança de nome.",
+        "testStrategy": "Logo no cabeçalho desktop e mobile igual ao mockup; ícone do PWA instalado e favicon conferidos; build:pwa sem ícone antigo no precache.",
+        "priority": "high",
+        "dependencies": [
+          "43"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-16T19:30:00.000Z"
+      },
+      {
+        "id": "45",
+        "title": "Filtros com as cinco cores como pedras",
+        "description": "ManaDrop vira a pedra lapidada de cada cor, com borda de ouro.",
+        "details": "Referência: docs/mockup/mockup-arcana.html (gerado de mockup.html por docs/marca/exploracao/gerar-mockup-arcana.py — o mapeamento de cores, fontes e textos está no script) e docs/marca/exploracao/logo-paralelo.html.\n- ManaDrop → componente de gema (losango com contorno #A8822F, brilho e sombra, como no script): Pérola #ECE0BC, Safira #1F5FAE, Ônix #3B3447, Rubi #B3242F, Esmeralda #13784C; incolor continua o tracejado. Sem a carinha que sorria ao marcar: o estado marcado precisa de outro sinal visível (anel, check ou realce), além da cor.\n- FilterPanel e gaveta do mobile: 'Dica do Zé' vira 'Dica:' (colorScopeHint sem a voz do Zé).\n- Nomes acessíveis das cores continuam 'branco', 'azul'… (aria-label).",
+        "testStrategy": "Testes de FilterPanel/e2e de filtros; marcado × desmarcado distinguível sem cor (axe + conferência manual).",
+        "priority": "medium",
+        "dependencies": [
+          "44"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-16T19:30:00.000Z"
+      },
+      {
+        "id": "46",
+        "title": "Busca: topo, sugestões, resultados e chips no visual Arcana",
+        "description": "Topo, campo, autocomplete, contagem e tabela/cartões da busca como no mockup-arcana.",
+        "details": "Referência: docs/mockup/mockup-arcana.html (gerado de mockup.html por docs/marca/exploracao/gerar-mockup-arcana.py — o mapeamento de cores, fontes e textos está no script) e docs/marca/exploracao/logo-paralelo.html.\n- SearchHero: a ilustração das três cartas com moldura de ouro e o emblema no lugar do Zé; título em Cinzel.\n- SearchBox, seletor Nome/Texto e lista de sugestões com as cores novas.\n- Contagem: resultCount passa de 'O Zé achou N cartas' para 'N cartas encontradas' (e o zero/um), sem a gotinha do Zé ao lado (ou com a gota de cristal, como no mockup).\n- SortControl, chips, tabela, selo DFC e cartões do mobile: só conferir cores e fontes contra o mockup.",
+        "testStrategy": "search-state.test.ts e e2e search/mobile atualizados para os textos novos; prints 1440 e 390 px contra o mockup.",
+        "priority": "medium",
+        "dependencies": [
+          "44",
+          "45"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-16T19:30:00.000Z"
+      },
+      {
+        "id": "47",
+        "title": "Estados de carregando, sem resultado e erro com o símbolo",
+        "description": "O Zé sai dos estados; carregando, vazio, erro e 404 usam o emblema.",
+        "details": "Referência: docs/mockup/mockup-arcana.html (gerado de mockup.html por docs/marca/exploracao/gerar-mockup-arcana.py — o mapeamento de cores, fontes e textos está no script) e docs/marca/exploracao/logo-paralelo.html.\n- ZeMessage → componente genérico (ex.: BrandMessage) com o emblema apagado para vazio, erro, carta inexistente e ErrorNotFound; 'Ops, o Zé não achou nada' → 'Nenhuma carta encontrada'; emptyResult e textos de erro sem a voz do Zé.\n- SearchLoading: emblema com o arco de ouro girando e 'Procurando…' + searchSummary; esqueleto mantido. Animação para com prefers-reduced-motion.\n- Texto alternativo: o emblema é decorativo quando há título; nada de 'Zé' em alt/aria.",
+        "testStrategy": "e2e/states.spec.ts e testes unitários com os textos novos; prefers-reduced-motion conferido.",
+        "priority": "medium",
+        "dependencies": [
+          "46"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-16T19:30:00.000Z"
+      },
+      {
+        "id": "48",
+        "title": "Detalhe da carta no visual Arcana",
+        "description": "Detalhe com a paleta de joia, Cinzel nos títulos e a dica sem o Zé.",
+        "details": "Referência: docs/mockup/mockup-arcana.html (gerado de mockup.html por docs/marca/exploracao/gerar-mockup-arcana.py — o mapeamento de cores, fontes e textos está no script) e docs/marca/exploracao/logo-paralelo.html.\n- 'Dica do Zé' nas DFC → 'Dica:'; título da carta em Cinzel (44→38 px, 32→28 px no celular, conferir no mockup), verso em lilás.\n- Botão de virar, faces em cartões, selos, gráfico de preço (linha e grade nas cores novas), período segmentado, seletor Inglês/Português e legalidade (Legal em ametista; Restrita/Banida conferir contra o mockup).\n- Cabeçalho do detalhe ('Buscar outra carta' / 'Busca').",
+        "testStrategy": "e2e/detail.spec.ts; prints de DFC, carta de uma face e carta em português em 1440 e 390 px.",
+        "priority": "medium",
+        "dependencies": [
+          "47"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-16T19:30:00.000Z"
+      },
+      {
+        "id": "49",
+        "title": "Sobre e Opine sem o Zé",
+        "description": "Página Sobre com a história do símbolo e diálogo Opine com os textos novos.",
+        "details": "Referência: docs/mockup/mockup-arcana.html (gerado de mockup.html por docs/marca/exploracao/gerar-mockup-arcana.py — o mapeamento de cores, fontes e textos está no script) e docs/marca/exploracao/logo-paralelo.html.\n- AboutPage: 'Quem é o Zé Maninha?' → 'Por que uma gota de cristal?' com o texto do mockup; a lista das irmãs vira as cinco pedras (Pérola, Safira, Ônix, Rubi, Esmeralda) com a gema de cada cor; emblema no lugar do Zé.\n- feedback.ts: 'O Zé recebeu seu recado' → 'Recebemos seu recado', 'o Zé lê tudo' → 'a gente lê tudo', 'cada relato ajuda o Mana Bem a melhorar', erros sem 'O Zé não conseguiu…'; aviso de servidor acordando sem o Zé.\n- FeedbackDialog: agradecimento com o emblema com faíscas; erro com o emblema apagado.",
+        "testStrategy": "feedback.test.ts, e2e about/feedback atualizados.",
+        "priority": "medium",
+        "dependencies": [
+          "47"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-16T19:30:00.000Z"
+      },
+      {
+        "id": "50",
+        "title": "Limpeza do Zé e da Fredoka",
+        "description": "Remover o que sobrou da identidade antiga.",
+        "details": "- Apagar ZeManinha.vue, ZeMessage.vue (se substituído), assets/marca/ze-maninha-*.svg, gotinha*.svg sem uso, @fontsource/fredoka do package.json.\n- grep -ri 'zé\\|ze-\\|Fredoka\\|Manas' em frontend/src, frontend/e2e e quasar.config.ts deve voltar vazio (fora de histórico em docs).\n- Comentários do código que falam do Zé (search-state.ts, feedback.ts, ManaDrop) atualizados.\n- docs/marca/svg e png: decidir com a tarefa 42 se os arquivos do Zé ficam como histórico.",
+        "testStrategy": "lint:check, typecheck, test, test:e2e e build:pwa; precache sem Fredoka nem SVG do Zé.",
+        "priority": "medium",
+        "dependencies": [
+          "48",
+          "49"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-16T19:30:00.000Z"
+      },
+      {
+        "id": "51",
+        "title": "Revisão visual final, acessibilidade e documentação",
+        "description": "Fechar a migração Arcana: auditoria, peso do PWA e docs.",
+        "details": "- e2e/a11y.spec.ts (axe, WCAG 2.1 AA) sem violações em todas as telas, desktop e mobile — atenção ao contraste de lilás (#8F72E8, #B7A0FF) e ouro velho onde houver texto, e ao Opine #D8B25C com texto Tinta.\n- Alvos de toque de 44 px e foco visível (--focus-ring na cor nova).\n- PWA: precache ~1 MB, Cinzel só latino em woff2.\n- Prints 1440 e 390 px de todas as telas contra docs/mockup/mockup-arcana.html.\n- CLAUDE.md (Estado atual), arquitetura.md §5.1/§5.2, frontend/README.md e docs/marca/README.md atualizados.",
+        "testStrategy": "npm run lint:check, typecheck, test, test:e2e e build:pwa verdes; nenhuma violação do axe.",
+        "priority": "medium",
+        "dependencies": [
+          "50"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-16T19:30:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-10-16T19:00:00.000Z",
-      "taskCount": 41,
+      "lastModified": "2026-10-16T19:30:00.000Z",
+      "taskCount": 51,
       "completedCount": 40,
       "tags": [
         "master"
