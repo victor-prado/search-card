@@ -207,7 +207,7 @@ Decisões (implementadas na tarefa 35 — `sync/service/TranslationSyncService.k
 - **Artista** (V7, tarefa 39): o da impressão em português, para o crédito acompanhar a imagem dela (PRD §8); em ~10% das traduções não é o da impressão representativa (Lightning Bolt: Milivoj Ćeran na representativa, Irina Nordsol na CLB em português). A V7 apaga o registro do último sync das traduções, para o próximo sync preencher a coluna.
 - **Cobertura:** 25,3 mil das 34,7 mil cartas do catálogo (73%) têm impressão em português; 25,1 mil com nome e 21,7 mil com texto traduzido. Por formato: Standard 30%, Pioneer 76%, Modern 83%, Commander 79%, Legacy 79%, Pauper 85%.
 - **Só tradução oficial** (PRD §3.5): não há tradução automática do Oracle.
-- **Medido em 2026-10-16** (jar local num só núcleo, com as opções de JVM do `Dockerfile` e heap de 358 MB): 25.049 cartas com tradução, de 39.543 impressões em português lidas; 49 s e 47 s de CPU — no Render, com 0,1 CPU, deve passar de 8 min, uma vez por semana. Memória do processo até 433 MB (o sync do catálogo, logo antes, chegou a 357 MB): o heap fica no teto de sempre, e o que cresce é o lixo das 546 mil linhas lidas, que o SerialGC recolhe. `card_translations` ocupa 17 MB (9,7 MB de dados e 7,4 MB de índices); o banco local inteiro, 103 MB. A busca sem acento (`f_unaccent(lower(printed_name)) % …`) usa o índice e responde em ~3 ms.
+- **Medido em 2026-10-16** (jar local num só núcleo, com as opções de JVM do `Dockerfile` e heap de 358 MB): 25.049 cartas com tradução, de 39.543 impressões em português lidas; 49 s e 47 s de CPU — no Render, com 0,1 CPU, deve passar de 8 min, uma vez por semana. Memória do processo até 433 MB (o sync do catálogo, logo antes, chegou a 357 MB): o heap fica no teto de sempre, e o que cresce é o lixo das 546 mil linhas lidas, que o SerialGC recolhe. `card_translations` ocupa 17 MB (9,7 MB de dados e 7,4 MB de índices) depois do primeiro sync — 25 MB em produção depois de dois, porque a troca (delete + insert) deixa o espaço das linhas antigas para o autovacuum reaproveitar; estabiliza em ~2× os dados. O banco local inteiro, 103 MB. A busca sem acento (`f_unaccent(lower(printed_name)) % …`) usa o índice e responde em ~3 ms.
 
 ### 4.6 Configuração
 
@@ -362,7 +362,7 @@ Schema de referência no PRD §4. Tabelas:
 | `card_faces` | Faces secundárias de DFC / split / adventure (`face_index` 0 = frente) | `sync` escreve, `card` lê |
 | `price_history` | Snapshot diário de `price_usd` da impressão representativa | `sync` escreve, `price` lê |
 | `feedback` | O que o usuário escreveu no diálogo "Opine" (as duas respostas, o nome opcional e `thanks_approved`), sem IP nem contato. Não se reconstrói | `feedback` escreve e lê os nomes aprovados; a aprovação é à mão, por SQL ([`docs/feedback.md`](docs/feedback.md)) |
-| `card_translations` | A tradução oficial em português de cada carta que tem uma (nome, tipo e texto impressos, faces em JSONB, imagem, artista, set e data da impressão escolhida), chave `(oracle_id, lang)`. Reconstruível pelo sync. ~25 mil linhas, 17 MB com índices (medido em 2026-10-16) | `sync` escreve, `card` lê |
+| `card_translations` | A tradução oficial em português de cada carta que tem uma (nome, tipo e texto impressos, faces em JSONB, imagem, artista, set e data da impressão escolhida), chave `(oracle_id, lang)`. Reconstruível pelo sync. ~25 mil linhas, 17 MB com índices depois do primeiro sync e ~2× isso depois dos seguintes (25 MB em produção, 2026-10-16) | `sync` escreve, `card` lê |
 
 Convenções:
 
