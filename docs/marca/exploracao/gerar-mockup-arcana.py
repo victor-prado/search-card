@@ -1,3 +1,7 @@
+# Gerou o mockup Gota Arcana a partir do mockup do Zé (hoje docs/mockup/historico/mockup-ze.html):
+#   python3 gerar-mockup-arcana.py docs/mockup/historico/mockup-ze.html saida.html
+# Rodado uma vez; desde a tarefa 42 o resultado é docs/mockup/mockup.html e é editado à mão.
+# Fica como registro do mapeamento de cores, fontes e textos (Zé -> Arcana).
 import re, sys
 src, dst = sys.argv[1], sys.argv[2]
 s = open(src).read()
