@@ -34,7 +34,7 @@
       </select>
       <!-- Zé's tip: what the marked colors find with this option -->
       <p :id="`${uid}-ident-tip`" class="filter-panel__tip" aria-live="polite">
-        <img :src="gotinha" alt="" aria-hidden="true" width="16" height="18" />
+        <img :src="gota" alt="" aria-hidden="true" width="16" height="17" />
         <span>{{ colorScopeHint(modelValue.colorScope, modelValue.colors) }}</span>
       </p>
     </div>
@@ -120,7 +120,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
-import gotinha from '@/assets/marca/gotinha-simples.svg';
+import gota from '@/assets/marca/gota.svg';
 import ManaDrop from '@/components/ManaDrop.vue';
 import RarityBadge from '@/components/RarityBadge.vue';
 import { debounce } from '@/utils/debounce';

@@ -1,29 +1,33 @@
 <template>
-  <!-- The Mana Bem logo: Zé Maninha with the Manas' crown + the name in Fredoka (docs/marca/README.md) -->
+  <!-- The Mana Bem logo: the crystal drop in the ring of the five gems + the name in Cinzel (docs/marca/README.md) -->
   <span class="app-logo" :style="{ '--logo-size': `${size}px` }">
     <img
-      :src="size >= CROWN_MIN ? gotinha : gotinhaSimples"
+      :src="size >= RING_MIN ? emblema : gota"
       alt=""
       aria-hidden="true"
-      :width="
-        Math.round((size * (size >= CROWN_MIN ? 128 : 100)) / (size >= CROWN_MIN ? 144 : 112))
-      "
-      :height="size"
+      :width="size >= RING_MIN ? markSize : Math.round((size * 100) / 104)"
+      :height="size >= RING_MIN ? markSize : size"
       class="app-logo__mark"
       draggable="false"
     />
-    <span class="app-logo__name">Mana <span class="app-logo__accent">Bem</span></span>
+    <span class="app-logo__name">Mana Bem</span>
   </span>
 </template>
 
 <script setup lang="ts">
-import gotinha from '@/assets/marca/gotinha.svg';
-import gotinhaSimples from '@/assets/marca/gotinha-simples.svg';
+import { computed } from 'vue';
+import emblema from '@/assets/marca/emblema.svg';
+import gota from '@/assets/marca/gota.svg';
 
-/** Below ~38px the crown doesn't read: the plain drop only (brand rule). */
-const CROWN_MIN = 38;
+/** Below ~38px the ring and its gems don't read: the drop only (brand rule). */
+const RING_MIN = 38;
 
-withDefaults(defineProps<{ /** Height of the mark in px. */ size?: number }>(), { size: 50 });
+const props = withDefaults(defineProps<{ /** Height of the logo in px. */ size?: number }>(), {
+  size: 50,
+});
+
+// The mockup's header draws the round emblem 44px wide in a 50px-high logo
+const markSize = computed(() => Math.round(props.size * 0.88));
 </script>
 
 <style scoped lang="scss">
@@ -31,6 +35,7 @@ withDefaults(defineProps<{ /** Height of the mark in px. */ size?: number }>(), 
   display: inline-flex;
   align-items: center;
   gap: calc(var(--logo-size) * 0.2);
+  min-height: var(--logo-size);
 }
 
 .app-logo__mark {
@@ -38,17 +43,15 @@ withDefaults(defineProps<{ /** Height of the mark in px. */ size?: number }>(), 
   flex: none;
 }
 
+// "MANA BEM": Cinzel in capitals (the text stays "Mana Bem" for screen readers)
 .app-logo__name {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: calc(var(--logo-size) * 0.56);
+  font-size: calc(var(--logo-size) * 0.44);
   line-height: 1;
-  letter-spacing: -0.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--ink);
   white-space: nowrap;
-}
-
-.app-logo__accent {
-  color: var(--brand);
 }
 </style>

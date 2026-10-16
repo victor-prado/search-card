@@ -35,7 +35,22 @@ Voz do app: amiga e direta, sem personagem — "6 cartas encontradas", "Nenhuma 
 
 ## Arquivos
 
-Os arquivos da Gota Arcana (logo claro e escuro, gota, favicon, ícones do PWA, com o texto em contorno) entram em `svg/` e `png/` na tarefa 44. Até lá, as formas estão nas funções `gota`, `emblema`, `heroi` e `faiscas` de [`exploracao/gerar-mockup-arcana.py`](exploracao/gerar-mockup-arcana.py) e nos SVGs do mockup.
+Gerados por [`gerar-marca.py`](gerar-marca.py) (SVGs, também em `frontend/src/assets/marca/` e `frontend/public/icons/favicon.svg`) e [`gerar-png.mjs`](gerar-png.mjs) (PNGs e `favicon.ico`, também em `frontend/public/`). Para mudar uma forma ou cor, mude o script e rode os dois — não edite os arquivos à mão. O nome está em contorno (Cinzel 700 do `@fontsource` do frontend): os SVGs não dependem da fonte instalada.
+
+| Arquivo | Uso |
+|---|---|
+| `svg/logo-mana-bem.svg` · `png/logo-mana-bem.png` | Logo principal (emblema + "MANA BEM"), fundo claro |
+| `svg/logo-mana-bem-fundo-escuro.svg` · `png/…-fundo-escuro.png` | Logo sobre a Noite: nome em marfim, ouro claro |
+| `svg/emblema.svg` · `png/emblema.png` | A gota no anel com as cinco pedras, sem o nome |
+| `svg/gota.svg` · `png/gota.png` | Só a gota — abaixo de ~38 px |
+| `svg/emblema-apagado.svg` | Sem resultado, erro, página inexistente |
+| `svg/emblema-faiscas.svg` | Deu certo (agradecimento do "Opine") |
+| `svg/boas-vindas.svg` | Topo da busca: três cartas com moldura de ouro e o emblema |
+| `svg/favicon.svg` · `png/favicon-16.png` · `png/favicon-32.png` · `png/favicon.ico` | Ícone da aba (só a gota) |
+| `svg/icone-app.svg` · `png/icone-app-512.png` · `-192` | Ícone do app (PWA): emblema em ouro claro sobre a Noite, cantos arredondados |
+| `svg/icone-app-maskable.svg` · `png/icone-app-maskable-512.png` · `png/icone-app-180.png` | Fundo cheio com margem segura: *maskable* do PWA e `apple-touch-icon` (o iOS arredonda os cantos sozinho) |
+
+O emblema com o arco de ouro girando (carregando) não é arquivo: é desenhado no componente da tarefa 47, para a animação parar com `prefers-reduced-motion`.
 
 ## Cores
 

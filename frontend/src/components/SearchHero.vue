@@ -8,7 +8,7 @@
         legalidade em cada formato, tudo num lugar só.
       </p>
     </div>
-    <!-- Zé Maninha and three generic cards (no official card back: fan content policy) -->
+    <!-- The emblem and three generic cards with gold frames (no official card back: fan content policy) -->
     <img
       :src="illustration"
       alt=""
