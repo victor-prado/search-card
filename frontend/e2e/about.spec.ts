@@ -21,7 +21,7 @@ test('opens "Sobre" from the search and goes back to the same results', async ({
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sobre o Mana Bem');
   for (const section of [
     'O que dá pra fazer',
-    'Quem é o Zé Maninha?',
+    'Por que uma gota de cristal?',
     'Estamos em beta',
     'De onde vêm os dados',
     'Quem faz',

@@ -37,25 +37,25 @@ export function feedbackPayload(draft: FeedbackDraft): FeedbackForm {
   return form;
 }
 
-/** Zé's thanks after sending, by name when there is one. */
+/** The thanks after sending, by name when there is one. */
 export function feedbackThanks(name: string): { title: string; text: string } {
   const n = name.trim().replace(/\s+/g, ' ');
   return {
-    title: n ? `Valeu, ${n}! O Zé recebeu seu recado` : 'Valeu! O Zé recebeu seu recado',
+    title: n ? `Valeu, ${n}! Recebemos seu recado` : 'Valeu! Recebemos seu recado',
     text:
       'Cada ideia e cada problema relatado ajudam a deixar o Mana Bem melhor.' +
       (n ? ' Seu nome pode aparecer nos agradecimentos da página Sobre.' : ''),
   };
 }
 
-/** What Zé says when sending fails; the draft stays in the form for another try. */
+/** What to say when sending fails; the draft stays in the form for another try. */
 export function feedbackError(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.status === 429) {
       return 'Muitos recados seguidos daqui. Espere um pouco e tente de novo — o que você escreveu continua aqui.';
     }
     if (error.status === null) {
-      return 'O Zé não conseguiu falar com o servidor. Confira a internet e tente de novo.';
+      return 'Não foi possível falar com o servidor. Confira a internet e tente de novo.';
     }
     if (error.status === 400) {
       return 'Algo no recado não passou. Confira se escreveu em uma das perguntas e tente de novo.';

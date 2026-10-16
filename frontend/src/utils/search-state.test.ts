@@ -253,7 +253,7 @@ describe('colorScopeHint', () => {
 });
 
 describe('loading and empty states', () => {
-  it('sums up what Zé is looking for', () => {
+  it('sums up what is being looked for', () => {
     expect(searchSummary(state({ mode: 'oracle', query: 'draw a card' }))).toBe(
       'Cartas com “draw a card” no texto',
     );

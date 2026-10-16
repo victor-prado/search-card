@@ -10,9 +10,7 @@ async function openFromHeader(page: Page) {
   return dialog;
 }
 
-test('sends with a name: Zé thanks by name, and the form starts empty next time', async ({
-  page,
-}) => {
+test('sends with a name: thanks by name, and the form starts empty next time', async ({ page }) => {
   const api = await mockApi(page);
   await page.goto('/');
   const dialog = await openFromHeader(page);
@@ -30,7 +28,7 @@ test('sends with a name: Zé thanks by name, and the form starts empty next time
   await send.click();
 
   await expect(
-    dialog.getByRole('heading', { name: 'Valeu, Ana! O Zé recebeu seu recado' }),
+    dialog.getByRole('heading', { name: 'Valeu, Ana! Recebemos seu recado' }),
   ).toBeVisible();
   await expect(dialog).toContainText('Seu nome pode aparecer nos agradecimentos da página Sobre.');
   await expect(dialog.getByRole('button', { name: 'Voltar ao Mana Bem' })).toBeFocused();
@@ -54,9 +52,7 @@ test('sends without a name from the "Sobre" page', async ({ page }) => {
   await dialog.getByLabel('Diga o que quiser').fill('Faltou o filtro por artista');
   await dialog.getByRole('button', { name: 'Enviar' }).click();
 
-  await expect(
-    dialog.getByRole('heading', { name: 'Valeu! O Zé recebeu seu recado' }),
-  ).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Valeu! Recebemos seu recado' })).toBeVisible();
   await expect(dialog).not.toContainText('Seu nome');
   expect(api.feedbacks).toEqual([{ message: 'Faltou o filtro por artista' }]);
 });
@@ -76,13 +72,11 @@ test('a failed send keeps what was written, and "Tentar de novo" sends it', asyn
 
   api.feedbackStatus = 201;
   await dialog.getByRole('button', { name: 'Tentar de novo' }).click();
-  await expect(
-    dialog.getByRole('heading', { name: 'Valeu! O Zé recebeu seu recado' }),
-  ).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Valeu! Recebemos seu recado' })).toBeVisible();
   expect(api.feedbacks).toHaveLength(2);
 });
 
-test('too many sends: Zé asks to wait', async ({ page }) => {
+test('too many sends: asks to wait', async ({ page }) => {
   const api = await mockApi(page);
   api.feedbackStatus = 429;
   await page.goto('/');
@@ -92,7 +86,7 @@ test('too many sends: Zé asks to wait', async ({ page }) => {
   await expect(dialog.getByRole('alert')).toContainText('Muitos recados seguidos daqui');
 });
 
-test('a slow backend: the form locks and Zé says the server is waking up', async ({ page }) => {
+test('a slow backend: the form locks and says the server is waking up', async ({ page }) => {
   const api = await mockApi(page);
   api.feedbackDelay = 6000;
   await page.goto('/');
@@ -102,14 +96,10 @@ test('a slow backend: the form locks and Zé says the server is waking up', asyn
 
   await expect(dialog.getByRole('button', { name: 'Enviando…' })).toBeDisabled();
   await expect(dialog.getByLabel('Diga o que quiser')).toHaveAttribute('readonly', '');
-  await expect(
-    dialog.getByText('O Zé está acordando o servidor. Pode levar até um minuto…'),
-  ).toBeVisible();
-  await expect(dialog.getByRole('heading', { name: 'Valeu! O Zé recebeu seu recado' })).toBeVisible(
-    {
-      timeout: 10_000,
-    },
-  );
+  await expect(dialog.getByText('Acordando o servidor. Pode levar até um minuto…')).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Valeu! Recebemos seu recado' })).toBeVisible({
+    timeout: 10_000,
+  });
 });
 
 test('closing without sending keeps the draft; focus goes back to the button', async ({ page }) => {

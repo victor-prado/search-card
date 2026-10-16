@@ -10,7 +10,7 @@
     <div class="feedback" :class="{ 'feedback--phone': isPhone }">
       <form v-if="state !== 'sent'" class="feedback__form" novalidate @submit.prevent="send">
         <div class="feedback__head">
-          <ZeManinha :size="52" />
+          <img :src="emblema" alt="" aria-hidden="true" width="46" height="46" draggable="false" />
           <h2 id="feedback-title" class="feedback__title font-display">Conta pra gente</h2>
           <button
             v-close-popup
@@ -36,7 +36,7 @@
 
         <p class="feedback__intro">
           O Mana Bem está em beta e sua opinião ajuda a decidir o que vem depois. Responda só o que
-          quiser: o Zé lê tudo.
+          quiser: a gente lê tudo.
         </p>
 
         <label class="feedback__field">
@@ -107,13 +107,20 @@
           </label>
         </div>
 
-        <!-- Not in the mockup: Zé "ops" above the buttons, and the draft stays for another try -->
+        <!-- Not in the mockup: the dimmed emblem above the buttons, and the draft stays for another try -->
         <div v-if="error" class="feedback__error" role="alert">
-          <ZeManinha expressao="ops" :size="44" />
+          <img
+            :src="emblemaApagado"
+            alt=""
+            aria-hidden="true"
+            width="44"
+            height="44"
+            draggable="false"
+          />
           <p>{{ error }}</p>
         </div>
         <p v-else-if="slow" class="feedback__slow" role="status">
-          O Zé está acordando o servidor. Pode levar até um minuto…
+          Acordando o servidor. Pode levar até um minuto…
         </p>
 
         <div class="feedback__actions">
@@ -134,7 +141,14 @@
       </form>
 
       <div v-else class="feedback__sent" role="status">
-        <ZeManinha expressao="comemorando" :size="135" />
+        <img
+          :src="emblemaFaiscas"
+          alt=""
+          aria-hidden="true"
+          width="120"
+          height="129"
+          draggable="false"
+        />
         <h2 id="feedback-title" class="feedback__sent-title font-display">{{ thanks.title }}</h2>
         <p class="feedback__sent-text">{{ thanks.text }}</p>
         <button
@@ -153,7 +167,9 @@
 <script setup lang="ts">
 import { useQuasar } from 'quasar';
 import { computed, nextTick, ref } from 'vue';
-import ZeManinha from '@/components/ZeManinha.vue';
+import emblema from '@/assets/marca/emblema.svg';
+import emblemaApagado from '@/assets/marca/emblema-apagado.svg';
+import emblemaFaiscas from '@/assets/marca/emblema-faiscas.svg';
 import { useFeedbackDialog } from '@/composables/feedback-dialog';
 import { feedbackApi } from '@/services/api';
 import {
@@ -166,7 +182,7 @@ import {
 } from '@/utils/feedback';
 
 /**
- * The "Opine" dialog, sent to POST /api/feedback: form → sending → Zé thanks (by name, if
+ * The "Opine" dialog, sent to POST /api/feedback: form → sending → thanks (by name, if
  * given). A failed send keeps what was written and offers "Tentar de novo". What was written also
  * stays when the dialog is closed without sending; it is cleared only after a successful send.
  */

@@ -18,7 +18,14 @@
     </a>
 
     <div class="about__card about__intro">
-      <ZeManinha :size="isPhone ? 124 : 169" alt="Zé Maninha e as Manas" />
+      <img
+        :src="emblema"
+        alt="Símbolo do Mana Bem: a gota de cristal no anel das cinco cores"
+        :width="isPhone ? 124 : 150"
+        :height="isPhone ? 124 : 150"
+        class="about__emblem"
+        draggable="false"
+      />
       <div class="about__intro-text">
         <h1 class="about__title font-display">Sobre o Mana Bem</h1>
         <p class="about__tagline font-display">Pra você mandar bem no Magic.</p>
@@ -69,18 +76,17 @@
       </ul>
     </section>
 
-    <section class="about__card" aria-labelledby="about-ze">
-      <h2 id="about-ze" class="about__heading font-display">Quem é o Zé Maninha?</h2>
+    <section class="about__card" aria-labelledby="about-symbol">
+      <h2 id="about-symbol" class="about__heading font-display">Por que uma gota de cristal?</h2>
       <p>
-        O Zé é uma gotinha de mana, o caçula de cinco irmãs: <strong>as Manas</strong>. Cada uma é
-        uma cor de mana. Único menino da casa, cresceu sendo chamado de “maninha”, e o apelido
-        pegou. Ele não é de uma cor só, por isso ajuda qualquer deck. As irmãs vão sempre junto, na
-        cabeça dele.
+        O símbolo do Mana Bem é uma gota de mana lapidada como joia. Em volta, um anel com
+        <strong>as cinco cores do Magic</strong>, cada uma uma pedra, na ordem da roda de cores. A
+        gota é ametista porque não é de uma cor só: o app serve a qualquer deck.
       </p>
-      <ul class="about__sisters">
-        <li v-for="sister in SISTERS" :key="sister.color" class="about__sister">
-          <ManaGem :color="sister.color" :size="20" />
-          {{ sister.name }} <span class="about__sister-color">· {{ sister.label }}</span>
+      <ul class="about__gems">
+        <li v-for="gem in GEMS" :key="gem.color" class="about__gem">
+          <ManaGem :color="gem.color" :size="20" />
+          {{ gem.name }} <span class="about__gem-color">· {{ gem.label }}</span>
         </li>
       </ul>
     </section>
@@ -90,7 +96,7 @@
       <p>
         O Mana Bem ainda está crescendo. Algumas coisas podem mudar, e você pode encontrar um
         problema ou outro pelo caminho. Achou algo estranho ou tem uma ideia? Conta pra gente: cada
-        relato ajuda o Zé a melhorar.
+        relato ajuda o Mana Bem a melhorar.
       </p>
       <button type="button" class="about__feedback" @click="feedback.open">
         <FeedbackIcon />
@@ -159,17 +165,17 @@
 import { useQuasar } from 'quasar';
 import { computed, onBeforeUnmount, ref } from 'vue';
 import authorPhoto from '@/assets/autor.jpg';
+import emblema from '@/assets/marca/emblema.svg';
 import FeedbackIcon from '@/components/FeedbackIcon.vue';
 import ManaGem from '@/components/ManaGem.vue';
-import ZeManinha from '@/components/ZeManinha.vue';
 import { useBackToSearch } from '@/composables/back-to-search';
 import { useFeedbackDialog } from '@/composables/feedback-dialog';
 import { feedbackApi } from '@/services/api';
 import type { ColorFilterValue } from '@/types/api';
 
 /**
- * The "Sobre" page (mockup "Sobre — desktop" and "Sobre — mobile"): what the app does, Zé and the
- * Manas, the beta notice, where the data comes from, who makes it and the thanks to whoever gave
+ * The "Sobre" page (mockup "Sobre — desktop" and "Sobre — mobile"): what the app does, the symbol
+ * and its five gems, the beta notice, where the data comes from, who makes it and the thanks to whoever gave
  * feedback.
  */
 const $q = useQuasar();
@@ -189,12 +195,13 @@ const ICON = {
   'aria-hidden': 'true',
 } as const;
 
-const SISTERS: { color: Exclude<ColorFilterValue, 'C'>; name: string; label: string }[] = [
-  { color: 'W', name: 'Alva', label: 'branco' },
-  { color: 'U', name: 'Iara', label: 'azul' },
-  { color: 'B', name: 'Breu', label: 'preto' },
-  { color: 'R', name: 'Brasa', label: 'vermelho' },
-  { color: 'G', name: 'Mata', label: 'verde' },
+// The five colors as gems, in the order of the color wheel (docs/marca/README.md)
+const GEMS: { color: Exclude<ColorFilterValue, 'C'>; name: string; label: string }[] = [
+  { color: 'W', name: 'Pérola', label: 'branco' },
+  { color: 'U', name: 'Safira', label: 'azul' },
+  { color: 'B', name: 'Ônix', label: 'preto' },
+  { color: 'R', name: 'Rubi', label: 'vermelho' },
+  { color: 'G', name: 'Esmeralda', label: 'verde' },
 ];
 
 // Names of whoever gave feedback, approved by hand to appear here. Until they arrive, or if the
@@ -279,6 +286,11 @@ onBeforeUnmount(() => {
   }
 }
 
+.about__emblem {
+  display: block;
+  flex: none;
+}
+
 .about__intro-text {
   display: flex;
   flex-direction: column;
@@ -352,7 +364,7 @@ onBeforeUnmount(() => {
   color: var(--accent);
 }
 
-.about__sisters {
+.about__gems {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -361,7 +373,7 @@ onBeforeUnmount(() => {
   list-style: none;
 }
 
-.about__sister {
+.about__gem {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -376,7 +388,7 @@ onBeforeUnmount(() => {
   }
 }
 
-.about__sister-color {
+.about__gem-color {
   font-weight: 600;
   color: var(--text-secondary);
 }

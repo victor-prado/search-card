@@ -44,11 +44,11 @@ describe('feedbackPayload', () => {
 describe('feedbackThanks', () => {
   it('thanks by name when there is one, and says where the name may appear', () => {
     expect(feedbackThanks('  Ana ')).toEqual({
-      title: 'Valeu, Ana! O Zé recebeu seu recado',
+      title: 'Valeu, Ana! Recebemos seu recado',
       text: 'Cada ideia e cada problema relatado ajudam a deixar o Mana Bem melhor. Seu nome pode aparecer nos agradecimentos da página Sobre.',
     });
     expect(feedbackThanks(' ')).toEqual({
-      title: 'Valeu! O Zé recebeu seu recado',
+      title: 'Valeu! Recebemos seu recado',
       text: 'Cada ideia e cada problema relatado ajudam a deixar o Mana Bem melhor.',
     });
   });
@@ -59,7 +59,9 @@ describe('feedbackError', () => {
     expect(feedbackError(new ApiError(429, { detail: 'Too many requests' }))).toMatch(
       /^Muitos recados seguidos/,
     );
-    expect(feedbackError(new ApiError(null, null))).toMatch(/não conseguiu falar com o servidor/);
+    expect(feedbackError(new ApiError(null, null))).toMatch(
+      /Não foi possível falar com o servidor/,
+    );
     expect(
       feedbackError(new ApiError(400, { detail: 'Write something in usage or message' })),
     ).toMatch(/^Algo no recado não passou/);
