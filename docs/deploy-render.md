@@ -68,6 +68,7 @@ O backend guarda a tradução oficial de cada carta impressa em português (PRD 
   FROM sync_runs ORDER BY id DESC LIMIT 5;
   ```
 - **Falha:** fica no log (`Portuguese translations sync failed`) e numa linha `FAILED` em `sync_runs` (`kind = 'translations_pt'`); o catálogo não muda, as traduções anteriores ficam, e o próximo acordar tenta de novo.
+- **Conferido em produção em 2026-10-16** (depois do deploy da V7): o sync que ela forçou já tinha rodado — os artistas estavam preenchidos (Lightning Bolt: "Irina Nordsol" na CLB em português, "Milivoj Ćeran" na representativa). "raio" no autocomplete traz Lightning Bolt primeiro (`matchedLang: "pt"`); o detalhe em português mostra "Raio", a nota sobre erratas, a imagem e o crédito da CLB, no desktop e no celular; Fire // Ice só com os nomes; uma carta de 2027 (Gargantos) com o aviso de que não foi impressa em português. Tempo do servidor, descontados ~190 ms de rede: autocomplete quase nada; busca específica (`contramagica`) quase nada; busca ampla ~200 ms (`light`, `raio`) a ~350 ms (`dragon`) — ver `docs/performance.md`. Faltam conferir no painel: pico de memória do sync das traduções e o uso do disco.
 - **Forçar um sync agora** (por exemplo, para preencher uma coluna nova, como fez a migração V7): apague o registro do último sucesso e espere o backend acordar.
 
   ```sql

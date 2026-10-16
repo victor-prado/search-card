@@ -53,6 +53,8 @@ Medido em 2026-10-16 no mesmo tipo de máquina, Postgres 16, com 34.705 cartas e
 
 O custo extra está na ordenação: cada candidata calcula as similaridades contra os dois nomes. Calcular o nome sem acento uma vez por linha (LATERAL) não mudou o tempo, então ele não vem do `unaccent`. Continua bem abaixo da meta de 200 ms do autocomplete; com 0,1 CPU no Render, as consultas amplas devem ficar perto de 100–200 ms, então é o primeiro lugar a olhar se a busca ficar lenta lá (por exemplo, ordenar só as N melhores por `word_similarity` antes dos outros critérios).
 
+Em produção (Render, 0,1 CPU, 2026-10-16), descontando ~190 ms de rede medidos no `/actuator/health`: autocomplete e buscas específicas respondem em poucos ms; as buscas amplas levam ~200 ms (`light`, `raio`) a ~350 ms (`dragon`). O autocomplete continua dentro da meta; a busca ampla é o primeiro candidato a otimizar se ficar lenta com mais uso.
+
 ## Carga (k6)
 
 [`perf/search-load.js`](../perf/search-load.js): de 0 a 100 usuários virtuais em 20 s, 60 s em 100 e depois descida. Cada usuário digita um nome (um autocomplete por letra, a partir da 2ª), faz uma busca com filtros variados (incluindo a página 50 ordenada por preço), abre o detalhe de um resultado e a tendência de preço.

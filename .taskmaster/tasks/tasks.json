@@ -566,9 +566,9 @@
         "dependencies": [
           "39"
         ],
-        "status": "in-progress",
+        "status": "review",
         "subtasks": [],
-        "updatedAt": "2026-10-16T16:30:00.000Z"
+        "updatedAt": "2026-10-16T17:00:00.000Z"
       },
       {
         "id": "41",
@@ -587,7 +587,7 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-10-16T16:30:00.000Z",
+      "lastModified": "2026-10-16T17:00:00.000Z",
       "taskCount": 41,
       "completedCount": 38,
       "tags": [
