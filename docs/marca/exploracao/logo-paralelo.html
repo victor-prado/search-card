@@ -55,6 +55,19 @@ p{margin:0;max-width:65ch}
 .py{--m-bg:#FFC14D;--m-ink:#24164A;--m-line:#24164A;--m-text:#24164A;--m-sub:#24164A;--m-shield:#24164A;--m-shield-line:#24164A;background:#FFC14D}
 .pl.sizes{background:#FFFFFF;border:1px solid #DDD4F5}
 .small{--detail:0}
+.gl{--m-bg:#FFFFFF;--m-gold:#A8822F;--m-text:#24164A;--m-sub:#7A5C1E;background:#FFFFFF}
+.gd{--m-bg:#1A1035;--m-gold:#D4AF5A;--m-text:#F3EBD9;--m-sub:#D4AF5A;background:#1A1035}
+.gl.sizes{border:1px solid #DDD4F5}
+.appbar.gl .foot{background:#1A1035;color:#D4AF5A}
+.swatches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:760px){.swatches{grid-template-columns:1fr}}
+.sw{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:16px 18px;display:grid;gap:10px;align-content:start}
+.sw h3{margin:0;font:800 12px var(--font-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.sw ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px 12px}
+.sw li{display:flex;gap:8px;align-items:center;font-size:12.5px;line-height:1.25;min-width:0}
+.sw li i{width:26px;height:26px;border-radius:7px;flex:none;box-shadow:inset 0 0 0 1px rgba(36,22,74,.15)}
+.sw li span{min-width:0}
+.sw li code{display:block;font-size:11px;color:var(--muted)}
 
 .lockup{display:flex;align-items:center;gap:18px;color:var(--m-text);max-width:100%}
 .lockup svg.mark{width:96px;height:96px;flex:none}
@@ -160,6 +173,29 @@ p{margin:0;max-width:65ch}
         <use href="#estrela" x="104" y="64" fill="#FFC14D" transform="translate(104 64) scale(1.6) translate(-104 -64)"/>
       </g>
     </symbol>
+
+    <!-- A · Gota Arcana, paleta de joia -->
+    <symbol id="mark-a2" viewBox="0 0 120 120">
+      <g style="opacity:var(--detail,1)">
+        <circle cx="60" cy="62" r="50" fill="none" stroke="var(--m-gold)" stroke-width="2.5"/>
+        <circle cx="60" cy="62" r="43" fill="none" stroke="var(--m-gold)" stroke-width="1" stroke-opacity=".55" stroke-dasharray="2 4"/>
+      </g>
+      <g transform="translate(28 24) scale(.64)">
+        <use href="#gota" fill="#5B34C9"/>
+        <path d="M50 4 C56 16 86 46 86 70 C86 92 70 108 50 108 Z" fill="#3A1D8C"/>
+        <path d="M50 4 V44 M34 72 L14 70 M66 72 L86 70 M50 100 V108" stroke="#8F72E8" stroke-opacity=".75" stroke-width="2.5" fill="none"/>
+        <path d="M50 44 L66 72 L50 100 L34 72 Z" fill="#EAE2FF"/>
+        <path d="M50 44 L66 72 L50 100 Z" fill="#B7A0FF"/>
+        <path d="M44 62 L50 50" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <g style="opacity:var(--detail,1)" stroke="var(--m-gold)" stroke-width="2">
+        <circle cx="60" cy="12" r="10" fill="var(--m-bg)" stroke="none"/><use href="#tachinha" x="60" y="12" fill="#ECE0BC"/>
+        <circle cx="107.6" cy="46.5" r="10" fill="var(--m-bg)" stroke="none"/><use href="#tachinha" x="107.6" y="46.5" fill="#1F5FAE"/>
+        <circle cx="89.4" cy="102.5" r="10" fill="var(--m-bg)" stroke="none"/><use href="#tachinha" x="89.4" y="102.5" fill="#3B3447"/>
+        <circle cx="30.6" cy="102.5" r="10" fill="var(--m-bg)" stroke="none"/><use href="#tachinha" x="30.6" y="102.5" fill="#B3242F"/>
+        <circle cx="12.4" cy="46.5" r="10" fill="var(--m-bg)" stroke="none"/><use href="#tachinha" x="12.4" y="46.5" fill="#13784C"/>
+      </g>
+    </symbol>
   </defs>
 </svg>
 
@@ -209,6 +245,67 @@ p{margin:0;max-width:65ch}
         <div class="body"><div class="search">Ex.: Lightning Bolt ou Raio</div></div>
         <div class="foot">Dados do Scryfall · Versão beta</div>
       </div>
+    </div>
+  </section>
+
+  <!-- A2 -->
+  <section class="concept" aria-labelledby="a2-t">
+    <div class="chead">
+      <div><span class="eyebrow">Caminho A · nova paleta</span><h2 id="a2-t">Gota Arcana, cores de joia</h2></div>
+      <div class="mood" aria-label="Amigável 2 de 3, místico 3 de 3, batalha 1 de 3">
+        <span>Amigável</span><span class="bar"><i class="on"></i><i class="on"></i><i></i></span>
+        <span>Místico</span><span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i></span>
+        <span>Batalha</span><span class="bar"><i class="on"></i><i></i><i></i></span>
+      </div>
+    </div>
+    <ul class="why">
+      <li><b>Gota em ametista</b>: um violeta mais fundo e menos neon, com a face direita na sombra. O brilho fica só no diamante do meio, com um reflexo branco.</li>
+      <li><b>Anel e contorno das tachinhas em ouro velho</b>, como o engaste de uma joia. No escuro, o ouro clareia para continuar legível.</li>
+      <li><b>As Manas viram gemas</b>: pérola, safira, ônix, rubi e esmeralda. São as mesmas cinco cores, mais fechadas e menos pastel.</li>
+      <li><b>Fundo escuro mais profundo</b> que a Tinta, com o nome em marfim e a frase em ouro.</li>
+    </ul>
+    <div class="panels">
+      <div class="panel gl"><div class="lockup"><svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><use href="#mark-a2"/></svg><div class="words"><span class="name wm-a">MANA BEM</span><span class="tag">Pra você mandar bem no Magic</span></div></div></div>
+      <div class="panel gd"><div class="lockup"><svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><use href="#mark-a2"/></svg><div class="words"><span class="name wm-a">MANA BEM</span><span class="tag">Pra você mandar bem no Magic</span></div></div></div>
+    </div>
+    <div class="row">
+      <div class="sizes gl">
+        <figure><svg width="64" height="64" aria-hidden="true"><use href="#mark-a2"/></svg>64</figure>
+        <figure class="small"><svg width="32" height="32" aria-hidden="true"><use href="#mark-a2"/></svg>32</figure>
+        <figure class="small"><svg width="16" height="16" aria-hidden="true"><use href="#mark-a2"/></svg>16</figure>
+        <figure><div class="tile gd"><svg width="58" height="58" aria-hidden="true"><use href="#mark-a2"/></svg></div>app</figure>
+      </div>
+      <div class="appbar gl">
+        <div class="top"><svg width="36" height="36" aria-hidden="true"><use href="#mark-a2"/></svg><span class="wm-a" style="font-size:20px">MANA BEM</span><span class="sp"></span><span class="lnk">Sobre</span><span class="opine">Opine</span></div>
+        <div class="body"><div class="search">Ex.: Lightning Bolt ou Raio</div></div>
+        <div class="foot">Dados do Scryfall · Versão beta</div>
+      </div>
+    </div>
+    <div class="swatches">
+      <div class="sw"><h3>Antes</h3><ul>
+        <li><i style="background:#7B5CFF"></i><span>Roxo Mana<code>#7B5CFF</code></span></li>
+        <li><i style="background:#5B3FE0"></i><span>Roxo Profundo<code>#5B3FE0</code></span></li>
+        <li><i style="background:#C3B3FF"></i><span>Lilás<code>#C3B3FF</code></span></li>
+        <li><i style="background:#24164A"></i><span>Tinta<code>#24164A</code></span></li>
+        <li><i style="background:#F2DC9B"></i><span>Alva<code>#F2DC9B</code></span></li>
+        <li><i style="background:#4A9BEA"></i><span>Iara<code>#4A9BEA</code></span></li>
+        <li><i style="background:#5C5370"></i><span>Breu<code>#5C5370</code></span></li>
+        <li><i style="background:#E5533D"></i><span>Brasa<code>#E5533D</code></span></li>
+        <li><i style="background:#2FA36B"></i><span>Mata<code>#2FA36B</code></span></li>
+      </ul></div>
+      <div class="sw"><h3>Depois</h3><ul>
+        <li><i style="background:#5B34C9"></i><span>Ametista<code>#5B34C9</code></span></li>
+        <li><i style="background:#3A1D8C"></i><span>Ametista sombra<code>#3A1D8C</code></span></li>
+        <li><i style="background:#EAE2FF"></i><span>Brilho<code>#EAE2FF</code></span></li>
+        <li><i style="background:#A8822F"></i><span>Ouro velho<code>#A8822F</code></span></li>
+        <li><i style="background:#D4AF5A"></i><span>Ouro no escuro<code>#D4AF5A</code></span></li>
+        <li><i style="background:#1A1035"></i><span>Noite<code>#1A1035</code></span></li>
+        <li><i style="background:#ECE0BC"></i><span>Pérola<code>#ECE0BC</code></span></li>
+        <li><i style="background:#1F5FAE"></i><span>Safira<code>#1F5FAE</code></span></li>
+        <li><i style="background:#3B3447"></i><span>Ônix<code>#3B3447</code></span></li>
+        <li><i style="background:#B3242F"></i><span>Rubi<code>#B3242F</code></span></li>
+        <li><i style="background:#13784C"></i><span>Esmeralda<code>#13784C</code></span></li>
+      </ul></div>
     </div>
   </section>
 
