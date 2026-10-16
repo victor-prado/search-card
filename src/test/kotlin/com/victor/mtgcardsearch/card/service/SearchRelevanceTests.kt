@@ -36,10 +36,10 @@ class SearchRelevanceTests(
         em.flush()
         // Official Portuguese names (PRD §3.5), from the 2026-10-15 All Cards bulk
         mapOf(
-            "Lightning Bolt" to "Raio", "Lightning Helix" to "Hélice Relampejante", "Chain Lightning" to "Relâmpago em Cadeia",
+            "Lightning Bolt" to "Raio", "Lightning Helix" to "Hélice de Raios", "Chain Lightning" to "Relâmpago em Cadeia",
             "Counterspell" to "Contramágica", "Sol Ring" to "Anel Solar", "Bonecrusher Giant // Stomp" to "Gigante Esmaga-ossos // Pisar",
             "Delver of Secrets // Insectile Aberration" to "Investigador de Segredos // Aberração Insetídea",
-            "Brainstorm" to "Debate Mental", "Fire // Ice" to "Fogo // Gelo", "Black Lotus" to "Lótus Negro",
+            "Brainstorm" to "Tempestade Cerebral", "Fire // Ice" to "Fogo // Gelo", // Black Lotus was never printed in Portuguese
         ).forEach { (name, printedName) ->
             em.createNativeQuery(
                 "INSERT INTO card_translations (oracle_id, lang, printed_name) SELECT oracle_id, 'pt', ?1 FROM cached_cards WHERE name = ?2",
@@ -104,7 +104,7 @@ class SearchRelevanceTests(
         assertThat(top("raio")).isEqualTo("Lightning Bolt")
         assertThat(top("contramagica")).isEqualTo("Counterspell")
         assertThat(top("anel solar")).isEqualTo("Sol Ring")
-        assertThat(top("lotus negro")).isEqualTo("Black Lotus")
+        assertThat(top("tempestade cerebral")).isEqualTo("Brainstorm")
         assertThat(top("relampago em cadeia")).isEqualTo("Chain Lightning")
     }
 
@@ -122,17 +122,22 @@ class SearchRelevanceTests(
     }
 
     @Test
-    fun `an exact English name still beats a Portuguese partial match`() {
-        // "Lotus" is in "Lótus Negro" (Black Lotus), but the English names starting with it stay ahead of fuzzy matches
-        assertThat(names("lotus petal")).first().isEqualTo("Lotus Petal")
-        assertThat(names("black lotus")).first().isEqualTo("Black Lotus")
+    fun `an exact Portuguese name beats one that only contains it`() {
+        // "Raios" is a word of "Hélice de Raios" (Lightning Helix)
+        assertThat(names("raio")).startsWith("Lightning Bolt")
+        assertThat(names("hélice de raios")).startsWith("Lightning Helix")
+    }
+
+    @Test
+    fun `cards without a translation rank as before`() {
+        assertThat(top("blak lotus")).isEqualTo("Black Lotus")
+        assertThat(names("brainstorm")).startsWith("Brainstorm", "Harmonized Trio // Brainstorm")
     }
 
     @Test
     fun `autocomplete mixes English and Portuguese prefixes alphabetically`() {
-        // "Relâmpago em Cadeia" starts with it; "Hélice Relampejante" only has a word starting with it
-        assertThat(service.autocomplete("rel").map { it.name to it.matchedLang })
-            .containsExactly("Chain Lightning" to "pt", "Lightning Helix" to "pt")
+        assertThat(service.autocomplete("rel").map { it.name to it.matchedLang }.first())
+            .isEqualTo("Chain Lightning" to "pt") // Relâmpago em Cadeia
         assertThat(service.autocomplete("hel").map { it.name to it.matchedLang }.first())
             .isEqualTo("Lightning Helix" to "pt")
         assertThat(service.autocomplete("pisar").map { it.name }).contains("Bonecrusher Giant // Stomp")

@@ -100,10 +100,17 @@ export async function mockApi(page: Page): Promise<MockApi> {
         });
       }
       if (path === '/cards/autocomplete') {
-        const q = (params.get('q') ?? '').toLowerCase();
+        // Like the backend's prefix match: the English name, or the Portuguese one without accents
+        const q = fold(params.get('q') ?? '');
         return json(
           route,
-          autocomplete.filter((s) => s.name.toLowerCase().startsWith(q)),
+          autocomplete.flatMap((s) => {
+            if (fold(s.name).startsWith(q)) return [s];
+            if (s.printedName && fold(s.printedName).startsWith(q)) {
+              return [{ ...s, matchedLang: 'pt' }];
+            }
+            return [];
+          }),
         );
       }
       if (path === '/cards/search') {
@@ -137,6 +144,11 @@ export async function mockApi(page: Page): Promise<MockApi> {
   );
 
   return api;
+}
+
+/** Lowercase without accents, as the backend compares Portuguese names. */
+function fold(text: string) {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 }
 
 function json(route: Route, body: unknown) {

@@ -40,7 +40,9 @@
           autocomplete="off"
           spellcheck="false"
           enterkeyhint="search"
-          :placeholder="mode === 'name' ? 'Ex.: Lightning Bolt' : 'Ex.: draw a card when it enters'"
+          :placeholder="
+            mode === 'name' ? 'Ex.: Lightning Bolt ou Raio' : 'Ex.: draw a card when it enters'
+          "
           :aria-expanded="listOpen"
           :aria-controls="listId"
           aria-autocomplete="list"
@@ -94,14 +96,15 @@
           @click="openCard(s)"
           @mousemove="active = i"
         >
+          <!-- The name that matched what was typed on top; the other name (PRD §3.5) and the type below -->
           <div class="search-box__option-text">
             <div>
-              <template v-for="(part, k) in highlight(s.name)" :key="k">
+              <template v-for="(part, k) in highlight(names(s).shown)" :key="k">
                 <strong v-if="part.match" class="search-box__match">{{ part.text }}</strong>
                 <template v-else>{{ part.text }}</template>
               </template>
             </div>
-            <div v-if="s.typeLine" class="search-box__option-type">{{ s.typeLine }}</div>
+            <div v-if="details(s)" class="search-box__option-type">{{ details(s) }}</div>
           </div>
           <ManaCost v-if="s.manaCost" :cost="s.manaCost" class="search-box__option-cost" />
         </li>
@@ -140,6 +143,7 @@ import ManaCost from '@/components/ManaCost.vue';
 import { cardApi, isCanceled } from '@/services/api';
 import type { CardSuggestion } from '@/types/api';
 import { debounce } from '@/utils/debounce';
+import { findIgnoringAccents, translatedName } from '@/utils/format';
 import type { SearchMode } from '@/utils/search-state';
 
 /**
@@ -180,7 +184,7 @@ const label = computed(() =>
   props.mode === 'name' ? 'Buscar pelo nome da carta' : 'Buscar no texto da carta',
 );
 const hint = computed(() =>
-  props.mode === 'name' ? 'tolerante a erros de digitação' : 'busca no texto das cartas',
+  props.mode === 'name' ? 'em inglês ou português, tolera erros' : 'busca no texto das cartas',
 );
 const listOpen = computed(
   () =>
@@ -276,15 +280,31 @@ function onKeydown(e: KeyboardEvent) {
   }
 }
 
-/** Splits a name around the typed text so the match can be bolded (fuzzy matches stay plain). */
+/** Which name a suggestion shows on top — the one that matched — and the other one, if any. */
+function names(s: CardSuggestion): { shown: string; other: string | null } {
+  const portuguese = translatedName(s.name, s.printedName);
+  return s.matchedLang === 'pt' && portuguese
+    ? { shown: portuguese, other: s.name }
+    : { shown: s.name, other: portuguese };
+}
+
+/** The line under the name: "Raio · Instant". */
+function details(s: CardSuggestion): string {
+  return [names(s).other, s.typeLine].filter(Boolean).join(' · ');
+}
+
+/**
+ * Splits a name around the typed text so the match can be bolded, ignoring accents ("contramag" in
+ * "Contramágica"); fuzzy matches stay plain.
+ */
 function highlight(name: string) {
-  const q = text.value.trim();
-  const i = q ? name.toLowerCase().indexOf(q.toLowerCase()) : -1;
-  if (i < 0) return [{ text: name, match: false }];
+  const range = findIgnoringAccents(name, text.value.trim());
+  if (!range) return [{ text: name, match: false }];
+  const [start, end] = range;
   return [
-    { text: name.slice(0, i), match: false },
-    { text: name.slice(i, i + q.length), match: true },
-    { text: name.slice(i + q.length), match: false },
+    { text: name.slice(0, start), match: false },
+    { text: name.slice(start, end), match: true },
+    { text: name.slice(end), match: false },
   ].filter((p) => p.text);
 }
 

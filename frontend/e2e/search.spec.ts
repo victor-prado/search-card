@@ -22,6 +22,46 @@ test('autocomplete suggests while typing and opens the chosen card', async ({ pa
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lightning Bolt');
 });
 
+test('autocomplete finds a card by its Portuguese name', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/');
+
+  await page
+    .getByRole('combobox', { name: 'Buscar pelo nome da carta' })
+    .pressSequentially('rai', { delay: 30 });
+  const suggestions = page.getByRole('listbox', { name: 'Sugestões' });
+  // The name that matched on top, the English one and the type below
+  const raio = suggestions.getByRole('option', { name: /^Raio/ });
+  await expect(raio).toContainText('Lightning Bolt · Instant');
+  await expect(raio.locator('strong')).toHaveText('Rai');
+
+  await raio.click();
+  await expect(page).toHaveURL(`/cards/${CARDS.bolt.id}`);
+});
+
+test('autocomplete shows the Portuguese name under an English match', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/');
+
+  await page
+    .getByRole('combobox', { name: 'Buscar pelo nome da carta' })
+    .pressSequentially('lightning b', { delay: 30 });
+  const suggestions = page.getByRole('listbox', { name: 'Sugestões' });
+  await expect(suggestions.getByRole('option', { name: /^Lightning Bolt/ })).toContainText(
+    'Raio · Instant',
+  );
+});
+
+test('results show the Portuguese name under the English one', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/?q=lightning');
+
+  await expect(page.getByRole('row', { name: /^Lightning Bolt/ })).toContainText('Raio');
+  await expect(page.getByRole('row', { name: /^Lightning Axe/ })).toContainText(
+    'Machado Relampejante',
+  );
+});
+
 test('a search, its filters and its sort live in the URL', async ({ page }) => {
   const api = await mockApi(page);
   await page.goto('/');

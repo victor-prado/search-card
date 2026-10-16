@@ -30,6 +30,8 @@ test('opens a card from the list and comes back with "Busca"', async ({ page }) 
   await mockApi(page);
   await page.goto('/?q=lightning');
 
+  // The official Portuguese name under the English one
+  await expect(page.getByRole('link', { name: /^Lightning Bolt/ })).toContainText('Raio');
   await page.getByRole('link', { name: /^Lightning Bolt/ }).click();
   await expect(page).toHaveURL(`/cards/${CARDS.bolt.id}`);
   // On phones the way back is in the header, and the attribution stays in the footer

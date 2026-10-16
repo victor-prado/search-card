@@ -21,6 +21,7 @@
         /></span>
         <span role="cell" class="results-table__name">
           <CardName :name="card.name" />
+          <span v-if="portuguese(card)" class="card-pt">{{ portuguese(card) }}</span>
           <span class="card-type">
             <span class="card-type__line">{{ card.typeLine ?? '—' }}</span>
             <span v-if="isDoubleFaced(card.layout)" class="dfc-badge">DFC</span>
@@ -42,6 +43,7 @@
         <CardThumb :image-url="card.imageUrl" :alt="card.name" :width="42" />
         <div class="results-list__text">
           <CardName :name="card.name" class="results-list__name" />
+          <div v-if="portuguese(card)" class="card-pt">{{ portuguese(card) }}</div>
           <div class="card-type">
             <span class="card-type__line">{{ card.typeLine ?? '—' }}</span>
             <span v-if="isDoubleFaced(card.layout)" class="dfc-badge">DFC</span>
@@ -67,10 +69,15 @@ import CardThumb from '@/components/CardThumb.vue';
 import ManaCost from '@/components/ManaCost.vue';
 import RarityBadge from '@/components/RarityBadge.vue';
 import type { CardSummary } from '@/types/api';
-import { formatPrice, formatPriceUsd, isDoubleFaced } from '@/utils/format';
+import { formatPrice, formatPriceUsd, isDoubleFaced, translatedName } from '@/utils/format';
 
-/** Search results: a table on desktop, a card list when `compact` (mobile). Rows open the detail. */
+/**
+ * Search results: a table on desktop, a card list when `compact` (mobile). Rows open the detail. Under
+ * the name, the official Portuguese one when there is one (PRD §3.5).
+ */
 defineProps<{ cards: CardSummary[]; compact?: boolean }>();
+
+const portuguese = (card: CardSummary) => translatedName(card.name, card.printedName);
 </script>
 
 <style scoped lang="scss">
@@ -87,6 +94,16 @@ defineProps<{ cards: CardSummary[]; compact?: boolean }>();
 }
 
 // ─── shared ───
+
+.card-pt {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
 
 .card-type {
   display: flex;

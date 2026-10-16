@@ -67,6 +67,46 @@ export function splitCardName(name: string): { front: string; back: string | nul
   return i < 0 ? { front: name, back: null } : { front: name.slice(0, i), back: name.slice(i + 4) };
 }
 
+/**
+ * The official Portuguese name worth showing next to `name` (PRD §3.5): null without one, or when the
+ * Portuguese printing kept the English name.
+ */
+export function translatedName(
+  name: string,
+  printedName: string | null | undefined,
+): string | null {
+  return printedName && foldText(printedName) !== foldText(name) ? printedName : null;
+}
+
+/** Lowercase without accents (`Contramágica` → `contramagica`), as the backend compares Portuguese names. */
+export function foldText(text: string): string {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+}
+
+/**
+ * Where `query` appears in `text`, ignoring case and accents, as `[start, end)` indexes of `text`
+ * (`contramag` in `Contramágica` → `[0, 9]`); null when it does not.
+ */
+export function findIgnoringAccents(text: string, query: string): [number, number] | null {
+  const folded: string[] = [];
+  const origin: number[] = []; // index in `text` of each folded char
+  Array.from(text).reduce((at, char) => {
+    for (const c of foldText(char)) {
+      folded.push(c);
+      origin.push(at);
+    }
+    return at + char.length;
+  }, 0);
+  const needle = foldText(query);
+  const i = needle ? folded.join('').indexOf(needle) : -1;
+  if (i < 0) return null;
+  const last = origin[i + needle.length - 1]!;
+  let end = last + (text.codePointAt(last)! > 0xffff ? 2 : 1);
+  // Keep a combining accent with its letter ("a" + "◌́")
+  while (end < text.length && foldText(text[end]!) === '') end++;
+  return [origin[i]!, end];
+}
+
 /** Joins color labels: `['U', 'R']` → `Azul e Vermelho`. */
 export function colorList(colors: readonly (Color | 'C')[]): string {
   const labels = colors.map((c) => COLOR_LABELS[c]);

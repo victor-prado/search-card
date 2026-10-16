@@ -3,60 +3,80 @@
     "id": "384cf91c-6cea-4279-b66d-d81b5791d411",
     "name": "Lightning Angel",
     "typeLine": "Creature \u2014 Angel",
-    "manaCost": "{1}{U}{R}{W}"
+    "manaCost": "{1}{U}{R}{W}",
+    "printedName": "Anjo do Rel\u00e2mpago",
+    "matchedLang": "en"
   },
   {
     "id": "90911c79-24c3-4566-b72c-02ccde083f1b",
     "name": "Lightning Axe",
     "typeLine": "Instant",
-    "manaCost": "{R}"
+    "manaCost": "{R}",
+    "printedName": "Machado Relampejante",
+    "matchedLang": "en"
   },
   {
     "id": "3285cb6f-a9c0-4195-b6b2-3f33a16eaa01",
     "name": "Lightning Berserker",
     "typeLine": "Creature \u2014 Human Berserker",
-    "manaCost": "{R}"
+    "manaCost": "{R}",
+    "printedName": "Amoque Relampejante",
+    "matchedLang": "en"
   },
   {
     "id": "2ca1ead8-44d8-406f-af36-276f41a47904",
     "name": "Lightning Blast",
     "typeLine": "Instant",
-    "manaCost": "{3}{R}"
+    "manaCost": "{3}{R}",
+    "printedName": "Explos\u00e3o do Rel\u00e2mpago",
+    "matchedLang": "en"
   },
   {
     "id": "2c4c1c3d-e1dc-48c1-b036-5917da1048a9",
     "name": "Lightning Blow",
     "typeLine": "Instant",
-    "manaCost": "{1}{W}"
+    "manaCost": "{1}{W}",
+    "printedName": "Golpe Rel\u00e2mpago",
+    "matchedLang": "en"
   },
   {
     "id": "7673784e-db4b-43a1-8d55-1bb9fc1e284f",
     "name": "Lightning Bolt",
     "typeLine": "Instant",
-    "manaCost": "{R}"
+    "manaCost": "{R}",
+    "printedName": "Raio",
+    "matchedLang": "en"
   },
   {
     "id": "7fcfc2ad-a1a4-4f65-a239-f11383aaafe1",
     "name": "Lightning Cloud",
     "typeLine": "Enchantment",
-    "manaCost": "{3}{R}"
+    "manaCost": "{3}{R}",
+    "printedName": "Nuvem de Raios",
+    "matchedLang": "en"
   },
   {
     "id": "a800f326-3416-4917-a1cf-0f90255777d3",
     "name": "Lightning Coils",
     "typeLine": "Artifact",
-    "manaCost": "{3}"
+    "manaCost": "{3}",
+    "printedName": "Espirais de Raios",
+    "matchedLang": "en"
   },
   {
     "id": "1b7a9707-24fc-4214-8572-7ca47575b782",
     "name": "Lightning Colt",
     "typeLine": "Instant Creature \u2014 Horse",
-    "manaCost": "{3}{R}{R}"
+    "manaCost": "{3}{R}{R}",
+    "printedName": null,
+    "matchedLang": "en"
   },
   {
     "id": "f68f5ac9-0345-4052-9f93-d9f7afc66932",
     "name": "Lightning Crafter",
     "typeLine": "Creature \u2014 Goblin Shaman",
-    "manaCost": "{3}{R}"
+    "manaCost": "{3}{R}",
+    "printedName": "Criador de Rel\u00e2mpagos",
+    "matchedLang": "en"
   }
 ]

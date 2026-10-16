@@ -266,9 +266,9 @@ Campos que o mockup pede além do schema do PRD — adicionados na migração `V
 
 Se algo do mockup contrariar o PRD, o PRD vence.
 
-**Cartas em português** (PRD §3.5, propostas das tarefas 38–39; o mockup ganha essas telas antes):
+**Cartas em português** (PRD §3.5; o mockup ganha essas telas antes — busca na tarefa 38, detalhe proposto para a 39):
 
-- **Busca:** o campo no modo nome aceita o nome em português ("Nome em inglês ou português"). A sugestão destaca o nome que casou e mostra o outro em tom secundário ("Raio · Lightning Bolt"); na tabela e nos cartões do celular, o nome em português vai como linha secundária, como o verso das DFC.
+- **Busca** (tarefa 38): no modo nome, a dica à direita do campo diz "em inglês ou português, tolera erros" e o exemplo vira "Ex.: Lightning Bolt ou Raio". Cada sugestão mostra em cima o nome que casou com o que foi digitado (`matchedLang`), com o trecho digitado em negrito sem diferenciar acentos (`findIgnoringAccents` em `utils/format.ts`), e embaixo o outro nome e o tipo ("Lightning Bolt · Instant" para quem digitou "rai"; "Raio · Instant" para quem digitou "lightning b"). Na tabela e nos cartões do celular, o nome em português vai numa linha própria entre o nome e o tipo, em tom secundário, cortado com reticências se não couber. Não aparece quando a impressão em português manteve o nome em inglês (`translatedName`).
 - **Detalhe:** com tradução, um segmentado **Inglês / Português** sobre as faces, lembrado por visitante (`localStorage`) e na query string (`lang=pt`, para o link compartilhado). Em português, nome, tipo e texto impressos por face, com o aviso de que o texto impresso pode não ter as erratas e o Oracle em inglês a um clique; a imagem em português só quando existe (sem placeholder), sem alteração e com o crédito do artista. Custo, P/R, legalidade e preço não mudam.
 - **Sem tradução** (~27% do catálogo, e toda carta depois de MH3): sem o seletor, e um aviso discreto junto das faces: "Esta carta não foi impressa em português. O texto aparece em inglês, como no Oracle."
 
