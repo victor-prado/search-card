@@ -434,7 +434,7 @@ onBeforeUnmount(() => {
   border-radius: 4.75% / 3.5%;
   background: var(--surface-active);
   // A shadow around the card, as in the mockup; the image itself stays untouched (PRD §8)
-  filter: drop-shadow(0 10px 20px rgba(36, 22, 74, 0.25));
+  filter: drop-shadow(0 10px 20px rgba(26, 16, 53, 0.25));
 
   @media (max-width: 599px) {
     width: 250px;
@@ -453,7 +453,7 @@ onBeforeUnmount(() => {
   font-size: 13px;
 
   .font-display {
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 700;
   }
 }
@@ -562,16 +562,14 @@ onBeforeUnmount(() => {
 
 .detail__title {
   margin: 0;
-  font-size: 44px;
+  font-size: 38px;
   font-weight: 700;
   line-height: 1.05;
-  letter-spacing: -0.5px;
   overflow-wrap: anywhere;
 
   @media (max-width: 599px) {
-    font-size: 32px;
+    font-size: 28px;
     line-height: 1.1;
-    letter-spacing: 0;
   }
 }
 

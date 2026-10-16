@@ -349,7 +349,7 @@ onBeforeUnmount(() => {
 
   &[aria-pressed='true'] {
     border-color: var(--accent);
-    background: #f0ebff;
+    background: #efeafb;
     box-shadow: 0 0 0 3px var(--focus-ring);
   }
 

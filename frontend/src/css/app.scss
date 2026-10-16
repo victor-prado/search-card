@@ -1,26 +1,29 @@
 // Global styles and design tokens, from the mockup (docs/mockup/mockup.html).
 
-// Light theme of the Mana Bem identity (docs/marca/README.md).
+// Light theme of the Gota Arcana identity (docs/marca/README.md): jewel palette, Cinzel titles.
 :root {
   // Brand
-  --brand: #7b5cff; // Roxo Mana: logo, search field border, chart line — never under small white text
-  --ink: #24164a; // Tinta: text and dark surfaces (footer)
-  --yellow: #ffc14d; // Amarelo Zé: "Opine", highlights
-  --lilac: #c3b3ff; // purple on dark backgrounds
-  --tip-bg: #fff4dc; // Zé's tip box
+  --brand: #5b34c9; // Ametista: logo, search field border, chart line
+  --ink: #1a1035; // Noite: text and dark surfaces (footer)
+  --gold: #a8822f; // Ouro velho: outlines, frames and the footer rule — never text (3.6:1 on white)
+  --gold-light: #d4af5a; // gold on dark backgrounds
+  --gold-soft: #d8b25c; // "Opine" button and Restrita, always with --ink text
+  --gold-soft-hover: #c9a04a;
+  --lilac: #b7a0ff; // amethyst on dark backgrounds
+  --tip-bg: #f6efdd; // tip boxes
   --danger: #d23b3b;
-  --focus-ring: #e2daff;
+  --focus-ring: #dcd0ff;
 
   // Surfaces
-  --bg: #f5f2fb; // Lavanda
+  --bg: #f4f2f8;
   --surface: #ffffff;
-  --surface-hover: #f3effa;
+  --surface-hover: #f2f0f7;
   --surface-raised: #ffffff;
-  --surface-active: #e9e4f3; // segmented controls, chips, DFC badge
+  --surface-active: #e7e3ef; // segmented controls, chips, DFC badge
 
   // Lines
-  --divider: #eee9f7;
-  --border: #e4ddf2;
+  --divider: #ece8f3;
+  --border: #e0daea;
   --border-strong: #b9afc8;
 
   // Text
@@ -29,23 +32,22 @@
   --text-muted: #625a78; // ≥ 4.5:1 on --bg and --surface-active
 
   // Accents
-  --accent: #5b3fe0; // Roxo Profundo: buttons, links, selected state
+  --accent: #4a2ab0; // Ametista profunda: buttons, links, selected state
   --accent-hover: var(--ink);
   --on-accent: #ffffff;
-  --primary: #5b3fe0;
+  --primary: #4a2ab0;
   --on-primary: #ffffff;
 
-  // Mana colors (the Manas, the mascot's sisters): the drops on the active color chips.
-  // ManaDrop.vue has the same fills plus each sister's face color.
-  --mana-w: #f2dc9b; // Alva
-  --mana-u: #4a9bea; // Iara
-  --mana-b: #5c5370; // Breu
-  --mana-r: #e5533d; // Brasa
-  --mana-g: #2fa36b; // Mata
+  // The five colors as gems: the marks on the active color chips (ManaDrop.vue until task 45)
+  --mana-w: #ece0bc; // Pérola
+  --mana-u: #1f5fae; // Safira
+  --mana-b: #3b3447; // Ônix
+  --mana-r: #b3242f; // Rubi
+  --mana-g: #13784c; // Esmeralda
 
   // Type
   --font-sans: 'Nunito Sans', system-ui, sans-serif;
-  --font-display: 'Fredoka', 'Nunito Sans', sans-serif;
+  --font-display: 'Cinzel', Georgia, serif;
 
   // Shape and layout
   --radius-sm: 6px;
@@ -54,8 +56,8 @@
   --radius-xl: 24px; // hero
   --radius-pill: 999px;
   --control-height: 44px;
-  --shadow: 0 8px 24px rgba(36, 22, 74, 0.1);
-  --shadow-sm: 0 1px 3px rgba(36, 22, 74, 0.12);
+  --shadow: 0 8px 24px rgba(26, 16, 53, 0.1);
+  --shadow-sm: 0 1px 3px rgba(26, 16, 53, 0.12);
   --content-width: 1280px;
 }
 
@@ -91,6 +93,7 @@ a {
 .font-display {
   font-family: var(--font-display);
   font-weight: 700;
+  letter-spacing: 0.01em;
 }
 
 :focus-visible {

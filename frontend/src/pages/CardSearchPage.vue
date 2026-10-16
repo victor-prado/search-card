@@ -598,7 +598,7 @@ onBeforeUnmount(() => {
 
 .filters-aside__title {
   margin: 0;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 1.3;
 }
@@ -631,12 +631,12 @@ onBeforeUnmount(() => {
 }
 
 .results__count-text {
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 700;
   line-height: 1.2;
 
   @media (max-width: 1023px) {
-    font-size: 21px;
+    font-size: 19px;
   }
 }
 
@@ -772,7 +772,7 @@ onBeforeUnmount(() => {
   padding: 12px 16px;
   background: var(--surface);
   border-top: 1px solid var(--border);
-  box-shadow: 0 -4px 16px rgba(36, 22, 74, 0.08);
+  box-shadow: 0 -4px 16px rgba(26, 16, 53, 0.08);
 }
 
 .mobile-bar__filters {
@@ -824,7 +824,7 @@ onBeforeUnmount(() => {
 .sheet__title {
   flex: 1;
   margin: 0;
-  font-size: 24px;
+  font-size: 22px;
   line-height: 1.2;
 }
 

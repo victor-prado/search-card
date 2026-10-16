@@ -55,11 +55,11 @@ import illustration from '@/assets/marca/boas-vindas.svg';
 
 .hero__title {
   margin: 0;
-  font-size: 40px;
+  font-size: 34px;
   line-height: 1.05;
 
   @media (max-width: 1023px) {
-    font-size: 32px;
+    font-size: 28px;
   }
 }
 

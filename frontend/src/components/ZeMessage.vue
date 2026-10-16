@@ -88,12 +88,12 @@ const isPhone = computed(() => $q.screen.lt.sm);
 
 .ze-message__title {
   margin: 0;
-  font-size: 34px;
+  font-size: 29px;
   font-weight: 700;
   line-height: 1.1;
 
   @media (max-width: 599px) {
-    font-size: 26px;
+    font-size: 22px;
     line-height: 1.15;
   }
 }

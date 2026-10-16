@@ -281,7 +281,7 @@ Se algo do mockup contrariar o PRD, o PRD vence.
 
 **Identidade Mana Bem aplicada (tarefas 18–27):** tema claro com os tokens de `css/app.scss` (Lavanda, Tinta, Roxo Mana/Profundo, Amarelo Zé, as Manas); Fredoka 700 nos títulos e Nunito Sans no texto, auto-hospedadas (`@fontsource`, só os pesos usados); o Zé Maninha nas telas de boas-vindas, carregando ("pensando"), sem resultado e erro ("ops") e nas dicas ("piscadinha"). As Manas são da interface (filtros de cor, chips); custos e indicadores de cor usam sempre os símbolos oficiais (mana-font). Os ícones dos componentes do Quasar (setas da paginação) vêm do conjunto `svg-material-icons`, sem fonte de ícones.
 
-**Migração para a Gota Arcana (tarefas 42–51):** decidida na tarefa 42 — `docs/mockup/mockup.html` passou a ser o mockup da Gota Arcana (gerado do anterior por `docs/marca/exploracao/gerar-mockup-arcana.py`, que registra o mapeamento de cores, fontes e textos), e o do Zé e os arquivos da marca antiga foram para `historico/`. O que muda no app: paleta de joia (Noite `#1A1035` no lugar da Tinta, ametista `#5B34C9`/`#4A2AB0` no lugar dos roxos, ouro velho `#A8822F` em contornos e no filete do rodapé, botão "Opine" `#D8B25C`) e Cinzel no lugar da Fredoka (tarefa 43); logo, favicon e ícones da gota de cristal (44); filtros com as cinco cores como pedras — Pérola, Safira, Ônix, Rubi, Esmeralda (45); o Zé sai das telas e os textos perdem a voz dele — "6 cartas encontradas", "Nenhuma carta encontrada", "Procurando…", "Dica:", "Recebemos seu recado" —, com o símbolo nos estados de carregando, vazio e erro (46–49); limpeza e revisão (50–51). Até cada tarefa ficar pronta, as decisões das tarefas 14–33 descritas abaixo continuam valendo como estão, com o Zé.
+**Migração para a Gota Arcana (tarefas 42–51):** decidida na tarefa 42 — `docs/mockup/mockup.html` passou a ser o mockup da Gota Arcana (gerado do anterior por `docs/marca/exploracao/gerar-mockup-arcana.py`, que registra o mapeamento de cores, fontes e textos), e o do Zé e os arquivos da marca antiga foram para `historico/`. O que muda no app: paleta de joia (Noite `#1A1035` no lugar da Tinta, ametista `#5B34C9`/`#4A2AB0` no lugar dos roxos, ouro velho `#A8822F` em contornos e no filete do rodapé, botão "Opine" `#D8B25C`) e Cinzel no lugar da Fredoka (tarefa 43); logo, favicon e ícones da gota de cristal (44); filtros com as cinco cores como pedras — Pérola, Safira, Ônix, Rubi, Esmeralda (45); o Zé sai das telas e os textos perdem a voz dele — "6 cartas encontradas", "Nenhuma carta encontrada", "Procurando…", "Dica:", "Recebemos seu recado" —, com o símbolo nos estados de carregando, vazio e erro (46–49); limpeza e revisão (50–51). Até cada tarefa ficar pronta, as decisões das tarefas 14–33 descritas abaixo continuam valendo como estão, com o Zé. Tarefa 43 pronta: tokens `--ink`, `--brand`, `--accent`, `--gold`, `--gold-light`, `--gold-soft` (Opine e Restrita) e `--mana-*` (as pedras) em `css/app.scss`; títulos em Cinzel (`.font-display`, letter-spacing 0.01em) a 0,86 do tamanho antigo a partir de 26 px e 0,92 abaixo, como no mockup.
 
 **Acessibilidade (tarefa 27):** `e2e/a11y.spec.ts` roda o axe-core (WCAG 2.1 A/AA) em todas as telas do mockup, desktop e mobile, e falha em violação séria ou crítica — hoje não há nenhuma, de nenhum nível. Foco visível em todos os controles (anel roxo ou sombra `--focus-ring`). Alvos de toque de pelo menos 44 px; onde o mockup desenha 40 px (seletor Nome/Oracle, limpar busca, período do preço, logo), um `::after` invisível aumenta a área sem mudar o visual. Ilustrações decorativas com `aria-hidden`; o Zé tem texto alternativo quando diz algo (vazio e erro). Animações (Zé pensando, esqueleto) param com `prefers-reduced-motion`.
 
@@ -295,7 +295,7 @@ Requisitos transversais de UI (PRD §8): atribuição ao Scryfall visível (roda
 
 ```text
 frontend/src/
-├── boot/          # fonts (Fredoka, Nunito Sans, mana-font) · axios ($api)
+├── boot/          # fonts (Cinzel, Nunito Sans, mana-font) · axios ($api)
 ├── router/        # duas rotas + 404, sem guarda de autenticação
 ├── layouts/       # MainLayout (cabeçalho com selo Beta e Sobre; rodapé com atribuição Scryfall e, no celular, "Sobre o projeto")
 ├── pages/         # CardSearchPage, CardDetailPage, AboutPage, ErrorNotFound
@@ -308,7 +308,7 @@ frontend/src/
 ├── services/api/  # http.ts (axios, ApiError) · cards.ts (cardApi) · feedback.ts (feedbackApi)
 ├── types/         # api.ts: DTOs espelhando a API
 ├── assets/marca/  # o Zé com as 5 expressões, a gotinha (SVG)
-└── css/           # app.scss (tokens Mana Bem) · mana-symbols.scss · quasar.variables.scss
+└── css/           # app.scss (tokens Gota Arcana) · mana-symbols.scss · quasar.variables.scss
 ```
 
 Cliente da API (tarefa 13): arrays vão como parâmetros repetidos (`colors=U&colors=R`), que é o que o Spring aceita; filtros vazios são omitidos; erros RFC 9457 viram `ApiError`; cada chamada aceita um `AbortSignal`. Testes unitários com Vitest (`npm test`); testes E2E das duas telas com Playwright (`npm run test:e2e`, API simulada com respostas capturadas da API real — ver `frontend/README.md`).

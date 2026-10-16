@@ -287,21 +287,21 @@ onBeforeUnmount(() => {
 
 .about__title {
   margin: 0;
-  font-size: 44px;
+  font-size: 38px;
   line-height: 1.05;
 
   @media (max-width: 599px) {
-    font-size: 30px;
+    font-size: 26px;
   }
 }
 
 .about .about__tagline {
   color: var(--accent);
-  font-size: 24px;
+  font-size: 22px;
   line-height: 1.3;
 
   @media (max-width: 599px) {
-    font-size: 20px;
+    font-size: 18px;
   }
 }
 
@@ -311,11 +311,11 @@ onBeforeUnmount(() => {
 
 .about__heading {
   margin: 0;
-  font-size: 24px;
+  font-size: 22px;
   line-height: 1.2;
 
   @media (max-width: 599px) {
-    font-size: 20px;
+    font-size: 18px;
   }
 }
 
@@ -348,7 +348,7 @@ onBeforeUnmount(() => {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: #f0ebff;
+  background: #efeafb;
   color: var(--accent);
 }
 
@@ -413,7 +413,7 @@ onBeforeUnmount(() => {
 .about__photo {
   flex: none;
   object-fit: cover;
-  border: 3px solid #f0ebff;
+  border: 3px solid #efeafb;
   border-radius: 50%;
 }
 
@@ -428,7 +428,7 @@ onBeforeUnmount(() => {
   li {
     padding: 6px 14px;
     border-radius: var(--radius-pill);
-    background: #f0ebff;
+    background: #efeafb;
     color: var(--accent);
     font-size: 15px;
     font-weight: 800;

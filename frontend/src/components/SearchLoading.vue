@@ -90,7 +90,7 @@ function fade(i: number) {
 }
 
 .search-loading__title {
-  font-size: 19px;
+  font-size: 17px;
   font-weight: 700;
 }
 

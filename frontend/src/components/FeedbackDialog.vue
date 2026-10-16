@@ -242,7 +242,7 @@ const SLOW_AFTER_MS = 4000;
   background: var(--surface);
   color: var(--text);
   border-radius: var(--radius-xl);
-  box-shadow: 0 24px 60px rgba(36, 22, 74, 0.35);
+  box-shadow: 0 24px 60px rgba(26, 16, 53, 0.35);
 }
 
 // Full screen on phones (mockup: below 600px), buttons side by side at the bottom
@@ -282,7 +282,7 @@ const SLOW_AFTER_MS = 4000;
 .feedback__title {
   flex: 1;
   margin: 0;
-  font-size: 26px;
+  font-size: 22px;
   line-height: 1.15;
 }
 
@@ -484,7 +484,7 @@ textarea.feedback__input {
 
 .feedback__sent-title {
   margin: 0;
-  font-size: 28px;
+  font-size: 24px;
   line-height: 1.15;
 }
 

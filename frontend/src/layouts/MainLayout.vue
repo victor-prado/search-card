@@ -234,7 +234,7 @@ function searchOther() {
 
   // On the "Sobre" page itself (mockup "Sobre — desktop")
   &.router-link-exact-active {
-    background: #f0ebff;
+    background: #efeafb;
     color: var(--accent);
     font-weight: 800;
   }
@@ -248,13 +248,13 @@ function searchOther() {
   padding: 0 18px;
   border: 0;
   border-radius: var(--radius-pill);
-  background: var(--yellow);
+  background: var(--gold-soft);
   color: var(--ink);
   font: 800 15px var(--font-sans);
   cursor: pointer;
 
   &:hover {
-    background: #ffb23e;
+    background: var(--gold-soft-hover);
   }
 
   @media (max-width: 599px) {
@@ -304,7 +304,8 @@ function searchOther() {
 
 .app-footer {
   background: var(--ink);
-  color: #dcd5f0;
+  border-top: 3px solid var(--gold);
+  color: #d9d2e8;
 
   a {
     color: var(--lilac);
