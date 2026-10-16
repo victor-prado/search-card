@@ -295,7 +295,7 @@ export interface FilterChip {
   label: string;
   /** Accessible name of the chip's × button. */
   removeLabel: string;
-  /** The marked colors, drawn as the Manas' drops before the label. */
+  /** The marked colors, drawn as gems before the label. */
   colors?: ColorFilterValue[];
 }
 

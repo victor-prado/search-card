@@ -66,7 +66,7 @@ DELETE FROM feedback WHERE id IN (12);
 
 Depois de um deploy que mexa no feedback (ou ao ligar a cópia no GitHub):
 
-1. **Envio:** no site, "Opine" → escreva algo, deixe um nome de teste e envie. Com o backend dormindo, o Zé avisa que está acordando o servidor; o envio espera até 90 s.
+1. **Envio:** no site, "Opine" → escreva algo, deixe um nome de teste e envie. Com o backend dormindo, o diálogo avisa que está acordando o servidor; o envio espera até 90 s.
 2. **Banco:** `SELECT id, name, thanks_approved, created_at FROM feedback ORDER BY id DESC LIMIT 5;` mostra a linha nova.
 3. **GitHub** (se ligado): a issue "Feedback N" aparece no repositório e chega o e-mail. No log do backend: `Feedback N copied to GitHub issue #M`.
 4. **Agradecimentos:** aprove o nome (`UPDATE … SET thanks_approved = true WHERE id = N;`); em até 5 minutos ele aparece em `/sobre`.

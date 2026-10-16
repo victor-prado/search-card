@@ -314,7 +314,7 @@ onBeforeUnmount(() => {
   border-color: var(--brand);
 }
 
-// ─── colors: the Manas ───
+// ─── colors: the gems ───
 
 .filter-panel__colors {
   display: grid;
