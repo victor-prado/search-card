@@ -53,7 +53,7 @@
           @error="imageFailed = true"
         />
         <div v-else class="detail__image detail__image--empty">
-          <span class="font-display">{{ card.name }}</span>
+          <span class="font-display">{{ shownCard!.name }}</span>
           <span class="text-muted">Imagem indisponível</span>
         </div>
         <button
@@ -82,8 +82,15 @@
           {{ shown === 0 ? 'Ver verso' : 'Ver frente' }}
         </button>
         <div class="detail__credits">
-          <span v-if="card.artist" class="detail__artist">Ilustração: {{ card.artist }}</span>
-          <span v-if="card.setCode" class="detail__printing">
+          <span v-if="shownCard!.artist" class="detail__artist"
+            >Ilustração: {{ shownCard!.artist }}</span
+          >
+          <!-- The Portuguese printing's image: which printing it is (its rarity is not stored). The label
+               stays visible on phones: without it the line would not say it is another printing -->
+          <span v-if="translatedPrinting" class="detail__printing"
+            >Impressão em português: {{ translatedPrinting }}</span
+          >
+          <span v-else-if="card.setCode" class="detail__printing">
             <!-- Phones: one line, "Ilustração: … · SET · ◆ Comum" (the label stays for screen readers) -->
             <span class="detail__printing-label">Impressão representativa: </span
             >{{ card.setCode.toUpperCase() }}
@@ -132,7 +139,9 @@
             </h1>
             <ManaCost v-if="singleFaced && card.manaCost" :cost="card.manaCost" />
           </div>
-          <div v-if="singleFaced && card.typeLine" class="detail__type">{{ card.typeLine }}</div>
+          <div v-if="singleFaced && shownCard!.typeLine" class="detail__type">
+            {{ shownCard!.typeLine }}
+          </div>
           <div class="detail__chips">
             <span v-for="chip in chips" :key="chip" class="detail__chip tabular-nums">{{
               chip
@@ -152,9 +161,29 @@
               <template v-else>incolor</template>
             </span>
           </div>
+
+          <!-- English (Oracle) or the official Portuguese printing (PRD §3.5) -->
+          <div v-if="translation" class="detail__language">
+            <div role="group" aria-label="Idioma do texto" class="detail__languages">
+              <button
+                v-for="l in LANGUAGES"
+                :key="l.value"
+                type="button"
+                class="detail__language-option"
+                :aria-pressed="language === l.value"
+                @click="setLanguage(l.value)"
+              >
+                {{ l.label }}
+              </button>
+            </div>
+            <p class="detail__language-note">{{ languageNote }}</p>
+          </div>
+          <p v-else class="detail__language-note detail__language-note--alone">
+            Esta carta não foi impressa em português. O texto aparece em inglês, como no Oracle.
+          </p>
         </div>
 
-        <CardFaces :card="card" :highlight="images.length > 1 ? shown : undefined" />
+        <CardFaces :card="shownCard!" :highlight="images.length > 1 ? shown : undefined" />
 
         <PriceTrendChart :card-id="card.id" :price="card.priceUsd" :height="isPhone ? 110 : 160" />
 
@@ -175,8 +204,15 @@ import RarityBadge from '@/components/RarityBadge.vue';
 import ZeMessage from '@/components/ZeMessage.vue';
 import { ApiError, cardApi, isCanceled } from '@/services/api';
 import { useBackToSearch } from '@/composables/back-to-search';
+import { type CardLanguage, useCardLanguage } from '@/composables/card-language';
 import type { CardDetail } from '@/types/api';
-import { cardImages, displayFaces } from '@/utils/card-faces';
+import {
+  cardImages,
+  displayFaces,
+  hasTranslatedText,
+  inLanguage,
+  usesTranslatedImage,
+} from '@/utils/card-faces';
 import { colorList, layoutLabel, splitCardName } from '@/utils/format';
 import { manaIcon } from '@/utils/mana';
 
@@ -243,7 +279,36 @@ async function load() {
 
 watch(() => props.id, load, { immediate: true });
 
-const name = computed(() => splitCardName(card.value?.name ?? ''));
+// ─── language: English (Oracle) or the official Portuguese printing ───
+
+const LANGUAGES: Array<{ value: CardLanguage; label: string }> = [
+  { value: 'en', label: 'Inglês' },
+  { value: 'pt', label: 'Português' },
+];
+
+const { language, setLanguage } = useCardLanguage();
+const translation = computed(() => card.value?.translations.pt ?? null);
+/** In Portuguese: the card as printed, field by field (cost, stats, legality and price stay). */
+const inPortuguese = computed(() => language.value === 'pt' && translation.value != null);
+const shownCard = computed(() =>
+  card.value && inPortuguese.value ? inLanguage(card.value, 'pt') : card.value,
+);
+
+const languageNote = computed(() => {
+  if (!inPortuguese.value) return 'Texto Oracle, com as erratas atuais';
+  return hasTranslatedText(card.value!, 'pt')
+    ? 'Texto impresso em português: pode não ter as erratas atuais. As regras valem pelo texto Oracle, em inglês.'
+    : 'A impressão em português só traz o nome; o texto aparece em inglês, como no Oracle.';
+});
+
+/** "CLB · 2022" when the Portuguese printing's image is shown. */
+const translatedPrinting = computed(() => {
+  const t = translation.value;
+  if (!inPortuguese.value || !t || !usesTranslatedImage(card.value!, 'pt')) return null;
+  return [t.setCode?.toUpperCase(), t.releasedAt?.slice(0, 4)].filter(Boolean).join(' · ') || null;
+});
+
+const name = computed(() => splitCardName(shownCard.value?.name ?? ''));
 const singleFaced = computed(() => (card.value ? displayFaces(card.value).length === 1 : true));
 
 /** Layout (`Transform · DFC`) and mana value as chips under the title; identity follows them. */
@@ -263,14 +328,17 @@ const identity = computed(() =>
 
 // ─── image ───────────────────────────────────────────────
 
-const images = computed(() => (card.value ? cardImages(card.value) : []));
+const images = computed(() => (shownCard.value ? cardImages(shownCard.value) : []));
 /** Index of the face whose image is shown (double-faced cards flip between them). */
 const shown = ref(0);
 const imageFailed = ref(false);
 const image = computed(() => images.value[shown.value] ?? images.value[0] ?? null);
 
+// Another language may bring another image: try it afresh
+watch(inPortuguese, () => (imageFailed.value = false));
+
 const imageAlt = computed(() => {
-  const c = card.value;
+  const c = shownCard.value;
   if (!c) return '';
   const faces = displayFaces(c);
   return images.value.length > 1 ? (faces[shown.value]?.name ?? c.name) : c.name;
@@ -540,6 +608,81 @@ onBeforeUnmount(() => {
 
 .detail__identity {
   font-size: 13px;
+}
+
+// ─── language ───
+
+.detail__language {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 14px;
+
+  @media (max-width: 599px) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.detail__languages {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface-active);
+  border-radius: 12px;
+
+  @media (max-width: 599px) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.detail__language-option {
+  position: relative;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+
+  // 44 px touch target without changing the 40 px look (arquitetura §5.1)
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -2px 0;
+  }
+
+  &:hover {
+    color: var(--text);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  &[aria-pressed='true'] {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+}
+
+.detail__language-note {
+  flex: 1 1 240px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.detail__language-note--alone {
+  margin-top: 14px;
 }
 
 // ─── messages ───

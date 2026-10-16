@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { CardDetail } from '@/types/api';
-import { cardImages, displayFaces, faceStats } from './card-faces';
+import {
+  cardImages,
+  displayFaces,
+  faceStats,
+  hasTranslatedText,
+  inLanguage,
+  usesTranslatedImage,
+} from './card-faces';
 import { formatName, layoutLabel } from './format';
 import { layoutChart, nearestPoint, niceTicks, priceChange } from './price-chart';
 
@@ -100,6 +107,139 @@ describe('card faces', () => {
     expect(layoutLabel('double_faced_token')).toBe('Double faced token');
     expect(formatName('paupercommander')).toBe('Pauper Commander');
     expect(formatName('newformat')).toBe('Newformat');
+  });
+});
+
+describe('cards in Portuguese', () => {
+  const raio = {
+    printedName: 'Raio',
+    printedTypeLine: 'Mágica Instantânea',
+    printedText: 'Raio causa 3 pontos de dano a qualquer alvo.',
+    faces: [],
+    imageUrl: 'https://img/raio.jpg',
+    artist: 'Outro Artista',
+    setCode: 'clb',
+    releasedAt: '2022-06-10',
+  };
+
+  it('replaces the printed fields and the image with its own artist', () => {
+    const bolt = inLanguage({ ...base, translations: { pt: raio } }, 'pt');
+
+    expect(bolt).toMatchObject({
+      name: 'Raio',
+      typeLine: 'Mágica Instantânea',
+      oracleText: 'Raio causa 3 pontos de dano a qualquer alvo.',
+      imageUrl: 'https://img/raio.jpg',
+      artist: 'Outro Artista',
+      // Never translated: cost, legality, price
+      manaCost: '{R}',
+      legalities: base.legalities,
+      priceUsd: 1.1,
+    });
+    expect(displayFaces(bolt)[0]).toMatchObject({ name: 'Raio', oracleText: raio.printedText });
+  });
+
+  it('keeps the English image when the Portuguese one has no artist to credit, or is a placeholder', () => {
+    const noArtist = { ...base, translations: { pt: { ...raio, artist: null } } };
+    const placeholder = { ...base, translations: { pt: { ...raio, imageUrl: null } } };
+
+    for (const card of [noArtist, placeholder]) {
+      expect(usesTranslatedImage(card, 'pt')).toBe(false);
+      expect(inLanguage(card, 'pt')).toMatchObject({
+        name: 'Raio',
+        imageUrl: base.imageUrl,
+        artist: base.artist,
+      });
+    }
+  });
+
+  it('falls back to English field by field', () => {
+    // The Portuguese Fire // Ice has only the names
+    const fireIce: CardDetail = {
+      ...base,
+      name: 'Fire // Ice',
+      layout: 'split',
+      faces: [
+        { ...face(0, 'Fire'), oracleText: 'Fire deals 2 damage…', typeLine: 'Instant' },
+        { ...face(1, 'Ice'), oracleText: 'Tap target permanent.', typeLine: 'Instant' },
+      ],
+      translations: {
+        pt: {
+          ...raio,
+          printedName: 'Fogo // Gelo',
+          printedTypeLine: null,
+          printedText: null,
+          imageUrl: null,
+          faces: [
+            {
+              index: 0,
+              printedName: 'Fogo',
+              printedTypeLine: null,
+              printedText: null,
+              imageUrl: null,
+            },
+            {
+              index: 1,
+              printedName: 'Gelo',
+              printedTypeLine: null,
+              printedText: null,
+              imageUrl: null,
+            },
+          ],
+        },
+      },
+    };
+
+    expect(hasTranslatedText(fireIce, 'pt')).toBe(false);
+    expect(displayFaces(inLanguage(fireIce, 'pt'))).toMatchObject([
+      { name: 'Fogo', typeLine: 'Instant', oracleText: 'Fire deals 2 damage…' },
+      { name: 'Gelo', typeLine: 'Instant', oracleText: 'Tap target permanent.' },
+    ]);
+  });
+
+  it('flips between the Portuguese face images of a double-faced card', () => {
+    const delver: CardDetail = {
+      ...base,
+      layout: 'transform',
+      faces: [
+        face(0, 'Delver of Secrets', 'https://img/front.jpg'),
+        face(1, 'Insectile Aberration', 'https://img/back.jpg'),
+      ],
+      translations: {
+        pt: {
+          ...raio,
+          printedName: 'Investigador de Segredos // Aberração Insetídea',
+          imageUrl: 'https://img/frente-pt.jpg',
+          faces: [
+            {
+              index: 0,
+              printedName: 'Investigador de Segredos',
+              printedTypeLine: null,
+              printedText: 'No início…',
+              imageUrl: 'https://img/frente-pt.jpg',
+            },
+            {
+              index: 1,
+              printedName: 'Aberração Insetídea',
+              printedTypeLine: null,
+              printedText: 'Voar',
+              imageUrl: 'https://img/verso-pt.jpg',
+            },
+          ],
+        },
+      },
+    };
+
+    expect(cardImages(inLanguage(delver, 'pt'))).toEqual([
+      { url: 'https://img/frente-pt.jpg', face: 0 },
+      { url: 'https://img/verso-pt.jpg', face: 1 },
+    ]);
+    expect(displayFaces(inLanguage(delver, 'pt')).map((f) => f.label)).toEqual(['Frente', 'Verso']);
+  });
+
+  it('leaves a card without a translation as it is', () => {
+    expect(inLanguage(base, 'pt')).toBe(base);
+    expect(hasTranslatedText(base, 'pt')).toBe(false);
   });
 });
 

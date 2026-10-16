@@ -160,3 +160,94 @@ test('a card without price or history says so', async ({ page }) => {
   // One face only: the type line sits under the title
   await expect(page.getByText('Instant', { exact: true })).toBeVisible();
 });
+
+// ─── Portuguese (PRD §3.5) ───────────────────────────────
+
+test('single-faced card in Portuguese: printed text, its own image and artist', async ({
+  page,
+}) => {
+  const raio = CARDS.bolt.translations.pt!;
+  await page.goto(`/cards/${CARDS.bolt.id}`);
+  const languages = page.getByRole('group', { name: 'Idioma do texto' });
+  // English (Oracle) by default
+  await expect(languages.getByRole('button', { name: 'Inglês' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.getByText('Texto Oracle, com as erratas atuais')).toBeVisible();
+
+  await languages.getByRole('button', { name: 'Português' }).click();
+
+  await expect(page).toHaveURL(/[?&]lang=pt/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Raio');
+  await expect(page.getByText(raio.printedText!)).toBeVisible();
+  await expect(
+    page.getByText(/^Texto impresso em português: pode não ter as erratas/),
+  ).toBeVisible();
+  // The Portuguese printing's image goes with its own artist (another one than the English printing's)
+  await expect(page.locator('img.detail__image')).toHaveAttribute('src', raio.imageUrl!);
+  await expect(page.getByText(`Ilustração: ${raio.artist}`)).toBeVisible();
+  await expect(page.getByText(/Impressão em português: CLB · 2022/)).toBeVisible();
+  // Never translated
+  await expect(page.getByText('não é preço de venda')).toBeVisible();
+
+  await languages.getByRole('button', { name: 'Inglês' }).click();
+  await expect(page).not.toHaveURL(/lang=/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lightning Bolt');
+  await expect(page.getByText(`Ilustração: ${CARDS.bolt.artist}`)).toBeVisible();
+});
+
+test('double-faced card in Portuguese: both faces, and the Portuguese images flip', async ({
+  page,
+}) => {
+  const [front, back] = CARDS.delver.translations.pt!.faces;
+  await page.goto(`/cards/${CARDS.delver.id}?lang=pt`);
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Investigador de Segredos // Aberração Insetídea',
+  );
+  await expect(
+    page.getByRole('article', { name: 'Frente: Investigador de Segredos' }),
+  ).toContainText('1/1');
+  await expect(page.getByRole('article', { name: 'Verso: Aberração Insetídea' })).toContainText(
+    'Voar',
+  );
+
+  const image = page.locator('img.detail__image');
+  await expect(image).toHaveAttribute('src', front!.imageUrl!);
+  await page.getByRole('button', { name: 'Ver verso' }).click();
+  await expect(image).toHaveAttribute('src', back!.imageUrl!);
+});
+
+test('the language choice is remembered for the next card', async ({ page }) => {
+  await page.goto(`/cards/${CARDS.bolt.id}`);
+  await page
+    .getByRole('group', { name: 'Idioma do texto' })
+    .getByRole('button', { name: 'Português' })
+    .click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Raio');
+
+  await page.goto(`/cards/${CARDS.bonecrusher.id}`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Gigante Esmaga-ossos // Pisar');
+});
+
+test('a Portuguese printing with only the names keeps the English text', async ({ page }) => {
+  await page.goto(`/cards/${CARDS.fireIce.id}?lang=pt`);
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fogo // Gelo');
+  await expect(page.getByText(/só traz o nome; o texto aparece em inglês/)).toBeVisible();
+  await expect(page.getByRole('article', { name: /: Fogo$/ })).toContainText('Fire deals');
+  // Scryfall only has a placeholder: the English image and artist stay
+  await expect(page.locator('img.detail__image')).toHaveAttribute('src', CARDS.fireIce.imageUrl);
+  await expect(page.getByText(`Ilustração: ${CARDS.fireIce.artist}`)).toBeVisible();
+});
+
+test('a card never printed in Portuguese says so, without a language switch', async ({ page }) => {
+  await page.goto(`/cards/${CARDS.akki.id}?lang=pt`);
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(CARDS.akki.name);
+  await expect(
+    page.getByText('Esta carta não foi impressa em português.', { exact: false }),
+  ).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Idioma do texto' })).toHaveCount(0);
+});

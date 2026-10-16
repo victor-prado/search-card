@@ -27,6 +27,7 @@ class TranslationRecordTests {
         assertThat(bolt.faces).isEmpty()
         assertThat(bolt.imageUrl).startsWith("https://cards.scryfall.io/normal/")
         assertThat(bolt.setCode).isEqualTo("clb")
+        assertThat(bolt.artist).isEqualTo(printing("Lightning Bolt", "clb").artist).isNotBlank()
     }
 
     @Test
@@ -49,6 +50,7 @@ class TranslationRecordTests {
         assertThat(delver.faces.map { it.printedText }).containsExactly(delver.printedText!!.substringBefore("\n//\n"), "Voar")
         assertThat(delver.faces.map { it.imageUrl }).doesNotContainNull().doesNotHaveDuplicates()
         assertThat(delver.imageUrl).isEqualTo(delver.faces[0].imageUrl)
+        assertThat(delver.artist).isEqualTo(printing("Delver of Secrets // Insectile Aberration", "isd").cardFaces[0].artist).isNotBlank()
     }
 
     @Test

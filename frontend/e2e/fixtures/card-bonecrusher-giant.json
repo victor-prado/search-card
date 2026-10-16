@@ -75,5 +75,32 @@
       "colorIndicator": null,
       "imageUrl": null
     }
-  ]
+  ],
+  "translations": {
+    "pt": {
+      "printedName": "Gigante Esmaga-ossos // Pisar",
+      "printedTypeLine": "Criatura \u2014 Gigante // M\u00e1gica instant\u00e2nea \u2014 Aventura",
+      "printedText": "Toda vez que Gigante Esmaga-ossos se torna alvo de uma m\u00e1gica, Gigante Esmaga-ossos causa 2 pontos de dano ao controlador daquela m\u00e1gica.\n//\nNenhum dano pode ser prevenido neste turno. Pisar causa 2 pontos de dano a qualquer alvo.",
+      "faces": [
+        {
+          "index": 0,
+          "printedName": "Gigante Esmaga-ossos",
+          "printedTypeLine": "Criatura \u2014 Gigante",
+          "printedText": "Toda vez que Gigante Esmaga-ossos se torna alvo de uma m\u00e1gica, Gigante Esmaga-ossos causa 2 pontos de dano ao controlador daquela m\u00e1gica.",
+          "imageUrl": null
+        },
+        {
+          "index": 1,
+          "printedName": "Pisar",
+          "printedTypeLine": "M\u00e1gica instant\u00e2nea \u2014 Aventura",
+          "printedText": "Nenhum dano pode ser prevenido neste turno. Pisar causa 2 pontos de dano a qualquer alvo.",
+          "imageUrl": null
+        }
+      ],
+      "imageUrl": "https://cards.scryfall.io/normal/front/0/a/0a6934c1-6f22-4fa2-b3f8-a585a1348f16.jpg?1782849122",
+      "artist": "Victor Adame Minguez",
+      "setCode": "clb",
+      "releasedAt": "2022-06-10"
+    }
+  }
 }

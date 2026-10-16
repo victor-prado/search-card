@@ -18,7 +18,7 @@ class CardTranslationRepository(
         val translations = LinkedHashMap<String, CardDetail.Translation>()
         jdbc.query(
             """
-            SELECT lang, printed_name, printed_type_line, printed_text, faces, image_url, set_code, released_at
+            SELECT lang, printed_name, printed_type_line, printed_text, faces, image_url, artist, set_code, released_at
             FROM card_translations WHERE oracle_id = ? ORDER BY lang
             """.trimIndent(),
             { rs ->
@@ -30,6 +30,7 @@ class CardTranslationRepository(
                         jsonMapper.readValue<List<StoredFace>>(json).sortedBy { it.faceIndex }.map { it.toFace() }
                     }.orEmpty(),
                     imageUrl = rs.getString("image_url"),
+                    artist = rs.getString("artist"),
                     setCode = rs.getString("set_code"),
                     releasedAt = rs.getObject("released_at", LocalDate::class.java),
                 )

@@ -135,6 +135,8 @@ export interface CardTranslation {
   faces: CardTranslationFace[];
   /** Null when Scryfall only has a placeholder: then keep `CardDetail.imageUrl`. */
   imageUrl: string | null;
+  /** Who illustrated that printing: the credit that goes with `imageUrl` (PRD §8). */
+  artist: string | null;
   /** The translated printing, not the representative one. */
   setCode: string | null;
   releasedAt: string | null;

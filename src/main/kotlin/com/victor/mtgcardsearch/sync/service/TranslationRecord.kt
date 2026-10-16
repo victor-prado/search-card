@@ -19,6 +19,8 @@ data class TranslationRecord(
     val faces: List<Face>,
     /** Null when Scryfall only has a placeholder: the detail view then keeps the English image. */
     val imageUrl: String?,
+    /** Who illustrated this printing — the credit that goes with [imageUrl] (PRD §8). */
+    val artist: String?,
     val setCode: String?,
     val releasedAt: LocalDate?,
     /** The printed name differs from the English one — some Portuguese printings carry the English name. */
@@ -86,6 +88,7 @@ data class TranslationRecord(
                 printedText = printedText,
                 faces = faces,
                 imageUrl = (card.imageUris?.normal ?: card.cardFaces.firstOrNull()?.imageUris?.normal)?.takeIf { showImages },
+                artist = card.artist ?: card.cardFaces.firstOrNull()?.artist,
                 setCode = card.set,
                 releasedAt = card.releasedAt,
                 nameTranslated = nameTranslated,

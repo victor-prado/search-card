@@ -75,5 +75,32 @@
       "colorIndicator": null,
       "imageUrl": null
     }
-  ]
+  ],
+  "translations": {
+    "pt": {
+      "printedName": "Fogo // Gelo",
+      "printedTypeLine": null,
+      "printedText": null,
+      "faces": [
+        {
+          "index": 0,
+          "printedName": "Fogo",
+          "printedTypeLine": null,
+          "printedText": null,
+          "imageUrl": null
+        },
+        {
+          "index": 1,
+          "printedName": "Gelo",
+          "printedTypeLine": null,
+          "printedText": null,
+          "imageUrl": null
+        }
+      ],
+      "imageUrl": null,
+      "artist": "David Martin & Franz Vohwinkel",
+      "setCode": "apc",
+      "releasedAt": "2001-06-04"
+    }
+  }
 }

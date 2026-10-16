@@ -32,6 +32,7 @@ class TranslationWriter(
                 ps.setString(++i, t.printedText)
                 ps.setString(++i, t.faces.takeIf { it.isNotEmpty() }?.let(jsonMapper::writeValueAsString))
                 ps.setString(++i, t.imageUrl)
+                ps.setString(++i, t.artist)
                 ps.setString(++i, t.setCode)
                 ps.setObject(++i, t.releasedAt?.let(Date::valueOf), Types.DATE)
             }
@@ -50,8 +51,8 @@ class TranslationWriter(
 
         val INSERT = """
             INSERT INTO card_translations (oracle_id, lang, printed_name, printed_type_line, printed_text, faces,
-                image_url, set_code, released_at)
-            VALUES (?, ?, ?, ?, ?, CAST(? AS jsonb), ?, ?, ?)
+                image_url, artist, set_code, released_at)
+            VALUES (?, ?, ?, ?, ?, CAST(? AS jsonb), ?, ?, ?, ?)
         """.trimIndent()
     }
 }

@@ -72,6 +72,8 @@ data class CardDetail(
         val faces: List<TranslationFace>,
         /** That printing's image, or null when Scryfall only has a placeholder — then keep [CardDetail.imageUrl]. */
         val imageUrl: String?,
+        /** Who illustrated that printing: the credit to show with [imageUrl] (PRD §8); null until the next sync fills it. */
+        val artist: String?,
         /** The translated printing, not the representative one. */
         val setCode: String?,
         val releasedAt: LocalDate?,

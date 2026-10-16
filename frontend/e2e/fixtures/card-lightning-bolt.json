@@ -46,5 +46,17 @@
     "predh": "legal",
     "tlr": "legal"
   },
-  "faces": []
+  "faces": [],
+  "translations": {
+    "pt": {
+      "printedName": "Raio",
+      "printedTypeLine": "M\u00e1gica Instant\u00e2nea",
+      "printedText": "Raio causa 3 pontos de dano a qualquer alvo.",
+      "faces": [],
+      "imageUrl": "https://cards.scryfall.io/normal/front/3/e/3e055d35-9a1a-4c05-9736-1d2aed2098ef.jpg?1782852503",
+      "artist": "Irina Nordsol",
+      "setCode": "clb",
+      "releasedAt": "2022-06-10"
+    }
+  }
 }

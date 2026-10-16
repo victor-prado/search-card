@@ -101,6 +101,18 @@ for (const [name, card] of [
   });
 }
 
+test('detail: in Portuguese', async ({ page }) => {
+  await page.goto(`/cards/${CARDS.delver.id}?lang=pt`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Investigador de Segredos/);
+  await audit(page);
+});
+
+test('detail: never printed in Portuguese', async ({ page }) => {
+  await page.goto(`/cards/${CARDS.akki.id}`);
+  await expect(page.getByText(/não foi impressa em português/)).toBeVisible();
+  await audit(page);
+});
+
 test('detail: unknown card, and an unknown page', async ({ page }) => {
   await page.goto('/cards/does-not-exist');
   await expect(page.getByRole('alert')).toBeVisible();

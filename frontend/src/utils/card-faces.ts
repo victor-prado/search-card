@@ -1,4 +1,4 @@
-import type { CardDetail, CardFace } from '@/types/api';
+import type { CardDetail, CardFace, TranslationLang } from '@/types/api';
 import { isDoubleFaced } from './format';
 
 /** What a face panel of the detail page shows (a single-faced card becomes one face). */
@@ -63,4 +63,45 @@ export function faceStats(
   if (face.loyalty != null) return `Lealdade ${face.loyalty}`;
   if (face.defense != null) return `Defesa ${face.defense}`;
   return null;
+}
+
+/**
+ * The card as printed in `lang` (PRD §3.5), field by field: what the translation lacks stays in English
+ * (the Portuguese Fire // Ice has only the names). Its image replaces the English one only with its own
+ * artist, so the credit always matches the image (PRD §8). Cost, stats, legality and price never change.
+ */
+export function inLanguage(card: CardDetail, lang: TranslationLang): CardDetail {
+  const t = card.translations[lang];
+  if (!t) return card;
+  const ownImage = usesTranslatedImage(card, lang);
+  return {
+    ...card,
+    name: t.printedName ?? card.name,
+    typeLine: t.printedTypeLine ?? card.typeLine,
+    oracleText: t.printedText ?? card.oracleText,
+    imageUrl: ownImage ? t.imageUrl : card.imageUrl,
+    artist: ownImage ? t.artist : card.artist,
+    faces: card.faces.map((face) => {
+      const tf = t.faces.find((f) => f.index === face.index);
+      return {
+        ...face,
+        name: tf?.printedName ?? face.name,
+        typeLine: tf?.printedTypeLine ?? face.typeLine,
+        oracleText: tf?.printedText ?? face.oracleText,
+        imageUrl: (ownImage ? tf?.imageUrl : null) ?? face.imageUrl,
+      };
+    }),
+  };
+}
+
+/** Whether `inLanguage` shows the translated printing's image (a real one, with its artist). */
+export function usesTranslatedImage(card: CardDetail, lang: TranslationLang): boolean {
+  const t = card.translations[lang];
+  return !!t?.artist && (!!t.imageUrl || t.faces.some((f) => f.imageUrl));
+}
+
+/** Whether the translation has any rules text, or only names (then the text stays in English). */
+export function hasTranslatedText(card: CardDetail, lang: TranslationLang): boolean {
+  const t = card.translations[lang];
+  return !!t && (!!t.printedText || t.faces.some((f) => f.printedText));
 }

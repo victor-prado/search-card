@@ -45,9 +45,9 @@ class CardApiTests(
         em.flush()
         em.createNativeQuery(
             """
-            INSERT INTO card_translations (oracle_id, lang, printed_name, printed_type_line, printed_text, image_url, set_code, released_at)
+            INSERT INTO card_translations (oracle_id, lang, printed_name, printed_type_line, printed_text, image_url, artist, set_code, released_at)
             VALUES ('bolt-oracle', 'pt', 'Raio', 'Mágica Instantânea', 'Raio causa 3 pontos de dano a qualquer alvo.',
-                'https://img.test/raio.jpg', 'clb', DATE '2022-06-10')
+                'https://img.test/raio.jpg', 'Outro Artista', 'clb', DATE '2022-06-10')
             """.trimIndent(),
         ).executeUpdate()
         // As the sync stores it: faces out of order are fine, and a placeholder image is null
@@ -143,7 +143,7 @@ class CardApiTests(
                 "pt" to mapOf(
                     "printedName" to "Raio", "printedTypeLine" to "Mágica Instantânea",
                     "printedText" to "Raio causa 3 pontos de dano a qualquer alvo.", "faces" to emptyList<Any>(),
-                    "imageUrl" to "https://img.test/raio.jpg", "setCode" to "clb", "releasedAt" to "2022-06-10",
+                    "imageUrl" to "https://img.test/raio.jpg", "artist" to "Outro Artista", "setCode" to "clb", "releasedAt" to "2022-06-10",
                 ),
             ),
         )
