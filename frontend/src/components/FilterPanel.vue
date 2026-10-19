@@ -2,7 +2,7 @@
   <div class="filter-panel">
     <fieldset class="filter-panel__group">
       <legend class="filter-panel__legend">Cor</legend>
-      <!-- Each color is its gem (docs/marca); picked, the button gets the amethyst border and ring -->
+      <!-- Each color is its dot (docs/marca); picked, the button gets the green border and ring -->
       <div class="filter-panel__colors">
         <button
           v-for="c in COLOR_OPTIONS"
@@ -13,7 +13,7 @@
           :aria-pressed="modelValue.colors.includes(c)"
           @click="set({ colors: toggleColor(modelValue.colors, c) })"
         >
-          <ManaGem :color="c" />
+          <ManaDot :color="c" />
           <span aria-hidden="true">{{ COLOR_LABELS[c] }}</span>
         </button>
       </div>
@@ -121,7 +121,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
 import gota from '@/assets/marca/gota.svg';
-import ManaGem from '@/components/ManaGem.vue';
+import ManaDot from '@/components/ManaDot.vue';
 import RarityBadge from '@/components/RarityBadge.vue';
 import { debounce } from '@/utils/debounce';
 import { COLOR_LABELS, FORMATS, formatLabel } from '@/utils/format';
@@ -138,7 +138,7 @@ import {
 } from '@/utils/search-state';
 
 /**
- * The mockup's filter fields (color — the gems —, relation to the colors with its tip, type line,
+ * The mockup's filter fields (color — the dots —, relation to the colors with its tip, type line,
  * CMC range, rarity, format).
  * Buttons, checkboxes and selects apply at once; typed fields after a short pause.
  */
@@ -314,7 +314,7 @@ onBeforeUnmount(() => {
   border-color: var(--brand);
 }
 
-// ─── colors: the gems ───
+// ─── colors: the dots ───
 
 .filter-panel__colors {
   display: grid;

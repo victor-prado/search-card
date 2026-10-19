@@ -186,7 +186,7 @@ test('top of the search: welcome heading and the "Texto da carta" mode', async (
   await expect(page.getByRole('listbox', { name: 'Sugestões' })).toBeHidden();
 });
 
-test('filters: the gems pick colors and the tip explains the relation to them', async ({
+test('filters: the dots pick colors and the tip explains the relation to them', async ({
   page,
 }) => {
   const api = await mockApi(page);

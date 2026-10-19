@@ -53,13 +53,12 @@
 
         <ul v-if="chips.length" class="chips" aria-label="Filtros ativos">
           <li v-for="chip in chips" :key="chip.key" class="chip">
-            <ManaGem
+            <ManaDot
               v-for="c in chip.colors ?? []"
               :key="c"
               :color="c"
               :size="16"
-              :framed="false"
-              class="chip__gem"
+              class="chip__dot"
             />
             {{ chip.label }}
             <button
@@ -229,7 +228,7 @@ import { useRoute, useRouter } from 'vue-router';
 import CardResults from '@/components/CardResults.vue';
 import gota from '@/assets/marca/gota.svg';
 import FilterPanel from '@/components/FilterPanel.vue';
-import ManaGem from '@/components/ManaGem.vue';
+import ManaDot from '@/components/ManaDot.vue';
 import SearchBox from '@/components/SearchBox.vue';
 import SearchHero from '@/components/SearchHero.vue';
 import SearchLoading from '@/components/SearchLoading.vue';
@@ -643,7 +642,7 @@ onBeforeUnmount(() => {
   }
 }
 
-.chip__gem + .chip__gem {
+.chip__dot + .chip__dot {
   margin-left: -2px;
 }
 

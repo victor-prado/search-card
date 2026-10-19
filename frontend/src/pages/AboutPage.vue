@@ -77,16 +77,16 @@
     </section>
 
     <section class="about__card" aria-labelledby="about-symbol">
-      <h2 id="about-symbol" class="about__heading font-display">Por que uma gota de cristal?</h2>
+      <h2 id="about-symbol" class="about__heading font-display">Por que uma gota com um certo?</h2>
       <p>
-        O símbolo do Mana Bem é uma gota de mana lapidada como joia. Em volta, um anel com
-        <strong>as cinco cores do Magic</strong>, cada uma uma pedra, na ordem da roda de cores. A
-        gota é ametista porque não é de uma cor só: o app serve a qualquer deck.
+        O símbolo do Mana Bem é uma gota de mana com um sinal de certo: é o "manda bem" em forma de
+        desenho. Embaixo, <strong>as cinco cores do Magic</strong>, na ordem da roda, como uma nota
+        de cinco estrelas. A gota é verde de mata, com o amarelo do sol nos detalhes.
       </p>
-      <ul class="about__gems">
-        <li v-for="gem in GEMS" :key="gem.color" class="about__gem">
-          <ManaGem :color="gem.color" :size="20" />
-          {{ gem.name }} <span class="about__gem-color">· {{ gem.label }}</span>
+      <ul class="about__colors">
+        <li v-for="c in COLORS" :key="c.color" class="about__color">
+          <ManaDot :color="c.color" :size="20" />
+          {{ c.name }}
         </li>
       </ul>
     </section>
@@ -167,7 +167,7 @@ import { computed, onBeforeUnmount, ref } from 'vue';
 import authorPhoto from '@/assets/autor.jpg';
 import simbolo from '@/assets/marca/simbolo.svg';
 import FeedbackIcon from '@/components/FeedbackIcon.vue';
-import ManaGem from '@/components/ManaGem.vue';
+import ManaDot from '@/components/ManaDot.vue';
 import { useBackToSearch } from '@/composables/back-to-search';
 import { useFeedbackDialog } from '@/composables/feedback-dialog';
 import { feedbackApi } from '@/services/api';
@@ -175,7 +175,7 @@ import type { ColorFilterValue } from '@/types/api';
 
 /**
  * The "Sobre" page (mockup "Sobre — desktop" and "Sobre — mobile"): what the app does, the symbol
- * and its five gems, the beta notice, where the data comes from, who makes it and the thanks to whoever gave
+ * and its five colors, the beta notice, where the data comes from, who makes it and the thanks to whoever gave
  * feedback.
  */
 const $q = useQuasar();
@@ -195,13 +195,13 @@ const ICON = {
   'aria-hidden': 'true',
 } as const;
 
-// The five colors as gems, in the order of the color wheel (docs/marca/README.md)
-const GEMS: { color: Exclude<ColorFilterValue, 'C'>; name: string; label: string }[] = [
-  { color: 'W', name: 'Pérola', label: 'branco' },
-  { color: 'U', name: 'Safira', label: 'azul' },
-  { color: 'B', name: 'Ônix', label: 'preto' },
-  { color: 'R', name: 'Rubi', label: 'vermelho' },
-  { color: 'G', name: 'Esmeralda', label: 'verde' },
+// The five colors as dots, in the order of the color wheel (docs/marca/README.md)
+const COLORS: { color: Exclude<ColorFilterValue, 'C'>; name: string }[] = [
+  { color: 'W', name: 'Branco' },
+  { color: 'U', name: 'Azul' },
+  { color: 'B', name: 'Preto' },
+  { color: 'R', name: 'Vermelho' },
+  { color: 'G', name: 'Verde' },
 ];
 
 // Names of whoever gave feedback, approved by hand to appear here. Until they arrive, or if the
@@ -364,7 +364,7 @@ onBeforeUnmount(() => {
   color: var(--accent);
 }
 
-.about__gems {
+.about__colors {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -373,7 +373,7 @@ onBeforeUnmount(() => {
   list-style: none;
 }
 
-.about__gem {
+.about__color {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -386,11 +386,6 @@ onBeforeUnmount(() => {
   @media (max-width: 599px) {
     font-size: 13px;
   }
-}
-
-.about__gem-color {
-  font-weight: 600;
-  color: var(--text-secondary);
 }
 
 .about__feedback {
