@@ -43,11 +43,11 @@ const props = withDefaults(defineProps<{ rarity: Rarity | null; size?: number }>
 const GEMS: Record<Rarity, { from: string; to: string; edge: string }> = {
   common: { from: '#3A3536', to: '#111011', edge: '#111011' },
   uncommon: { from: '#DCE6EC', to: '#76838E', edge: '#4D5862' },
-  rare: { from: '#F2D488', to: '#A8862F', edge: '#6E5418' },
+  rare: { from: '#FFE3A0', to: '#B07A0C', edge: '#6B4A06' },
   mythic: { from: '#FFB23E', to: '#C93A1A', edge: '#8A2410' },
-  // Not in the mockup: a neutral lilac for Scryfall's "special" and "bonus"
-  special: { from: '#E9E4F3', to: '#9A8FB0', edge: '#625A78' },
-  bonus: { from: '#E9E4F3', to: '#9A8FB0', edge: '#625A78' },
+  // Not in the mockup: a neutral green grey for Scryfall's "special" and "bonus"
+  special: { from: '#E3EEE8', to: '#A9C2B8', edge: '#536B65' },
+  bonus: { from: '#E3EEE8', to: '#A9C2B8', edge: '#536B65' },
 };
 
 const gem = computed(() => GEMS[props.rarity ?? 'common']);

@@ -485,7 +485,7 @@ onBeforeUnmount(() => {
 }
 
 .search-box__option--active {
-  background: #efeafb;
+  background: #e8f5ee;
 }
 
 .search-box__option-text {

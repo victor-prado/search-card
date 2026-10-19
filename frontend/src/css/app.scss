@@ -1,41 +1,41 @@
 // Global styles and design tokens, from the mockup (docs/mockup/mockup.html).
 
-// Light theme of the Gota Arcana identity (docs/marca/README.md): jewel palette, Cinzel titles.
+// Light theme of the Joinha identity (docs/marca/README.md): Mata e sol palette, Baloo 2 titles.
 :root {
   // Brand
-  --brand: #5b34c9; // Ametista: logo, search field border, chart line
-  --ink: #1a1035; // Noite: text and dark surfaces (footer)
-  --gold: #a8822f; // Ouro velho: outlines, frames and the footer rule — never text (3.6:1 on white)
-  --gold-light: #d4af5a; // gold on dark backgrounds
-  --gold-soft: #d8b25c; // "Opine" button and Restrita, always with --ink text
-  --gold-soft-hover: #c9a04a;
-  --lilac: #b7a0ff; // amethyst on dark backgrounds
-  --tip-bg: #f6efdd; // tip boxes
+  --brand: #1b7a5a; // Verde: logo, search field border, chart line
+  --ink: #0f2a24; // Mata fechada: text and dark surfaces (footer)
+  --sun: #f2b33d; // Sol: sparkles, frames, the footer rule; on dark backgrounds
+  --sun-dark: #d89b1c; // Sol escuro: outlines on light backgrounds — never text (2.4:1 on white)
+  --sun-soft: #ffd77a; // Sol claro: "Opine" button and Restrita, always with --ink text
+  --sun-soft-hover: #e0a52a;
+  --green-light: #8fd9b6; // green on dark backgrounds (footer links)
+  --tip-bg: #fff3d6; // tip boxes
   --danger: #d23b3b;
-  --focus-ring: #dcd0ff;
+  --focus-ring: #c5ebd8;
 
   // Surfaces
-  --bg: #f4f2f8;
+  --bg: #f2f8f4;
   --surface: #ffffff;
-  --surface-hover: #f2f0f7;
+  --surface-hover: #f0f6f2;
   --surface-raised: #ffffff;
-  --surface-active: #e7e3ef; // segmented controls, chips, DFC badge
+  --surface-active: #dcefe4; // segmented controls, chips, DFC badge
 
   // Lines
-  --divider: #ece8f3;
-  --border: #e0daea;
-  --border-strong: #b9afc8;
+  --divider: #e3eee8;
+  --border: #d5e4dc;
+  --border-strong: #a9c2b8;
 
   // Text
   --text: var(--ink);
-  --text-secondary: #4a4260;
-  --text-muted: #625a78; // ≥ 4.5:1 on --bg and --surface-active
+  --text-secondary: #3f5550;
+  --text-muted: #536b65; // ≥ 4.5:1 on --bg and --surface-active
 
   // Accents
-  --accent: #4a2ab0; // Ametista profunda: buttons, links, selected state
+  --accent: #14654a; // Verde escuro: buttons, links, selected state
   --accent-hover: var(--ink);
   --on-accent: #ffffff;
-  --primary: #4a2ab0;
+  --primary: #14654a;
   --on-primary: #ffffff;
 
   // The five colors as gems (ManaGem.vue): color filters, active color chips, the "Sobre" page
@@ -47,7 +47,7 @@
 
   // Type
   --font-sans: 'Nunito Sans', system-ui, sans-serif;
-  --font-display: 'Cinzel', Georgia, serif;
+  --font-display: 'Baloo 2', var(--font-sans);
 
   // Shape and layout
   --radius-sm: 6px;
@@ -56,8 +56,8 @@
   --radius-xl: 24px; // hero
   --radius-pill: 999px;
   --control-height: 44px;
-  --shadow: 0 8px 24px rgba(26, 16, 53, 0.1);
-  --shadow-sm: 0 1px 3px rgba(26, 16, 53, 0.12);
+  --shadow: 0 8px 24px rgba(15, 42, 36, 0.1);
+  --shadow-sm: 0 1px 3px rgba(15, 42, 36, 0.12);
   --content-width: 1280px;
 }
 
@@ -92,8 +92,8 @@ a {
 
 .font-display {
   font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: 0.01em;
+  font-weight: 800;
+  letter-spacing: 0;
 }
 
 :focus-visible {

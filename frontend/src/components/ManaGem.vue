@@ -13,8 +13,8 @@
       cx="50"
       cy="64"
       r="38"
-      fill="#DCD6E6"
-      stroke="#8A80A3"
+      fill="#D0E1D8"
+      stroke="#7A948B"
       stroke-width="6"
       stroke-dasharray="10 8"
     />
@@ -22,7 +22,7 @@
       <path
         d="M50 6 L92 58 L50 108 L8 58 Z"
         :fill="`var(--mana-${color.toLowerCase()})`"
-        :stroke="framed ? 'var(--gold)' : 'none'"
+        :stroke="framed ? 'var(--sun-dark)' : 'none'"
         stroke-width="7"
         stroke-linejoin="round"
       />
@@ -40,7 +40,7 @@ withDefaults(
   defineProps<{
     color: ColorFilterValue;
     size?: number;
-    /** The gold outline; the small gems on the filter chips go without it, as in the mockup. */
+    /** The sun outline; the small gems on the filter chips go without it, as in the mockup. */
     framed?: boolean;
   }>(),
   { size: 27, framed: true },

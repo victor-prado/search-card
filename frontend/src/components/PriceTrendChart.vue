@@ -295,7 +295,7 @@ onBeforeUnmount(() => {
 .price__value {
   font-family: var(--font-display);
   font-size: 33px;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.1;
 
   @media (max-width: 599px) {

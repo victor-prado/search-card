@@ -94,7 +94,7 @@ const isPhone = computed(() => $q.screen.lt.sm);
 .brand-message__title {
   margin: 0;
   font-size: 29px;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.1;
 
   @media (max-width: 599px) {

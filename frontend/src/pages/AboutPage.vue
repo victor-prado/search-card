@@ -360,7 +360,7 @@ onBeforeUnmount(() => {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: #efeafb;
+  background: #e8f5ee;
   color: var(--accent);
 }
 
@@ -425,7 +425,7 @@ onBeforeUnmount(() => {
 .about__photo {
   flex: none;
   object-fit: cover;
-  border: 3px solid #efeafb;
+  border: 3px solid #e8f5ee;
   border-radius: 50%;
 }
 
@@ -440,7 +440,7 @@ onBeforeUnmount(() => {
   li {
     padding: 6px 14px;
     border-radius: var(--radius-pill);
-    background: #efeafb;
+    background: #e8f5ee;
     color: var(--accent);
     font-size: 15px;
     font-weight: 800;

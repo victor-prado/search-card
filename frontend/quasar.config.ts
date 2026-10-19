@@ -195,13 +195,13 @@ export default defineConfig((/* ctx */) => {
         `<meta name="apple-mobile-web-app-title" content="${pwaManifest.name}">`,
       // extendPWACustomSWConf (rolldownConf) {},
       // Precache only what the app needs offline: the latin font subsets in woff2. The other
-      // @fontsource subsets (cyrillic, vietnamese…) and the .woff fallbacks every browser we
+      // @fontsource subsets (cyrillic, vietnamese, devanagari…) and the .woff fallbacks every browser we
       // target skips are cached the first time a page actually uses them.
       extendPWAGenerateSWOptions(cfg) {
         cfg.globIgnores = [
           ...(cfg.globIgnores ?? []),
           '**/*.woff',
-          '**/*-{cyrillic,cyrillic-ext,vietnamese,hebrew,greek,greek-ext}-*.woff2',
+          '**/*-{cyrillic,cyrillic-ext,vietnamese,hebrew,greek,greek-ext,devanagari}-*.woff2',
         ];
         cfg.runtimeCaching = [
           ...(cfg.runtimeCaching ?? []),

@@ -46,7 +46,7 @@ const markSize = computed(() => Math.round(props.size * 0.88));
 // "MANA BEM": Cinzel in capitals (the text stays "Mana Bem" for screen readers)
 .app-logo__name {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 800;
   font-size: calc(var(--logo-size) * 0.44);
   line-height: 1;
   letter-spacing: 0.06em;

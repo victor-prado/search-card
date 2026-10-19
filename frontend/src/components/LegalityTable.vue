@@ -37,7 +37,7 @@ const rows = computed(() =>
 .legal__title {
   margin: 0 0 12px;
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.3;
 
   @media (max-width: 599px) {
@@ -112,9 +112,9 @@ const rows = computed(() =>
     color: var(--on-primary);
   }
 
-  // The mockup only shows Legal and Não legal; Restrita and Banida follow the brand's gold and error colors
+  // The mockup only shows Legal and Não legal; Restrita and Banida follow the brand's sun and error colors
   &--restricted {
-    background: var(--gold-soft);
+    background: var(--sun-soft);
     color: var(--ink);
   }
 

@@ -258,7 +258,7 @@ const SLOW_AFTER_MS = 4000;
   background: var(--surface);
   color: var(--text);
   border-radius: var(--radius-xl);
-  box-shadow: 0 24px 60px rgba(26, 16, 53, 0.35);
+  box-shadow: 0 24px 60px rgba(15, 42, 36, 0.35);
 }
 
 // Full screen on phones (mockup: below 600px), buttons side by side at the bottom
@@ -471,7 +471,7 @@ textarea.feedback__input {
   &:disabled:not(.feedback__btn--busy) {
     border-color: var(--surface-active);
     background: var(--surface-active);
-    color: #6e6585;
+    color: #5c7570;
   }
 }
 

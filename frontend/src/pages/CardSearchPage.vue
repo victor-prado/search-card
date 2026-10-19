@@ -563,7 +563,7 @@ onBeforeUnmount(() => {
 .filters-aside__title {
   margin: 0;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.3;
 }
 
@@ -597,7 +597,7 @@ onBeforeUnmount(() => {
 
 .results__count-text {
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.2;
 
   @media (max-width: 1023px) {
@@ -729,7 +729,7 @@ onBeforeUnmount(() => {
   padding: 12px 16px;
   background: var(--surface);
   border-top: 1px solid var(--border);
-  box-shadow: 0 -4px 16px rgba(26, 16, 53, 0.08);
+  box-shadow: 0 -4px 16px rgba(15, 42, 36, 0.08);
 }
 
 .mobile-bar__filters {
@@ -768,7 +768,7 @@ onBeforeUnmount(() => {
   height: 5px;
   margin: 10px auto 0;
   border-radius: var(--radius-pill);
-  background: #dcd6e6;
+  background: #d0e1d8;
 }
 
 .sheet__head {

@@ -1,5 +1,5 @@
 <template>
-  <!-- Mockup "Carregando": the emblem with a spinning gold arc, what is being looked for, and the results as a skeleton -->
+  <!-- Mockup "Carregando": the emblem with a spinning sun arc, what is being looked for, and the results as a skeleton -->
   <div class="search-loading">
     <div class="search-loading__status" role="status">
       <span class="search-loading__mark" aria-hidden="true">
@@ -11,7 +11,7 @@
             cy="62"
             r="50"
             fill="none"
-            stroke="var(--gold-light)"
+            stroke="var(--sun)"
             stroke-width="6"
             stroke-linecap="round"
             stroke-dasharray="70 245"
@@ -125,7 +125,7 @@ function fade(i: number) {
 
 .search-loading__title {
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .search-loading__summary {
