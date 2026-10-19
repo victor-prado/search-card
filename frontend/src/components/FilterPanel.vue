@@ -309,7 +309,7 @@ onBeforeUnmount(() => {
   }
 }
 
-// A field with a value is outlined in the brand purple, as in the mockup
+// A field with a value is outlined in the brand green, as in the mockup
 .filter-panel__control--filled {
   border-color: var(--brand);
 }

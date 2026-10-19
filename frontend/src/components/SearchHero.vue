@@ -8,7 +8,7 @@
         legalidade em cada formato, tudo num lugar só.
       </p>
     </div>
-    <!-- The emblem and three generic cards with gold frames (no official card back: fan content policy) -->
+    <!-- The symbol and three generic green cards with sun frames (no official card back: fan content policy) -->
     <img
       :src="illustration"
       alt=""

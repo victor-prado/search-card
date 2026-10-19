@@ -342,7 +342,7 @@ async function load() {
 
 watch(() => JSON.stringify(params.value), load, { immediate: true });
 
-/** A new search (or the first): the spinning emblem and a skeleton instead of stale results. */
+/** A new search (or the first): the spinning symbol and a skeleton instead of stale results. */
 const searching = computed(
   () => loading.value && (!page.value || shownKey.value !== searchKey.value),
 );
