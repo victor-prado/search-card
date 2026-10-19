@@ -856,12 +856,51 @@
         "status": "done",
         "subtasks": [],
         "updatedAt": "2026-10-19T23:00:00.000Z"
+      },
+      {
+        "id": "61",
+        "title": "Legalidade do detalhe na ordem de popularidade no Brasil (backend)",
+        "description": "GET /api/cards/{id} devolve legalities na ordem de popularidade no Brasil, com Commander primeiro, no lugar da ordem do Scryfall.",
+        "details": "- CardDetailService: FORMAT_ORDER passa a ser a ordem de popularidade no Brasil: commander, pauper, standard, modern, pioneer, legacy, paupercommander, premodern, vintage, brawl, standardbrawl, historic, timeless, alchemy, duel, oathbreaker, predh, gladiator, oldschool, penny, competitivebrawl, future. Formato fora da lista continua no fim, em ordem alfabética.\n- Renomear inScryfallOrder para inPopularityOrder (a ordem deixa de ser a do Scryfall) e atualizar o KDoc: não há dado público por país; a ordem é uma decisão de produto (Commander de longe o mais jogado; Pauper forte no Brasil; formatos do Arena depois dos de mesa).\n- Teste unitário de inPopularityOrder: as 22 chaves embaralhadas saem na ordem acima; uma chave desconhecida (ex.: tlr) vai para o fim, em ordem alfabética.\n- Teste do endpoint de detalhe: as chaves de legalities começam por commander, pauper, standard, modern.\n- arquitetura.md §4.3 (rota de detalhe): \"legalities na ordem de popularidade no Brasil\" no lugar de \"na ordem de formatos do Scryfall\".",
+        "testStrategy": "./gradlew test verde com o Postgres do compose; GET /api/cards/{id} de Lightning Bolt local com commander como primeira chave de legalities.",
+        "priority": "medium",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-19T23:30:00.000Z"
+      },
+      {
+        "id": "62",
+        "title": "Filtro \"Legal no formato\" na nova ordem (frontend)",
+        "description": "O select \"Legal no formato\" da busca (desktop e gaveta do celular) lista os formatos na mesma ordem de popularidade do detalhe.",
+        "details": "- utils/format.ts: FORMATS na ordem Commander, Pauper, Standard, Modern, Pioneer, Legacy, Vintage (os mesmos sete de hoje, só reordenados; \"Qualquer formato\" continua primeiro). Comentário dizendo que segue a ordem de popularidade da tarefa 61.\n- FilterPanel: nada muda além da ordem; formato de link compartilhado fora da lista continua no fim (formatOptions).\n- Teste unitário: FORMATS começa por commander, pauper e tem os sete formatos.\n- E2E da busca: as opções do select na ordem nova (desktop e gaveta).",
+        "testStrategy": "npm run lint:check, typecheck, test e test:e2e verdes dentro de frontend/.",
+        "priority": "medium",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-19T23:30:00.000Z"
+      },
+      {
+        "id": "63",
+        "title": "Detalhe, mockup e docs na ordem de popularidade",
+        "description": "Fixtures E2E, mockup e documentação com as legalidades na ordem nova; a LegalityTable já mostra na ordem da API.",
+        "details": "- LegalityTable.vue: comentário \"in its order\" vira \"na ordem da API (popularidade no Brasil)\"; o componente não muda.\n- frontend/e2e/fixtures/card-*.json: reordenar as chaves de legalities para a ordem da tarefa 61 (as respostas são capturadas da API, que passa a mandar assim).\n- e2e/detail.spec.ts: o primeiro item de \"Legalidade por formato\" é Commander, o segundo Pauper.\n- docs/mockup/mockup.html: grade de legalidade do detalhe (desktop e celular) e o select \"Legal no formato\" (desktop e gaveta) na ordem nova. O mockup é gerado por docs/marca/exploracao/gerar-mockup-joinha.py a partir do da Gota Arcana: aplicar a troca também no gerador, ou deixar registrado que a ordem foi editada à mão depois da geração.\n- arquitetura.md §5.1 (\"Legalidade: todos os formatos que o Scryfall informa, na ordem dele\") e CLAUDE.md (Estado atual) com a tarefa.",
+        "testStrategy": "npm run test:e2e verde; print do detalhe em 1440 px (4 colunas, Commander · Pauper · Standard · Modern na primeira linha) e 390 px (2 colunas, Commander · Pauper) conferido contra o mockup.",
+        "priority": "medium",
+        "dependencies": [
+          "61",
+          "62"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-19T23:30:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-10-19T12:00:00.000Z",
-      "taskCount": 60,
+      "lastModified": "2026-10-19T23:30:00.000Z",
+      "taskCount": 63,
       "completedCount": 51,
       "tags": [
         "master"
