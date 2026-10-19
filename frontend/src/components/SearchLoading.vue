@@ -3,8 +3,8 @@
   <div class="search-loading">
     <div class="search-loading__status" role="status">
       <span class="search-loading__mark" aria-hidden="true">
-        <img :src="emblema" alt="" width="64" height="64" draggable="false" />
-        <!-- Same view box as emblema.svg, so the arc runs over its ring -->
+        <img :src="simbolo" alt="" width="64" height="64" draggable="false" />
+        <!-- Over the symbol (simbolo.svg); the Joinha arc around the drop comes with task 57 -->
         <svg width="64" height="64" viewBox="-2 -2 124 124" class="search-loading__arc">
           <circle
             cx="60"
@@ -56,7 +56,7 @@
 </template>
 
 <script setup lang="ts">
-import emblema from '@/assets/marca/emblema.svg';
+import simbolo from '@/assets/marca/simbolo.svg';
 
 /** Shown while a new search loads; paging and refining keep the old results dimmed instead. */
 defineProps<{ summary: string; compact?: boolean }>();

@@ -10,7 +10,7 @@
     <div class="feedback" :class="{ 'feedback--phone': isPhone }">
       <form v-if="state !== 'sent'" class="feedback__form" novalidate @submit.prevent="send">
         <div class="feedback__head">
-          <img :src="emblema" alt="" aria-hidden="true" width="46" height="46" draggable="false" />
+          <img :src="simbolo" alt="" aria-hidden="true" width="46" height="46" draggable="false" />
           <h2 id="feedback-title" class="feedback__title font-display">Conta pra gente</h2>
           <button
             v-close-popup
@@ -110,7 +110,7 @@
         <!-- Not in the mockup: the dimmed emblem above the buttons, and the draft stays for another try -->
         <div v-if="error" class="feedback__error" role="alert">
           <img
-            :src="emblemaApagado"
+            :src="simboloApagado"
             alt=""
             aria-hidden="true"
             width="44"
@@ -142,11 +142,11 @@
 
       <div v-else class="feedback__sent" role="status">
         <img
-          :src="emblemaFaiscas"
+          :src="simboloFaiscas"
           alt=""
           aria-hidden="true"
           width="120"
-          height="129"
+          height="120"
           draggable="false"
         />
         <h2 id="feedback-title" class="feedback__sent-title font-display">{{ thanks.title }}</h2>
@@ -167,9 +167,9 @@
 <script setup lang="ts">
 import { useQuasar } from 'quasar';
 import { computed, nextTick, ref } from 'vue';
-import emblema from '@/assets/marca/emblema.svg';
-import emblemaApagado from '@/assets/marca/emblema-apagado.svg';
-import emblemaFaiscas from '@/assets/marca/emblema-faiscas.svg';
+import simbolo from '@/assets/marca/simbolo.svg';
+import simboloApagado from '@/assets/marca/simbolo-apagado.svg';
+import simboloFaiscas from '@/assets/marca/simbolo-faiscas.svg';
 import { useFeedbackDialog } from '@/composables/feedback-dialog';
 import { feedbackApi } from '@/services/api';
 import {

@@ -35,6 +35,8 @@ Voz do app: amiga e direta, sem personagem — "6 cartas encontradas", "Nenhuma 
 
 ## Arquivos
 
+Na tarefa 54 o `gerar-marca.py` passou a desenhar a Joinha e estes arquivos foram substituídos (os `emblema*.svg` viraram `simbolo*.svg`); os da Gota Arcana estão no git até o commit `af888fe`.
+
 Gerados por [`gerar-marca.py`](../gerar-marca.py) (SVGs, também em `frontend/src/assets/marca/` e `frontend/public/icons/favicon.svg`) e [`gerar-png.mjs`](../gerar-png.mjs) (PNGs e `favicon.ico`, também em `frontend/public/`). Para mudar uma forma ou cor, mude o script e rode os dois — não edite os arquivos à mão. O nome está em contorno (Cinzel 700 do `@fontsource` do frontend): os SVGs não dependem da fonte instalada.
 
 | Arquivo | Uso |

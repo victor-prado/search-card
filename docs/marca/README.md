@@ -4,7 +4,7 @@
 
 As telas com a marca aplicada estão em [`docs/mockup/mockup.html`](../mockup/mockup.html), gerado do mockup da Gota Arcana por [`exploracao/gerar-mockup-joinha.py`](exploracao/gerar-mockup-joinha.py), que registra o mapeamento de cores, letra, símbolos e textos.
 
-**Decidida em 2026-10-19, o app ainda não migrou.** Até a migração, o app, os arquivos de [`svg/`](svg/) e [`png/`](png/) e o [`gerar-marca.py`](gerar-marca.py) continuam na Gota Arcana, descrita em [`historico/gota-arcana.md`](historico/gota-arcana.md) (telas em [`docs/mockup/historico/mockup-arcana.html`](../mockup/historico/mockup-arcana.html)). A identidade do Zé Maninha, anterior às duas, está em [`historico/README.md`](historico/README.md).
+**Decidida em 2026-10-19; o app migra nas tarefas 53–60.** Os arquivos de [`svg/`](svg/) e [`png/`](png/) e o [`gerar-marca.py`](gerar-marca.py) já são da Joinha (tarefa 54); o que ainda não migrou no app segue a Gota Arcana, descrita em [`historico/gota-arcana.md`](historico/gota-arcana.md) (telas em [`docs/mockup/historico/mockup-arcana.html`](../mockup/historico/mockup-arcana.html)). A identidade do Zé Maninha, anterior às duas, está em [`historico/README.md`](historico/README.md).
 
 ## O símbolo
 
@@ -78,4 +78,24 @@ Todas as trocas de cor da Gota Arcana para a Joinha estão no dicionário `PALET
 
 ## Arquivos
 
-Ainda os da Gota Arcana (ver [`historico/gota-arcana.md`](historico/gota-arcana.md#arquivos)). Na migração, o [`gerar-marca.py`](gerar-marca.py) passa a desenhar a Joinha — o nome em contorno a partir da Baloo 2 —, e ele e o [`gerar-png.mjs`](gerar-png.mjs) regeneram `svg/`, `png/`, `frontend/src/assets/marca/` e os ícones do PWA. Não edite os arquivos à mão.
+Gerados por [`gerar-marca.py`](gerar-marca.py) (SVGs, também em `frontend/src/assets/marca/` e `frontend/public/icons/favicon.svg`) e [`gerar-png.mjs`](gerar-png.mjs) (PNGs e `favicon.ico`, também em `frontend/public/`). Para mudar uma forma ou cor, mude o script e rode os dois — não edite os arquivos à mão. O nome está em contorno (Baloo 2 800 do `@fontsource` do frontend): os SVGs não dependem da fonte instalada.
+
+```sh
+python3 docs/marca/gerar-marca.py    # precisa de fonttools e brotli
+node docs/marca/gerar-png.mjs        # PLAYWRIGHT_CHROMIUM=/caminho/do/chrome, se o do Playwright não estiver instalado
+```
+
+| Arquivo | Uso |
+|---|---|
+| `svg/logo-mana-bem.svg` · `png/logo-mana-bem.png` | Logo principal (símbolo + "Mana Bem", o "Bem" em verde), fundo claro |
+| `svg/logo-mana-bem-fundo-escuro.svg` · `png/…-fundo-escuro.png` | Logo sobre a Mata fechada: nome em branco, "Bem" em verde claro |
+| `svg/simbolo.svg` · `png/simbolo.png` | A gota com o certo e as cinco cores, sem o nome |
+| `svg/gota.svg` · `png/gota.png` | Só a gota com o certo — abaixo de ~38 px |
+| `svg/simbolo-apagado.svg` | Sem resultado, erro, página inexistente |
+| `svg/simbolo-faiscas.svg` | Deu certo (agradecimento do "Opine") |
+| `svg/boas-vindas.svg` | Topo da busca: três cartas verdes com moldura de sol e o símbolo num círculo branco |
+| `svg/favicon.svg` · `png/favicon-16.png` · `png/favicon-32.png` · `png/favicon.ico` | Ícone da aba (só a gota) |
+| `svg/icone-app.svg` · `png/icone-app-512.png` · `-192` | Ícone do app (PWA): o símbolo sobre a Mata fechada, cantos arredondados |
+| `svg/icone-app-maskable.svg` · `png/icone-app-maskable-512.png` · `png/icone-app-180.png` | Fundo cheio com margem segura: *maskable* do PWA e `apple-touch-icon` (o iOS arredonda os cantos sozinho) |
+
+A gota com o arco de sol girando (carregando) não é arquivo: é desenhada em `SearchLoading.vue`, para a animação parar com `prefers-reduced-motion` (tarefa 57).

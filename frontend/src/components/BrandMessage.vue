@@ -3,7 +3,7 @@
        The emblem is decorative: the title says it all. -->
   <div class="brand-message" :role="alert ? 'alert' : 'status'">
     <img
-      :src="emblemaApagado"
+      :src="simboloApagado"
       alt=""
       aria-hidden="true"
       :width="isPhone ? 140 : 150"
@@ -40,7 +40,7 @@
 import { useQuasar } from 'quasar';
 import { computed } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
-import emblemaApagado from '@/assets/marca/emblema-apagado.svg';
+import simboloApagado from '@/assets/marca/simbolo-apagado.svg';
 
 export interface MessageAction {
   label: string;

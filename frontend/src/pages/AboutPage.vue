@@ -19,8 +19,8 @@
 
     <div class="about__card about__intro">
       <img
-        :src="emblema"
-        alt="Símbolo do Mana Bem: a gota de cristal no anel das cinco cores"
+        :src="simbolo"
+        alt="Símbolo do Mana Bem: uma gota com um sinal de certo e as cinco cores"
         :width="isPhone ? 124 : 150"
         :height="isPhone ? 124 : 150"
         class="about__emblem"
@@ -165,7 +165,7 @@
 import { useQuasar } from 'quasar';
 import { computed, onBeforeUnmount, ref } from 'vue';
 import authorPhoto from '@/assets/autor.jpg';
-import emblema from '@/assets/marca/emblema.svg';
+import simbolo from '@/assets/marca/simbolo.svg';
 import FeedbackIcon from '@/components/FeedbackIcon.vue';
 import ManaGem from '@/components/ManaGem.vue';
 import { useBackToSearch } from '@/composables/back-to-search';

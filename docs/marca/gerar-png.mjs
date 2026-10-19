@@ -20,9 +20,9 @@ const SAIDAS = [
   ['favicon.svg', 16, 16, [docs('favicon-16.png'), pub('icons/favicon-16x16.png')]],
   ['favicon.svg', 32, 32, [docs('favicon-32.png'), pub('icons/favicon-32x32.png')]],
   ['gota.svg', 200, 208, [docs('gota.png')]],
-  ['emblema.svg', 480, 480, [docs('emblema.png')]],
-  ['logo-mana-bem.svg', 946, 256, [docs('logo-mana-bem.png')]],
-  ['logo-mana-bem-fundo-escuro.svg', 978, 280, [docs('logo-mana-bem-fundo-escuro.png')]],
+  ['simbolo.svg', 480, 480, [docs('simbolo.png')]],
+  ['logo-mana-bem.svg', 792, 248, [docs('logo-mana-bem.png')]],
+  ['logo-mana-bem-fundo-escuro.svg', 824, 272, [docs('logo-mana-bem-fundo-escuro.png')]],
   ['icone-app.svg', 512, 512, [docs('icone-app-512.png'), pub('icons/icon-512x512.png')]],
   ['icone-app.svg', 192, 192, [docs('icone-app-192.png'), pub('icons/icon-192x192.png')]],
   // O iOS arredonda os cantos sozinho e pinta de preto o que for transparente: fundo cheio
