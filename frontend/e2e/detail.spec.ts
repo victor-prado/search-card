@@ -37,6 +37,10 @@ test('single-faced card: image, artist credit, price trend and legality', async 
   await expect(legality.getByRole('listitem')).toHaveCount(
     Object.keys(CARDS.bolt.legalities).length,
   );
+  // Most popular in Brazil first, in the API's order
+  await expect(legality.getByRole('listitem').nth(0)).toHaveText(/^Commander\s*Legal$/);
+  await expect(legality.getByRole('listitem').nth(1)).toHaveText(/^Pauper\s*Legal$/);
+  await expect(legality.getByRole('listitem').nth(2)).toHaveText(/^Standard\s*Não legal$/);
   await expect(
     legality.getByRole('listitem').filter({ has: page.getByText('Modern', { exact: true }) }),
   ).toContainText('Legal');

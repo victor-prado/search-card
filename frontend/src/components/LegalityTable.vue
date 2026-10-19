@@ -18,7 +18,10 @@ import { computed, useId } from 'vue';
 import type { Legality } from '@/types/api';
 import { LEGALITY_LABELS, formatName } from '@/utils/format';
 
-/** Every format Scryfall reports, in its order (mockup: "Legalidade por formato"). */
+/**
+ * Every format Scryfall reports, in the API's order — most popular in Brazil first, Commander leading
+ * (mockup: "Legalidade por formato").
+ */
 const props = defineProps<{ legalities: Record<string, Legality> }>();
 
 const uid = useId();

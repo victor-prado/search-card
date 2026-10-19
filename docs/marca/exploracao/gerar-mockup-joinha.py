@@ -132,4 +132,20 @@ s = re.sub(r'<p><strong>Histórico:</strong>.*?vêm do Scryfall\.</p>',
            'Imagens de cartas e preços são ilustrativos; no app, imagens, preços e legalidade vêm do Scryfall.</p>', s, count=1, flags=re.S)
 s = s.replace('<title>Mana Bem — Mockup (Gota Arcana, histórico)</title>', '<title>Mana Bem — Mockup</title>')
 
+# Formatos na ordem de popularidade no Brasil, Commander primeiro, como no app (tarefa 63; FORMAT_ORDER
+# no CardDetailService e FORMATS em frontend/src/utils/format.ts). O select continua em Modern, o do chip.
+FORMATOS = ['Commander', 'Pauper', 'Standard', 'Modern', 'Pioneer', 'Legacy', 'Vintage', 'Oathbreaker']
+s = s.replace('<option>Modern</option><option>Pauper</option><option>Commander</option>',
+              ''.join(f'<option{" selected" if f == "Modern" else ""}>{f}</option>' for f in FORMATOS[:7]))
+
+
+def ordena_legalidade(bloco):
+    linhas = bloco.split('\n')
+    return '\n'.join(sorted(linhas, key=lambda l: FORMATOS.index(re.search(r'>(\w+) <span', l)[1])))
+
+
+s, n = re.subn(r'(?:[ \t]*<div style="[^"]*">(?:%s) <span style="[^"]*">[^<]*</span></div>\n?){8}' % '|'.join(FORMATOS),
+               lambda m: ordena_legalidade(m.group(0).rstrip('\n')) + '\n', s)
+assert n == 2, n
+
 open(out, 'w', encoding='utf-8').write(s)
