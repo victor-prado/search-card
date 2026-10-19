@@ -87,7 +87,7 @@
           >
           <!-- The Portuguese printing's image: which printing it is (its rarity is not stored). The label
                stays visible on phones: without it the line would not say it is another printing -->
-          <span v-if="translatedPrinting" class="detail__printing"
+          <span v-if="translatedPrinting" class="detail__printing detail__printing--translated"
             >Impressão em português: {{ translatedPrinting }}</span
           >
           <span v-else-if="card.setCode" class="detail__printing">
@@ -475,14 +475,19 @@ onBeforeUnmount(() => {
   line-height: 1.6;
   color: var(--text-secondary);
 
-  // Phones: one centered line, "Ilustração: … · SET · ◆ Comum"
+  // Phones: one centered line, "Ilustração: … · SET · ◆ Comum". The Portuguese printing's label is
+  // too long for it: it goes on its own line, without the dot, instead of wrapping with the dot first
   @media (max-width: 599px) {
     flex-flow: row wrap;
     justify-content: center;
     text-align: center;
 
-    .detail__artist + .detail__printing::before {
+    .detail__artist:has(+ .detail__printing:not(.detail__printing--translated))::after {
       content: '\00a0·\00a0';
+    }
+
+    .detail__printing--translated {
+      flex-basis: 100%;
     }
 
     .detail__printing-label {

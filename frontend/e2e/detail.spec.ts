@@ -165,7 +165,7 @@ test('a card without price or history says so', async ({ page }) => {
 
 test('single-faced card in Portuguese: printed text, its own image and artist', async ({
   page,
-}) => {
+}, testInfo) => {
   const raio = CARDS.bolt.translations.pt!;
   await page.goto(`/cards/${CARDS.bolt.id}`);
   const languages = page.getByRole('group', { name: 'Idioma do texto' });
@@ -188,6 +188,12 @@ test('single-faced card in Portuguese: printed text, its own image and artist', 
   await expect(page.locator('img.detail__image')).toHaveAttribute('src', raio.imageUrl!);
   await expect(page.getByText(`Ilustração: ${raio.artist}`)).toBeVisible();
   await expect(page.getByText(/Impressão em português: CLB · 2022/)).toBeVisible();
+  if (testInfo.project.name === 'mobile') {
+    // Phones: the Portuguese printing on its own line, below the artist, not wrapped after a dot
+    const artist = await page.getByText(`Ilustração: ${raio.artist}`).boundingBox();
+    const printing = await page.getByText(/Impressão em português/).boundingBox();
+    expect(printing!.y).toBeGreaterThanOrEqual(artist!.y + artist!.height - 1);
+  }
   // Never translated
   await expect(page.getByText('não é preço de venda')).toBeVisible();
 
