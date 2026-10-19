@@ -725,13 +725,144 @@
         "status": "done",
         "subtasks": [],
         "updatedAt": "2026-10-17T05:00:00.000Z"
+      },
+      {
+        "id": "52",
+        "title": "Docs: adotar a identidade Joinha",
+        "description": "Registrar a decisão de trocar a Gota Arcana pela Joinha e tornar o mockup Joinha a referência do frontend.",
+        "details": "Referência: docs/mockup/mockup.html (gerado de docs/mockup/historico/mockup-arcana.html por docs/marca/exploracao/gerar-mockup-joinha.py — o mapeamento de cores (PALETA), dos SVGs do símbolo, das pedras e dos textos está no script) e docs/marca/README.md.\n- docs/mockup/mockup.html passa a ser o mockup Joinha; o da Gota Arcana vai para docs/mockup/historico/mockup-arcana.html.\n- docs/marca/README.md descreve a Joinha (gota verde com o sinal de certo, cinco cores em bolinhas embaixo, paleta Mata e sol, Baloo 2, regras de uso); a Gota Arcana vai para docs/marca/historico/gota-arcana.md.\n- CLAUDE.md, arquitetura.md §3/§5.1 e frontend/README.md: a decisão e o que falta migrar, sem reescrever o histórico das tarefas 42–51. O app continua na Gota Arcana até a tarefa 60.\n- PRD: nada muda no escopo.\nFeito no commit 616358d.",
+        "testStrategy": "Revisão de texto; links entre mockup, README da marca e arquitetura funcionando.",
+        "priority": "high",
+        "dependencies": [
+          "51"
+        ],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-10-19T12:00:00.000Z"
+      },
+      {
+        "id": "53",
+        "title": "Tema Joinha: tokens, paleta e tipografia",
+        "description": "Trocar a paleta de joia e a Cinzel pela paleta Mata e sol e a Baloo 2, base das outras tarefas.",
+        "details": "Referência: docs/mockup/mockup.html (gerado de docs/mockup/historico/mockup-arcana.html por docs/marca/exploracao/gerar-mockup-joinha.py — o mapeamento de cores (PALETA), dos SVGs do símbolo, das pedras e dos textos está no script) e docs/marca/README.md.\n- frontend/src/css/app.scss: aplicar o dicionário PALETA do script — Noite #1A1035→#0F2A24 (Mata fechada), ametista #5B34C9→#1B7A5A, #4A2AB0→#14654A, #3A1D8C→#0F5240, ouro velho #A8822F→#D89B1C (só contorno), ouro claro #D4AF5A→#F2B33D (sol), Opine #D8B25C→#FFD77A, lilases (#B7A0FF→#8FD9B6, #8F72E8→#4FB389, #EAE2FF→#DDF6EA…), neutros (#4A4260→#3F5550, #F4F2F8→#F2F8F4, #E7E3EF→#DCEFE4, #E0DAEA→#D5E4DC…), dica #F6EFDD→#FFF3D6 e Restrita (#F2D488/#A8862F/#6E5418). Renomear os tokens que levam o nome da joia (ex.: --gold → --sun) e ajustar o --focus-ring.\n- Baloo 2 700/800 via @fontsource/baloo-2 no lugar da Cinzel (src/boot/fonts.ts, package.json), só o subconjunto latino em woff2; letter-spacing 0 nos títulos (o mockup mantém os tamanhos da Gota Arcana).\n- quasar.variables.scss ($primary etc.) e background_color/theme_color de src-pwa/manifest.json.\n- Rodapé: filete superior de 3 px em sol.\n- Regras de contraste em docs/marca/README.md: #1B7A5A e #14654A levam texto branco; #D89B1C e #4FB389 não levam texto.",
+        "testStrategy": "lint:check, typecheck, test e build:pwa. Busca e detalhe em 1440 e 390 px sem nenhuma cor antiga (grep pelos hex do PALETA em src/).",
+        "priority": "high",
+        "dependencies": [
+          "52"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-19T12:00:00.000Z"
+      },
+      {
+        "id": "54",
+        "title": "Logo, favicon e ícones da Joinha",
+        "description": "Desenhar a gota com o sinal de certo e as cinco bolinhas em todos os arquivos da marca e no AppLogo.",
+        "details": "Referência: docs/mockup/mockup.html (gerado de docs/mockup/historico/mockup-arcana.html por docs/marca/exploracao/gerar-mockup-joinha.py — o mapeamento de cores (PALETA), dos SVGs do símbolo, das pedras e dos textos está no script) e docs/marca/README.md.\n- docs/marca/gerar-marca.py: as formas do gerar-mockup-joinha.py (gota com o certo, pontos(), apagada, faíscas, carregando, boas-vindas com três cartas verdes de moldura de sol); nome \"Mana Bem\" em contorno a partir da Baloo 2 800 (@fontsource), caixa normal, \"Bem\" em verde #1B7A5A (no escuro, branco e #8FD9B6). Renomear emblema*.svg para simbolo*.svg se fizer sentido e atualizar os imports.\n- Saídas: docs/marca/svg e png (gerar-png.mjs), frontend/src/assets/marca/ e frontend/public/icons/ (favicon só com a gota; ícones do PWA com o símbolo sobre a Mata fechada; maskable com margem segura).\n- AppLogo.vue: símbolo a partir de 38 px, abaixo só a gota; tirar o text-transform: uppercase e pôr o \"Bem\" em verde (o leitor de tela continua lendo \"Mana Bem\").\n- docs/marca/README.md: tabela de Arquivos com os novos nomes.",
+        "testStrategy": "Rodar gerar-marca.py e gerar-png.mjs sem diferença manual nos arquivos; logo em 1440 e 390 px igual ao mockup; favicon legível em 16 px.",
+        "priority": "high",
+        "dependencies": [
+          "53"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-19T12:00:00.000Z"
+      },
+      {
+        "id": "55",
+        "title": "Cores como bolinhas nos filtros",
+        "description": "ManaGem vira a bolinha da cor, como no símbolo, nos filtros, na gaveta, nos chips e na página Sobre.",
+        "details": "Referência: docs/mockup/mockup.html (gerado de docs/mockup/historico/mockup-arcana.html por docs/marca/exploracao/gerar-mockup-joinha.py — o mapeamento de cores (PALETA), dos SVGs do símbolo, das pedras e dos textos está no script) e docs/marca/README.md.\n- ManaGem.vue → bolinha (círculo com a cor do Magic e contorno sutil #0F2A24 a 20%, reflexo branco); considerar renomear para ManaDot e atualizar FilterPanel, a gaveta do celular, os chips de cor e AboutPage.\n- Cores: branco #EFE3BE, azul #2A6FD0, preto #3B3447, vermelho #D2373F, verde #1E8C55 (tokens --mana-*).\n- Nomes simples das cores no lugar das pedras (Pérola, Safira, Ônix, Rubi, Esmeralda → Branco, Azul, Preto, Vermelho, Verde).\n- Marcada: borda verde e o anel; Incolor continua o círculo tracejado.\n- Custo de mana e indicador de cor continuam com os símbolos oficiais (mana-font).",
+        "testStrategy": "Testes de unidade dos filtros; telas de busca e gaveta em 1440 e 390 px contra o mockup; nenhuma referência às pedras em src/.",
+        "priority": "medium",
+        "dependencies": [
+          "54"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-19T12:00:00.000Z"
+      },
+      {
+        "id": "56",
+        "title": "Busca: topo e contagem na Joinha",
+        "description": "Aplicar a marca no topo da busca e na contagem de resultados.",
+        "details": "Referência: docs/mockup/mockup.html (gerado de docs/mockup/historico/mockup-arcana.html por docs/marca/exploracao/gerar-mockup-joinha.py — o mapeamento de cores (PALETA), dos SVGs do símbolo, das pedras e dos textos está no script) e docs/marca/README.md.\n- SearchHero: as três cartas verdes com moldura de sol e o símbolo num círculo branco (boas-vindas.svg gerado na tarefa 54).\n- \"N cartas encontradas\" (resultCountLabel) com a gota com o certo no lugar da gota de cristal (CardSearchPage, FilterPanel).\n- Conferir campo, sugestões, ordenação, chips, tabela e cartões do celular contra o mockup.",
+        "testStrategy": "lint:check, typecheck, test, test:e2e; prints 1440 e 390 px contra o mockup.",
+        "priority": "medium",
+        "dependencies": [
+          "55"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-19T12:00:00.000Z"
+      },
+      {
+        "id": "57",
+        "title": "Estados: carregando, vazio e erro",
+        "description": "SearchLoading e BrandMessage com o símbolo da Joinha.",
+        "details": "Referência: docs/mockup/mockup.html (gerado de docs/mockup/historico/mockup-arcana.html por docs/marca/exploracao/gerar-mockup-joinha.py — o mapeamento de cores (PALETA), dos SVGs do símbolo, das pedras e dos textos está no script) e docs/marca/README.md.\n- SearchLoading: a gota com o certo e um arco de sol (#F2B33D) girando em volta sobre um anel claro (#DCEFE4), desenhado no componente para parar com prefers-reduced-motion.\n- BrandMessage: a gota apagada (cinza, um traço no lugar do certo, bolinhas cinza), decorativa; textos iguais.\n- Também no detalhe (carta não encontrada) e no ErrorNotFound.",
+        "testStrategy": "Testes dos componentes; E2E de vazio e erro; animação parada com prefers-reduced-motion.",
+        "priority": "medium",
+        "dependencies": [
+          "54"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-19T12:00:00.000Z"
+      },
+      {
+        "id": "58",
+        "title": "Detalhe da carta na Joinha",
+        "description": "Conferir o detalhe contra o mockup e trocar a gota da dica.",
+        "details": "Referência: docs/mockup/mockup.html (gerado de docs/mockup/historico/mockup-arcana.html por docs/marca/exploracao/gerar-mockup-joinha.py — o mapeamento de cores (PALETA), dos SVGs do símbolo, das pedras e dos textos está no script) e docs/marca/README.md.\n- \"Dica:\" das DFC com a gota com o certo (CardDetailPage).\n- Pílulas de legalidade (Legal #14654A, Restrita sol claro com texto Mata fechada), seletor Inglês/Português, faces, preço e gráfico com as cores novas.\n- Conferir em 1440 e 390 px.",
+        "testStrategy": "lint:check, typecheck, test, test:e2e; prints contra o mockup.",
+        "priority": "medium",
+        "dependencies": [
+          "53",
+          "54"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-19T12:00:00.000Z"
+      },
+      {
+        "id": "59",
+        "title": "Sobre e Opine na Joinha",
+        "description": "Página Sobre e diálogo Opine com o símbolo e os textos da Joinha.",
+        "details": "Referência: docs/mockup/mockup.html (gerado de docs/mockup/historico/mockup-arcana.html por docs/marca/exploracao/gerar-mockup-joinha.py — o mapeamento de cores (PALETA), dos SVGs do símbolo, das pedras e dos textos está no script) e docs/marca/README.md.\n- AboutPage: símbolo no topo; \"Por que uma gota com um certo?\" com o texto do mockup e as cinco cores em bolinhas com os nomes simples.\n- FeedbackDialog: símbolo no título, gota apagada no erro e o símbolo com faíscas de sol no agradecimento.\n- Botão Opine em sol claro com texto Mata fechada.",
+        "testStrategy": "lint:check, typecheck, test, test:e2e; prints 1440 e 390 px contra o mockup.",
+        "priority": "medium",
+        "dependencies": [
+          "55",
+          "57"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-19T12:00:00.000Z"
+      },
+      {
+        "id": "60",
+        "title": "Limpeza, revisão visual final e documentação",
+        "description": "Fechar a migração Joinha: tirar a Gota Arcana do app, auditar e atualizar os docs.",
+        "details": "- Remover @fontsource/cinzel, os SVGs da Gota Arcana que sobrarem em assets/marca/ e qualquer token ou texto da joia (ametista, ouro, pedras, cristal) do frontend; a Gota Arcana fica só em docs/marca/historico/ e docs/mockup/historico/.\n- e2e/a11y.spec.ts (axe, WCAG 2.1 AA) sem violações em todas as telas, desktop e mobile — atenção ao sol escuro #D89B1C e ao verde claro #4FB389, que não levam texto.\n- Alvos de toque de 44 px e foco visível na cor nova.\n- PWA: precache ~1 MB, Baloo 2 só latina em woff2.\n- Prints 1440 e 390 px de todas as telas contra docs/mockup/mockup.html.\n- CLAUDE.md (Estado atual), arquitetura.md §5.1/§5.2, frontend/README.md e docs/marca/README.md: o app na Joinha.",
+        "testStrategy": "npm run lint:check, typecheck, test, test:e2e e build:pwa verdes; nenhuma violação do axe; grep sem Cinzel nem hex da Gota Arcana em frontend/src.",
+        "priority": "medium",
+        "dependencies": [
+          "56",
+          "57",
+          "58",
+          "59"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-19T12:00:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-10-17T05:00:00.000Z",
-      "taskCount": 51,
-      "completedCount": 50,
+      "lastModified": "2026-10-19T12:00:00.000Z",
+      "taskCount": 60,
+      "completedCount": 51,
       "tags": [
         "master"
       ]
