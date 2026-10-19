@@ -1,0 +1,290 @@
+<title>Logos Pista MTG</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Cinzel:wght@700&family=Fraunces:opsz,wght@9..144,700&family=Lexend:wght@600;700&family=Nunito+Sans:wght@400;700;800&display=swap">
+<style>
+/* Layout: prancha de exploração — cinco caminhos, cada um com o logo no claro e no escuro, tamanhos pequenos, ícone do app e o cabeçalho */
+:root{
+  --bg:#F4F2F8; --surface:#FFFFFF; --fg:#1A1035; --muted:#4A4260; --rule:#E0DAEA; --accent:#4A2AB0; --chip:#E7E3EF;
+  --font-ui:'Nunito Sans',system-ui,sans-serif; --font-head:'Cinzel',Georgia,serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#120B26;--surface:#1E1440;--fg:#EEE9FB;--muted:#B8ABE0;--rule:#3A2C6E;--accent:#B7A0FF;--chip:#2A1D58;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#120B26;--surface:#1E1440;--fg:#EEE9FB;--muted:#B8ABE0;--rule:#3A2C6E;--accent:#B7A0FF;--chip:#2A1D58;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--font-ui)}
+.wrap{max-width:1080px;margin:0 auto;padding-block:40px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:56px}
+h1,h2{font-family:var(--font-head);font-weight:700;text-wrap:balance;margin:0;line-height:1.15;letter-spacing:.01em}
+h1{font-size:clamp(28px,4vw,40px)}
+h2{font-size:24px}
+p{margin:0;max-width:65ch}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.intro{display:grid;gap:14px}
+.intro p{color:var(--muted)}
+.meaning{display:flex;flex-wrap:wrap;gap:8px}
+.meaning span{background:var(--chip);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}
+.concept{display:grid;gap:20px;padding-top:32px;border-top:1px solid var(--rule)}
+.chead{display:grid;gap:6px}
+.chead p{color:var(--muted)}
+.chead .pick{display:inline-block;margin-left:10px;vertical-align:middle;font:800 11px/1 var(--font-ui);letter-spacing:.1em;text-transform:uppercase;background:var(--accent);color:var(--surface);border-radius:999px;padding:6px 10px}
+.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:760px){.panels{grid-template-columns:1fr}}
+.panel{border-radius:16px;padding:32px 20px;display:flex;align-items:center;justify-content:center;min-height:170px;overflow:hidden}
+.extras{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:stretch}
+@media (max-width:760px){.extras{grid-template-columns:1fr}}
+.sizes{display:flex;align-items:flex-end;gap:18px;background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:16px 20px;flex-wrap:wrap}
+.sizes figure{margin:0;display:grid;justify-items:center;gap:6px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.appicon{border-radius:22%;background:#1A1035;display:grid;place-items:center}
+.header{display:flex;align-items:center;gap:16px;background:#FFFFFF;border:1px solid #E0DAEA;border-radius:16px;padding:12px 20px;min-width:0;flex-wrap:wrap}
+.header .sp{flex:1}
+.header .lnk{font:700 14px var(--font-ui);color:#1A1035}
+.header .btn{font:800 14px var(--font-ui);background:#D8B25C;color:#1A1035;border-radius:10px;padding:8px 14px}
+.header .beta{font:800 10px/1 var(--font-ui);letter-spacing:.08em;text-transform:uppercase;border:1px solid #A8822F;color:#7A5C1E;border-radius:999px;padding:4px 7px}
+ul.why{display:grid;gap:6px;padding-left:20px;margin:0;color:var(--muted);max-width:75ch}
+ul.why b{color:var(--fg)}
+.notes{display:grid;gap:10px;background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:20px 24px}
+.notes h2{font-size:20px}
+
+/* Cores das marcas: cada painel define as suas, independentes do tema da página */
+.on-light{background:#FFFFFF;border:1px solid #E0DAEA;--k-ink:#1A1035;--k-gold:#A8822F;--k-am:#5B34C9;--k-sh:#3A1D8C;--k-bri:#EAE2FF;--k-card:#1A1035;--k-sub:#7A5C1E;
+  --w:#ECE0BC;--u:#1F5FAE;--b:#3B3447;--r:#B3242F;--g:#13784C}
+.on-dark{background:#1A1035;--k-ink:#F4EEFF;--k-gold:#D4AF5A;--k-am:#8F72E8;--k-sh:#5B34C9;--k-bri:#EAE2FF;--k-card:#2C1E5C;--k-sub:#D4AF5A;
+  --w:#ECE0BC;--u:#3C7BD0;--b:#6A6178;--r:#D0434E;--g:#25A06A}
+.sizes,.header{--k-ink:#1A1035;--k-gold:#A8822F;--k-am:#5B34C9;--k-sh:#3A1D8C;--k-bri:#EAE2FF;--k-card:#1A1035;--k-sub:#7A5C1E;--w:#ECE0BC;--u:#1F5FAE;--b:#3B3447;--r:#B3242F;--g:#13784C}
+.sizes .appicon{--k-ink:#F4EEFF;--k-gold:#D4AF5A;--k-am:#8F72E8;--k-sh:#5B34C9;--k-card:#2C1E5C;--u:#3C7BD0;--b:#6A6178;--r:#D0434E;--g:#25A06A}
+
+.logo{display:flex;align-items:center;gap:14px;color:var(--k-ink);min-width:0}
+.logo svg{flex:none}
+.wm{display:flex;align-items:baseline;gap:.35em;white-space:nowrap;line-height:1}
+.wm small{color:var(--k-sub)}
+.l1 .wm{font:700 40px 'Cinzel',Georgia,serif;letter-spacing:.06em}
+.l1 .wm small{font:800 15px var(--font-ui);letter-spacing:.24em}
+.l2 .wm{font:800 44px 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.03em}
+.l2 .wm small{font:700 18px 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:.02em;color:var(--k-am)}
+.l3 .wm{font:700 46px 'Fraunces',Georgia,serif;letter-spacing:-.01em}
+.l3 .wm small{font:800 14px var(--font-ui);letter-spacing:.2em}
+.l4 .wm{font:700 38px 'Lexend',system-ui,sans-serif;letter-spacing:-.01em}
+.l4 .wm small{font:600 38px 'Lexend',system-ui,sans-serif;color:var(--k-am)}
+.l5 .wm{font:italic 800 50px 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.01em;text-transform:uppercase}
+.l5 .wm small{font:italic 800 22px 'Barlow Condensed','Arial Narrow',sans-serif;background:var(--k-gold);color:#1A1035;padding:3px 7px 2px;border-radius:4px;align-self:center}
+.header .logo{gap:10px}
+.header .wm{font-size:24px}
+.header .wm small{font-size:11px}
+.header .l4 .wm small{font-size:24px}
+.header .l5 .wm{font-size:30px}
+.header .l5 .wm small{font-size:14px}
+@media (max-width:480px){
+  .l1 .wm{font-size:30px}.l2 .wm{font-size:34px}.l3 .wm{font-size:36px}.l4 .wm,.l4 .wm small{font-size:30px}.l5 .wm{font-size:40px}
+  .panel .logo svg{width:56px;height:56px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- 1 · Lupa de cristal -->
+    <symbol id="m1" viewBox="0 0 64 64">
+      <line x1="39" y1="39" x2="56" y2="56" style="stroke:var(--k-ink)" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="26" cy="26" r="18" style="fill:none;stroke:var(--k-gold)" stroke-width="4.5"/>
+      <path d="M26 13 36 24.5 26 39 16 24.5Z" style="fill:var(--k-am)"/>
+      <path d="M26 13 36 24.5 26 39Z" style="fill:var(--k-sh)"/>
+      <path d="M26 18.5 30 23.5 26 29 22 23.5Z" style="fill:var(--k-bri)"/>
+      <circle cx="24.3" cy="21.6" r="1.1" fill="#FFFFFF"/>
+      <g style="stroke:var(--k-gold)" stroke-width="1">
+        <rect x="-2.4" y="-2.4" width="4.8" height="4.8" transform="translate(8.9 20.4) rotate(45)" style="fill:var(--w)"/>
+        <rect x="-2.4" y="-2.4" width="4.8" height="4.8" transform="translate(15.4 11.4) rotate(45)" style="fill:var(--u)"/>
+        <rect x="-2.4" y="-2.4" width="4.8" height="4.8" transform="translate(26 8) rotate(45)" style="fill:var(--b)"/>
+        <rect x="-2.4" y="-2.4" width="4.8" height="4.8" transform="translate(36.6 11.4) rotate(45)" style="fill:var(--r)"/>
+        <rect x="-2.4" y="-2.4" width="4.8" height="4.8" transform="translate(43.1 20.4) rotate(45)" style="fill:var(--g)"/>
+      </g>
+    </symbol>
+    <!-- 2 · Rastro -->
+    <symbol id="m2" viewBox="0 0 64 64">
+      <rect x="37" y="5" width="22" height="31" rx="3" style="fill:var(--k-card)"/>
+      <rect x="40" y="8" width="16" height="25" rx="1.5" style="fill:none;stroke:var(--k-gold)" stroke-width="1.2"/>
+      <path d="M48 13 53 20.5 48 28 43 20.5Z" style="fill:var(--k-am)"/>
+      <path d="M48 13 53 20.5 48 28Z" style="fill:var(--k-sh)"/>
+      <path d="M48 17.5 50 20.5 48 23.5 46 20.5Z" style="fill:var(--k-bri)"/>
+      <g style="stroke:var(--k-gold)" stroke-width="1">
+        <rect x="-2" y="-2" width="4" height="4" transform="translate(6.5 57.5) rotate(45)" style="fill:var(--w)"/>
+        <rect x="-2.5" y="-2.5" width="5" height="5" transform="translate(16.7 55.8) rotate(45)" style="fill:var(--u)"/>
+        <rect x="-3" y="-3" width="6" height="6" transform="translate(25 50.6) rotate(45)" style="fill:var(--b)"/>
+        <rect x="-3.5" y="-3.5" width="7" height="7" transform="translate(30.6 42) rotate(45)" style="fill:var(--r)"/>
+        <rect x="-4" y="-4" width="8" height="8" transform="translate(33 31) rotate(45)" style="fill:var(--g)"/>
+      </g>
+    </symbol>
+    <!-- 3 · Monograma P -->
+    <symbol id="m3" viewBox="0 0 64 64">
+      <rect x="11" y="6" width="16" height="52" rx="3.5" style="fill:var(--k-am)"/>
+      <rect x="14" y="9" width="10" height="46" rx="1.5" style="fill:none;stroke:var(--k-gold)" stroke-width="1.2"/>
+      <circle cx="36" cy="22" r="13" style="fill:none;stroke:var(--k-ink)" stroke-width="6"/>
+      <path d="M36 15 40.5 22 36 29 31.5 22Z" style="fill:var(--k-gold)"/>
+      <line x1="45.5" y1="31.5" x2="53" y2="39" style="stroke:var(--k-ink)" stroke-width="6" stroke-linecap="round"/>
+    </symbol>
+    <!-- 4 · Alfinete -->
+    <symbol id="m4" viewBox="0 0 64 64">
+      <path d="M32 61C32 61 11 38.5 11 24A21 21 0 0 1 53 24C53 38.5 32 61 32 61Z" style="fill:var(--k-am)"/>
+      <path d="M32 3A21 21 0 0 1 53 24C53 38.5 32 61 32 61Z" style="fill:var(--k-sh)"/>
+      <circle cx="32" cy="24" r="13" fill="#FFFFFF" style="stroke:var(--k-gold)" stroke-width="1.5"/>
+      <g style="stroke:var(--k-gold)" stroke-width=".8">
+        <rect x="-2.3" y="-2.3" width="4.6" height="4.6" transform="translate(32 16.5) rotate(45)" style="fill:var(--w)"/>
+        <rect x="-2.3" y="-2.3" width="4.6" height="4.6" transform="translate(39.1 21.7) rotate(45)" style="fill:var(--u)"/>
+        <rect x="-2.3" y="-2.3" width="4.6" height="4.6" transform="translate(36.4 30.1) rotate(45)" style="fill:var(--b)"/>
+        <rect x="-2.3" y="-2.3" width="4.6" height="4.6" transform="translate(27.6 30.1) rotate(45)" style="fill:var(--r)"/>
+        <rect x="-2.3" y="-2.3" width="4.6" height="4.6" transform="translate(24.9 21.7) rotate(45)" style="fill:var(--g)"/>
+      </g>
+      <circle cx="32" cy="24" r="2" style="fill:var(--k-gold)"/>
+    </symbol>
+    <!-- 5 · Pista -->
+    <symbol id="m5" viewBox="0 0 64 64">
+      <rect x="1" y="1" width="62" height="62" rx="14" fill="#1A1035"/>
+      <path d="M8 57 17.6 57 32 22Z" style="fill:var(--w)"/>
+      <path d="M17.6 57 27.2 57 32 22Z" style="fill:var(--u)"/>
+      <path d="M27.2 57 36.8 57 32 22Z" fill="#4E4560"/>
+      <path d="M36.8 57 46.4 57 32 22Z" style="fill:var(--r)"/>
+      <path d="M46.4 57 56 57 32 22Z" style="fill:var(--g)"/>
+      <g stroke="#D4AF5A" stroke-width="1"><line x1="17.6" y1="57" x2="32" y2="22"/><line x1="27.2" y1="57" x2="32" y2="22"/><line x1="36.8" y1="57" x2="32" y2="22"/><line x1="46.4" y1="57" x2="32" y2="22"/></g>
+      <line x1="6" y1="22" x2="58" y2="22" stroke="#D4AF5A" stroke-width="1.2"/>
+      <path d="M32 7 39 15.5 32 25 25 15.5Z" fill="#8F72E8"/>
+      <path d="M32 7 39 15.5 32 25Z" fill="#5B34C9"/>
+      <path d="M32 11.5 34.5 15.5 32 20 29.5 15.5Z" fill="#EAE2FF"/>
+    </symbol>
+  </defs>
+</svg>
+
+<main class="wrap">
+  <header class="intro">
+    <div class="eyebrow">Exploração de marca · outubro de 2026</div>
+    <h1>Logos para o Pista MTG</h1>
+    <p>Cinco caminhos para o nome novo. Todos saem da paleta de joia da Gota Arcana (ametista, ouro velho, Noite e as cinco pedras), para que a troca de nome não obrigue a refazer o app inteiro. Muda o símbolo e o nome; as cores e os componentes ficam.</p>
+    <div class="meaning" aria-label="O que a palavra pista sugere"><span>pista = indício, o que leva à carta</span><span>pista = trilha, caminho</span><span>pista = pista de corrida, rapidez</span></div>
+  </header>
+
+  <!-- 1 -->
+  <section class="concept" aria-labelledby="c1">
+    <div class="chead">
+      <h2 id="c1">1 · Lupa de cristal <span class="pick">Recomendado</span></h2>
+      <p>A lupa do detetive com a gota de cristal na lente e as cinco pedras no aro. Diz "busca" e "pista" no mesmo desenho.</p>
+    </div>
+    <div class="panels">
+      <div class="panel on-light"><div class="logo l1"><svg width="72" height="72" aria-hidden="true"><use href="#m1"/></svg><span class="wm">Pista<small>MTG</small></span></div></div>
+      <div class="panel on-dark"><div class="logo l1"><svg width="72" height="72" aria-hidden="true"><use href="#m1"/></svg><span class="wm">Pista<small>MTG</small></span></div></div>
+    </div>
+    <div class="extras">
+      <div class="sizes">
+        <figure><svg width="48" height="48" aria-hidden="true"><use href="#m1"/></svg>48</figure>
+        <figure><svg width="32" height="32" aria-hidden="true"><use href="#m1"/></svg>32</figure>
+        <figure><svg width="16" height="16" aria-hidden="true"><use href="#m1"/></svg>16</figure>
+        <figure><div class="appicon" style="width:64px;height:64px"><svg width="46" height="46" aria-hidden="true"><use href="#m1"/></svg></div>app</figure>
+      </div>
+      <div class="header"><div class="logo l1"><svg width="34" height="34" aria-hidden="true"><use href="#m1"/></svg><span class="wm">Pista<small>MTG</small></span></div><span class="beta">Beta</span><span class="sp"></span><span class="lnk">Sobre</span><span class="btn">Opine</span></div>
+    </div>
+    <ul class="why">
+      <li><b>Continuidade:</b> a gota, o ouro e as pedras já existem; quem usa o Mana Bem reconhece.</li>
+      <li><b>Cuidado:</b> as pedras somem abaixo de 32 px; no favicon fica só a lupa com a gota.</li>
+    </ul>
+  </section>
+
+  <!-- 2 -->
+  <section class="concept" aria-labelledby="c2">
+    <div class="chead">
+      <h2 id="c2">2 · Rastro</h2>
+      <p>As cinco pedras como pegadas numa trilha que termina numa carta. Seguir a pista até achar.</p>
+    </div>
+    <div class="panels">
+      <div class="panel on-light"><div class="logo l2"><svg width="72" height="72" aria-hidden="true"><use href="#m2"/></svg><span class="wm">pista<small>mtg</small></span></div></div>
+      <div class="panel on-dark"><div class="logo l2"><svg width="72" height="72" aria-hidden="true"><use href="#m2"/></svg><span class="wm">pista<small>mtg</small></span></div></div>
+    </div>
+    <div class="extras">
+      <div class="sizes">
+        <figure><svg width="48" height="48" aria-hidden="true"><use href="#m2"/></svg>48</figure>
+        <figure><svg width="32" height="32" aria-hidden="true"><use href="#m2"/></svg>32</figure>
+        <figure><svg width="16" height="16" aria-hidden="true"><use href="#m2"/></svg>16</figure>
+        <figure><div class="appicon" style="width:64px;height:64px"><svg width="46" height="46" aria-hidden="true"><use href="#m2"/></svg></div>app</figure>
+      </div>
+      <div class="header"><div class="logo l2"><svg width="34" height="34" aria-hidden="true"><use href="#m2"/></svg><span class="wm">pista<small>mtg</small></span></div><span class="beta">Beta</span><span class="sp"></span><span class="lnk">Sobre</span><span class="btn">Opine</span></div>
+    </div>
+    <ul class="why">
+      <li><b>Tom:</b> mais leve e moderno, em minúsculas; afasta do ar de grimório.</li>
+      <li><b>Cuidado:</b> a 16 px vira uma carta com pontinhos; precisa de uma versão só com a carta.</li>
+    </ul>
+  </section>
+
+  <!-- 3 -->
+  <section class="concept" aria-labelledby="c3">
+    <div class="chead">
+      <h2 id="c3">3 · Monograma P</h2>
+      <p>A haste do P é uma carta com moldura de ouro; a barriga é a lente da lupa. Um símbolo de uma letra só, fácil de lembrar.</p>
+    </div>
+    <div class="panels">
+      <div class="panel on-light"><div class="logo l3"><svg width="72" height="72" aria-hidden="true"><use href="#m3"/></svg><span class="wm">Pista<small>MTG</small></span></div></div>
+      <div class="panel on-dark"><div class="logo l3"><svg width="72" height="72" aria-hidden="true"><use href="#m3"/></svg><span class="wm">Pista<small>MTG</small></span></div></div>
+    </div>
+    <div class="extras">
+      <div class="sizes">
+        <figure><svg width="48" height="48" aria-hidden="true"><use href="#m3"/></svg>48</figure>
+        <figure><svg width="32" height="32" aria-hidden="true"><use href="#m3"/></svg>32</figure>
+        <figure><svg width="16" height="16" aria-hidden="true"><use href="#m3"/></svg>16</figure>
+        <figure><div class="appicon" style="width:64px;height:64px"><svg width="46" height="46" aria-hidden="true"><use href="#m3"/></svg></div>app</figure>
+      </div>
+      <div class="header"><div class="logo l3"><svg width="34" height="34" aria-hidden="true"><use href="#m3"/></svg><span class="wm">Pista<small>MTG</small></span></div><span class="beta">Beta</span><span class="sp"></span><span class="lnk">Sobre</span><span class="btn">Opine</span></div>
+    </div>
+    <ul class="why">
+      <li><b>Força:</b> o melhor nos tamanhos pequenos; a 16 px ainda se lê o P.</li>
+      <li><b>Cuidado:</b> perde as cinco cores. Elas ficariam só nos filtros do app.</li>
+    </ul>
+  </section>
+
+  <!-- 4 -->
+  <section class="concept" aria-labelledby="c4">
+    <div class="chead">
+      <h2 id="c4">4 · Alfinete</h2>
+      <p>O marcador de mapa com a roda das cinco cores dentro: "a carta que você procura está aqui".</p>
+    </div>
+    <div class="panels">
+      <div class="panel on-light"><div class="logo l4"><svg width="72" height="72" aria-hidden="true"><use href="#m4"/></svg><span class="wm">Pista<small>MTG</small></span></div></div>
+      <div class="panel on-dark"><div class="logo l4"><svg width="72" height="72" aria-hidden="true"><use href="#m4"/></svg><span class="wm">Pista<small>MTG</small></span></div></div>
+    </div>
+    <div class="extras">
+      <div class="sizes">
+        <figure><svg width="48" height="48" aria-hidden="true"><use href="#m4"/></svg>48</figure>
+        <figure><svg width="32" height="32" aria-hidden="true"><use href="#m4"/></svg>32</figure>
+        <figure><svg width="16" height="16" aria-hidden="true"><use href="#m4"/></svg>16</figure>
+        <figure><div class="appicon" style="width:64px;height:64px"><svg width="46" height="46" aria-hidden="true"><use href="#m4"/></svg></div>app</figure>
+      </div>
+      <div class="header"><div class="logo l4"><svg width="34" height="34" aria-hidden="true"><use href="#m4"/></svg><span class="wm">Pista<small>MTG</small></span></div><span class="beta">Beta</span><span class="sp"></span><span class="lnk">Sobre</span><span class="btn">Opine</span></div>
+    </div>
+    <ul class="why">
+      <li><b>Força:</b> leitura imediata, silhueta forte em qualquer tamanho.</li>
+      <li><b>Cuidado:</b> o alfinete lembra app de mapa ou de entrega; é o caminho menos "Magic".</li>
+    </ul>
+  </section>
+
+  <!-- 5 -->
+  <section class="concept" aria-labelledby="c5">
+    <div class="chead">
+      <h2 id="c5">5 · Pista de corrida</h2>
+      <p>Cinco faixas, uma por cor, correndo em perspectiva até a gota no horizonte. Puxa o lado "rápido" do nome: achar a carta sem parar.</p>
+    </div>
+    <div class="panels">
+      <div class="panel on-light"><div class="logo l5"><svg width="72" height="72" aria-hidden="true"><use href="#m5"/></svg><span class="wm">Pista<small>MTG</small></span></div></div>
+      <div class="panel on-dark"><div class="logo l5"><svg width="72" height="72" aria-hidden="true"><use href="#m5"/></svg><span class="wm">Pista<small>MTG</small></span></div></div>
+    </div>
+    <div class="extras">
+      <div class="sizes">
+        <figure><svg width="48" height="48" aria-hidden="true"><use href="#m5"/></svg>48</figure>
+        <figure><svg width="32" height="32" aria-hidden="true"><use href="#m5"/></svg>32</figure>
+        <figure><svg width="16" height="16" aria-hidden="true"><use href="#m5"/></svg>16</figure>
+        <figure><svg width="64" height="64" aria-hidden="true"><use href="#m5"/></svg>app</figure>
+      </div>
+      <div class="header"><div class="logo l5"><svg width="34" height="34" aria-hidden="true"><use href="#m5"/></svg><span class="wm">Pista<small>MTG</small></span></div><span class="beta">Beta</span><span class="sp"></span><span class="lnk">Sobre</span><span class="btn">Opine</span></div>
+    </div>
+    <ul class="why">
+      <li><b>Força:</b> o símbolo já é o ícone do app, com fundo próprio; o mais ousado dos cinco.</li>
+      <li><b>Cuidado:</b> a letra condensada em itálico muda bastante o tom do app, que hoje é calmo.</li>
+    </ul>
+  </section>
+
+  <section class="notes" aria-labelledby="n">
+    <h2 id="n">Antes de fechar o nome</h2>
+    <p>"MTG" é a sigla de Magic: The Gathering, marca da Wizards of the Coast. A Política de Conteúdo de Fãs permite projetos de fã, mas pede que o nome e o logo não pareçam oficiais. Nenhum destes logos usa a fonte, o símbolo de mana ou a moldura da Wizards; ainda assim, vale ler a política antes de registrar o domínio.</p>
+    <p>Escolhido um caminho, ele entra em <code>docs/marca/gerar-marca.py</code> com o nome em contorno, como o Mana Bem hoje, e os arquivos do app saem do script.</p>
+  </section>
+</main>
