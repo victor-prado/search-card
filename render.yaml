@@ -2,11 +2,10 @@
 # Created once in the Render Dashboard (Blueprints → New Blueprint Instance); after that, every push
 # to main redeploys what changed. Step by step in docs/deploy-render.md.
 #
-# Paid database, free services (PRD §7). The database is paid since it holds data the sync can't
-# rebuild (price_history and, from task 29, user feedback); the Free one expired 30 days after
-# creation. The Free web service still spins down after 15 idle minutes — while asleep the daily
-# sync can't run, so SYNC_RUN_ON_STARTUP checks Scryfall on every wake-up instead (a no-op when
-# the bulk file hasn't changed).
+# Paid database and backend, free static site (PRD §7). The database is paid since it holds data the
+# sync can't rebuild (price_history and, from task 29, user feedback); the Free one expired 30 days
+# after creation. The backend moved off Free (which spun down after 15 idle minutes) to 0.5c-512mb
+# on 2026-10-19: it stays up, so the daily sync (SYNC_CRON) runs on time.
 
 databases:
   - name: mtg-card-search-db
@@ -22,7 +21,7 @@ services:
   - type: web
     name: mtg-card-search
     runtime: docker
-    plan: free
+    plan: 0.5c-512mb # 0.5 CPU, 512 MB (the legacy "Starter"); same memory as Free, so the Dockerfile's JVM limits hold
     region: virginia
     branch: main
     healthCheckPath: /actuator/health
@@ -39,11 +38,13 @@ services:
         fromDatabase:
           name: mtg-card-search-db
           property: connectionString
+      # Also check Scryfall after each deploy or restart, so a new or emptied database fills without
+      # waiting for the daily run; a no-op when the bulk file hasn't changed
       - key: SYNC_RUN_ON_STARTUP
         value: 'true'
       # Portuguese translations (arquitetura §4.5.1): after each catalog sync, re-read Scryfall's All
       # Cards file (~400 MB) only when the last successful translation sync is older than this. The
-      # backend wakes up many times a day; a week keeps it to one download (~8 min on 0.1 CPU)
+      # catalog sync runs daily and after each deploy; a week keeps it to one download (~2 min on 0.5 CPU)
       - key: TRANSLATION_SYNC_ENABLED
         value: 'true'
       - key: TRANSLATION_SYNC_MAX_AGE

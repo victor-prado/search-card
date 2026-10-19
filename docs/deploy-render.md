@@ -1,6 +1,6 @@
 # Deploy no Render
 
-Tudo é descrito no [`render.yaml`](../render.yaml) (um *Blueprint*): o Render lê o arquivo e cria três recursos na região **Virginia**: o banco no plano pago `0.1c-256mb` e os dois serviços no plano **gratuito**.
+Tudo é descrito no [`render.yaml`](../render.yaml) (um *Blueprint*): o Render lê o arquivo e cria três recursos na região **Virginia**: o banco (`0.1c-256mb`) e o backend (`0.5c-512mb`) em planos pagos, e o frontend (static site) no plano **gratuito**.
 
 | Recurso | Tipo | O que é |
 |---|---|---|
@@ -27,7 +27,7 @@ Depois de criado, todo push na `main` refaz o deploy do que mudou. Mudanças só
    O Render só usa o nome puro (`<nome>.onrender.com`) quando ele está livre em toda a plataforma; senão acrescenta um sufixo. Foi o caso do backend: `mtg-card-search.onrender.com` é de outro serviço (responde `{"detail":"Not Found"}`), e o nosso ficou em `mtg-card-search-lt1p.onrender.com`. Numa instância nova do Blueprint, confira as URLs reais e corrija as duas variáveis no passo 4. Clique em *Apply*.
 3. **Acompanhar o primeiro deploy** (aba *Logs* do `mtg-card-search`):
    - o build da imagem leva alguns minutos;
-   - a aplicação sobe em ~45 s. A instância gratuita tem só 0,1 CPU; sem o CDS do Dockerfile eram ~3 min;
+   - a aplicação sobe em menos de 45 s (era isso na instância gratuita, com 0,1 CPU; sem o CDS do Dockerfile eram ~3 min);
    - o Flyway cria o schema (`Successfully applied 7 migrations`);
    - logo depois, o primeiro sync baixa o catálogo do Scryfall: `Oracle Cards sync finished: Completed(cardsUpserted=…)`. Leva ~1,5 min e usa ~380 MB dos 512 MB. Durante o sync a API já responde, mas a busca volta vazia.
    - em seguida, o sync das traduções em português: `Syncing Portuguese translations from All Cards…` e, depois, `Portuguese translations sync finished: Completed(translations=…)` (~25 mil). Ver [Traduções em português](#traduções-em-português).
@@ -55,8 +55,8 @@ O banco está no plano `0.1c-256mb`, com 1 GB de disco (`diskSizeGB`), desde 202
 
 O backend guarda a tradução oficial de cada carta impressa em português (PRD §3.5), lida do bulk **All Cards** do Scryfall (~400 MB compactado, 3 GB aberto) — ver `arquitetura.md` §4.5.1.
 
-- **Quando roda:** logo depois de cada sync do catálogo, mas só baixa o arquivo se o último sync de traduções com sucesso tiver mais de `TRANSLATION_SYNC_MAX_AGE` (7 dias, no `render.yaml`). Nas outras vezes que o backend acorda, só consulta o banco e escreve `Portuguese translations synced at …; next sync after …` no log.
-- **Quanto custa** (medido localmente num só núcleo, com as opções de JVM do `Dockerfile`): 49 s e 47 s de CPU, então no Render, com 0,1 CPU, **mais de 8 min**, durante os quais a API fica mais lenta. A memória do processo chegou a 433 MB (o catálogo, a 357 MB), dentro dos 512 MB da instância. O plano gratuito não mostra métricas de memória ("Upgrade to any paid compute plan to view application metrics"); a prova de que coube é o sync terminar (`Portuguese translations sync finished`, linha `SUCCESS` em `sync_runs`) e o próximo acordar não baixar de novo — foi o que aconteceu em produção em 2026-10-16. Se o Render reiniciar o backend por falta de memória durante esse sync (*Events* → "Out of memory", ou o sync recomeçando a cada acordar sem nunca terminar), desligue com `TRANSLATION_SYNC_ENABLED=false`: o catálogo e as traduções que já estão no banco continuam.
+- **Quando roda:** logo depois de cada sync do catálogo, mas só baixa o arquivo se o último sync de traduções com sucesso tiver mais de `TRANSLATION_SYNC_MAX_AGE` (7 dias, no `render.yaml`). Nas outras vezes (o sync diário, cada deploy ou restart), só consulta o banco e escreve `Portuguese translations synced at …; next sync after …` no log.
+- **Quanto custa** (medido localmente num só núcleo, com as opções de JVM do `Dockerfile`): 49 s e 47 s de CPU, então no Render, com 0,5 CPU, **~2 min** (no plano gratuito, com 0,1 CPU, passava de 8 min), durante os quais a API fica mais lenta. A memória do processo chegou a 433 MB (o catálogo, a 357 MB), dentro dos 512 MB da instância — os mesmos no plano gratuito e no `0.5c-512mb`. No plano pago, a aba *Metrics* do serviço mostra a memória: confira o pico na primeira semana. A prova de que coube é o sync terminar (`Portuguese translations sync finished`, linha `SUCCESS` em `sync_runs`) e o seguinte não baixar de novo — foi o que aconteceu em produção em 2026-10-16, ainda no gratuito. Se o Render reiniciar o backend por falta de memória durante esse sync (*Events* → "Out of memory", ou o sync recomeçando a cada restart sem nunca terminar), desligue com `TRANSLATION_SYNC_ENABLED=false`: o catálogo e as traduções que já estão no banco continuam.
 - **Disco:** `card_translations` ocupa ~17 MB (dados e índices) logo depois do primeiro sync, e mais depois dos seguintes: em produção, 25 MB depois de dois (2026-10-16; localmente, 29 MB). O sync apaga e regrava a tabela inteira numa transação, então as linhas antigas e as novas existem ao mesmo tempo; o autovacuum libera o espaço das antigas para o sync seguinte, mas não o devolve ao disco. Estabiliza em torno de 2× os dados (~35–40 MB) e não cresce a cada semana. Para conferir em produção:
 
   ```sql
@@ -67,9 +67,9 @@ O backend guarda a tradução oficial de cada carta impressa em português (PRD 
   SELECT kind, status, finished_at - started_at AS duracao, cards_upserted, error
   FROM sync_runs ORDER BY id DESC LIMIT 5;
   ```
-- **Falha:** fica no log (`Portuguese translations sync failed`) e numa linha `FAILED` em `sync_runs` (`kind = 'translations_pt'`); o catálogo não muda, as traduções anteriores ficam, e o próximo acordar tenta de novo.
+- **Falha:** fica no log (`Portuguese translations sync failed`) e numa linha `FAILED` em `sync_runs` (`kind = 'translations_pt'`); o catálogo não muda, as traduções anteriores ficam, e o próximo sync (o diário, ou o de um deploy ou restart) tenta de novo.
 - **Conferido em produção em 2026-10-16** (depois do deploy da V7): o sync que ela forçou já tinha rodado — os artistas estavam preenchidos (Lightning Bolt: "Irina Nordsol" na CLB em português, "Milivoj Ćeran" na representativa). "raio" no autocomplete traz Lightning Bolt primeiro (`matchedLang: "pt"`); o detalhe em português mostra "Raio", a nota sobre erratas, a imagem e o crédito da CLB, no desktop e no celular; Fire // Ice só com os nomes; uma carta de 2027 (Gargantos) com o aviso de que não foi impressa em português. Tempo do servidor, descontados ~190 ms de rede: autocomplete quase nada; busca específica (`contramagica`) quase nada; busca ampla ~200 ms (`light`, `raio`) a ~350 ms (`dragon`) — ver `docs/performance.md`. O plano gratuito não mostra a memória, mas o sync terminou e o backend não baixou de novo ao acordar; `card_translations` com 25 MB.
-- **Forçar um sync agora** (por exemplo, para preencher uma coluna nova, como fez a migração V7): apague o registro do último sucesso e espere o backend acordar.
+- **Forçar um sync agora** (por exemplo, para preencher uma coluna nova, como fez a migração V7): apague o registro do último sucesso e reinicie o backend (*Manual Deploy* → *Restart service*) ou espere o sync diário (6h, `SYNC_CRON`).
 
   ```sql
   DELETE FROM sync_runs WHERE kind = 'translations_pt';
@@ -77,24 +77,20 @@ O backend guarda a tradução oficial de cada carta impressa em português (PRD 
 
   Para conectar no banco, ver [`feedback.md`](feedback.md#como-conectar-no-banco-do-render).
 
-## Limites do plano gratuito (serviços)
+## Planos dos serviços
 
-Conferidos na documentação do Render em 2026-10-08:
-
-- **O backend hiberna após 15 min sem tráfego.** A primeira requisição depois disso espera a aplicação subir (~1 min ao todo). Hibernado, o sync diário (`SYNC_CRON`) não roda. Por isso `SYNC_RUN_ON_STARTUP=true`: a cada vez que acorda, o backend confere se o Scryfall publicou um bulk novo e só baixa se mudou.
-- **0,1 CPU:** depois de aquecida, a API responde em 0,01–0,2 s. As primeiras requisições após subir levam 1–2 s.
-- O static site não hiberna.
-
-Para tirar o backend do gratuito (PRD §7, no lançamento), troque `plan: free` no `render.yaml`. O menor plano pago de web service é `0.5c-512mb`; confira os preços em [render.com/pricing](https://render.com/pricing). Com o backend pago, o sync diário volta a rodar no horário e `SYNC_RUN_ON_STARTUP` pode voltar a `false`.
+- **Backend: `0.5c-512mb`** (0,5 CPU, 512 MB; o antigo "Starter") desde 2026-10-19 — `plan` no `render.yaml`. Troque o plano no YAML e não só no painel: o Blueprint aplica o que está no arquivo. Não hiberna, então a API responde sempre sem esperar ninguém acordar e o sync diário (`SYNC_CRON`, 6h) roda no horário. `SYNC_RUN_ON_STARTUP=true` continua: depois de cada deploy ou restart, o backend confere se o Scryfall publicou um bulk novo e só baixa se mudou — um banco novo se enche sem esperar o dia seguinte. Os limites de memória da JVM no `Dockerfile` foram feitos para 512 MB e continuam valendo. O plano pago também abre a aba *Metrics* (CPU e memória) e o *Shell* do serviço. Preços em [render.com/pricing](https://render.com/pricing).
+- **Frontend: gratuito.** O static site não hiberna.
+- **Antes, no gratuito** (até 2026-10-19, conferido na documentação do Render em 2026-10-08): o backend hibernava após 15 min sem tráfego e a primeira requisição depois disso esperava a aplicação subir (~1 min ao todo); hibernado, o sync diário não rodava, e era o `SYNC_RUN_ON_STARTUP` que conferia o Scryfall a cada acordar. Com 0,1 CPU, a API aquecida respondia em 0,01–0,2 s e as primeiras requisições após subir levavam 1–2 s.
 
 ## Testar a imagem localmente
 
-Simula a instância gratuita (512 MB, 0,1 CPU) contra o Postgres do compose, com um banco novo:
+Simula a instância do Render (`0.5c-512mb`: 512 MB, 0,5 CPU) contra o Postgres do compose, com um banco novo:
 
 ```bash
 docker build -t mtg-card-search:local .
 docker compose exec postgres psql -U searchcard -c "CREATE DATABASE searchcard_render"
-docker run --rm --network host --memory=512m --cpus=0.1 -e PORT=10000 \
+docker run --rm --network host --memory=512m --cpus=0.5 -e PORT=10000 \
   -e DATABASE_URL=postgresql://searchcard:searchcard@localhost:5432/searchcard_render \
   -e SYNC_RUN_ON_STARTUP=true mtg-card-search:local
 ```

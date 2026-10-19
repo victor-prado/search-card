@@ -1,6 +1,7 @@
 # Backend image for Render (render.yaml). Build the jar with the Gradle wrapper, then run it on a JRE
-# with Class Data Sharing (CDS): Render's Free instance has 0.1 CPU, and without CDS Spring Boot took
-# ~3 min to start there. Tests don't run here (they need Postgres): `./gradlew test` before pushing.
+# with Class Data Sharing (CDS): without it Spring Boot took ~3 min to start on Render's Free instance
+# (0.1 CPU, where the backend ran until 2026-10-19); on 0.5c-512mb it still shortens every deploy.
+# Tests don't run here (they need Postgres): `./gradlew test` before pushing.
 
 FROM eclipse-temurin:21-jdk-noble AS build
 WORKDIR /app
@@ -18,8 +19,8 @@ WORKDIR /app
 RUN useradd --system --uid 10001 app && chown app /app
 COPY --from=build --chown=app /app/extracted ./
 USER app
-# Render's Free instance has 512 MB and 0.1 CPU: cap the heap below the container limit, use the
-# single-threaded GC, keep non-heap memory small and JIT with C1 only (less CPU at startup).
+# Render's 0.5c-512mb instance (render.yaml) has 512 MB and half a CPU: cap the heap below the container
+# limit, use the single-threaded GC, keep non-heap memory small and JIT with C1 only (less CPU at startup).
 # Override with JAVA_TOOL_OPTIONS.
 ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:MaxMetaspaceSize=160m -XX:ReservedCodeCacheSize=64m -Xss512k"
 # CDS training run: starts the context and exits, recording the loaded classes. No database at build

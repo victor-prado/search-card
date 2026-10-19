@@ -18,7 +18,7 @@ Sem as duas variáveis a cópia fica desligada e nada mais muda (`Feedback copy 
 
 ## Como conectar no banco do Render
 
-Não há editor de SQL no painel do Render, e o backend (plano gratuito) não tem Shell — nem `psql` na imagem. Conecte do seu computador:
+Não há editor de SQL no painel do Render, e a imagem do backend não tem `psql` (o Shell do serviço, que o plano pago abre, não serve para isso). Conecte do seu computador:
 
 1. No [painel](https://dashboard.render.com), abra o banco `mtg-card-search-db` → **Connect** → aba **External**.
 2. Copie o **PSQL Command** e rode no terminal (precisa do cliente do Postgres: `brew install libpq` no Mac, `postgresql-client` no Linux). Sem instalar nada, com Docker:
@@ -66,7 +66,7 @@ DELETE FROM feedback WHERE id IN (12);
 
 Depois de um deploy que mexa no feedback (ou ao ligar a cópia no GitHub):
 
-1. **Envio:** no site, "Opine" → escreva algo, deixe um nome de teste e envie. Com o backend dormindo, o diálogo avisa que está acordando o servidor; o envio espera até 90 s.
+1. **Envio:** no site, "Opine" → escreva algo, deixe um nome de teste e envie. Se o backend demorar (durante um deploy, por exemplo), o diálogo avisa que está acordando o servidor; o envio espera até 90 s.
 2. **Banco:** `SELECT id, name, thanks_approved, created_at FROM feedback ORDER BY id DESC LIMIT 5;` mostra a linha nova.
 3. **GitHub** (se ligado): a issue "Feedback N" aparece no repositório e chega o e-mail. No log do backend: `Feedback N copied to GitHub issue #M`.
 4. **Agradecimentos:** aprove o nome (`UPDATE … SET thanks_approved = true WHERE id = N;`); em até 5 minutos ele aparece em `/sobre`.

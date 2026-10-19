@@ -192,7 +192,7 @@ Só o bulk **All Cards** tem as impressões em outros idiomas (o Oracle Cards e 
 ```text
 depois de um sync do catálogo, se o último sync de traduções com sucesso tem mais de TRANSLATION_SYNC_MAX_AGE (7 dias)
   ├─ GET /bulk-data → entrada type = "all_cards"
-  ├─ stream do .jsonl.gz; linha sem "lang":"pt" é descartada antes do parse (0,1 CPU no Render)
+  ├─ stream do .jsonl.gz; linha sem "lang":"pt" é descartada antes do parse (pouca CPU no Render)
   │    └─ oracle_id fora do catálogo ou layout ignorado (§4.5) → descarta
   ├─ por carta, a melhor impressão em português:
   │    nome traduzido (printed_name ≠ nome inglês) > com texto > com imagem real > mais recente
@@ -204,13 +204,13 @@ Decisões (implementadas na tarefa 35 — `sync/service/TranslationSyncService.k
 - **Separado do sync do catálogo:** uma falha aqui não toca no catálogo, e o catálogo não espera o download de 401 MB. O `SyncScheduler` roda o catálogo e depois as traduções, cada um no seu `try` — se o catálogo falhar, as traduções ainda rodam sobre o catálogo que já está no banco. Com o catálogo vazio, não baixa nada (`EmptyCatalog`): as traduções se ligam às cartas por `oracle_id` (FK com `ON UPDATE CASCADE`).
 - **Download fora da transação:** o arquivo é lido e as melhores impressões ficam em memória (uma por carta); só a troca da tabela (delete + insert em lote) roda numa transação curta, com um advisory lock próprio (`mtg-card-search:translations`) — não o do catálogo, que fica preso durante todo o sync dele.
 - **`sync_runs.kind`** (V6): `oracle_cards` ou `translations_pt`. O catálogo continua pulando pelo `updated_at` do Oracle Cards; as traduções pulam pelo `finished_at` do último sucesso. `cards_upserted` = cartas com tradução, `cards_skipped` = impressões em português não usadas (de cartas fora do catálogo, sem nada traduzido ou trocadas por uma melhor).
-- **Por que no máximo semanal:** o backend gratuito acorda várias vezes por dia (cada vez roda o sync, §7) e não pode baixar o All Cards a cada vez. O Scryfall não tem impressão em português depois de *Modern Horizons 3* (junho de 2024), então as traduções quase não mudam.
+- **Por que no máximo semanal:** o sync do catálogo roda todo dia e a cada deploy (§7) — e, no plano gratuito, a cada vez que o backend acordava, várias vezes por dia —, e não pode baixar o All Cards a cada vez. O Scryfall não tem impressão em português depois de *Modern Horizons 3* (junho de 2024), então as traduções quase não mudam.
 - **Nome traduzido:** algumas impressões em português vêm com o nome em inglês (a de Delver of Secrets em MID; a de ISD traz "Investigador de Segredos"), daí a preferência pela que tem o nome diferente do inglês. Nome de carta com faces = os `printed_name` das faces unidos por ` // `.
 - **Imagem:** das impressões escolhidas, ~73% têm imagem `lowres` e ~27% só `placeholder`; nesse caso `image_url` fica nulo e o detalhe usa a imagem em inglês.
 - **Artista** (V7, tarefa 39): o da impressão em português, para o crédito acompanhar a imagem dela (PRD §8); em ~10% das traduções não é o da impressão representativa (Lightning Bolt: Milivoj Ćeran na representativa, Irina Nordsol na CLB em português). A V7 apaga o registro do último sync das traduções, para o próximo sync preencher a coluna.
 - **Cobertura:** 25,3 mil das 34,7 mil cartas do catálogo (73%) têm impressão em português; 25,1 mil com nome e 21,7 mil com texto traduzido. Por formato: Standard 30%, Pioneer 76%, Modern 83%, Commander 79%, Legacy 79%, Pauper 85%.
 - **Só tradução oficial** (PRD §3.5): não há tradução automática do Oracle.
-- **Medido em 2026-10-16** (jar local num só núcleo, com as opções de JVM do `Dockerfile` e heap de 358 MB): 25.049 cartas com tradução, de 39.543 impressões em português lidas; 49 s e 47 s de CPU — no Render, com 0,1 CPU, deve passar de 8 min, uma vez por semana. Memória do processo até 433 MB (o sync do catálogo, logo antes, chegou a 357 MB): o heap fica no teto de sempre, e o que cresce é o lixo das 546 mil linhas lidas, que o SerialGC recolhe. `card_translations` ocupa 17 MB (9,7 MB de dados e 7,4 MB de índices) depois do primeiro sync — 25 MB em produção depois de dois, porque a troca (delete + insert) deixa o espaço das linhas antigas para o autovacuum reaproveitar; estabiliza em ~2× os dados. O banco local inteiro, 103 MB. A busca sem acento (`f_unaccent(lower(printed_name)) % …`) usa o índice e responde em ~3 ms.
+- **Medido em 2026-10-16** (jar local num só núcleo, com as opções de JVM do `Dockerfile` e heap de 358 MB): 25.049 cartas com tradução, de 39.543 impressões em português lidas; 49 s e 47 s de CPU — no Render, ~2 min com 0,5 CPU (`0.5c-512mb`; no gratuito, com 0,1 CPU, passava de 8 min), uma vez por semana. Memória do processo até 433 MB (o sync do catálogo, logo antes, chegou a 357 MB): o heap fica no teto de sempre, e o que cresce é o lixo das 546 mil linhas lidas, que o SerialGC recolhe. `card_translations` ocupa 17 MB (9,7 MB de dados e 7,4 MB de índices) depois do primeiro sync — 25 MB em produção depois de dois, porque a troca (delete + insert) deixa o espaço das linhas antigas para o autovacuum reaproveitar; estabiliza em ~2× os dados. O banco local inteiro, 103 MB. A busca sem acento (`f_unaccent(lower(printed_name)) % …`) usa o índice e responde em ~3 ms.
 
 ### 4.6 Configuração
 
@@ -344,7 +344,7 @@ Diálogo "Opine" (tarefa 31) — decisões onde o mockup não é explícito:
 
 - **Um diálogo só** (`FeedbackDialog`, no `MainLayout`), aberto pelo botão do cabeçalho e pelo da página Sobre (`composables/feedback-dialog.ts`). Tela cheia abaixo de 600 px, como no mockup, com Cancelar/Enviar lado a lado no rodapé.
 - **Rascunho:** fechar sem enviar guarda o que foi escrito; só um envio bem-sucedido limpa o formulário.
-- **Enviando:** campos travados (`readonly`) e "Enviando…" no botão. O backend gratuito hiberna e leva ~1 min para acordar: o envio espera até 90 s (`FEEDBACK_TIMEOUT_MS`) e, depois de 4 s, avisa que está acordando o servidor ("Acordando o servidor…").
+- **Enviando:** campos travados (`readonly`) e "Enviando…" no botão. Decidido quando o backend era gratuito e hibernava (~1 min para acordar): o envio espera até 90 s (`FEEDBACK_TIMEOUT_MS`) e, depois de 4 s, avisa que está acordando o servidor ("Acordando o servidor…"). No `0.5c-512mb` (desde 2026-10-19) ele não hiberna, e o aviso só aparece num envio lento, como durante um deploy.
 - **Erro** (não está no mockup): o emblema apagado acima dos botões (até a tarefa 49, o Zé "ops"), com a mensagem do caso (`feedbackError`: sem conexão, 429 "muitos recados seguidos", 400, outro), o texto continua no formulário e o botão vira "Tentar de novo".
 - **Limites** iguais aos do backend (`maxlength` 2000/2000/60; contador só perto do fim) e a armadilha `website` fora da tela e fora da ordem de tabulação.
 - **Texto do nome:** "pode agradecer" / "pode aparecer" em vez de "vai", porque o nome só entra nos agradecimentos depois de aprovado à mão (tarefa 32). O mockup foi atualizado junto (tarefa 33).
@@ -386,14 +386,14 @@ Convenções:
 | Ambiente | Onde | Observações |
 |---|---|---|
 | Local | Docker Compose (Postgres) + backend e frontend locais | `.env` a partir do `.env.example` |
-| Render (atual) | `render.yaml`: Postgres (pago, `0.1c-256mb`), backend (Docker) e frontend (static site) no plano gratuito, região Virginia | O backend hiberna após 15 min — ver [`docs/deploy-render.md`](docs/deploy-render.md) |
-| Produção (lançamento) | Render, planos pagos (`0.5c-512mb` web + `0.1c-256mb` Postgres ou maiores) | Backups recomendados: o banco guarda o feedback e o histórico de preço, que o sync não reconstrói |
+| Render (atual) | `render.yaml`: Postgres (`0.1c-256mb`) e backend (Docker, `0.5c-512mb` desde 2026-10-19) pagos, frontend (static site) no plano gratuito, região Virginia | O backend não hiberna, então o sync diário roda no horário — ver [`docs/deploy-render.md`](docs/deploy-render.md) |
+| Produção (lançamento) | Render, planos pagos (os atuais, `0.5c-512mb` web + `0.1c-256mb` Postgres, ou maiores) | Backups recomendados: o banco guarda o feedback e o histórico de preço, que o sync não reconstrói |
 
 - Deploy a partir do GitHub por Blueprint ([`render.yaml`](render.yaml)); auto-deploy da `main`; trabalho diário em feature branches. `buildFilter` separa backend e frontend.
-- Imagem do backend ([`Dockerfile`](Dockerfile)): JRE 21 com CDS (treino no build) e JIT só C1. Com 0,1 CPU e 512 MB, sobe em ~45 s em vez de ~3 min; o primeiro sync completo usa ~380 MB.
+- Imagem do backend ([`Dockerfile`](Dockerfile)): JRE 21 com CDS (treino no build) e JIT só C1. No plano gratuito (0,1 CPU e 512 MB), subia em ~45 s em vez de ~3 min; no `0.5c-512mb` (0,5 CPU, os mesmos 512 MB) sobe mais rápido. O primeiro sync completo usa ~380 MB.
 - Frontend: `QCLI_API_BASE_URL` entra no build; rewrite de `/*` para `/index.html` (router em modo history); `sw.js` e `index.html` sem cache, para um deploy novo chegar aos usuários.
 - Observabilidade: logs e métricas do Render + logs do job de sync.
-- Primeiro sync em um banco vazio: `SYNC_RUN_ON_STARTUP=true` dispara o sync logo após a inicialização, fora da thread principal (a aplicação já responde ao health check enquanto baixa). Se o bulk não mudou desde o último sync, não faz nada. No plano gratuito ele fica ligado: hibernado, o backend não roda o sync diário, então confere o Scryfall a cada vez que acorda.
+- Primeiro sync em um banco vazio: `SYNC_RUN_ON_STARTUP=true` dispara o sync logo após a inicialização, fora da thread principal (a aplicação já responde ao health check enquanto baixa). Se o bulk não mudou desde o último sync, não faz nada. No Render ele fica ligado: o backend pago não hiberna e o sync diário (`SYNC_CRON`, 6h) roda no horário, mas conferir o Scryfall a cada deploy ou restart enche um banco novo sem esperar o dia seguinte. (No plano gratuito, onde o backend ficou até 2026-10-19, era o único sync: hibernado, o diário não rodava.)
 
 ---
 
