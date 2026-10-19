@@ -1,22 +1,38 @@
 <template>
-  <!-- Mockup "Carregando": the emblem with a spinning sun arc, what is being looked for, and the results as a skeleton -->
+  <!-- Mockup "Carregando": the drop with a sun arc spinning around it, what is being looked for, and the results as a skeleton -->
   <div class="search-loading">
     <div class="search-loading__status" role="status">
       <span class="search-loading__mark" aria-hidden="true">
-        <img :src="simbolo" alt="" width="64" height="64" draggable="false" />
-        <!-- Over the symbol (simbolo.svg); the Joinha arc around the drop comes with task 57 -->
-        <svg width="64" height="64" viewBox="-2 -2 124 124" class="search-loading__arc">
+        <!-- The ring and the arc are drawn here, so the arc can stop with prefers-reduced-motion -->
+        <svg width="64" height="64" viewBox="0 0 120 120" class="search-loading__arc">
           <circle
             cx="60"
-            cy="62"
-            r="50"
+            cy="60"
+            r="52"
+            fill="none"
+            stroke="var(--surface-active)"
+            stroke-width="6"
+          />
+          <circle
+            cx="60"
+            cy="60"
+            r="52"
             fill="none"
             stroke="var(--sun)"
             stroke-width="6"
             stroke-linecap="round"
-            stroke-dasharray="70 245"
+            stroke-dasharray="80 247"
+            class="search-loading__spin"
           />
         </svg>
+        <img
+          :src="gota"
+          alt=""
+          width="40"
+          height="42"
+          class="search-loading__drop"
+          draggable="false"
+        />
       </span>
       <div class="search-loading__text">
         <span class="search-loading__title font-display">Procurando…</span>
@@ -56,7 +72,7 @@
 </template>
 
 <script setup lang="ts">
-import simbolo from '@/assets/marca/simbolo.svg';
+import gota from '@/assets/marca/gota.svg';
 
 /** Shown while a new search loads; paging and refining keep the old results dimmed instead. */
 defineProps<{ summary: string; compact?: boolean }>();
@@ -105,15 +121,17 @@ function fade(i: number) {
   }
 }
 
-.search-loading__arc {
+// The drop at 0.7 of its size in the middle of the ring, as in the mockup (gota.svg centers it at 50% / 52%)
+.search-loading__drop {
   position: absolute;
-  inset: 0;
+  left: 12px;
+  top: 10px;
+}
 
-  circle {
-    transform-box: view-box;
-    transform-origin: 60px 62px;
-    animation: arc-spin 1.6s linear infinite;
-  }
+.search-loading__spin {
+  transform-box: view-box;
+  transform-origin: 60px 60px;
+  animation: arc-spin 1.4s linear infinite;
 }
 
 .search-loading__text {
@@ -230,7 +248,7 @@ function fade(i: number) {
 
 @media (prefers-reduced-motion: reduce) {
   .bone,
-  .search-loading__arc circle {
+  .search-loading__spin {
     animation: none;
   }
 }

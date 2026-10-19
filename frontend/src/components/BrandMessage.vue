@@ -1,6 +1,6 @@
 <template>
-  <!-- A message with the dimmed emblem (mockup "Sem resultado"): nothing found, an error, a missing page.
-       The emblem is decorative: the title says it all. -->
+  <!-- A message with the dimmed symbol (mockup "Sem resultado"): nothing found, an error, a missing page.
+       The grey drop, a dash in place of the check and grey dots; decorative: the title says it all. -->
   <div class="brand-message" :role="alert ? 'alert' : 'status'">
     <img
       :src="simboloApagado"

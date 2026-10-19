@@ -1,17 +1,18 @@
 import { expect, test } from '@playwright/test';
 import { mockApi } from './mock-api';
 
-// Loading, empty and error states with the emblem (mockup "Carregando" and "Sem resultado"), desktop and mobile.
+// Loading, empty and error states with the symbol (mockup "Carregando" and "Sem resultado"), desktop and mobile.
 
-test('a new search shows the spinning emblem and a skeleton until the results arrive', async ({
+test('a new search shows the drop with the spinning arc and a skeleton until the results arrive', async ({
   page,
 }) => {
   const api = await mockApi(page);
-  api.searchDelay = 1500;
+  api.searchDelay = 2500;
   await page.goto('/?text=draw%20a%20card');
 
   const status = page.getByRole('status').filter({ hasText: 'Procurando…' });
   await expect(status).toContainText('Cartas com “draw a card” no texto');
+  await expect(status.locator('.search-loading__spin')).toHaveCSS('animation-name', /^arc-spin/);
   await expect(page.getByRole('region', { name: 'Resultados' })).toHaveAttribute(
     'aria-busy',
     'true',
@@ -19,6 +20,16 @@ test('a new search shows the spinning emblem and a skeleton until the results ar
 
   await expect(page.getByText('81 cartas encontradas')).toBeVisible();
   await expect(status).toBeHidden();
+});
+
+test('the loading arc stands still with prefers-reduced-motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const api = await mockApi(page);
+  api.searchDelay = 1500;
+  await page.goto('/?text=draw%20a%20card');
+
+  const status = page.getByRole('status').filter({ hasText: 'Procurando…' });
+  await expect(status.locator('.search-loading__spin')).toHaveCSS('animation-name', 'none');
 });
 
 test('nothing found: says so and takes the words to the card text', async ({ page }) => {
