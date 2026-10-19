@@ -1,6 +1,6 @@
 # MTG Card Search — frontend
 
-PWA em Quasar (Vue 3 + TypeScript) com as duas telas do PRD — busca (`/`) e detalhe da carta (`/cards/:id`) —, a página Sobre (`/sobre`, com os agradecimentos) e o diálogo "Opine". Segue o mockup [`docs/mockup/mockup.html`](../docs/mockup/mockup.html) (identidade Gota Arcana; o anterior, com o Zé, em [`historico/mockup-ze.html`](../docs/mockup/historico/mockup-ze.html)); visão geral em [`arquitetura.md`](../arquitetura.md) §5.
+PWA em Quasar (Vue 3 + TypeScript) com as duas telas do PRD — busca (`/`) e detalhe da carta (`/cards/:id`) —, a página Sobre (`/sobre`, com os agradecimentos) e o diálogo "Opine". Segue o mockup da Gota Arcana, hoje em [`docs/mockup/historico/mockup-arcana.html`](../docs/mockup/historico/mockup-arcana.html): o mockup oficial, [`docs/mockup/mockup.html`](../docs/mockup/mockup.html), passou à marca Joinha em 2026-10-19 e o app ainda não migrou (o do Zé está em [`historico/mockup-ze.html`](../docs/mockup/historico/mockup-ze.html)); visão geral em [`arquitetura.md`](../arquitetura.md) §5.
 
 ## Rodando
 
@@ -29,7 +29,7 @@ O router usa o modo `history` (URLs como `/cards/<id>`), então o servidor de pr
 
 ## Identidade visual
 
-O app segue a marca **Gota Arcana** ([`docs/marca/`](../docs/marca/README.md); a anterior, do Zé, em [`docs/marca/historico/`](../docs/marca/historico/README.md)): tokens de cor, raio e sombra em `src/css/app.scss` (use as variáveis CSS, não cores soltas; `--gold` só em contorno, nunca em texto), Cinzel nos títulos e Nunito Sans no texto (`src/boot/fonts.ts`), o logo em `AppLogo` (emblema; abaixo de 38 px, só a gota), os SVGs da marca em `src/assets/marca/` (gerados por `docs/marca/gerar-marca.py`, não edite à mão) e as cinco cores como pedras em `ManaGem`. Custo de mana e indicador de cor usam sempre os símbolos oficiais (`ManaCost`, mana-font); estados de carregando, vazio e erro usam `SearchLoading` (emblema com o arco de ouro girando) e `BrandMessage` (emblema apagado).
+O app segue a marca **Gota Arcana** ([`docs/marca/historico/gota-arcana.md`](../docs/marca/historico/gota-arcana.md); a nova, Joinha, em [`docs/marca/`](../docs/marca/README.md), ainda sem migração; a do Zé em [`docs/marca/historico/`](../docs/marca/historico/README.md)): tokens de cor, raio e sombra em `src/css/app.scss` (use as variáveis CSS, não cores soltas; `--gold` só em contorno, nunca em texto), Cinzel nos títulos e Nunito Sans no texto (`src/boot/fonts.ts`), o logo em `AppLogo` (emblema; abaixo de 38 px, só a gota), os SVGs da marca em `src/assets/marca/` (gerados por `docs/marca/gerar-marca.py`, não edite à mão) e as cinco cores como pedras em `ManaGem`. Custo de mana e indicador de cor usam sempre os símbolos oficiais (`ManaCost`, mana-font); estados de carregando, vazio e erro usam `SearchLoading` (emblema com o arco de ouro girando) e `BrandMessage` (emblema apagado).
 
 Acessibilidade: foco visível em todo controle, alvos de toque de 44 px, ilustrações decorativas com `aria-hidden` e animações que respeitam `prefers-reduced-motion`. O `e2e/a11y.spec.ts` audita todas as telas com o axe.
 

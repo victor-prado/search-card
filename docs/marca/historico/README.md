@@ -1,6 +1,6 @@
 # Marca — Mana Bem (histórico: Zé Maninha)
 
-> **Identidade anterior**, substituída pela Gota Arcana na tarefa 42 — a atual está em [`docs/marca/README.md`](../README.md). Fica aqui como registro: o app usou esta marca das tarefas 18 a 41.
+> **Identidade anterior**, substituída pela Gota Arcana na tarefa 42 (e esta pela Joinha em 2026-10-19, ver [`gota-arcana.md`](gota-arcana.md)) — a atual está em [`docs/marca/README.md`](../README.md). Fica aqui como registro: o app usou esta marca das tarefas 18 a 41.
 
 *Pra você mandar bem no Magic.* Logo, mascote (Zé Maninha e as Manas) e ícones do app. Os SVGs têm o texto em contorno: não dependem da fonte instalada.
 Canvas com o processo e as regras de uso: https://claude.ai/artifact/JueDBhuBECXD3GXZQ1UkwT · as telas com esta marca aplicada estão em [`docs/mockup/historico/mockup-ze.html`](../../mockup/historico/mockup-ze.html).

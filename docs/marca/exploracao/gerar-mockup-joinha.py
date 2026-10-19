@@ -1,11 +1,12 @@
-"""Gera uma cópia do mockup com a proposta de marca Joinha (exploração, não adotada).
+"""Gera o mockup da marca Joinha a partir do mockup da Gota Arcana (adotada em 2026-10-19).
 
-    python3 docs/marca/exploracao/gerar-mockup-joinha.py docs/mockup/mockup.html docs/marca/exploracao/mockup-joinha.html
+    python3 -I docs/marca/exploracao/gerar-mockup-joinha.py docs/mockup/historico/mockup-arcana.html docs/mockup/mockup.html
 
 Gota com um sinal de certo e as cinco cores embaixo, como uma nota de cinco estrelas; paleta
 Mata e sol (verde de mata e amarelo de sol); títulos em Baloo 2. Troca os SVGs do símbolo, as
 pedras dos filtros (viram bolinhas), as cores, a letra e os textos da marca; o resto do mockup
-fica como está.
+fica como está. Registra o mapeamento da Gota Arcana para a Joinha, como o gerar-mockup-arcana.py fez
+com a marca do Zé.
 """
 import re
 import sys
@@ -123,10 +124,12 @@ s = re.sub(r'O símbolo do Mana Bem é uma gota de mana lapidada como joia\..*?o
            'O símbolo do Mana Bem é uma gota de mana com um sinal de certo: é o "manda bem" em forma de desenho. '
            'Embaixo, <strong>as cinco cores do Magic</strong>, na ordem da roda, como uma nota de cinco estrelas. '
            'A gota é verde de mata, com o amarelo do sol nos detalhes.', s, flags=re.S)
-s = re.sub(r'com a identidade visual Gota Arcana do Mana Bem:.*?\(<code>docs/marca/</code>\)\.',
-           'com a proposta de identidade <strong>Joinha</strong>: uma gota com um sinal de certo e as cinco cores embaixo, '
-           'paleta Mata e sol (verde de mata e amarelo de sol) e títulos em Baloo 2. É uma exploração: a marca em uso continua em <code>docs/marca/</code>.', s, flags=re.S)
-s = s.replace('<a href="historico/mockup-ze.html">historico/mockup-ze.html</a>', 'historico/mockup-ze.html')
-s = s.replace('<title>Mana Bem — Mockup</title>', '<title>Mana Bem Joinha</title>')
+s = re.sub(r'<p><strong>Histórico:</strong>.*?vêm do Scryfall\.</p>',
+           '<p>Telas de busca, detalhe de cartas e sobre, no desktop e no mobile, e o diálogo de feedback, com a identidade visual <strong>Joinha</strong> do Mana Bem: uma gota de mana com um sinal de certo e as cinco cores embaixo, '
+           'como uma nota de cinco estrelas; paleta Mata e sol (verde de mata e amarelo de sol) e títulos em Baloo 2 (<code>docs/marca/</code>). '
+           'Os estados de carregando, vazio e erro usam o próprio símbolo. Os mockups anteriores estão em <code>historico/</code>: '
+           '<a href="historico/mockup-arcana.html">o da Gota Arcana</a> e <a href="historico/mockup-ze.html">o do Zé Maninha</a>. '
+           'Imagens de cartas e preços são ilustrativos; no app, imagens, preços e legalidade vêm do Scryfall.</p>', s, count=1, flags=re.S)
+s = s.replace('<title>Mana Bem — Mockup (Gota Arcana, histórico)</title>', '<title>Mana Bem — Mockup</title>')
 
 open(out, 'w', encoding='utf-8').write(s)
