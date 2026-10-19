@@ -2,7 +2,7 @@
 
 *Pra você mandar bem no Magic.* O símbolo é uma **gota de mana lapidada como joia**, num anel de ouro velho com as cinco cores do Magic como pedras. Nome em Cinzel, paleta de joia.
 
-As telas com a marca aplicada estão em [`docs/mockup/mockup.html`](../mockup/mockup.html). O processo de escolha (quatro caminhos, antes e depois da paleta) está em [`exploracao/logo-paralelo.html`](exploracao/logo-paralelo.html), e o mapeamento da identidade anterior para esta em [`exploracao/gerar-mockup-arcana.py`](exploracao/gerar-mockup-arcana.py).
+As telas com a marca aplicada estão em [`docs/mockup/mockup.html`](../mockup/mockup.html). O processo de escolha (quatro caminhos, antes e depois da paleta) está em [`exploracao/logo-paralelo.html`](exploracao/logo-paralelo.html), e o mapeamento da identidade anterior para esta em [`exploracao/gerar-mockup-arcana.py`](exploracao/gerar-mockup-arcana.py). Uma proposta seguinte, ainda não adotada — **Joinha**: gota com um sinal de certo, as cinco cores embaixo, paleta Mata e sol e Baloo 2 —, está em [`exploracao/mockup-joinha.html`](exploracao/mockup-joinha.html), gerada do mockup atual por [`exploracao/gerar-mockup-joinha.py`](exploracao/gerar-mockup-joinha.py).
 
 A identidade anterior (o mascote Zé Maninha e as Manas, Fredoka, roxo neon) foi substituída na tarefa 42 e está guardada em [`historico/`](historico/README.md), com os SVGs, os PNGs e o [mockup antigo](../mockup/historico/mockup-ze.html).
 
