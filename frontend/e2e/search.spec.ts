@@ -210,6 +210,30 @@ test('filters: the dots pick colors and the tip explains the relation to them', 
   expect(api.searches.at(-1)?.get('identityMatch')).toBe('at_most');
 });
 
+test('filters: "Legal no formato" lists the most popular formats in Brazil first', async ({
+  page,
+}) => {
+  const api = await mockApi(page);
+  await page.goto('/?q=lightning');
+  const format = page
+    .getByRole('complementary', { name: 'Filtros' })
+    .getByRole('combobox', { name: 'Legal no formato' });
+
+  await expect(format.getByRole('option')).toHaveText([
+    'Qualquer formato',
+    'Commander',
+    'Pauper',
+    'Standard',
+    'Modern',
+    'Pioneer',
+    'Legacy',
+    'Vintage',
+  ]);
+  await format.selectOption({ label: 'Commander' });
+  await expect(page).toHaveURL(/[?&]format=commander/);
+  expect(api.searches.at(-1)?.get('format')).toBe('commander');
+});
+
 test('results: the count, the sort flips and each chip removes its filter', async ({ page }) => {
   const api = await mockApi(page);
   await page.goto('/?q=lightning&colors=R&cmcMax=5');

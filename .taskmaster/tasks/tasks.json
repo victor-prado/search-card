@@ -877,9 +877,9 @@
         "testStrategy": "npm run lint:check, typecheck, test e test:e2e verdes dentro de frontend/.",
         "priority": "medium",
         "dependencies": [],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-10-19T23:30:00.000Z"
+        "updatedAt": "2026-10-20T00:10:00.000Z"
       },
       {
         "id": "63",
@@ -901,7 +901,7 @@
       "version": "1.0.0",
       "lastModified": "2026-10-19T23:30:00.000Z",
       "taskCount": 63,
-      "completedCount": 60,
+      "completedCount": 61,
       "tags": [
         "master"
       ]

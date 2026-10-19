@@ -18,15 +18,18 @@ export const COLOR_LABELS: Record<ColorFilterValue, string> = {
   C: 'Incolor',
 };
 
-/** The formats the filter offers, as in the mockup; keys are Scryfall's. */
+/**
+ * The formats the filter offers, as in the mockup; keys are Scryfall's. Most popular in Brazil first,
+ * like the detail's legality table (FORMAT_ORDER in the backend's CardDetailService).
+ */
 export const FORMATS: ReadonlyArray<{ key: string; label: string }> = [
-  { key: 'standard', label: 'Standard' },
-  { key: 'pioneer', label: 'Pioneer' },
-  { key: 'modern', label: 'Modern' },
-  { key: 'legacy', label: 'Legacy' },
-  { key: 'vintage', label: 'Vintage' },
   { key: 'commander', label: 'Commander' },
   { key: 'pauper', label: 'Pauper' },
+  { key: 'standard', label: 'Standard' },
+  { key: 'modern', label: 'Modern' },
+  { key: 'pioneer', label: 'Pioneer' },
+  { key: 'legacy', label: 'Legacy' },
+  { key: 'vintage', label: 'Vintage' },
 ];
 
 /** Scryfall format key → label; unknown keys are capitalized (`historic` → `Historic`). */

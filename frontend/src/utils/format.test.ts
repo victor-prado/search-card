@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findIgnoringAccents, foldText, translatedName } from './format';
+import { FORMATS, findIgnoringAccents, foldText, translatedName } from './format';
 
 describe('Portuguese names', () => {
   it('folds case and accents like the backend', () => {
@@ -31,5 +31,19 @@ describe('Portuguese names', () => {
     expect(findIgnoringAccents(decomposed, 'gica')).toEqual([9, 13]);
     expect(findIgnoringAccents(decomposed, 'ma')).toEqual([6, 9]); // the accent stays with its "a"
     expect(findIgnoringAccents('Lótus', 'lo')).toEqual([0, 2]);
+  });
+});
+
+describe('format filter', () => {
+  it('offers the formats most popular in Brazil first', () => {
+    expect(FORMATS.map((f) => f.key)).toEqual([
+      'commander',
+      'pauper',
+      'standard',
+      'modern',
+      'pioneer',
+      'legacy',
+      'vintage',
+    ]);
   });
 });

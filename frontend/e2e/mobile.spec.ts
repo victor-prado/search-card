@@ -26,6 +26,28 @@ test('filters in the sheet only apply on "Ver N resultados"', async ({ page }) =
   expect(api.searches.at(-1)?.getAll('colors')).toEqual(['R']);
 });
 
+test('the sheet lists the most popular formats in Brazil first', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/?q=lightning');
+
+  await page.getByRole('button', { name: /^Filtros/ }).click();
+  await expect(
+    page
+      .getByRole('dialog')
+      .getByRole('combobox', { name: 'Legal no formato' })
+      .getByRole('option'),
+  ).toHaveText([
+    'Qualquer formato',
+    'Commander',
+    'Pauper',
+    'Standard',
+    'Modern',
+    'Pioneer',
+    'Legacy',
+    'Vintage',
+  ]);
+});
+
 test('opens a card from the list and comes back with "Busca"', async ({ page }) => {
   await mockApi(page);
   await page.goto('/?q=lightning');
