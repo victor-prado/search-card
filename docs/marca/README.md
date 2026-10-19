@@ -4,7 +4,7 @@
 
 As telas com a marca aplicada estão em [`docs/mockup/mockup.html`](../mockup/mockup.html), gerado do mockup da Gota Arcana por [`exploracao/gerar-mockup-joinha.py`](exploracao/gerar-mockup-joinha.py), que registra o mapeamento de cores, letra, símbolos e textos.
 
-**Decidida em 2026-10-19; o app migra nas tarefas 53–60.** Os arquivos de [`svg/`](svg/) e [`png/`](png/) e o [`gerar-marca.py`](gerar-marca.py) já são da Joinha (tarefa 54); o que ainda não migrou no app segue a Gota Arcana, descrita em [`historico/gota-arcana.md`](historico/gota-arcana.md) (telas em [`docs/mockup/historico/mockup-arcana.html`](../mockup/historico/mockup-arcana.html)). A identidade do Zé Maninha, anterior às duas, está em [`historico/README.md`](historico/README.md).
+**Decidida em 2026-10-19; o app migrou nas tarefas 53–60.** O app, os arquivos de [`svg/`](svg/) e [`png/`](png/) e o [`gerar-marca.py`](gerar-marca.py) são da Joinha. A Gota Arcana, anterior, está em [`historico/gota-arcana.md`](historico/gota-arcana.md) (telas em [`docs/mockup/historico/mockup-arcana.html`](../mockup/historico/mockup-arcana.html)); a identidade do Zé Maninha, anterior às duas, em [`historico/README.md`](historico/README.md).
 
 ## O símbolo
 
