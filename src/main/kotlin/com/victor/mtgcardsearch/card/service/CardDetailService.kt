@@ -50,7 +50,7 @@ class CardDetailService(
         artist = artist,
         priceUsd = priceUsd,
         updatedAt = updatedAt,
-        legalities = inScryfallOrder(legalities),
+        legalities = inPopularityOrder(legalities),
         faces = faces.map { it.toDetail() }, // @OrderBy faceIndex
         translations = translationRepository.findByOracleId(oracleId),
     )
@@ -72,16 +72,19 @@ class CardDetailService(
 
     companion object {
         /**
-         * Scryfall's own format order (as in the bulk file). JSONB does not keep key order, so it is
-         * restored here; formats Scryfall adds later go at the end, alphabetically.
+         * Formats by popularity in Brazil, Commander first: the table is read top to bottom, and the
+         * format most players look for should not be buried (Scryfall's own order starts with Standard,
+         * Future, Historic…). There is no public per-country data; this is a product call — paper
+         * formats ahead of the Arena-only ones. JSONB does not keep key order anyway; formats Scryfall
+         * adds later go at the end, alphabetically.
          */
         val FORMAT_ORDER = listOf(
-            "standard", "future", "historic", "timeless", "gladiator", "pioneer", "modern", "legacy", "pauper",
-            "vintage", "penny", "commander", "oathbreaker", "standardbrawl", "brawl", "competitivebrawl", "alchemy",
-            "paupercommander", "duel", "oldschool", "premodern", "predh",
+            "commander", "pauper", "standard", "modern", "pioneer", "legacy", "paupercommander", "premodern",
+            "vintage", "brawl", "standardbrawl", "historic", "timeless", "alchemy", "duel", "oathbreaker", "predh",
+            "gladiator", "oldschool", "penny", "competitivebrawl", "future",
         )
 
-        internal fun inScryfallOrder(legalities: Map<String, String>): Map<String, String> =
+        internal fun inPopularityOrder(legalities: Map<String, String>): Map<String, String> =
             legalities.entries
                 .sortedWith(compareBy({ FORMAT_ORDER.indexOf(it.key).let { i -> if (i < 0) Int.MAX_VALUE else i } }, { it.key }))
                 .associateTo(LinkedHashMap()) { it.key to it.value }

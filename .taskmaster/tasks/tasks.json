@@ -865,9 +865,9 @@
         "testStrategy": "./gradlew test verde com o Postgres do compose; GET /api/cards/{id} de Lightning Bolt local com commander como primeira chave de legalities.",
         "priority": "medium",
         "dependencies": [],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-10-19T23:30:00.000Z"
+        "updatedAt": "2026-10-19T23:59:00.000Z"
       },
       {
         "id": "62",
@@ -901,7 +901,7 @@
       "version": "1.0.0",
       "lastModified": "2026-10-19T23:30:00.000Z",
       "taskCount": 63,
-      "completedCount": 51,
+      "completedCount": 60,
       "tags": [
         "master"
       ]

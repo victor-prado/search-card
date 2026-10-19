@@ -5,6 +5,7 @@ import com.victor.mtgcardsearch.card.domain.CardFace
 import com.victor.mtgcardsearch.price.domain.PriceHistory
 import jakarta.persistence.EntityManager
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.entry
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -134,6 +135,12 @@ class CardApiTests(
             }
             """,
         )
+    }
+
+    @Test
+    fun `detail lists the legalities by popularity in Brazil`() {
+        assertThat(mvc.get().uri("/api/cards/delver-id")).hasStatusOk().bodyJson().extractingPath("$.legalities")
+            .asMap().containsExactly(entry("pauper", "legal"), entry("modern", "legal"))
     }
 
     @Test

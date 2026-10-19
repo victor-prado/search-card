@@ -14,6 +14,7 @@ import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
+import kotlin.random.Random
 
 /** Runs against the test database (rolled back after each test). */
 @SpringBootTest
@@ -108,10 +109,19 @@ class CardDetailServiceTests(
     }
 
     @Test
-    fun `orders the legality table like Scryfall, unknown formats last`() {
+    fun `orders the legality table by popularity in Brazil, unknown formats last`() {
         assertThat(service.getCardDetail("delver-id")!!.legalities.toList()).containsExactly(
-            "standard" to "not_legal", "modern" to "legal", "pauper" to "legal", "commander" to "legal", "zzz_new" to "legal",
+            "commander" to "legal", "pauper" to "legal", "standard" to "not_legal", "modern" to "legal", "zzz_new" to "legal",
         )
+    }
+
+    @Test
+    fun `orders every known format, then the new ones alphabetically`() {
+        val shuffled = (CardDetailService.FORMAT_ORDER + listOf("tlr", "abc")).shuffled(Random(61))
+            .associateWith { "legal" }
+        assertThat(CardDetailService.inPopularityOrder(shuffled).keys)
+            .containsExactlyElementsOf(CardDetailService.FORMAT_ORDER + listOf("abc", "tlr"))
+        assertThat(CardDetailService.FORMAT_ORDER.take(4)).containsExactly("commander", "pauper", "standard", "modern")
     }
 
     @Test
