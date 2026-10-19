@@ -23,7 +23,7 @@
         alt="Símbolo do Mana Bem: uma gota com um sinal de certo e as cinco cores"
         :width="isPhone ? 124 : 150"
         :height="isPhone ? 124 : 150"
-        class="about__emblem"
+        class="about__symbol"
         draggable="false"
       />
       <div class="about__intro-text">
@@ -286,7 +286,7 @@ onBeforeUnmount(() => {
   }
 }
 
-.about__emblem {
+.about__symbol {
   display: block;
   flex: none;
 }
@@ -310,6 +310,7 @@ onBeforeUnmount(() => {
 .about .about__tagline {
   color: var(--accent);
   font-size: 22px;
+  font-weight: 700; // lighter than the title, as in the mockup
   line-height: 1.3;
 
   @media (max-width: 599px) {

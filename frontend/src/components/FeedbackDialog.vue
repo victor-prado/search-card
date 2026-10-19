@@ -107,7 +107,7 @@
           </label>
         </div>
 
-        <!-- Not in the mockup: the dimmed emblem above the buttons, and the draft stays for another try -->
+        <!-- Not in the mockup: the dimmed symbol above the buttons, and the draft stays for another try -->
         <div v-if="error" class="feedback__error" role="alert">
           <img
             :src="simboloApagado"
