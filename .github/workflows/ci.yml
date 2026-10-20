@@ -1,0 +1,86 @@
+# CI: the backend tests and the frontend checks on every push, in a clean environment, so nothing
+# reaches main (which Render deploys) without passing them. Render waits for these checks before
+# deploying (task 65, render.yaml); the Actions never deploy anything themselves.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+
+# A new push to the same branch cancels the run still going for the previous one
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (./gradlew test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      # Same major as docker-compose.yml and the Render database; the tests use searchcard_test
+      # (src/test/resources/config/application.properties), created here instead of by create-test-db.sql
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: searchcard_test
+          POSTGRES_USER: searchcard
+          POSTGRES_PASSWORD: searchcard
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U searchcard -d searchcard_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew test
+      - name: Test report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-test-report
+          path: build/reports/tests/test/
+          retention-days: 7
+
+  frontend:
+    name: Frontend (lint, typecheck, test, build, e2e)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24' # NODE_VERSION of the static site in render.yaml
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint:check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build:pwa
+      # Both E2E projects (desktop and Pixel 7) run on Chromium; the API is mocked, no backend needed
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      # The CI reporter is "line", so the traces of the failed tests (trace: retain-on-failure) are what's left
+      - name: Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-traces
+          path: frontend/test-results/
+          retention-days: 7
