@@ -5,6 +5,9 @@
       class="app-header"
       :class="{ 'app-header--joined': isPhone && route.name === 'search' }"
     >
+      <!-- Staging site only (QCLI_ENVIRONMENT=staging): the same on every screen, so the header height holds -->
+      <EnvironmentBanner v-if="isStaging" />
+
       <!-- Phone, card detail: back to the search on the left, the logo in the middle (mockup "Detalhe da carta") -->
       <div v-if="isPhone && isCard" class="app-header__inner app-header__inner--detail">
         <a :href="back.href.value" class="app-header__back" @click.prevent="back.goBack">
@@ -108,10 +111,12 @@ import { useQuasar } from 'quasar';
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AppLogo from '@/components/AppLogo.vue';
+import EnvironmentBanner from '@/components/EnvironmentBanner.vue';
 import FeedbackDialog from '@/components/FeedbackDialog.vue';
 import FeedbackIcon from '@/components/FeedbackIcon.vue';
 import { useBackToSearch } from '@/composables/back-to-search';
 import { useFeedbackDialog } from '@/composables/feedback-dialog';
+import { isStaging } from '@/utils/environment';
 
 /**
  * Header and footer of the mockup. The header changes with the screen: logo + "Sobre" (desktop) and
