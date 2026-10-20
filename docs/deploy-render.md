@@ -65,6 +65,42 @@ curl "https://mtg-card-search-lt1p.onrender.com/api/cards/<id>"                 
 
 No site: busque uma carta, abra o detalhe e recarregue a página (o `/cards/<id>` precisa voltar, não dar 404). Confira também a atribuição ao Scryfall no rodapé.
 
+## Staging (homologação)
+
+Um segundo ambiente, igual à produção, publicado da branch `staging` (tarefa 66): serve para ver uma mudança rodando no Render — migração sobre o catálogo cheio, variáveis, memória, service worker, o visual no celular — antes de quem usa o app. Os três recursos ficam no fim do [`render.yaml`](../render.yaml), em planos gratuitos:
+
+| Recurso | Tipo | O que é |
+|---|---|---|
+| `mtg-card-search-db-staging` | Postgres 17, gratuito | O banco do staging. Expira 30 dias depois de criado (ver abaixo). |
+| `mtg-card-search-staging` | Web service (Docker), gratuito | O backend do staging. Hiberna após 15 min parado; o primeiro acesso espera ~1 min. |
+| `mtg-card-search-web-staging` | Static site | O site do staging, com a faixa "Homologação" (`QCLI_ENVIRONMENT=staging`, tarefa 67) e fora dos buscadores (`X-Robots-Tag: noindex`). |
+
+Diferenças da produção: as traduções em português ficam desligadas (`TRANSLATION_SYNC_ENABLED=false`; o All Cards tem ~400 MB e, com 0,1 CPU, leva vários minutos), o feedback não vira issue no GitHub (fica só no banco do staging) e nenhum dado da produção é copiado — o catálogo se enche pelo sync (`SYNC_RUN_ON_STARTUP=true`).
+
+### Primeira vez
+
+1. **Criar a branch `staging` no GitHub** a partir da `main`, *antes* de o `render.yaml` com o staging chegar à `main`: o Render precisa da branch para criar os serviços.
+2. **Sync do Blueprint:** com o `render.yaml` novo na `main`, o Blueprint cria os três recursos (ou clique em *Manual Sync* na página do Blueprint, se o *Auto Sync* estiver desligado).
+3. **Preencher as duas URLs no painel.** Num Blueprint que já existe, o Render ignora as variáveis `sync: false` dos serviços novos: elas entram à mão, em *Environment* de cada serviço. Confira as URLs reais (o Render pode acrescentar um sufixo, como fez no backend da produção):
+
+   | Variável | Serviço | Valor |
+   |---|---|---|
+   | `CORS_ALLOWED_ORIGINS` | `mtg-card-search-staging` | URL do `mtg-card-search-web-staging` (ex.: `https://mtg-card-search-web-staging.onrender.com`) |
+   | `QCLI_API_BASE_URL` | `mtg-card-search-web-staging` | URL do `mtg-card-search-staging` + `/api` |
+
+   `QCLI_API_BASE_URL` entra no build: depois de preenchê-la, *Manual Deploy* → *Clear build cache & deploy* no site. `CORS_ALLOWED_ORIGINS` vale no próximo restart do backend.
+4. **Conferir:** nos *Logs* do backend do staging, o Flyway e o sync do catálogo (com 0,1 CPU, alguns minutos); depois, abra o site do staging, veja a faixa "Homologação" e faça uma busca. `curl -I <site do staging>` mostra `x-robots-tag: noindex`.
+
+### Quando o banco expirar
+
+O Render avisa por e-mail antes. O banco expirado fica inacessível e é apagado 14 dias depois; o backend do staging passa a falhar ao subir. Para recriar: apague o `mtg-card-search-db-staging` no painel e clique em *Manual Sync* no Blueprint, que deve criar um banco novo com o mesmo nome e apontar o `DATABASE_URL` do backend para ele (ainda não conferido: na primeira vez, confira o `DATABASE_URL` e anote aqui o que aconteceu). Faça um *Manual Deploy* do backend do staging: o Flyway cria o schema e o sync enche o catálogo. O feedback de teste e o histórico de preço do staging se perdem — não fazem falta.
+
+### O que o staging não testa
+
+- **Mudanças no `render.yaml`:** o Blueprint só lê o arquivo da `main`, então plano, variáveis e serviços novos valem para os dois ambientes ao mesmo tempo. São raras; confira com cuidado o diff antes do merge.
+- **Desempenho:** o backend do staging tem 0,1 CPU, um quinto do da produção, e o banco gratuito é mais fraco. Lentidão no staging não quer dizer lentidão em produção.
+- **Traduções**, a não ser que você ligue `TRANSLATION_SYNC_ENABLED` no painel do backend do staging.
+
 ## Banco: plano pago
 
 O banco está no plano `0.1c-256mb`, com 1 GB de disco (`diskSizeGB`), desde 2026-10-14. O gratuito expirava 30 dias após a criação e não tinha backup: o catálogo se reconstrói com o sync, mas o histórico de preço (`price_history`) e o feedback dos usuários (tarefa 29) não. Confira no painel do banco se os backups estão ligados. Depois do primeiro sync, o banco ocupa ~86 MB; quem mais cresce é o `price_history` (~30 mil linhas/dia, ver `arquitetura.md` §6), então confira o uso do disco no painel de tempos em tempos.

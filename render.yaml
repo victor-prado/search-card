@@ -2,6 +2,9 @@
 # Created once in the Render Dashboard (Blueprints → New Blueprint Instance); after that, every push
 # to main redeploys what changed. Step by step in docs/deploy-render.md.
 #
+# Production: paid database and backend, free static site (PRD §7). Staging, at the end of the file
+# (task 66): the same app on free plans, deployed from the staging branch.
+#
 # Paid database and backend, free static site (PRD §7). The database is paid since it holds data the
 # sync can't rebuild (price_history and, from task 29, user feedback); the Free one expired 30 days
 # after creation. The backend moved off Free (which spun down after 15 idle minutes) to 0.5c-512mb
@@ -19,6 +22,16 @@ databases:
     postgresMajorVersion: '17' # same as docker-compose.yml
     databaseName: mtg_card_search
     user: mtg_card_search
+
+  # Staging (task 66): its own free database, so tests never touch production data. A free Render
+  # Postgres expires 30 days after creation (deleted 14 days later); the catalog refills by the sync, so
+  # recreate it when it expires (docs/deploy-render.md, "Staging"). Only one free database per workspace
+  - name: mtg-card-search-db-staging
+    plan: free
+    region: virginia
+    postgresMajorVersion: '17'
+    databaseName: mtg_card_search_staging
+    user: mtg_card_search_staging
 
 services:
   # Backend: Kotlin + Spring Boot, built from the Dockerfile at the repo root
@@ -97,3 +110,77 @@ services:
       - path: /index.html
         name: Cache-Control
         value: no-cache
+
+  # ─── Staging (task 66) ─────────────────────────────────────────────────────────────────────────
+  # The same app, deployed from the staging branch, to see a change running before it reaches main.
+  # Free plans: the backend spins down after 15 idle minutes (the first request waits ~1 min), which
+  # is fine for an environment only the maintainer uses. Flow and setup in docs/deploy-render.md.
+  # This file is read from main only: a change to it can't be tried on staging first.
+
+  - type: web
+    name: mtg-card-search-staging
+    runtime: docker
+    plan: free
+    region: virginia
+    branch: staging
+    autoDeployTrigger: checksPass
+    healthCheckPath: /actuator/health
+    buildFilter:
+      ignoredPaths:
+        - frontend/**
+        - docs/**
+        - perf/**
+        - .taskmaster/**
+        - '**/*.md'
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mtg-card-search-db-staging
+          property: connectionString
+      # Fills a new (or recreated) database on the first deploy; a no-op afterwards unless Scryfall changed
+      - key: SYNC_RUN_ON_STARTUP
+        value: 'true'
+      # Off by default: the All Cards file is ~400 MB and takes minutes on 0.1 CPU. Turn it on in the
+      # Dashboard to try something about translations
+      - key: TRANSLATION_SYNC_ENABLED
+        value: 'false'
+      # The staging site's URL. sync: false is only asked when a Blueprint is created: on this existing
+      # one, set it by hand in the Dashboard (docs/deploy-render.md). No FEEDBACK_GITHUB_*: feedback sent
+      # on staging stays in the staging database
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+
+  - type: web
+    name: mtg-card-search-web-staging
+    runtime: static
+    branch: staging
+    autoDeployTrigger: checksPass
+    buildCommand: cd frontend && npm ci && npm run build:pwa
+    staticPublishPath: frontend/dist/pwa
+    buildFilter:
+      paths:
+        - frontend/**
+    envVars:
+      - key: NODE_VERSION
+        value: '24'
+      # The staging backend's URL + /api, set by hand in the Dashboard (see above); needs a new deploy
+      - key: QCLI_API_BASE_URL
+        sync: false
+      # Shows the "Homologação" bar and prefixes the tab title (task 67)
+      - key: QCLI_ENVIRONMENT
+        value: staging
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /sw.js
+        name: Cache-Control
+        value: no-cache
+      - path: /index.html
+        name: Cache-Control
+        value: no-cache
+      # Keeps staging out of search engines
+      - path: /*
+        name: X-Robots-Tag
+        value: noindex
