@@ -1,6 +1,6 @@
 # Arquitetura — MTG Card Search
 
-> Documento derivado do [PRD v4](PRD.md) (*Search Only, One Card = One Result*). Descreve como o projeto está (e vai ficar) organizado: módulos, camadas, fluxo de dados e infraestrutura. Onde o PRD não define algo (nomes de pacotes, endpoints, estrutura de pastas do frontend), este documento registra uma **proposta** — marcada como tal. Em caso de conflito, o PRD vence.
+> Descreve como o projeto está organizado: módulos, camadas, fluxo de dados e infraestrutura. O que o produto deve ser está na [visão](docs/produto/visao.md) e nas [propostas](docs/produto/README.md); em caso de conflito, a visão vence. As citações "PRD §x" apontam para o [PRD v4](docs/produto/historico/prd-v4.md), a referência de produto até 2026-10-20, hoje só histórico.
 
 ---
 
@@ -75,7 +75,8 @@ search-card/
 ├── docs/feedback.md                    # moderação do feedback: conectar no banco do Render e aprovar nomes
 ├── .taskmaster/
 ├── .env.example
-├── PRD.md · arquitetura.md · CLAUDE.md · README.md
+├── docs/produto/                       # visão do produto, propostas por feature e o PRD v4 (histórico)
+├── arquitetura.md · CLAUDE.md · README.md
 ```
 
 Convenção de nomes: o repositório se chama `search-card`, mas o nome canônico do projeto é **`mtg-card-search`** — usado em `rootProject.name`, `spring.application.name` e no serviço do Render. O package Kotlin é `com.victor.mtgcardsearch` (só minúsculas, sem `_`, conforme a convenção do Kotlin).
@@ -90,7 +91,7 @@ search-card/
 ├── docker-compose.yml                            # Postgres local (versão fixada)
 ├── build.gradle.kts · settings.gradle.kts · gradlew
 ├── .env.example                                  # placeholders; .env real é gitignored
-└── docs/ · .taskmaster/ · PRD.md · arquitetura.md · CLAUDE.md
+└── docs/ · .taskmaster/ · arquitetura.md · CLAUDE.md
 ```
 
 ---

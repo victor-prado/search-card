@@ -4,10 +4,10 @@ MTG Card Search — busca e consulta de cartas de Magic (PRD v4: *Search Only, O
 
 ## Documentação de referência
 
-- **Requisitos de produto:** @PRD.md
+- **Visão do produto:** @docs/produto/visao.md — princípios, o que está fora e por quê. Features novas entram como propostas em `docs/produto/propostas/` (índice em `docs/produto/README.md`).
 - **Arquitetura:** @arquitetura.md
 
-Consulte esses dois documentos antes de implementar qualquer funcionalidade. O PRD é a fonte da verdade para requisitos; a arquitetura detalha módulos, camadas e infraestrutura derivados dele e marca como **proposta** o que o PRD não define.
+Consulte esses dois documentos antes de implementar qualquer funcionalidade. A visão é a fonte da verdade para o produto; a arquitetura descreve como o sistema é. O PRD v4 (`docs/produto/historico/prd-v4.md`) é só histórico: as citações "PRD §x" apontam para ele.
 
 ## Pontos que não podem ser esquecidos
 

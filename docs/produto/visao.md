@@ -1,0 +1,81 @@
+# Visão do produto — Mana Bem
+
+> A referência de produto do projeto. Muda pouco, e de propósito: cada feature nova entra como uma
+> [proposta](README.md), não como uma edição aqui. Este documento só muda quando um princípio ou o
+> escopo muda, e então diz o que mudou e por quê. Substituiu o [PRD v4](historico/prd-v4.md) em
+> 2026-10-20.
+
+## Para quem é
+
+Para quem joga Magic: The Gathering no Brasil e quer consultar uma carta rápido: o que ela faz,
+quanto custa mais ou menos e em que formatos pode ser usada. Também em português, quando a carta
+foi impressa assim.
+
+## O problema
+
+Consultar uma carta hoje passa por sites em inglês, cheios de anúncios ou feitos para quem já sabe
+exatamente o que procura (a busca do Scryfall é ótima, mas tem sintaxe própria). Quem joga no Brasil
+lembra muitas cartas pelo nome em português e não acha por ele.
+
+## O que o Mana Bem é hoje
+
+Uma busca de cartas e uma página de detalhe, numa PWA que funciona bem no celular:
+
+- busca pelo nome, em inglês ou em português, tolerante a erro de digitação, e pelo texto da carta;
+- filtros por cor, identidade de cor, tipo, valor de mana, raridade e formato;
+- detalhe com texto Oracle (e o texto impresso em português, quando existe), faces das cartas de
+  duas faces, preço estimado com a tendência e a legalidade em cada formato;
+- um canal de feedback anônimo ("Opine").
+
+Está em **beta**, com as primeiras pessoas usando.
+
+## Princípios
+
+Valem para qualquer feature, nova ou antiga. Uma proposta que contrarie um deles precisa dizer
+por que, e mudar este documento junto.
+
+1. **Uma carta = um resultado.** A busca devolve cartas, não impressões. Cada carta tem uma imagem
+   e um preço representativos.
+2. **Só tradução oficial.** O português é o que foi impresso pela Wizards. Nada de tradução
+   automática: um texto errado pode enganar numa regra.
+3. **Grátis e sem anúncio.** Consultar cartas não custa nada, sem limite.
+4. **Sem dado pessoal que não seja preciso.** Hoje não guardamos nenhum: não há conta, e o feedback
+   não guarda e-mail nem IP. Se contas vierem, guardam só o que a feature precisa.
+5. **Rápido e leve no celular.** A busca responde em menos de um segundo e o app funciona numa
+   conexão ruim.
+6. **Respeito ao Scryfall e à Wizards.** Atribuição visível, imagens sem alteração, crédito do
+   artista, preço sempre como estimativa; a busca do usuário nunca chama o Scryfall.
+
+## O que está fora, por enquanto
+
+Esta é a visão de hoje; o uso real pode mudá-la. Cada item volta a ser discutido por uma proposta.
+
+**Ainda não** — devem vir, quando o básico estiver firme e o uso pedir:
+
+- **Contas e login** ([proposta 004](propostas/004-contas.md)) — base para as duas seguintes.
+- **Gerenciar a coleção** ([proposta 005](propostas/005-colecao.md)).
+- **Gerenciar decks** ([proposta 006](propostas/006-decks.md)).
+- **Monetização** — só depois de contas, e nunca cobrando pela consulta de cartas (princípio 3).
+
+**Não**, a não ser que o feedback mostre o contrário:
+
+- **Navegador de impressões e comparação por edição**, filtro por edição — contrariam o
+  princípio 1.
+- **Buscas salvas** — uma busca já é um link que pode ser guardado ou compartilhado.
+- **Spring Security** — sem contas, não há o que proteger. Volta a ser avaliado junto com a
+  proposta de contas, que quase certamente vai precisar dele (ou de algo equivalente).
+
+## Como saber se está dando certo
+
+- **Gente voltando:** quem usa uma semana volta na seguinte.
+- **Mais gente usando:** o número de pessoas por semana cresce.
+
+Hoje nada disso é medido. A [proposta 003](propostas/003-metricas-de-uso.md) trata de como medir
+sem coletar dado pessoal (princípio 4). Até lá, os sinais são o feedback do "Opine" e o que se
+ouve de quem usa.
+
+## Histórico
+
+- **2026-10-20** — esta visão substitui o PRD v4. Contas, coleção, decks e monetização passam de
+  "cortados" para "ainda não"; o resto do escopo do PRD continua. As decisões técnicas do PRD
+  (stack, schema, hospedagem) estão na [arquitetura](../../arquitetura.md).

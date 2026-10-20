@@ -5,7 +5,7 @@ Busca e consulta de cartas de Magic: The Gathering — oracle text, imagem e pre
 - **Backend:** Kotlin + Spring Boot 4.x, PostgreSQL 16+ (`pg_trgm`), Flyway
 - **Frontend:** Quasar (Vue 3 + TypeScript), PWA
 
-Requisitos em [PRD.md](PRD.md) · arquitetura em [arquitetura.md](arquitetura.md).
+Visão do produto em [docs/produto/visao.md](docs/produto/visao.md) (propostas por feature em [docs/produto/](docs/produto/README.md)) · arquitetura em [arquitetura.md](arquitetura.md).
 
 > **Em desenvolvimento:** o backend está pronto — baixa o catálogo do Scryfall para o Postgres local (passo 9) e serve a API de busca. O frontend (passo 10) tem as telas de busca e de detalhe. Da Fase 4, os testes e o tuning estão feitos ([`docs/performance.md`](docs/performance.md)), e o deploy no Render está descrito em [`render.yaml`](render.yaml) — passo a passo em [`docs/deploy-render.md`](docs/deploy-render.md). No ar em <https://mtg-card-search-web.onrender.com> (API em <https://mtg-card-search-lt1p.onrender.com/api>).
 
@@ -184,7 +184,7 @@ claude                   # na pasta do projeto; faça login na primeira execuç�
 
 Ao abrir na pasta do projeto, o Claude Code lê automaticamente:
 
-- **`CLAUDE.md`** — instruções do projeto (escopo, stack, convenções), que referenciam o `PRD.md` e o `arquitetura.md`.
+- **`CLAUDE.md`** — instruções do projeto (escopo, stack, convenções), que referenciam a visão do produto (`docs/produto/visao.md`) e o `arquitetura.md`.
 - **`.mcp.json`** — servidores MCP do projeto. Na primeira vez ele pergunta se você confia neles; aprove o `taskmaster-ai`.
 
 Mais em [docs.claude.com/claude-code](https://docs.claude.com/en/docs/claude-code/overview).
