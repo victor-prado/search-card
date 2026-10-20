@@ -87,10 +87,14 @@ Diferenças da produção: as traduções em português ficam desligadas (`TRANS
 
    | Variável | Serviço | Valor |
    |---|---|---|
-   | `CORS_ALLOWED_ORIGINS` | `mtg-card-search-staging` | URL do `mtg-card-search-web-staging` (ex.: `https://mtg-card-search-web-staging.onrender.com`) |
-   | `QCLI_API_BASE_URL` | `mtg-card-search-web-staging` | URL do `mtg-card-search-staging` + `/api` |
+   | `CORS_ALLOWED_ORIGINS` | `mtg-card-search-staging` | `https://mtg-card-search-web-staging.onrender.com` (sem barra no fim) |
+   | `QCLI_API_BASE_URL` | `mtg-card-search-web-staging` | `https://mtg-card-search-staging.onrender.com/api` |
 
-   `QCLI_API_BASE_URL` entra no build: depois de preenchê-la, *Manual Deploy* → *Clear build cache & deploy* no site. `CORS_ALLOWED_ORIGINS` vale no próximo restart do backend.
+   As URLs acima são as do staging criado em 2026-10-20 (sem sufixo); numa instância nova do Blueprint, confira as reais.
+
+   `QCLI_API_BASE_URL` entra no build: depois de preenchê-la, *Manual Deploy* → *Clear build cache & deploy* no site. `CORS_ALLOWED_ORIGINS` só vale num deploy novo do backend: *Manual Deploy* → *Deploy latest commit* (em 2026-10-20, salvar a variável não bastou — o backend seguiu com o padrão `http://localhost:9000` e a busca do site falhava com 403 até o deploy manual). Com 0,1 CPU o deploy leva alguns minutos; até o *Deploy live*, a instância antiga continua respondendo, sem a variável, e os *Graceful shutdown* nos logs são dela.
+
+   Para conferir o CORS: `curl -s -D - -o /dev/null -H "Origin: <site do staging>" "<backend do staging>/api/cards/search?q=x&size=1"` deve trazer `access-control-allow-origin` com a URL do site (e não um 403).
 4. **Conferir:** nos *Logs* do backend do staging, o Flyway e o sync do catálogo (com 0,1 CPU, alguns minutos); depois, abra o site do staging, veja a faixa "Homologação" e faça uma busca. `curl -I <site do staging>` mostra `x-robots-tag: noindex`.
 
 ### Quando o banco expirar
