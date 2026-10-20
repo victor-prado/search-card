@@ -921,12 +921,55 @@
         "status": "done",
         "subtasks": [],
         "updatedAt": "2026-10-20T16:00:00.000Z"
+      },
+      {
+        "id": "66",
+        "title": "Staging no Render",
+        "description": "Um ambiente de homologação (backend, site e banco) publicado da branch staging, para ver cada mudança rodando antes de chegar a quem usa.",
+        "details": "- render.yaml: banco mtg-card-search-db-staging (Postgres 17, plano free: expira em 30 dias, recria-se pelo Blueprint), backend mtg-card-search-staging (Docker, plano free, branch staging) e site mtg-card-search-web-staging (static, branch staging), os três em Virginia e com autoDeployTrigger: checksPass.\n- Backend do staging: SYNC_RUN_ON_STARTUP=true (o banco novo se enche no primeiro deploy), TRANSLATION_SYNC_ENABLED=false (liga-se à mão para testar traduções), sem FEEDBACK_GITHUB_*, CORS_ALLOWED_ORIGINS por sync: false.\n- Site do staging: QCLI_API_BASE_URL por sync: false e QCLI_ENVIRONMENT=staging (faixa da tarefa 67); header X-Robots-Tag: noindex em /*.\n- sync: false só é perguntado na criação do Blueprint: num Blueprint existente, as duas URLs entram à mão no painel (passo a passo nos docs).\n- docs/deploy-render.md: seção Staging (criação, variáveis, banco que expira e como recriar, o que não testar no staging: mudanças no render.yaml só valem pela main).",
+        "testStrategy": "Depois do merge e da branch staging no GitHub: o Blueprint cria os três recursos; com as URLs preenchidas, o site do staging busca no backend do staging, o sync enche o banco e o header X-Robots-Tag aparece; a produção não muda.",
+        "priority": "high",
+        "dependencies": [
+          "65"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-20T17:00:00.000Z"
+      },
+      {
+        "id": "67",
+        "title": "Faixa \"Homologação\" no site do staging",
+        "description": "Com QCLI_ENVIRONMENT=staging no build, o site mostra uma faixa no topo e o título da aba começa com [Homologação], para não ser confundido com a produção.",
+        "details": "- utils/environment.ts (isStaging) a partir de QCLI_ENVIRONMENT; .env.example documenta a variável.\n- EnvironmentBanner.vue no topo do cabeçalho (MainLayout), sol claro (--sun-soft) com texto Mata fechada (--ink), altura igual em todas as telas, com link para o site de produção.\n- App.vue: prefixo [Homologação] no document.title antes das páginas lerem o título base.\n- Sem a variável (produção, testes, E2E), nada muda.",
+        "testStrategy": "lint, typecheck, Vitest e build verdes; build com QCLI_ENVIRONMENT=staging conferido em 1440 e 390 px (faixa visível, cabeçalho intacto, título da aba com o prefixo); build sem a variável sem a faixa.",
+        "priority": "medium",
+        "dependencies": [
+          "66"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-20T17:00:00.000Z"
+      },
+      {
+        "id": "68",
+        "title": "Fluxo de git com staging",
+        "description": "CLAUDE.md, arquitetura.md e docs com o caminho branch de trabalho → staging → main.",
+        "details": "- CLAUDE.md (Fluxo de git): integrar primeiro na staging (ff-only), conferir no site de homologação, depois a main ff-only à staging; Estado atual com as tarefas 66–68.\n- arquitetura.md §7: linha do ambiente Staging na tabela de ambientes.\n- docs/deploy-render.md: o fluxo no começo da seção Staging.",
+        "testStrategy": "Revisão dos documentos; o fluxo descrito bate com o render.yaml.",
+        "priority": "medium",
+        "dependencies": [
+          "66",
+          "67"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-20T17:00:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-10-20T16:00:00.000Z",
-      "taskCount": 65,
+      "lastModified": "2026-10-20T17:00:00.000Z",
+      "taskCount": 68,
       "completedCount": 64,
       "tags": [
         "master"
