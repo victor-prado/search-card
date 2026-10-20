@@ -932,9 +932,9 @@
         "dependencies": [
           "65"
         ],
-        "status": "pending",
+        "status": "review",
         "subtasks": [],
-        "updatedAt": "2026-10-20T17:00:00.000Z"
+        "updatedAt": "2026-10-20T18:00:00.000Z"
       },
       {
         "id": "67",
@@ -946,9 +946,9 @@
         "dependencies": [
           "66"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-10-20T17:00:00.000Z"
+        "updatedAt": "2026-10-20T18:00:00.000Z"
       },
       {
         "id": "68",
@@ -961,16 +961,16 @@
           "66",
           "67"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-10-20T17:00:00.000Z"
+        "updatedAt": "2026-10-20T18:00:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-10-20T17:00:00.000Z",
+      "lastModified": "2026-10-20T18:00:00.000Z",
       "taskCount": 68,
-      "completedCount": 64,
+      "completedCount": 66,
       "tags": [
         "master"
       ]

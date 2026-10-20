@@ -21,10 +21,13 @@ Consulte esses dois documentos antes de implementar qualquer funcionalidade. O P
 
 ## Fluxo de git
 
-- O Render faz deploy automático da `main` (PRD §7): nunca trabalhe direto nela. Cada tarefa vai numa branch `feat/...`.
+- O Render publica a `main` em produção (PRD §7) e a `staging` em homologação (tarefa 66): nunca trabalhe direto nelas. Cada tarefa vai numa branch `feat/...`.
 - Um commit por tarefa do Taskmaster. Commit, merge e push só quando o usuário pedir.
 - O CI (`.github/workflows/ci.yml`) roda os testes do backend e do frontend a cada push, e o Render só publica a `main` com ele verde (`autoDeployTrigger: checksPass`, `docs/deploy-render.md`). Antes de integrar, confira o CI verde no último commit da branch.
-- Ao integrar: `git fetch`, merge *fast-forward* na `main` (`git merge --ff-only`), `git push origin main`.
+- Ao integrar, em dois passos, sempre *fast-forward* (`git merge --ff-only`), depois de `git fetch`:
+  1. **Homologação:** a branch de feature na `staging`, `git push origin staging`. O Render publica o staging quando o CI fica verde; o usuário confere no site de homologação (`docs/deploy-render.md`, "Staging").
+  2. **Produção:** só quando o usuário aprovar, a `main` na `staging`, `git push origin main`. Assim a `main` é sempre algo que já rodou no staging.
+  Mudança só em documentação (`docs/`, `*.md`, `.taskmaster/`) pode ir para as duas de uma vez: nem o staging nem a produção são reconstruídos por ela.
 - Depois do merge e do push, apague a branch de feature local e remotamente (`git branch -d <branch>` + `git push origin --delete <branch>`), sem precisar perguntar.
 
 ## Documentação de bibliotecas (Context7)
@@ -63,3 +66,5 @@ Fase 4, testes e tuning (tarefa 16) prontos: migração V4 (índices de ordenaç
 Deploy (tarefa 17): Blueprint `render.yaml` (Postgres pago `0.1c-256mb`, backend Docker pago `0.5c-512mb` desde 2026-10-19 — antes gratuito, hibernando — e static site no plano gratuito, Virginia), `Dockerfile` com CDS para subir rápido (feito para os 0,1 CPU do gratuito; os limites de JVM valem para os 512 MB, iguais no plano novo), `DATABASE_URL` do Render convertida para JDBC (`common/DatabaseUrlEnvironmentPostProcessor`), `server.port=${PORT:8080}`. No ar: site em `https://mtg-card-search-web.onrender.com`, API em `https://mtg-card-search-lt1p.onrender.com/api` (o Render pôs sufixo no backend; o nome puro é de outro serviço). Passo a passo e planos dos serviços em `docs/deploy-render.md`. Ver `arquitetura.md` §3 e §5.
 
 CI e deploy protegido (tarefas 64–65, prontas; conferido no painel do Render em 2026-10-20: *Auto-Deploy* em *After CI Checks Pass* nos dois serviços): `.github/workflows/ci.yml` roda a cada push, em qualquer branch, o `./gradlew test` (Java 21, Postgres 17 como service container, banco `searchcard_test`) e, em `frontend/`, `lint:check`, `typecheck`, `test`, `build:pwa` e `test:e2e` (só Chromium); só verifica, não publica. No `render.yaml`, os dois serviços têm `autoDeployTrigger: checksPass`: o Render só publica um commit da `main` com todos os checks verdes (sem check nenhum, também não publica). CI vermelho na `main` deixa a produção no último deploy bom; deploy manual pelo painel numa emergência. Ver `docs/deploy-render.md` ("Deploy só com o CI verde").
+
+Staging (tarefas 66–68; a 66 em revisão até o ambiente ser criado e conferido no Render): o `render.yaml` tem, no fim, `mtg-card-search-db-staging` (Postgres gratuito, expira em 30 dias — recriar como em `docs/deploy-render.md`), `mtg-card-search-staging` (backend gratuito, hiberna) e `mtg-card-search-web-staging`, publicados da branch `staging` com o CI verde; traduções desligadas, feedback sem cópia no GitHub, `X-Robots-Tag: noindex`. `CORS_ALLOWED_ORIGINS` e `QCLI_API_BASE_URL` do staging entram à mão no painel (`sync: false` não é perguntado num Blueprint que já existe). Com `QCLI_ENVIRONMENT=staging` no build, o site mostra a faixa "Homologação" (`EnvironmentBanner`, `utils/environment.ts`) e o título da aba começa com "[Homologação]". Fluxo: branch de trabalho → `staging` → `main`, sempre *fast-forward* (Fluxo de git, acima).

@@ -305,9 +305,9 @@ frontend/src/
 ├── components/    # feedback: FeedbackDialog, FeedbackIcon
 │                  # busca: SearchHero, SearchBox, FilterPanel, ManaDot, SortControl, CardResults, SearchLoading
 │                  # detalhe: CardFaces, PriceTrendChart, LegalityTable
-│                  # comuns: AppLogo, BrandMessage, ManaCost, RarityBadge, CardName, CardThumb
+│                  # comuns: AppLogo, BrandMessage, ManaCost, RarityBadge, CardName, CardThumb, EnvironmentBanner (só no staging)
 ├── composables/   # back-to-search (voltar aos resultados), feedback-dialog (abre o diálogo único)
-├── utils/         # search-state (busca ↔ query string ↔ API), feedback, mana, format, card-faces, price-chart, debounce
+├── utils/         # search-state (busca ↔ query string ↔ API), feedback, mana, format, card-faces, price-chart, debounce, environment (staging)
 ├── services/api/  # http.ts (axios, ApiError) · cards.ts (cardApi) · feedback.ts (feedbackApi)
 ├── types/         # api.ts: DTOs espelhando a API
 ├── assets/marca/  # gota, simbolo (normal, apagado, com faíscas), boas-vindas — gerados por docs/marca/gerar-marca.py
@@ -388,6 +388,7 @@ Convenções:
 |---|---|---|
 | Local | Docker Compose (Postgres) + backend e frontend locais | `.env` a partir do `.env.example` |
 | Render (atual) | `render.yaml`: Postgres (`0.1c-256mb`) e backend (Docker, `0.5c-512mb` desde 2026-10-19) pagos, frontend (static site) no plano gratuito, região Virginia | O backend não hiberna, então o sync diário roda no horário — ver [`docs/deploy-render.md`](docs/deploy-render.md) |
+| Staging (homologação, tarefa 66) | `render.yaml`, no fim: Postgres gratuito (expira em 30 dias), backend gratuito (hiberna) e static site, publicados da branch `staging` | Igual à produção, menos as traduções (desligadas) e a cópia do feedback no GitHub; faixa "Homologação" no site (`QCLI_ENVIRONMENT=staging`, tarefa 67). Fluxo: branch de trabalho → `staging` → `main` — ver [`docs/deploy-render.md`](docs/deploy-render.md) |
 | Produção (lançamento) | Render, planos pagos (os atuais, `0.5c-512mb` web + `0.1c-256mb` Postgres, ou maiores) | Backups recomendados: o banco guarda o feedback e o histórico de preço, que o sync não reconstrói |
 
 - Deploy a partir do GitHub por Blueprint ([`render.yaml`](render.yaml)); auto-deploy da `main` só depois que o CI passa (`autoDeployTrigger: checksPass`, tarefa 65); trabalho diário em feature branches. `buildFilter` separa backend e frontend.

@@ -75,6 +75,8 @@ Um segundo ambiente, igual à produção, publicado da branch `staging` (tarefa 
 | `mtg-card-search-staging` | Web service (Docker), gratuito | O backend do staging. Hiberna após 15 min parado; o primeiro acesso espera ~1 min. |
 | `mtg-card-search-web-staging` | Static site | O site do staging, com a faixa "Homologação" (`QCLI_ENVIRONMENT=staging`, tarefa 67) e fora dos buscadores (`X-Robots-Tag: noindex`). |
 
+**Fluxo:** branch de trabalho → CI verde → *fast-forward* na `staging` (o Render publica o staging) → você confere no site de homologação → *fast-forward* da `main` na `staging` (o Render publica a produção). A `main` fica sempre igual a algo que já rodou no staging. Mudança só em documentação pode ir para as duas de uma vez.
+
 Diferenças da produção: as traduções em português ficam desligadas (`TRANSLATION_SYNC_ENABLED=false`; o All Cards tem ~400 MB e, com 0,1 CPU, leva vários minutos), o feedback não vira issue no GitHub (fica só no banco do staging) e nenhum dado da produção é copiado — o catálogo se enche pelo sync (`SYNC_RUN_ON_STARTUP=true`).
 
 ### Primeira vez
