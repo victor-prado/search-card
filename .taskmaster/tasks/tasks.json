@@ -964,12 +964,67 @@
         "status": "done",
         "subtasks": [],
         "updatedAt": "2026-10-20T18:00:00.000Z"
+      },
+      {
+        "id": "69",
+        "title": "Visão do produto no lugar do PRD",
+        "description": "docs/produto/visao.md (em português) passa a ser a referência de produto; o PRD v4 vai inteiro para docs/produto/historico/.",
+        "details": "- visao.md: para quem é, o problema, princípios (uma carta = um resultado, só tradução oficial, grátis e sem anúncio, sem dados pessoais), o que está fora — 'ainda não' (contas/login, coleção, decks, monetização) e 'não, a depender do uso' (impressões/edições, buscas salvas, Spring Security, que volta a ser avaliado com contas) — e como saber se está dando certo (gente voltando, usuários crescendo; medição pendente, proposta de métricas).\n- git mv PRD.md docs/produto/historico/prd-v4.md, sem mudar o conteúdo; links para o PRD apontam para o histórico.",
+        "testStrategy": "Os links entre visao.md, o histórico e a arquitetura funcionam; nada do PRD se perdeu.",
+        "priority": "high",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-20T21:00:00.000Z"
+      },
+      {
+        "id": "70",
+        "title": "Propostas por feature",
+        "description": "Modelo de proposta, índice com o status de cada uma e as primeiras propostas: duas retroativas e as ideias já conhecidas.",
+        "details": "- docs/produto/README.md: como uma ideia vira proposta, tarefa e lançamento; índice com o status.\n- docs/produto/propostas/_modelo.md: problema, evidência, menor versão, como saber se deu certo, fora desta proposta, status, decisões.\n- 001 feedback (lançada) e 002 cartas em português (lançada), resumidas do PRD §3.4/§3.5.\n- 003 métricas de uso (ideia: o passo 4), 004 contas/login, 005 coleção, 006 decks (ideias).",
+        "testStrategy": "Cada proposta segue o modelo; o índice lista todas.",
+        "priority": "medium",
+        "dependencies": [
+          "69"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-20T21:00:00.000Z"
+      },
+      {
+        "id": "71",
+        "title": "CLAUDE.md e arquitetura.md sem o histórico",
+        "description": "O relato tarefa a tarefa sai do CLAUDE.md e da arquitetura.md, inteiro, para docs/historico/; os dois descrevem só o estado atual.",
+        "details": "- docs/historico/estado-ate-2026-10-20.md: o 'Estado atual' do CLAUDE.md, como estava.\n- docs/historico/identidades-visuais.md: os blocos de migração visual (Mana Bem, Gota Arcana, Joinha) da arquitetura.md §5.1, como estavam.\n- CLAUDE.md: referências para a visão e as propostas, Estado atual em poucas linhas.\n- arquitetura.md: §5.1 com os termos da Joinha (símbolo, sol, bolinhas, 'Dica:'), sem o 'onde ela cita… valem'.",
+        "testStrategy": "Nada do conteúdo antigo se perdeu (está no histórico); CLAUDE.md com menos de 1.200 palavras.",
+        "priority": "medium",
+        "dependencies": [
+          "69",
+          "70"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-20T21:00:00.000Z"
+      },
+      {
+        "id": "72",
+        "title": "Regras para os arquivos de contexto não incharem",
+        "description": "CLAUDE.md diz onde vai cada tipo de informação, e o CI avisa quando ele passa de 1.200 palavras.",
+        "details": "- CLAUDE.md, seção 'Onde registrar o quê': CLAUDE.md = como trabalhar + estado atual curto; arquitetura.md = como o sistema é (reescrever, não acrescentar 'antes/agora'); porquês nas propostas; o que foi feito nos commits e no Taskmaster; medições e operação em docs/. Sem 'tarefa N pronta' no CLAUDE.md nem na arquitetura.md.\n- CI: job que conta as palavras do CLAUDE.md e emite um aviso (::warning) acima de 1.200; nunca falha.",
+        "testStrategy": "O job aparece verde, e com um CLAUDE.md maior que o teto (testado numa branch) mostra o aviso.",
+        "priority": "medium",
+        "dependencies": [
+          "71"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-20T21:00:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-10-20T20:00:00.000Z",
-      "taskCount": 68,
+      "lastModified": "2026-10-20T21:00:00.000Z",
+      "taskCount": 72,
       "completedCount": 67,
       "tags": [
         "master"
