@@ -84,3 +84,20 @@ jobs:
           name: playwright-traces
           path: frontend/test-results/
           retention-days: 7
+
+  # CLAUDE.md is read in full by every Claude Code session: keep it to how to work and a short current
+  # state ("Onde registrar o quê" in it). Only a warning, never a failure
+  context-size:
+    name: CLAUDE.md size (warning only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v7
+      - name: Count words
+        run: |
+          limit=1200
+          words=$(wc -w < CLAUDE.md)
+          echo "CLAUDE.md: $words words (limit $limit)"
+          if [ "$words" -gt "$limit" ]; then
+            echo "::warning file=CLAUDE.md::CLAUDE.md has $words words, above $limit. Move history to docs/historico/ and rewrite instead of appending (see \"Onde registrar o quê\")."
+          fi

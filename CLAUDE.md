@@ -32,16 +32,24 @@ Consulte esses dois documentos antes de implementar qualquer funcionalidade. A v
 
 ## Documentação de bibliotecas (Context7)
 
-Use o MCP do Context7 para buscar documentação atual sempre que o assunto for uma biblioteca, framework, SDK, API, CLI ou serviço de nuvem — inclusive os conhecidos (Spring Boot, Kotlin, Flyway, Quasar, Vue, Postgres, Render, Taskmaster…). Vale para sintaxe de API, configuração, migração de versão, debug específico de biblioteca, setup e uso de CLI. Use mesmo quando achar que sabe a resposta: o treinamento pode não refletir mudanças recentes (ex.: Spring Boot 4). Prefira o Context7 a busca na web para docs.
+Use o MCP do Context7 sempre que o assunto for uma biblioteca, framework, SDK, API, CLI ou serviço de nuvem — inclusive os conhecidos (Spring Boot, Kotlin, Flyway, Quasar, Vue, Postgres, Render, Taskmaster…): sintaxe, configuração, migração de versão, debug específico, setup e CLI. Use mesmo quando achar que sabe: o treinamento pode não refletir mudanças recentes (ex.: Spring Boot 4). Prefira-o à busca na web. Não use para refatoração, scripts do zero, lógica de negócio, code review ou conceitos gerais.
 
-Não use para: refatoração, scripts escritos do zero, debug de lógica de negócio, code review ou conceitos gerais de programação.
+1. `resolve-library-id` (nome + o que procurar), a menos que o ID já venha como `/org/projeto`.
+2. Escolha pelo nome exato, relevância, quantidade de snippets, reputação (High/Medium) e benchmark; tente nomes alternativos se não parecer certo; use o ID com versão quando a versão importar.
+3. `query-docs` com **um** conceito por chamada (vários conceitos, várias chamadas — a não ser que a dúvida seja como eles interagem), e responda com base no que veio.
 
-1. Comece com `resolve-library-id` (nome da biblioteca + o que procurar), a menos que o ID já esteja no formato `/org/projeto`.
-2. Escolha o melhor resultado por: nome exato, relevância da descrição, quantidade de snippets, reputação da fonte (High/Medium) e benchmark score. Se não parecer certo, tente nomes alternativos (ex.: "next.js" em vez de "nextjs"). Use IDs com versão quando a versão for mencionada.
-3. `query-docs` com o ID escolhido e uma pergunta sobre **um** conceito. Se a dúvida cobrir vários conceitos distintos, faça uma chamada por conceito — consultas combinadas trazem resultados rasos — a menos que a pergunta seja sobre como eles interagem.
-4. Responda com base na documentação obtida.
+Sem o MCP (depende de `CONTEXT7_API_KEY` e, na nuvem, de `mcp.context7.com` liberado — ver README), siga sem ele e avise quando a resposta depender de detalhes de versão.
 
-Se o MCP do Context7 não estiver disponível (ele está no `.mcp.json`, mas depende da variável `CONTEXT7_API_KEY` e, na nuvem, de `mcp.context7.com` liberado na rede — ver README), siga sem ele e avise quando a resposta depender de detalhes de versão.
+## Onde registrar o quê
+
+Este arquivo é lido em toda sessão: guarde aqui só como trabalhar e o estado atual. O CI avisa se ele passar de 1.200 palavras.
+
+- **`CLAUDE.md`:** regras, convenções, comandos e o "Estado atual" em poucas linhas. Uma mudança reescreve a linha que mudou; não acrescente parágrafo nem "tarefa N pronta".
+- **`arquitetura.md`:** como o sistema **é**. Reescreva o trecho que mudou, sem "antes era X, agora é Y" e sem números de tarefa novos.
+- **Por que algo foi decidido:** na proposta da feature (`docs/produto/propostas/`, seção "Decisões"); mudança de princípio ou de escopo, na visão.
+- **O que foi feito em cada tarefa:** na mensagem do commit e nos detalhes da tarefa no Taskmaster.
+- **Medições, operação e passo a passo:** em `docs/` (`performance.md`, `deploy-render.md`, `feedback.md`…).
+- **O que deixou de valer:** em `docs/historico/` (ou no `historico/` da pasta), sem editar depois.
 
 ## Estado atual
 

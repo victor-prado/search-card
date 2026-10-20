@@ -20,6 +20,7 @@ Desde a tarefa 65, os dois serviços têm `autoDeployTrigger: checksPass` no `re
 |---|---|
 | Backend | `./gradlew test` com Java 21 e um Postgres 17 (banco `searchcard_test`) |
 | Frontend | em `frontend/`, com Node 24: `npm ci`, `lint:check`, `typecheck`, `test`, `build:pwa` e `test:e2e` (Chromium, API simulada) |
+| CLAUDE.md size | conta as palavras do `CLAUDE.md` e só avisa (anotação amarela) acima de 1.200; nunca falha nem segura o deploy |
 
 O Actions nunca publica nada: quem faz o deploy continua sendo o Render.
 
