@@ -895,12 +895,38 @@
         "status": "done",
         "subtasks": [],
         "updatedAt": "2026-10-20T00:40:00.000Z"
+      },
+      {
+        "id": "64",
+        "title": "CI no GitHub Actions",
+        "description": "Workflow que roda, a cada push em qualquer branch, os testes do backend (com Postgres) e as verificações do frontend, para nada chegar à main sem passar num ambiente limpo.",
+        "details": "- .github/workflows/ci.yml, em push em qualquer branch (e pull_request para a main), com dois jobs em paralelo:\n  - backend: Java 21 (Temurin), cache do Gradle, Postgres 17 (postgres:17-alpine, a versão do docker-compose.yml e do Render) como service container, banco searchcard_test (POSTGRES_TEST_DB), ./gradlew test.\n  - frontend: Node 24 (o NODE_VERSION do render.yaml), cache do npm, em frontend/: npm ci, lint:check, typecheck, test, build:pwa e test:e2e (Playwright só com o Chromium; API simulada, sem backend).\n- concurrency por branch: um push novo cancela a execução anterior da mesma branch.\n- Relatório do Playwright como artefato quando os E2E falham.\n- Sem deploy pelo Actions: quem publica continua sendo o Render (tarefa 65).",
+        "testStrategy": "Os mesmos comandos rodam localmente; depois do push na branch, as duas execuções do workflow ficam verdes no GitHub.",
+        "priority": "high",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-20T12:00:00.000Z"
+      },
+      {
+        "id": "65",
+        "title": "Deploy no Render só com o CI verde",
+        "description": "O backend e o site só publicam um commit da main depois que os checks do GitHub passam; docs com o fluxo novo.",
+        "details": "- render.yaml: nos dois serviços, deploy automático só depois dos checks (autoDeployTrigger: checksPass — conferir a sintaxe atual na documentação do Render).\n- docs/deploy-render.md: o que muda, o que fazer com o CI vermelho na main (deploy parado; deploy manual pelo painel numa emergência) e, opcional, a proteção de branch no GitHub.\n- CLAUDE.md (Fluxo de git e Estado atual) e arquitetura.md §7: esperar o CI verde na branch antes do merge.",
+        "testStrategy": "Depois do merge: o painel do Render mostra o deploy esperando os checks e publicando com eles verdes; o site e a API respondem como antes.",
+        "priority": "high",
+        "dependencies": [
+          "64"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-20T12:00:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-10-19T23:30:00.000Z",
-      "taskCount": 63,
+      "lastModified": "2026-10-20T12:00:00.000Z",
+      "taskCount": 65,
       "completedCount": 62,
       "tags": [
         "master"
