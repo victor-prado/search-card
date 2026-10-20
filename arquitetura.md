@@ -66,6 +66,7 @@ search-card/
 │   └── .env.example                    # QCLI_API_BASE_URL
 ├── docker-compose.yml                  # Postgres 17 (lê POSTGRES_* do .env)
 ├── Dockerfile · .dockerignore · render.yaml   # imagem do backend (CDS) e Blueprint do Render — ver §7
+├── .github/workflows/ci.yml            # CI (testes do backend e do frontend a cada push) — ver §7
 ├── build.gradle.kts · settings.gradle.kts · gradlew
 ├── docs/mockup/mockup.html             # mockup do frontend: 11 telas + diálogo de feedback (desktop e mobile), identidade Joinha — ver §5.1
 ├── docs/mockup/historico/              # mockups anteriores: mockup-arcana.html (Gota Arcana, tarefas 42–51) e mockup-ze.html (Zé Maninha, tarefas 18–41)
@@ -389,7 +390,8 @@ Convenções:
 | Render (atual) | `render.yaml`: Postgres (`0.1c-256mb`) e backend (Docker, `0.5c-512mb` desde 2026-10-19) pagos, frontend (static site) no plano gratuito, região Virginia | O backend não hiberna, então o sync diário roda no horário — ver [`docs/deploy-render.md`](docs/deploy-render.md) |
 | Produção (lançamento) | Render, planos pagos (os atuais, `0.5c-512mb` web + `0.1c-256mb` Postgres, ou maiores) | Backups recomendados: o banco guarda o feedback e o histórico de preço, que o sync não reconstrói |
 
-- Deploy a partir do GitHub por Blueprint ([`render.yaml`](render.yaml)); auto-deploy da `main`; trabalho diário em feature branches. `buildFilter` separa backend e frontend.
+- Deploy a partir do GitHub por Blueprint ([`render.yaml`](render.yaml)); auto-deploy da `main` só depois que o CI passa (`autoDeployTrigger: checksPass`, tarefa 65); trabalho diário em feature branches. `buildFilter` separa backend e frontend.
+- CI no GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml), tarefa 64), a cada push em qualquer branch: `./gradlew test` com Postgres 17 e, no frontend, lint, typecheck, Vitest, build do PWA e E2E do Playwright. Só verifica; quem publica é o Render.
 - Imagem do backend ([`Dockerfile`](Dockerfile)): JRE 21 com CDS (treino no build) e JIT só C1. No plano gratuito (0,1 CPU e 512 MB), subia em ~45 s em vez de ~3 min; no `0.5c-512mb` (0,5 CPU, os mesmos 512 MB) sobe mais rápido. O primeiro sync completo usa ~380 MB.
 - Frontend: `QCLI_API_BASE_URL` entra no build; rewrite de `/*` para `/index.html` (router em modo history); `sw.js` e `index.html` sem cache, para um deploy novo chegar aos usuários.
 - Observabilidade: logs e métricas do Render + logs do job de sync.

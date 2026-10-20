@@ -904,7 +904,7 @@
         "testStrategy": "Os mesmos comandos rodam localmente; depois do push na branch, as duas execuções do workflow ficam verdes no GitHub.",
         "priority": "high",
         "dependencies": [],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
         "updatedAt": "2026-10-20T12:00:00.000Z"
       },
@@ -918,7 +918,7 @@
         "dependencies": [
           "64"
         ],
-        "status": "pending",
+        "status": "review",
         "subtasks": [],
         "updatedAt": "2026-10-20T12:00:00.000Z"
       }
@@ -927,7 +927,7 @@
       "version": "1.0.0",
       "lastModified": "2026-10-20T12:00:00.000Z",
       "taskCount": 65,
-      "completedCount": 62,
+      "completedCount": 63,
       "tags": [
         "master"
       ]

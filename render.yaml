@@ -6,6 +6,10 @@
 # sync can't rebuild (price_history and, from task 29, user feedback); the Free one expired 30 days
 # after creation. The backend moved off Free (which spun down after 15 idle minutes) to 0.5c-512mb
 # on 2026-10-19: it stays up, so the daily sync (SYNC_CRON) runs on time.
+#
+# Both services deploy a commit only after all its GitHub checks pass (autoDeployTrigger: checksPass,
+# task 65): the CI workflow (.github/workflows/ci.yml) runs the tests on every push. A red CI on main
+# leaves production on the last good deploy; see docs/deploy-render.md.
 
 databases:
   - name: mtg-card-search-db
@@ -24,6 +28,7 @@ services:
     plan: 0.5c-512mb # 0.5 CPU, 512 MB (the legacy "Starter"); same memory as Free, so the Dockerfile's JVM limits hold
     region: virginia
     branch: main
+    autoDeployTrigger: checksPass
     healthCheckPath: /actuator/health
     buildFilter:
       ignoredPaths:
@@ -64,6 +69,7 @@ services:
     name: mtg-card-search-web
     runtime: static
     branch: main
+    autoDeployTrigger: checksPass
     # Paths from the repo root (no rootDir): Render's docs disagree on whether staticPublishPath follows rootDir
     buildCommand: cd frontend && npm ci && npm run build:pwa
     staticPublishPath: frontend/dist/pwa

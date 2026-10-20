@@ -10,7 +10,25 @@ Tudo é descrito no [`render.yaml`](../render.yaml) (um *Blueprint*): o Render l
 
 **No ar:** o site em <https://mtg-card-search-web.onrender.com>, a API em <https://mtg-card-search-lt1p.onrender.com/api>.
 
-Depois de criado, todo push na `main` refaz o deploy do que mudou. Mudanças só em `frontend/` não reconstroem o backend, e vice-versa (`buildFilter`).
+Depois de criado, todo push na `main` refaz o deploy do que mudou, **depois que o CI passa** (ver [Deploy só com o CI verde](#deploy-só-com-o-ci-verde)). Mudanças só em `frontend/` não reconstroem o backend, e vice-versa (`buildFilter`).
+
+## Deploy só com o CI verde
+
+Desde a tarefa 65, os dois serviços têm `autoDeployTrigger: checksPass` no `render.yaml`: o Render espera os checks do GitHub do commit novo da `main` e só publica se **todos** passarem. Os checks vêm do workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) (tarefa 64), que roda a cada push em qualquer branch:
+
+| Job | O que roda |
+|---|---|
+| Backend | `./gradlew test` com Java 21 e um Postgres 17 (banco `searchcard_test`) |
+| Frontend | em `frontend/`, com Node 24: `npm ci`, `lint:check`, `typecheck`, `test`, `build:pwa` e `test:e2e` (Chromium, API simulada) |
+
+O Actions nunca publica nada: quem faz o deploy continua sendo o Render.
+
+- **Fluxo:** push na branch de feature → esperar o CI verde na aba *Actions* (ou no ✓ do commit) → merge *fast-forward* na `main`. O push na `main` roda o CI de novo no mesmo commit (alguns minutos) e o Render publica quando ele termina.
+- **CI vermelho na `main`:** nada é publicado; a produção fica no último deploy bom. Corrija numa branch e faça o merge de novo. Numa emergência, *Manual Deploy* no painel do serviço publica sem esperar os checks.
+- **Sem check nenhum, o Render também não publica.** Se o workflow for removido ou desligado, volte o `autoDeployTrigger` para `commit`.
+- **Todos os checks contam:** um app do GitHub que passe a postar checks nos commits (outro CI, um revisor automático) também precisa passar.
+- **Opcional — proteção da `main` no GitHub:** *Settings* → *Branches* → regra para `main` com *Require status checks to pass* (os jobs `Backend` e `Frontend`). Assim o próprio GitHub recusa um push na `main` sem CI verde no commit. A trava do Render já protege quem usa o app; esta protege também o histórico da `main`.
+- **Minutos do Actions:** cada execução leva alguns minutos nos dois jobs juntos. Em repositório privado, o plano gratuito tem uma cota mensal (ver *Settings* → *Billing*); um push novo na mesma branch cancela a execução anterior (`concurrency`).
 
 ## Primeira vez
 
