@@ -56,28 +56,41 @@ class UsageCounter(
     @Scheduled(fixedDelayString = "\${usage.flush-interval-ms:60000}", initialDelayString = "\${usage.flush-interval-ms:60000}")
     fun flush() {
         if (!properties.enabled) return
-        val taken = lock.write { pending.also { pending = Pending() } }.snapshot()
-        if (!taken.isEmpty()) {
-            try {
-                writer.add(taken)
-            } catch (e: Exception) {
-                log.warn("Could not write usage counts; keeping them for the next try", e)
-                lock.read { pending.merge(taken) }
-                return
-            }
-        }
-        cleanUp()
+        if (write()) cleanUp()
     }
 
+    /**
+     * On shutdown, only what is pending: nothing touches the database when nothing was counted (the
+     * Dockerfile's CDS training run starts and stops the app without one).
+     */
     @PreDestroy
-    fun flushOnShutdown() = flush()
+    fun flushOnShutdown() {
+        if (properties.enabled) write()
+    }
+
+    /** False when the write failed (the counts are kept for the next try). */
+    private fun write(): Boolean {
+        val taken = lock.write { pending.also { pending = Pending() } }.snapshot()
+        if (taken.isEmpty()) return true
+        return try {
+            writer.add(taken)
+            true
+        } catch (e: Exception) {
+            log.warn("Could not write usage counts; keeping them for the next try", e)
+            lock.read { pending.merge(taken) }
+            false
+        }
+    }
 
     private fun cleanUp() {
         val today = today()
         if (lastCleanup == today) return
-        val oldest = weekOf(today).minusWeeks(properties.zeroResultWeeks - 1)
-        writer.deleteZeroResultsBefore(oldest)
-        lastCleanup = today
+        try {
+            writer.deleteZeroResultsBefore(weekOf(today).minusWeeks(properties.zeroResultWeeks - 1))
+            lastCleanup = today
+        } catch (e: Exception) {
+            log.warn("Could not forget old empty-result search terms; trying again on the next flush", e)
+        }
     }
 
     private class Pending {
