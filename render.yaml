@@ -144,6 +144,9 @@ services:
       # Dashboard to try something about translations
       - key: TRANSLATION_SYNC_ENABLED
         value: 'false'
+      # No weekly usage report from staging (docs/uso.md); its counts stay in its own database
+      - key: USAGE_REPORT_ENABLED
+        value: 'false'
       # The staging site's URL. sync: false is only asked when a Blueprint is created: on this existing
       # one, set it by hand in the Dashboard (docs/deploy-render.md). No FEEDBACK_GITHUB_*: feedback sent
       # on staging stays in the staging database

@@ -15,6 +15,14 @@ data class UsageProperties(
     val zeroResultWeeks: Long = 8,
     /** At most [RateLimit.max] POST /api/usage per client IP in any [RateLimit.window]. */
     val rateLimit: RateLimit = RateLimit(),
+    /** The weekly report (UsageReportJob). */
+    val report: Report = Report(),
 ) {
     data class RateLimit(val max: Int = 30, val window: Duration = Duration.ofMinutes(10))
+
+    data class Report(
+        val enabled: Boolean = true,
+        /** Also sent right after startup — to see it without waiting for Monday. */
+        val onStartup: Boolean = false,
+    )
 }
