@@ -12,7 +12,7 @@ Base das propostas 005 e 006; ainda sem feedback pedindo.
 
 ## A menor versão
 
-Rascunho, a discutir antes de aprovar: Login sem senha própria (por exemplo, entrar com o Google ou um link por e-mail), guardando só o necessário para identificar a conta.
+Login sem senha própria (por exemplo, entrar com o Google ou um link por e-mail), guardando só o necessário para identificar a conta.
 
 ## Como saber se deu certo
 
@@ -28,4 +28,4 @@ Princípio 4: a primeira vez que o app guarda dado pessoal; a página Sobre e a 
 
 ## Decisões
 
-—
+- **2026-10-20:** menor versão revisada pelo autor; segue como ideia ("ainda não" na visão).

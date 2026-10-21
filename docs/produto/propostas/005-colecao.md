@@ -12,7 +12,7 @@ Intuição; ainda sem feedback pedindo.
 
 ## A menor versão
 
-Rascunho, a discutir antes de aprovar: Marcar, no detalhe da carta, quantas cópias tenho; ver a lista das minhas cartas e buscar dentro dela. Depende da proposta 004.
+Marcar, no detalhe da carta, quantas cópias tenho; ver a lista das minhas cartas e buscar dentro dela. Depende da proposta 004.
 
 ## Como saber se deu certo
 
@@ -28,4 +28,4 @@ Princípio 1: a coleção guarda cartas, não impressões — a não ser que o f
 
 ## Decisões
 
-—
+- **2026-10-20:** menor versão revisada pelo autor; segue como ideia ("ainda não" na visão).

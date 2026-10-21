@@ -12,7 +12,7 @@ Intuição; ainda sem feedback pedindo.
 
 ## A menor versão
 
-Rascunho, a discutir antes de aprovar: Criar um deck com nome e formato, adicionar cartas pela busca e ver se ele é legal no formato. Depende da proposta 004; cruza com a 005 (quais cartas do deck eu tenho).
+Criar um deck com nome e formato, adicionar cartas pela busca e ver se ele é legal no formato. Depende da proposta 004; cruza com a 005 (quais cartas do deck eu tenho).
 
 ## Como saber se deu certo
 
@@ -28,4 +28,4 @@ Princípio 1: decks de cartas, não de impressões.
 
 ## Decisões
 
-—
+- **2026-10-20:** menor versão revisada pelo autor; segue como ideia ("ainda não" na visão).
