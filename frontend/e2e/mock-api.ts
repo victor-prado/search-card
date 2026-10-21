@@ -40,6 +40,8 @@ export interface MockApi {
   feedbackDelay: number;
   /** Names GET /api/thanks answers; `null` makes it answer 500. */
   thanks: string[] | null;
+  /** Bodies of each usage report the page sent (POST /api/usage), in order. */
+  usage: { visit?: unknown; events?: { name: string; props?: Record<string, string> }[] }[];
 }
 
 export async function mockApi(page: Page): Promise<MockApi> {
@@ -51,6 +53,7 @@ export async function mockApi(page: Page): Promise<MockApi> {
     feedbackStatus: 201,
     feedbackDelay: 0,
     thanks: [],
+    usage: [],
   };
 
   await page.route('https://cards.scryfall.io/**', (route) =>
@@ -85,6 +88,11 @@ export async function mockApi(page: Page): Promise<MockApi> {
           contentType: 'application/problem+json',
           body: JSON.stringify({ type: 'about:blank', status: api.feedbackStatus }),
         });
+      }
+      if (path === '/usage') {
+        // text/plain JSON, like the real app sends it (no CORS preflight)
+        api.usage.push(JSON.parse(route.request().postData() ?? '{}'));
+        return route.fulfill({ status: 204, headers: CORS });
       }
       if (path === '/thanks') {
         if (api.thanks) return json(route, api.thanks);

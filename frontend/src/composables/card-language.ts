@@ -1,5 +1,6 @@
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { usage } from '@/services/api/usage';
 
 /** Which text the detail page shows: the English Oracle text or the official Portuguese printing (PRD §3.5). */
 export type CardLanguage = 'en' | 'pt';
@@ -42,6 +43,7 @@ export function useCardLanguage() {
   );
 
   function setLanguage(lang: CardLanguage) {
+    if (lang === 'pt' && language.value !== 'pt') usage.track('detail_lang_pt');
     remembered.value = lang;
     store(lang);
     const query = { ...route.query, lang: lang === 'pt' ? 'pt' : undefined };

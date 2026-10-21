@@ -1,0 +1,51 @@
+/**
+ * The closed list of behaviour events this app may send (proposal 008), with each property and its
+ * allowed values. Mirrors `usage/UsageEvents.kt` in the backend, which drops anything else, and
+ * docs/uso.md — keep the three in step.
+ */
+export const USAGE_EVENTS = {
+  // How a search ended, summed up here: opened a card (and at which position), searched again within
+  // 60 s without opening one, or left
+  search_outcome: {
+    outcome: ['clicked', 'refined', 'abandoned'],
+    position: ['1', '2-5', '6-20', 'next_page'],
+    mode: ['name', 'text', 'browse'],
+  },
+  // How a search started: a suggestion (and its position), Enter, or the pause while typing
+  search_entry: {
+    via: ['suggestion', 'enter', 'debounce'],
+    suggestion_position: ['1', '2-3', '4-10'],
+  },
+  // One per active filter of an applied search, and whether that search found anything
+  filter_used: {
+    filter: ['color', 'color_scope', 'type', 'cmc', 'rarity', 'format', 'sort'],
+    result: ['some', 'none'],
+  },
+  // Once a day, with the visit
+  client: {
+    device: ['phone', 'tablet', 'desktop'],
+    display: ['browser', 'standalone'],
+  },
+  api_error: {
+    endpoint: ['search', 'autocomplete', 'detail', 'prices', 'feedback'],
+    kind: ['network', 'timeout', '4xx', '5xx'],
+  },
+  // How long a search took, as the browser saw it
+  search_time: { duration: ['<0.5s', '0.5-2s', '>2s'] },
+  // The detail switched to Portuguese (proposal 002)
+  detail_lang_pt: {},
+} as const;
+
+type Events = typeof USAGE_EVENTS;
+
+export type UsageEventName = keyof Events;
+
+/** The properties of event [N]: each optional, each limited to its allowed values. */
+export type UsageProps<N extends UsageEventName> = {
+  [P in keyof Events[N]]?: Events[N][P] extends readonly string[] ? Events[N][P][number] : never;
+};
+
+export interface UsageEvent {
+  name: UsageEventName;
+  props?: Record<string, string>;
+}
