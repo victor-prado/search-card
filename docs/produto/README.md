@@ -23,8 +23,9 @@ Uma vez por semana, vale olhar o feedback novo e o uso: confirma ou derruba algu
 |---|---|---|
 | 001 | [Feedback anônimo ("Opine")](propostas/001-feedback.md) | lançada (2026-10) |
 | 002 | [Cartas em português](propostas/002-cartas-em-portugues.md) | lançada (2026-10) |
-| 003 | [Métricas de uso](propostas/003-metricas-de-uso.md) | ideia |
+| 003 | [Métricas de uso](propostas/003-metricas-de-uso.md) | aprovada |
 | 004 | [Contas e login](propostas/004-contas.md) | ideia |
 | 005 | [Gerenciar a coleção](propostas/005-colecao.md) | ideia |
 | 006 | [Gerenciar decks](propostas/006-decks.md) | ideia |
 | 007 | [Regras e erratas na carta](propostas/007-regras-e-erratas.md) | ideia |
+| 008 | [Métricas de comportamento](propostas/008-metricas-de-comportamento.md) | aprovada |
