@@ -25,6 +25,7 @@ Desde a tarefa 65, os dois serviços têm `autoDeployTrigger: checksPass` no `re
 O Actions nunca publica nada: quem faz o deploy continua sendo o Render.
 
 - **Fluxo:** push na branch de feature → esperar o CI verde na aba *Actions* (ou no ✓ do commit) → merge *fast-forward* na `main`. O push na `main` roda o CI de novo no mesmo commit (alguns minutos) e o Render publica quando ele termina.
+- **Vários commits num push: vale o último.** O `buildFilter` de cada serviço olha os arquivos do último commit do push, não os do push inteiro (visto em 2026-10-21: a `main` foi de `6d88535` para `38b975c`, cujo último commit só mexia em `src/`; o backend publicou e o site, com mudanças em `frontend/` nos commits anteriores, não). Depois de cada push na `staging` ou na `main`, confira os dois serviços — o backend por uma rota nova ou pelo horário em *Events*, o site pelo nome do `assets/index-*.js` na página — e, se um não publicou, *Manual Deploy* → *Deploy latest commit* nele. Uma saída sem passo manual, se isso passar a incomodar: um *deploy hook* do Render chamado pelo CI.
 - **CI vermelho na `main`:** nada é publicado; a produção fica no último deploy bom. Corrija numa branch e faça o merge de novo. Numa emergência, *Manual Deploy* no painel do serviço publica sem esperar os checks.
 - **Sem check nenhum, o Render também não publica.** Se o workflow for removido ou desligado, volte o `autoDeployTrigger` para `commit`.
 - **Todos os checks contam:** um app do GitHub que passe a postar checks nos commits (outro CI, um revisor automático) também precisa passar.

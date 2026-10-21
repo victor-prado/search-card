@@ -28,6 +28,7 @@ Consulte esses dois documentos antes de implementar qualquer funcionalidade. A v
   1. **Homologação:** a branch de feature na `staging`, `git push origin staging`. O Render publica o staging quando o CI fica verde; o usuário confere no site de homologação (`docs/deploy-render.md`, "Staging").
   2. **Produção:** só quando o usuário aprovar, a `main` na `staging`, `git push origin main`. Assim a `main` é sempre algo que já rodou no staging.
   Mudança só em documentação (`docs/`, `*.md`, `.taskmaster/`) pode ir para as duas de uma vez: nem o staging nem a produção são reconstruídos por ela.
+  Depois de cada push, confira que backend e site publicaram: o Render decide pelos arquivos do **último** commit do push, e um serviço cujos arquivos só mudaram em commits anteriores não é reconstruído — avise o usuário para fazer *Manual Deploy* dele (`docs/deploy-render.md`).
 - Depois do merge e do push, apague a branch de feature local e remotamente (`git branch -d <branch>` + `git push origin --delete <branch>`), sem precisar perguntar.
 
 ## Documentação de bibliotecas (Context7)
