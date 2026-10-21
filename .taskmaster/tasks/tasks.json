@@ -1079,7 +1079,7 @@
         "id": "77",
         "title": "Privacidade e documentação das métricas",
         "description": "Os textos que prometem 'só o que você escrever' passam a dizer que o app conta visitas e buscas sem identificar ninguém; visão, arquitetura e CLAUDE.md atualizados.",
-        "details": "- FeedbackDialog e AboutPage: frase sobre a contagem anônima; mockup (gerar-mockup-joinha.py e mockup.html) com o mesmo texto.\n- visao.md, princípio 4: o que é guardado hoje.\n- arquitetura.md: pacote usage, tabelas, POST /api/usage, variáveis USAGE_*; render.yaml com USAGE_REPORT_ENABLED=false no staging.\n- CLAUDE.md (Estado atual) e proposta 003 lançada, com o que se aprendeu na primeira semana.",
+        "details": "- FeedbackDialog e AboutPage: frase sobre a contagem anônima; mockup (gerar-mockup-joinha.py e mockup.html) com o mesmo texto.\n- visao.md, princípio 4: o que é guardado hoje.\n- arquitetura.md: pacote usage, tabelas, POST /api/usage, variáveis USAGE_*; render.yaml com USAGE_REPORT_ENABLED=false no staging.\n- CLAUDE.md (Estado atual) e proposta 003 lançada, com o que se aprendeu na primeira semana.\n- O texto vai no Sobre ('De onde vêm os dados'); a frase do Opine fala do formulário e continua verdadeira (decisão na proposta 003).\n- Fica em revisão até as propostas 003 e 008 passarem a 'lançada', com o que se aprender no primeiro resumo semanal da produção.",
         "testStrategy": "Textos conferidos no staging (desktop e celular); axe sem violações; docs revisados.",
         "priority": "medium",
         "dependencies": [
@@ -1088,7 +1088,7 @@
           "76",
           "78"
         ],
-        "status": "pending",
+        "status": "review",
         "subtasks": [],
         "updatedAt": "2026-10-21T13:00:00.000Z"
       },

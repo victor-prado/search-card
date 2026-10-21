@@ -39,8 +39,9 @@ por que, e mudar este documento junto.
 2. **Só tradução oficial.** O português é o que foi impresso pela Wizards. Nada de tradução
    automática: um texto errado pode enganar numa regra.
 3. **Grátis e sem anúncio.** Consultar cartas não custa nada, sem limite.
-4. **Sem dado pessoal que não seja preciso.** Hoje não guardamos nenhum: não há conta, e o feedback
-   não guarda e-mail nem IP. Se contas vierem, guardam só o que a feature precisa.
+4. **Sem dado pessoal que não seja preciso.** Hoje não guardamos nenhum: não há conta, o feedback
+   não guarda e-mail nem IP, e as métricas de uso são só totais, sem nada que identifique a pessoa
+   ([`docs/uso.md`](../uso.md)). Se contas vierem, guardam só o que a feature precisa.
 5. **Rápido e leve no celular.** A busca responde em menos de um segundo e o app funciona numa
    conexão ruim.
 6. **Respeito ao Scryfall e à Wizards.** Atribuição visível, imagens sem alteração, crédito do
@@ -70,12 +71,15 @@ Esta é a visão de hoje; o uso real pode mudá-la. Cada item volta a ser discut
 - **Gente voltando:** quem usa uma semana volta na seguinte.
 - **Mais gente usando:** o número de pessoas por semana cresce.
 
-Hoje nada disso é medido. A [proposta 003](propostas/003-metricas-de-uso.md) trata de como medir
-sem coletar dado pessoal (princípio 4). Até lá, os sinais são o feedback do "Opine" e o que se
-ouve de quem usa.
+Os dois são medidos sem coletar dado pessoal (princípio 4) pelas métricas de uso
+([proposta 003](propostas/003-metricas-de-uso.md)), num resumo que sai toda segunda; o
+comportamento ([proposta 008](propostas/008-metricas-de-comportamento.md)) mostra onde melhorar. O
+feedback do "Opine" e o que se ouve de quem usa continuam valendo.
 
 ## Histórico
 
+- **2026-10-21** — princípio 4 e "Como saber se está dando certo": o app passa a contar visitas,
+  buscas e comportamento, só em totais (propostas 003 e 008).
 - **2026-10-20** — esta visão substitui o PRD v4. Contas, coleção, decks e monetização passam de
   "cortados" para "ainda não"; o resto do escopo do PRD continua. As decisões técnicas do PRD
   (stack, schema, hospedagem) estão na [arquitetura](../../arquitetura.md).

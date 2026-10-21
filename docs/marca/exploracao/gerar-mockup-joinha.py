@@ -132,6 +132,12 @@ s = re.sub(r'<p><strong>Histórico:</strong>.*?vêm do Scryfall\.</p>',
            'Imagens de cartas e preços são ilustrativos; no app, imagens, preços e legalidade vêm do Scryfall.</p>', s, count=1, flags=re.S)
 s = s.replace('<title>Mana Bem — Mockup (Gota Arcana, histórico)</title>', '<title>Mana Bem — Mockup</title>')
 
+# Métricas de uso (propostas 003 e 008): o Sobre diz o que o app conta, logo depois de onde vêm os dados.
+METRICAS = ('Para saber se o app está ajudando e onde melhorar, ele conta visitas e buscas: só totais, sem cookie, '
+            'sem login e sem nada que identifique você.')
+s = re.sub(r'(<p style="([^"]*)">Os dados e as imagens das cartas vêm do .*?não são preço de venda\.</p>)',
+           lambda m: m.group(1) + f'\n      <p style="{m.group(2)}">{METRICAS}</p>', s, flags=re.S)
+
 # Formatos na ordem de popularidade no Brasil, Commander primeiro, como no app (tarefa 63; FORMAT_ORDER
 # no CardDetailService e FORMATS em frontend/src/utils/format.ts). O select continua em Modern, o do chip.
 FORMATOS = ['Commander', 'Pauper', 'Standard', 'Modern', 'Pioneer', 'Legacy', 'Vintage', 'Oathbreaker']

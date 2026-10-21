@@ -1,6 +1,6 @@
 # 003 — Métricas de uso
 
-**Status:** aprovada (2026-10-21)
+**Status:** em andamento (aprovada em 2026-10-21)
 
 ## O problema
 
@@ -25,8 +25,8 @@ Contadores no próprio backend, só com totais, sem identificar ninguém:
   semanas: o melhor sinal do que falta no app.
 - **Resumo semanal** numa issue do repositório privado do feedback, toda segunda de manhã, e as
   consultas SQL em `docs/uso.md`.
-- **Textos de privacidade** do Opine e do Sobre dizendo que o app conta visitas e buscas sem
-  identificar ninguém.
+- **Texto de privacidade** no Sobre ("De onde vêm os dados") dizendo que o app conta visitas e
+  buscas sem identificar ninguém.
 
 A mesma estrutura recebe os eventos de comportamento da [proposta 008](008-metricas-de-comportamento.md).
 
@@ -57,5 +57,8 @@ da visão e os textos do app mudam junto para dizer o que é contado.
 - **Fuso de São Paulo e semana ISO** (segunda a domingo) para os dias e semanas dos contadores.
 - **Gravação em lote a cada minuto:** uma busca não ganha escrita no banco; um travamento perde no
   máximo um minuto de contagem.
+- **2026-10-21 — o texto vai no Sobre, não no Opine:** a frase do Opine ("Guardamos só o que você
+  escrever aqui") fala do formulário e continua verdadeira; o que o app conta é dito no Sobre, logo
+  depois de onde vêm os dados, e o mockup acompanha.
 - **Limite de envios por IP**, como o do feedback, para ninguém inflar os números; o IP fica só na
   memória do limitador.

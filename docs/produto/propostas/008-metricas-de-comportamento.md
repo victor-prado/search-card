@@ -1,6 +1,6 @@
 # 008 — Métricas de comportamento
 
-**Status:** aprovada (2026-10-21)
+**Status:** em andamento (aprovada em 2026-10-21)
 
 ## O problema
 

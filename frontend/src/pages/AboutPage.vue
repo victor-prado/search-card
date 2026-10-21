@@ -115,6 +115,11 @@
         uma impressão de referência de cada carta. Servem para ter uma ideia do valor, não são preço
         de venda.
       </p>
+      <!-- Usage metrics (proposals 003 and 008): what the app counts, said plainly -->
+      <p>
+        Para saber se o app está ajudando e onde melhorar, ele conta visitas e buscas: só totais,
+        sem cookie, sem login e sem nada que identifique você.
+      </p>
     </section>
 
     <section class="about__card" aria-labelledby="about-author">

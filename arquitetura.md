@@ -56,7 +56,7 @@ search-card/
 ├── src/main/kotlin/com/victor/mtgcardsearch/   # card · price · sync · common (ver §4)
 ├── src/main/resources/
 │   ├── application.properties
-│   └── db/migration/                   # V1__catalog.sql · V2__sync.sql · V3__card_stats.sql · V4__search_indexes.sql · V5__feedback.sql · V6__card_translations.sql · V7__card_translations_artist.sql · V8__card_translations_text_index.sql
+│   └── db/migration/                   # V1__catalog.sql · V2__sync.sql · V3__card_stats.sql · V4__search_indexes.sql · V5__feedback.sql · V6__card_translations.sql · V7__card_translations_artist.sql · V8__card_translations_text_index.sql · V9__usage.sql
 ├── src/test/kotlin/…                   # testes (banco searchcard_test), incl. ponta a ponta e relevância
 ├── perf/search-load.js                 # teste de carga (k6) — ver docs/performance.md
 ├── frontend/                           # Quasar (ver §5): telas de busca e de detalhe
@@ -73,6 +73,7 @@ search-card/
 ├── docs/marca/                         # identidade Joinha; a Gota Arcana e a do Zé em docs/marca/historico/
 ├── docs/banco-local.md · docs/performance.md   # banco local · medições e relevância da busca (Fase 4)
 ├── docs/feedback.md                    # moderação do feedback: conectar no banco do Render e aprovar nomes
+├── docs/uso.md                         # métricas de uso: o que é contado, onde ver e as consultas
 ├── .taskmaster/
 ├── .env.example
 ├── docs/produto/                       # visão do produto, propostas por feature e o PRD v4 (histórico)
@@ -108,6 +109,7 @@ com.victor.mtgcardsearch
 ├── price/     # price_history: endpoint de tendência
 ├── sync/      # job Scryfall: manifesto bulk, download, parse em streaming, upsert, snapshot de preço
 ├── feedback/  # "Opine": recebe e guarda o que o usuário escreveu, com limite por IP
+├── usage/     # métricas de uso e comportamento: só totais, e o resumo semanal
 └── common/    # erros, paginação, configuração (CORS, Scryfall client), utilitários
 ```
 
@@ -121,6 +123,7 @@ Não existem pacotes `auth`, `user`, `collection`, `deck`, `allocation` nem `imp
 | `card` | Autocomplete < 200 ms (`pg_trgm` sobre `name`), busca por oracle text, filtros estruturados, ordenação, detalhe com todas as faces e a tabela de legalidade crua do Scryfall. | `cached_cards`, `card_faces` |
 | `price` | Série histórica de preço da impressão representativa para o gráfico de tendência. | `price_history` |
 | `feedback` | Recebe o diálogo "Opine" (`POST /api/feedback`): valida, limita envios por IP (em memória) e grava; depois do commit, em outra thread, copia cada um para uma issue num repositório privado do GitHub (tarefa 30, `feedback/github/`). Lista os nomes aprovados à mão para os agradecimentos (`GET /api/thanks`, tarefa 32). | `feedback` |
+| `usage` | Métricas de uso e de comportamento (propostas 003 e 008), só totais: conta no servidor buscas, sugestões e detalhes (no `CardController`) e recebe do navegador a visita diária e eventos de uma lista fechada (`POST /api/usage`, `UsageEvents.kt`); soma em memória e grava a cada minuto; toda segunda, o resumo da semana como issue no repositório do feedback (`UsageReportJob`). Ver [`docs/uso.md`](docs/uso.md). | `usage_daily`, `usage_events`, `usage_card_views`, `usage_zero_results` |
 | `common` | Tratamento de erros, paginação, CORS para a origem do frontend, `/health` (Actuator). | — |
 
 ### 4.3 API (proposta)
@@ -134,13 +137,14 @@ Sem autenticação. Prefixo `/api`. Só leitura, menos o envio de feedback.
 | `GET /api/cards/{id}` | Detalhe: campos da carta (incl. poder/resistência, lealdade, defesa), faces ordenadas por `face_index`, `legalities` na ordem de popularidade no Brasil (Commander, Pauper, Standard, Modern, Pioneer, Legacy…; formatos novos no fim, em ordem alfabética — `FORMAT_ORDER` em `CardDetailService`, tarefa 61), imagem, artista, preço, `setCode`. Aceita também o `oracle_id`. 404 se não existir. `translations` (tarefa 37) = `{pt: {printedName, printedTypeLine, printedText, faces[{index, printedName, printedTypeLine, printedText, imageUrl}], imageUrl, artist, setCode, releasedAt}}`, ou `{}` sem tradução — o formato aceita outro idioma depois sem mudar a API. As faces têm o mesmo `index` de `faces`; `imageUrl` nulo = só placeholder no Scryfall, fica a imagem em inglês. Qualquer campo pode faltar numa impressão (a de Fire // Ice em português só tem os nomes). |
 | `GET /api/cards/{id}/prices?days=` | `[{date, priceUsd}]` dos últimos `days` dias (padrão 90, máx. 3650), hoje incluído (UTC), do mais antigo ao mais novo. Aceita também o `oracle_id`. 404 se a carta não existir; `[]` se não houver histórico. |
 | `POST /api/feedback` | Corpo JSON `{usage, message, name, website}`, todos opcionais: pelo menos `usage` ou `message` com texto (até 2000 caracteres cada), `name` até 60. Espaços nas pontas são cortados e campo em branco vira `null`. `201` sem corpo; `400` com o que corrigir; `429` com `Retry-After` depois de 5 envios do mesmo IP em 1 hora (`FEEDBACK_RATE_LIMIT_MAX` / `_WINDOW`). `website` é uma armadilha para robôs (escondida no formulário): preenchida, a resposta é `201` e nada é gravado. |
+| `POST /api/usage` | Corpo JSON (aceito também como `text/plain`, o que o `navigator.sendBeacon` manda sem preflight) `{visit: {firstThisWeek, visitedLastWeek, firstEver}, events: [{name, props}]}`, as duas partes opcionais: a visita diária que o navegador calcula das datas das próprias visitas e até 50 eventos da lista fechada (`usage/UsageEvents.kt`); o que não estiver nela é descartado. `204`; `400` com corpo malformado ou eventos demais; `429` depois de 30 envios do mesmo IP em 10 min. Nada que identifique a pessoa é guardado — ver [`docs/uso.md`](docs/uso.md). |
 | `GET /api/thanks` | `["Ana", "Bruno"]`: os nomes aprovados à mão (`thanks_approved`) para os agradecimentos da página Sobre, uma vez cada (sem diferenciar maiúsculas), na ordem do primeiro feedback aprovado de cada pessoa. `Cache-Control: public, max-age=300`. Moderação em [`docs/feedback.md`](docs/feedback.md). |
 | `GET /actuator/health` | Health check do Render. |
 
 Notas:
 
 - **Erros** no formato RFC 9457 (`application/problem+json`: `type`, `title`, `status`, `detail`, `instance`): 400 para filtro, paginação ou parâmetro inválido (o `detail` diz o que corrigir), 404 para carta ou rota inexistente, 500 genérico (detalhes só no log). Ver `common/api/ApiExceptionHandler.kt`.
-- **CORS** só em `/api/**`, para as origens de `CORS_ALLOWED_ORIGINS` (separadas por vírgula), métodos `GET`/`HEAD`/`OPTIONS`, sem credenciais; em `/api/feedback`, `POST`/`OPTIONS` com o header `Content-Type`.
+- **CORS** só em `/api/**`, para as origens de `CORS_ALLOWED_ORIGINS` (separadas por vírgula), métodos `GET`/`HEAD`/`OPTIONS`, sem credenciais; em `/api/feedback` e `/api/usage`, `POST`/`OPTIONS` com o header `Content-Type`.
 - **IP do cliente** (limite do feedback): no Render, todo pedido passa pelo Cloudflare e pelo balanceador do Render, então o endereço da conexão — e o último IP público do `X-Forwarded-For` — é um servidor do Cloudflare que muda a cada pedido (em produção, 7 envios seguidos passaram). O IP vem do header `CF-Connecting-IP`, que o Cloudflare preenche e sobrescreve se o cliente mandar um (`feedback/api/ClientIpResolver.kt`, `FEEDBACK_CLIENT_IP_HEADER`); sem ele (local, testes), o endereço da conexão, com o `RemoteIpValve` do Tomcat (`server.forward-headers-strategy=native`) pulando só proxies de rede privada (`FeedbackClientIpTests`). O IP fica só na memória do limitador: nunca vai para o banco nem para o log.
 - **Resposta paginada** da busca: `{content, page, size, totalElements, totalPages}` (`page` começa em 0); cada item traz o `layout` (para o selo DFC da lista). Datas em ISO (`2026-10-07`), preços como número.
 - **Sem filtro por edição** (PRD §3.1): com uma impressão por carta, filtrar por set não significaria o que o jogador espera.
@@ -230,6 +234,7 @@ Variáveis de ambiente (todas no `.env.example`; o `application.properties` lê 
 | `FEEDBACK_CLIENT_IP_HEADER` | Header com o IP real do cliente para esse limite (padrão `CF-Connecting-IP`, o do Cloudflare na frente do Render; vazio = endereço da conexão) |
 | `FEEDBACK_GITHUB_TOKEN` / `FEEDBACK_GITHUB_REPO` | Cópia de cada feedback como issue (token fine-grained só com Issues no repositório `dono/nome`); vazias, a cópia fica desligada — ver [`docs/feedback.md`](docs/feedback.md) |
 | `TRANSLATION_SYNC_ENABLED` / `TRANSLATION_SYNC_MAX_AGE` | Liga o sync das traduções em português (padrão `true`) e diz de quanto em quanto tempo, no mínimo, ele baixa o All Cards (padrão `7d`) — §4.5.1 |
+| `USAGE_ENABLED`, `USAGE_RATE_LIMIT_MAX` / `_WINDOW`, `USAGE_REPORT_ENABLED`, `USAGE_REPORT_CRON`, `USAGE_REPORT_ON_STARTUP` | Métricas de uso e o resumo semanal (padrões: ligadas; 30 envios por IP em 10 min; resumo às segundas, 8h51 em São Paulo; desligado no staging) — [`docs/uso.md`](docs/uso.md) |
 
 HikariCP com ~10 conexões (PRD §7).
 
@@ -287,6 +292,8 @@ Se algo do mockup contrariar o PRD, o PRD vence.
 
 **PWA e peso:** o service worker pré-carrega ~1 MB (JS, CSS, a fonte mana-font de 187 KB e só os subconjuntos latinos das fontes em woff2); os demais subconjuntos (cirílico, vietnamita…) e os `.woff` antigos ficam em cache só quando usados (`extendPWAGenerateSWOptions` em `quasar.config.ts`). Sem screenshots de referência nos E2E (`toHaveScreenshot`): a renderização de fontes muda entre máquinas e o CI, e os testes ficariam instáveis; o visual foi conferido contra o mockup por prints de 1440 px e 390 px.
 
+**Métricas de uso (propostas 003 e 008):** na abertura, `App.vue` avisa a visita do dia (`usage.reportVisit`, com o evento `client`) e, quando a aba fica oculta, fecha a busca em andamento e manda o que está na fila num beacon. A busca conta como começou (`SearchBox` emite se foi Enter ou pausa; a sugestão, com a posição), o tempo, os filtros usados e, pelo `searchTracker` (`utils/behavior.ts`), como terminou — clique e posição (`CardResults` emite o índice), busca refeita em até 60 s ou abandono. O detalhe conta a troca para Português. O Sobre diz o que é contado, em "De onde vêm os dados". Os envios nunca mostram erro nem atrasam a tela.
+
 **Versão beta:** enquanto o app estiver em beta, o cabeçalho mostra o selo "Beta" ao lado do nome e o rodapé diz "Versão beta" — deixa claro para os primeiros usuários que dados e recursos ainda podem mudar. Sai quando o app for lançado.
 
 Requisitos transversais de UI (PRD §8): atribuição ao Scryfall visível (rodapé ou detalhe), imagem sem corte/recolor/marca d'água, crédito do artista visível, preço sempre apresentado como estimativa.
@@ -304,8 +311,8 @@ frontend/src/
 │                  # detalhe: CardFaces, PriceTrendChart, LegalityTable
 │                  # comuns: AppLogo, BrandMessage, ManaCost, RarityBadge, CardName, CardThumb, EnvironmentBanner (só no staging)
 ├── composables/   # back-to-search (voltar aos resultados), feedback-dialog (abre o diálogo único)
-├── utils/         # search-state (busca ↔ query string ↔ API), feedback, mana, format, card-faces, price-chart, debounce, environment (staging)
-├── services/api/  # http.ts (axios, ApiError) · cards.ts (cardApi) · feedback.ts (feedbackApi)
+├── utils/         # search-state (busca ↔ query string ↔ API), feedback, mana, format, card-faces, price-chart, debounce, environment (staging), usage · usage-events · behavior (métricas)
+├── services/api/  # http.ts (axios, ApiError; conta os erros) · cards.ts (cardApi) · feedback.ts (feedbackApi) · usage.ts (visita e eventos, em lote)
 ├── types/         # api.ts: DTOs espelhando a API
 ├── assets/marca/  # gota, simbolo (normal, apagado, com faíscas), boas-vindas — gerados por docs/marca/gerar-marca.py
 └── css/           # app.scss (tokens Joinha) · mana-symbols.scss · quasar.variables.scss
@@ -368,6 +375,7 @@ Schema de referência no PRD §4. Tabelas:
 | `price_history` | Snapshot diário de `price_usd` da impressão representativa | `sync` escreve, `price` lê |
 | `feedback` | O que o usuário escreveu no diálogo "Opine" (as duas respostas, o nome opcional e `thanks_approved`), sem IP nem contato. Não se reconstrói | `feedback` escreve e lê os nomes aprovados; a aprovação é à mão, por SQL ([`docs/feedback.md`](docs/feedback.md)) |
 | `card_translations` | A tradução oficial em português de cada carta que tem uma (nome, tipo e texto impressos, faces em JSONB, imagem, artista, set e data da impressão escolhida), chave `(oracle_id, lang)`. Reconstruível pelo sync. ~25 mil linhas, 17 MB com índices depois do primeiro sync e ~2× isso depois dos seguintes (25 MB em produção, 2026-10-16) | `sync` escreve, `card` lê |
+| `usage_daily` · `usage_events` · `usage_card_views` · `usage_zero_results` | Métricas de uso (V9): totais por dia (métricas e eventos do navegador) e por semana (cartas abertas; termos das buscas sem resultado, apagados depois de 8 semanas). Nenhuma coluna de IP, ID ou navegador. Não se reconstrói, mas perder é só perder histórico | `usage` escreve e lê |
 
 Convenções:
 
