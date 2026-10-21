@@ -1,0 +1,71 @@
+# 007 — Regras e erratas na carta
+
+**Status:** ideia
+
+## O problema
+
+Quem consulta uma carta quer saber como ela funciona de verdade: as notas de regras da Wizards
+(rulings) e onde o texto que tem na mão, muitas vezes o impresso em português, foge do efeito que vale.
+Hoje o detalhe mostra o Oracle e o texto impresso, mas não os rulings, e para comparar os dois textos é
+preciso alternar o seletor de idioma.
+
+## Evidência
+
+Dois feedbacks do "Opine" (2026-10):
+
+- "acho que eu usaria parecido com um gatherer só que com a adição de ver o preço das cartas, o
+  gatherer é o database da wizards, ele da as infos das cartas e regras aplicadas como dredge […]
+  apesar deles terem as coisas em ptbr os textos das regras não estão"
+- "Para procurar erratas de cartas, ainda mais que a nossa tradução para o PT-BR tem alguns termos e
+  interpretações que foge do efeito da carta em English"
+
+A página da carta no Gatherer (ex.: Darkblast, RAV #82, em pt-br) mostra o texto impresso, o Oracle, a
+legalidade e os rulings, estes só em inglês. Do que o Gatherer mostra ali, o Mana Bem não tem só os
+rulings.
+
+## A menor versão
+
+- **Rulings em inglês** no detalhe da carta, cada um com a data, abaixo do texto e antes da
+  legalidade. Sem rulings, a seção não aparece.
+- Fonte: o bulk `rulings` do Scryfall, os mesmos textos do Gatherer (na Darkblast, os 6 de
+  2024-01-12, palavra por palavra). Medido em 2026-10-21: 5,4 MB compactado, 79,7 mil rulings de
+  20,1 mil cartas (99,9% da Wizards, 69 do próprio Scryfall), 16 MB de texto.
+- Ligados à carta pelo `oracle_id`, como as traduções: continua um resultado por carta.
+
+## Como saber se deu certo
+
+Quem pediu volta a usar o app para isso, e o "Opine" para de pedir "regras" na carta. (Sem métricas de
+uso, a [proposta 003](003-metricas-de-uso.md) é que diria se a seção é aberta.)
+
+## Fora desta proposta
+
+- Buscar pelo texto dos rulings.
+- Trechos das Comprehensive Rules (o Gatherer também não põe na página da carta).
+
+## Perguntas em aberto
+
+- **Oracle e impresso lado a lado:** um modo "Comparar" no detalhe, com o texto impresso em português
+  de um lado e o Oracle do outro (no celular, um embaixo do outro), para achar onde a tradução foge do
+  efeito. Os dados já estão no banco, então seria só frontend. Ainda não está claro se vale mais que o
+  seletor atual, que alterna os dois textos com um clique.
+- **Marcar cartas com errata** ("esta carta mudou desde a impressão"): o Scryfall não traz o texto
+  impresso das impressões em inglês, só o Oracle, então não há como saber automaticamente.
+  Comparar o português com o Oracle seria comparar idiomas diferentes.
+- **Rulings em português:** a Wizards não os traduz, nem no Gatherer. Traduzir à mão (e revisar a cada
+  ruling novo) ou por máquina contraria o princípio 2 e exigiria mudar a visão. Decidir depois de ver
+  se a seção em inglês é usada.
+- **Rulings do Scryfall** (`source: scryfall`, 69): mostrar junto, com a fonte indicada, ou só os da
+  Wizards.
+
+## Princípios da visão
+
+- Princípio 1: os rulings são um atributo da carta, ligados pelo `oracle_id`.
+- Princípio 2: os rulings ficam em inglês, como a Wizards publica; nada é traduzido.
+- Princípio 6: os rulings vêm do bulk do Scryfall, baixado pelo sync; a busca do usuário não chama o
+  Scryfall. A seção diz que os rulings são da Wizards.
+- Peso do banco: 16 MB de texto perto do limite de 1 GB ([arquitetura](../../../arquitetura.md) §6),
+  pequeno ao lado do `price_history`.
+
+## Decisões
+
+Nenhuma ainda.

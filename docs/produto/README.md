@@ -27,3 +27,4 @@ Uma vez por semana, vale olhar o feedback novo e o uso: confirma ou derruba algu
 | 004 | [Contas e login](propostas/004-contas.md) | ideia |
 | 005 | [Gerenciar a coleção](propostas/005-colecao.md) | ideia |
 | 006 | [Gerenciar decks](propostas/006-decks.md) | ideia |
+| 007 | [Regras e erratas na carta](propostas/007-regras-e-erratas.md) | ideia |
