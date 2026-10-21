@@ -52,4 +52,9 @@ allOpen {
 
 tasks.withType<Test> {
 	useJUnitPlatform()
+	// A failing test shows its assertion and stack trace in the console (and so in the CI log)
+	testLogging {
+		events("failed")
+		exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+	}
 }

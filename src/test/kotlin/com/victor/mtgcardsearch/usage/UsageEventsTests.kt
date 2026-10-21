@@ -1,0 +1,37 @@
+package com.victor.mtgcardsearch.usage
+
+import com.victor.mtgcardsearch.usage.service.UsageRecorder
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
+
+class UsageEventsTests {
+
+    @Test
+    fun `keeps an event on the list, with its properties sorted`() {
+        assertThat(UsageEvents.canonicalProps("search_outcome", mapOf("position" to "2-5", "outcome" to "clicked", "mode" to "name")))
+            .isEqualTo("mode=name;outcome=clicked;position=2-5")
+        assertThat(UsageEvents.canonicalProps("search_time", mapOf("duration" to "<0.5s"))).isEqualTo("duration=<0.5s")
+        assertThat(UsageEvents.canonicalProps("detail_lang_pt", emptyMap())).isEqualTo("")
+    }
+
+    @Test
+    fun `every property is optional`() {
+        assertThat(UsageEvents.canonicalProps("search_outcome", mapOf("outcome" to "abandoned"))).isEqualTo("outcome=abandoned")
+    }
+
+    @Test
+    fun `drops unknown events, properties and values`() {
+        assertThat(UsageEvents.canonicalProps("page_view", emptyMap())).isNull()
+        assertThat(UsageEvents.canonicalProps("search_outcome", mapOf("outcome" to "clicked", "query" to "bolt"))).isNull()
+        assertThat(UsageEvents.canonicalProps("search_outcome", mapOf("outcome" to "bought"))).isNull()
+        assertThat(UsageEvents.canonicalProps("detail_lang_pt", mapOf("card" to "bolt"))).isNull()
+    }
+
+    @Test
+    fun `normalizes search terms without accents, case or extra spaces`() {
+        assertThat(UsageRecorder.normalize("  Contramágica   ARCANA ")).isEqualTo("contramagica arcana")
+        assertThat(UsageRecorder.normalize("Ç\tñ")).isEqualTo("c n")
+        assertThat(UsageRecorder.normalize(null)).isEmpty()
+        assertThat(UsageRecorder.normalize("a".repeat(150))).hasSize(UsageRecorder.MAX_TERM)
+    }
+}

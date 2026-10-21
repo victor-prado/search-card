@@ -56,6 +56,16 @@ class CorsTests(@Autowired private val mvc: MockMvcTester) {
     }
 
     @Test
+    fun `allows a POST to the usage report from a configured origin, and from no other`() {
+        assertThat(preflight("https://cards.example", "POST", "/api/usage").header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "content-type"))
+            .hasStatusOk()
+            .hasHeader(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "https://cards.example")
+            .hasHeader(HttpHeaders.ACCESS_CONTROL_ALLOW_METHODS, "POST,OPTIONS")
+        assertThat(preflight("https://evil.example", "POST", "/api/usage")).hasStatus(HttpStatus.FORBIDDEN)
+        assertThat(preflight("https://cards.example", "DELETE", "/api/usage")).hasStatus(HttpStatus.FORBIDDEN)
+    }
+
+    @Test
     fun `the feedback form takes nothing else, and no other origin`() {
         assertThat(preflight("https://evil.example", "POST", "/api/feedback")).hasStatus(HttpStatus.FORBIDDEN)
         assertThat(preflight("http://localhost:9000", "DELETE", "/api/feedback")).hasStatus(HttpStatus.FORBIDDEN)

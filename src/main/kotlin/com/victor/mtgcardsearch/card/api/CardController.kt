@@ -8,6 +8,7 @@ import com.victor.mtgcardsearch.card.service.CardDetailService
 import com.victor.mtgcardsearch.card.service.CardSearchService
 import com.victor.mtgcardsearch.common.api.NotFoundException
 import com.victor.mtgcardsearch.common.api.PageResponse
+import com.victor.mtgcardsearch.usage.service.UsageRecorder
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
@@ -21,13 +22,14 @@ import java.math.BigDecimal
 class CardController(
     private val searchService: CardSearchService,
     private val detailService: CardDetailService,
+    private val usage: UsageRecorder,
 ) {
     /** Name suggestions while typing, in English or Portuguese; the frontend debounces. */
     @GetMapping("/autocomplete")
     fun autocomplete(
         @RequestParam q: String,
         @RequestParam(defaultValue = "${CardSearchService.AUTOCOMPLETE_LIMIT}") limit: Int,
-    ): List<CardSuggestion> = searchService.autocomplete(q, limit)
+    ): List<CardSuggestion> = searchService.autocomplete(q, limit).also(usage::autocompleted)
 
     /**
      * Paged search; every filter is optional. Multi-value filters accept repeated params or comma lists
@@ -57,11 +59,16 @@ class CardController(
             identityMatch = identityMatch, type = type, cmcMin = cmcMin, cmcMax = cmcMax, rarity = rarity,
             format = format, legality = legality, sort = sort, dir = dir,
         )
-        return PageResponse.from(searchService.search(criteria, page, size))
+        val result = searchService.search(criteria, page, size)
+        usage.searched(criteria, q, text, page, size, result.totalElements)
+        return PageResponse.from(result)
     }
 
     /** Card detail by Scryfall ID (or oracle ID); 404 if unknown. */
     @GetMapping("/{id}")
-    fun detail(@PathVariable id: String): CardDetail =
-        detailService.getCardDetail(id) ?: throw NotFoundException("Card '$id' not found")
+    fun detail(@PathVariable id: String): CardDetail {
+        val card = detailService.getCardDetail(id) ?: throw NotFoundException("Card '$id' not found")
+        usage.viewedCard(card.id)
+        return card
+    }
 }

@@ -1036,13 +1036,13 @@
         "id": "74",
         "title": "Backend: contadores de uso",
         "description": "Pacote usage: tabelas agregadas, contadores em memória gravados a cada minuto e POST /api/usage para as visitas e os eventos do navegador, com uma lista fechada de eventos, propriedades e valores.",
-        "details": "- Migração V9__usage.sql: usage_daily (day, metric, value; PK day+metric), usage_card_views (week, card_id, count) e usage_zero_results (week, mode, term, count). Nenhuma coluna de IP, ID ou navegador.\n- UsageCounter: soma em memória (ConcurrentHashMap + LongAdder) e grava em lote com INSERT … ON CONFLICT DO UPDATE a cada 60 s (@Scheduled) e ao desligar; uma busca não ganha escrita no banco.\n- Contados no servidor: buscas por modo (nome/texto), buscas sem resultado, buscas que casaram pelo nome em português, autocomplete, detalhes abertos por carta.\n- Buscas sem resultado sem filtros: o termo normalizado (minúsculas, sem acento, espaços colapsados, até 100 caracteres) por semana e modo; semanas com mais de 8 semanas são apagadas.\n- Eventos do navegador em usage_events (day, name, prop, value, count; PK dos quatro primeiros): só nomes, propriedades e valores de uma lista fechada (UsageEvents.kt, espelhada em frontend/src/utils/usage-events.ts e em docs/uso.md); o que não estiver na lista é descartado sem erro.\n- POST /api/usage {visit: {firstThisWeek, visitedLastWeek, firstEver}, events: [{name, props: {prop: valor}}]} (até 50 eventos por envio); 204; corpo inválido 400; limite por IP em memória como o do feedback (o IP não é gravado). CORS com POST nessa rota.\n- Dia e semana no fuso America/Sao_Paulo (Clock do TimeConfig).\n- Desligável por USAGE_ENABLED (padrão true).",
+        "details": "- Migração V9__usage.sql: usage_daily (day, metric, value; PK day+metric), usage_card_views (week, card_id, count) e usage_zero_results (week, mode, term, count). Nenhuma coluna de IP, ID ou navegador.\n- UsageCounter: soma em memória (ConcurrentHashMap + LongAdder) e grava em lote com INSERT … ON CONFLICT DO UPDATE a cada 60 s (@Scheduled) e ao desligar; uma busca não ganha escrita no banco.\n- Contados no servidor: buscas por modo (nome/texto), buscas sem resultado, buscas que casaram pelo nome em português, autocomplete, detalhes abertos por carta.\n- Buscas sem resultado sem filtros: o termo normalizado (minúsculas, sem acento, espaços colapsados, até 100 caracteres) por semana e modo; semanas com mais de 8 semanas são apagadas.\n- Eventos do navegador em usage_events (day, name, props, count; props = as propriedades 'chave=valor' em ordem, unidas por ';', para guardar a combinação — ex.: a posição do clique junto do resultado): só nomes, propriedades e valores de uma lista fechada (UsageEvents.kt, espelhada em frontend/src/utils/usage-events.ts e em docs/uso.md); o que não estiver na lista é descartado sem erro.\n- POST /api/usage {visit: {firstThisWeek, visitedLastWeek, firstEver}, events: [{name, props: {prop: valor}}]} (até 50 eventos por envio); 204; corpo inválido 400; limite por IP em memória como o do feedback (o IP não é gravado). CORS com POST nessa rota.\n- Dia e semana no fuso America/Sao_Paulo (Clock do TimeConfig).\n- Desligável por USAGE_ENABLED (padrão true).",
         "testStrategy": "Testes: contagem e gravação em lote, normalização do termo, limpeza das 8 semanas, endpoint (204/400/429, evento fora da lista), nenhuma coluna identificadora; ./gradlew test verde.",
         "priority": "high",
         "dependencies": [
           "73"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
         "updatedAt": "2026-10-21T13:00:00.000Z"
       },
@@ -1112,7 +1112,7 @@
       "version": "1.0.0",
       "lastModified": "2026-10-21T13:00:00.000Z",
       "taskCount": 78,
-      "completedCount": 72,
+      "completedCount": 73,
       "tags": [
         "master"
       ]
