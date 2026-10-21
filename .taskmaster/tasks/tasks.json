@@ -1022,21 +1022,21 @@
       },
       {
         "id": "73",
-        "title": "Proposta 003 aprovada: métricas de uso sem identificar ninguém",
-        "description": "Completar a proposta 003 com a opção A (contadores no próprio backend) e passá-la a 'aprovada'.",
-        "details": "- docs/produto/propostas/003-metricas-de-uso.md: a menor versão (visitas avisadas pelo navegador com flags, sem ID; contadores agregados por dia/semana; termos de buscas sem resultado guardados 8 semanas; resumo semanal como issue no GitHub), como saber se deu certo e as decisões (por que não Plausible/Umami: retorno semanal sem cookie, terceiros, bloqueadores; fuso America/Sao_Paulo; semana ISO, de segunda a domingo).\n- Índice em docs/produto/README.md com o status.",
-        "testStrategy": "A proposta segue o modelo e cobre o que as tarefas 74–77 constroem.",
+        "title": "Propostas 003 (métricas de uso) e 008 (métricas de comportamento) aprovadas",
+        "description": "Completar a 003 com a opção A e escrever a 008 com a primeira leva de comportamento; as duas aprovadas.",
+        "details": "- docs/produto/propostas/003-metricas-de-uso.md: a menor versão (visitas avisadas pelo navegador com flags, sem ID; contadores agregados por dia/semana; termos de buscas sem resultado guardados 8 semanas; resumo semanal como issue no GitHub), como saber se deu certo e as decisões (por que não Plausible/Umami: retorno semanal sem cookie, terceiros, bloqueadores; fuso America/Sao_Paulo; semana ISO, de segunda a domingo).\n- Índice em docs/produto/README.md com o status.\n- docs/produto/propostas/008-metricas-de-comportamento.md: as perguntas da primeira leva (a busca acha o que a pessoa quer? o autocomplete ajuda? quais filtros são usados? celular ou desktop? onde dói?), os eventos e valores de cada uma, a regra de o navegador resumir a sequência e mandar só o resultado, o que fica de fora (gravação de sessão, mapas de calor, clique a clique) e as perguntas para as próximas levas.",
+        "testStrategy": "As duas propostas seguem o modelo e cobrem o que as tarefas 74–78 constroem.",
         "priority": "high",
         "dependencies": [],
         "status": "pending",
         "subtasks": [],
-        "updatedAt": "2026-10-21T12:00:00.000Z"
+        "updatedAt": "2026-10-21T13:00:00.000Z"
       },
       {
         "id": "74",
         "title": "Backend: contadores de uso",
-        "description": "Pacote usage: tabelas agregadas, contadores em memória gravados a cada minuto e POST /api/usage para as visitas e eventos do navegador.",
-        "details": "- Migração V9__usage.sql: usage_daily (day, metric, value; PK day+metric), usage_card_views (week, card_id, count) e usage_zero_results (week, mode, term, count). Nenhuma coluna de IP, ID ou navegador.\n- UsageCounter: soma em memória (ConcurrentHashMap + LongAdder) e grava em lote com INSERT … ON CONFLICT DO UPDATE a cada 60 s (@Scheduled) e ao desligar; uma busca não ganha escrita no banco.\n- Contados no servidor: buscas por modo (nome/texto), buscas sem resultado, buscas que casaram pelo nome em português, autocomplete, detalhes abertos por carta.\n- Buscas sem resultado sem filtros: o termo normalizado (minúsculas, sem acento, espaços colapsados, até 100 caracteres) por semana e modo; semanas com mais de 8 semanas são apagadas.\n- POST /api/usage {visit: {firstThisWeek, visitedLastWeek, firstEver}, events: [nome]} com eventos de uma lista fechada (ex.: detail_lang_pt); 204; corpo inválido 400; limite por IP em memória como o do feedback (o IP não é gravado). CORS com POST nessa rota.\n- Dia e semana no fuso America/Sao_Paulo (Clock do TimeConfig).\n- Desligável por USAGE_ENABLED (padrão true).",
+        "description": "Pacote usage: tabelas agregadas, contadores em memória gravados a cada minuto e POST /api/usage para as visitas e os eventos do navegador, com uma lista fechada de eventos, propriedades e valores.",
+        "details": "- Migração V9__usage.sql: usage_daily (day, metric, value; PK day+metric), usage_card_views (week, card_id, count) e usage_zero_results (week, mode, term, count). Nenhuma coluna de IP, ID ou navegador.\n- UsageCounter: soma em memória (ConcurrentHashMap + LongAdder) e grava em lote com INSERT … ON CONFLICT DO UPDATE a cada 60 s (@Scheduled) e ao desligar; uma busca não ganha escrita no banco.\n- Contados no servidor: buscas por modo (nome/texto), buscas sem resultado, buscas que casaram pelo nome em português, autocomplete, detalhes abertos por carta.\n- Buscas sem resultado sem filtros: o termo normalizado (minúsculas, sem acento, espaços colapsados, até 100 caracteres) por semana e modo; semanas com mais de 8 semanas são apagadas.\n- Eventos do navegador em usage_events (day, name, prop, value, count; PK dos quatro primeiros): só nomes, propriedades e valores de uma lista fechada (UsageEvents.kt, espelhada em frontend/src/utils/usage-events.ts e em docs/uso.md); o que não estiver na lista é descartado sem erro.\n- POST /api/usage {visit: {firstThisWeek, visitedLastWeek, firstEver}, events: [{name, props: {prop: valor}}]} (até 50 eventos por envio); 204; corpo inválido 400; limite por IP em memória como o do feedback (o IP não é gravado). CORS com POST nessa rota.\n- Dia e semana no fuso America/Sao_Paulo (Clock do TimeConfig).\n- Desligável por USAGE_ENABLED (padrão true).",
         "testStrategy": "Testes: contagem e gravação em lote, normalização do termo, limpeza das 8 semanas, endpoint (204/400/429, evento fora da lista), nenhuma coluna identificadora; ./gradlew test verde.",
         "priority": "high",
         "dependencies": [
@@ -1044,13 +1044,13 @@
         ],
         "status": "pending",
         "subtasks": [],
-        "updatedAt": "2026-10-21T12:00:00.000Z"
+        "updatedAt": "2026-10-21T13:00:00.000Z"
       },
       {
         "id": "75",
-        "title": "Frontend: aviso de visita e eventos",
-        "description": "O navegador guarda só as datas das próprias visitas e, uma vez por dia, avisa o backend com três sim/não; a troca para Português no detalhe vira um evento.",
-        "details": "- utils/usage.ts (puro, com Vitest): a partir das datas guardadas e de hoje, decide se é dia de avisar e calcula firstThisWeek, visitedLastWeek e firstEver (semana ISO, fuso do navegador); guarda no máximo as últimas semanas.\n- services/api/usage.ts (usageApi): POST /api/usage, sem esperar resposta, sem erro visível; localStorage com try/catch (aba privada).\n- Chamado na abertura do app; evento detail_lang_pt quando a pessoa escolhe Português no detalhe.\n- E2E: a API simulada responde 204 em /api/usage; um teste confere que o aviso sai uma vez só por dia.",
+        "title": "Frontend: aviso de visita e módulo de eventos",
+        "description": "O navegador guarda só as datas das próprias visitas e avisa o backend uma vez por dia com três sim/não; um módulo de eventos junta os eventos e manda em lote.",
+        "details": "- utils/usage.ts (puro, com Vitest): a partir das datas guardadas e de hoje, decide se é dia de avisar e calcula firstThisWeek, visitedLastWeek e firstEver (semana ISO, fuso do navegador); guarda no máximo as últimas semanas.\n- services/api/usage.ts (usageApi): POST /api/usage, sem esperar resposta, sem erro visível; localStorage com try/catch (aba privada).\n- utils/usage-events.ts: a lista fechada de eventos (tipada) e track(name, props): fila em memória enviada a cada 30 s, ao passar de 20 eventos e quando a aba fica oculta (navigator.sendBeacon); valores fora da lista não compilam.\n- Chamado na abertura do app; evento detail_lang_pt quando a pessoa escolhe Português no detalhe.\n- E2E: a API simulada responde 204 em /api/usage; um teste confere que o aviso sai uma vez só por dia.",
         "testStrategy": "lint, typecheck, Vitest e E2E verdes; no staging, o contador do dia sobe depois de abrir o site.",
         "priority": "high",
         "dependencies": [
@@ -1058,7 +1058,7 @@
         ],
         "status": "pending",
         "subtasks": [],
-        "updatedAt": "2026-10-21T12:00:00.000Z"
+        "updatedAt": "2026-10-21T13:00:00.000Z"
       },
       {
         "id": "76",
@@ -1068,11 +1068,12 @@
         "testStrategy": "Teste do texto do resumo com dados fixos; disparo manual no staging mostra a issue (ou o log, sem token).",
         "priority": "high",
         "dependencies": [
-          "74"
+          "74",
+          "78"
         ],
         "status": "pending",
         "subtasks": [],
-        "updatedAt": "2026-10-21T12:00:00.000Z"
+        "updatedAt": "2026-10-21T13:00:00.000Z"
       },
       {
         "id": "77",
@@ -1084,17 +1085,33 @@
         "dependencies": [
           "74",
           "75",
-          "76"
+          "76",
+          "78"
         ],
         "status": "pending",
         "subtasks": [],
-        "updatedAt": "2026-10-21T12:00:00.000Z"
+        "updatedAt": "2026-10-21T13:00:00.000Z"
+      },
+      {
+        "id": "78",
+        "title": "Eventos de comportamento: primeira leva",
+        "description": "Instrumentar a busca, o autocomplete, os filtros, o tipo de aparelho e os erros/lentidão, e pôr uma seção de comportamento no resumo semanal.",
+        "details": "- search_outcome (resumido no navegador quando a busca termina: ao abrir uma carta, ao buscar de novo ou ao sair): outcome = clicked | refined | abandoned; position = 1 | 2-5 | 6-20 | next_page; mode = name | text. 'refined' = outra busca em até 60 s sem abrir carta.\n- search_entry: via = suggestion | enter | debounce; suggestion_position = 1 | 2-3 | 4-10 (só com via=suggestion).\n- filter_used (a cada busca aplicada, um evento por filtro ativo): filter = color | color_scope | type | cmc | rarity | format | sort; result = some | none (none = a busca com esse filtro não achou nada).\n- client: device = phone | tablet | desktop (largura); display = browser | standalone (PWA instalado); uma vez por dia, junto do aviso de visita.\n- api_error: endpoint = search | autocomplete | detail | prices | feedback; kind = network | timeout | 4xx | 5xx. slow_search: duration = <0.5s | 0.5-2s | >2s (tempo percebido de cada busca).\n- Resumo semanal: seção 'Comportamento' com a taxa de buscas que terminam em clique, posição do clique, busca refeita, uso das sugestões, filtros mais usados, aparelhos, erros e tempo de busca.\n- docs/uso.md: a lista de eventos com o que cada um responde.",
+        "testStrategy": "Vitest para o resumo de search_outcome (cada caminho) e as faixas; E2E confere que buscar e abrir a 1ª carta gera clicked/1; no staging, os eventos aparecem em usage_events depois de usar o app.",
+        "priority": "high",
+        "dependencies": [
+          "74",
+          "75"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-21T13:00:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-10-21T12:00:00.000Z",
-      "taskCount": 77,
+      "lastModified": "2026-10-21T13:00:00.000Z",
+      "taskCount": 78,
       "completedCount": 71,
       "tags": [
         "master"
