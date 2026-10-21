@@ -154,9 +154,13 @@ import type { SearchMode } from '@/utils/search-state';
 const props = defineProps<{ mode: SearchMode; query: string }>();
 const emit = defineEmits<{
   'update:mode': [mode: SearchMode];
-  search: [query: string];
-  /** A suggestion was picked; `query` is the typed text, which may not be committed yet. */
-  open: [card: CardSuggestion, query: string];
+  /** `via`: Enter (or "Ver todos"), or the pause while typing — for the usage metrics. */
+  search: [query: string, via: 'enter' | 'debounce'];
+  /**
+   * A suggestion was picked; `query` is the typed text, which may not be committed yet, and `index`
+   * its position in the list.
+   */
+  open: [card: CardSuggestion, query: string, index: number];
 }>();
 
 const MODES = [
@@ -204,7 +208,7 @@ watch(
   },
 );
 
-const commit = debounce(() => emit('search', text.value.trim()), COMMIT_DELAY);
+const commit = debounce(() => emit('search', text.value.trim(), 'debounce'), COMMIT_DELAY);
 
 async function fetchSuggestions(q: string) {
   controller?.abort();
@@ -242,7 +246,7 @@ function closeList() {
 function submit() {
   commit.cancel();
   closeList();
-  emit('search', text.value.trim());
+  emit('search', text.value.trim(), 'enter');
 }
 
 function clear() {
@@ -258,9 +262,10 @@ function setMode(mode: SearchMode) {
 }
 
 function openCard(s: CardSuggestion) {
+  const index = suggestions.value.indexOf(s);
   commit.cancel();
   closeList();
-  emit('open', s, text.value.trim());
+  emit('open', s, text.value.trim(), index);
 }
 
 function onKeydown(e: KeyboardEvent) {

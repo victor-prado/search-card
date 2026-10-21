@@ -40,10 +40,14 @@ type Events = typeof USAGE_EVENTS;
 
 export type UsageEventName = keyof Events;
 
+/** One allowed value of property [P] of event [N]. */
+export type UsageValue<
+  N extends UsageEventName,
+  P extends keyof Events[N],
+> = Events[N][P] extends readonly string[] ? Events[N][P][number] : never;
+
 /** The properties of event [N]: each optional, each limited to its allowed values. */
-export type UsageProps<N extends UsageEventName> = {
-  [P in keyof Events[N]]?: Events[N][P] extends readonly string[] ? Events[N][P][number] : never;
-};
+export type UsageProps<N extends UsageEventName> = { [P in keyof Events[N]]?: UsageValue<N, P> };
 
 export interface UsageEvent {
   name: UsageEventName;

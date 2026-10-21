@@ -34,3 +34,31 @@ test('switching the detail to Portuguese is an event, sent in the next batch', a
     .poll(() => api.usage.flatMap((report) => report.events ?? []).map((e) => e.name))
     .toContain('detail_lang_pt');
 });
+
+test('a search typed and opened at the first result: how it started, how it ended', async ({
+  page,
+}) => {
+  await page.clock.install();
+  const api = await mockApi(page);
+  await page.goto('/');
+  const field = page.getByRole('combobox', { name: 'Buscar pelo nome da carta' });
+  await field.fill('lightning');
+  await field.press('Enter');
+  await expect(page.getByText('81 cartas')).toBeVisible();
+
+  await page.locator('a[href^="/cards/"]').first().click();
+  await expect(page).toHaveURL(/\/cards\//);
+  await page.clock.runFor(31_000);
+
+  const events = () => api.usage.flatMap((report) => report.events ?? []);
+  await expect.poll(events).toContainEqual({ name: 'search_entry', props: { via: 'enter' } });
+  expect(events()).toContainEqual({
+    name: 'search_outcome',
+    props: { outcome: 'clicked', position: '1', mode: 'name' },
+  });
+  expect(events().some((e) => e.name === 'search_time')).toBe(true);
+  // The visit carries the device, and nothing else about the browser
+  expect(api.usage[0]!.events).toEqual([
+    { name: 'client', props: { device: expect.any(String), display: 'browser' } },
+  ]);
+});

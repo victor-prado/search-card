@@ -1096,14 +1096,14 @@
         "id": "78",
         "title": "Eventos de comportamento: primeira leva",
         "description": "Instrumentar a busca, o autocomplete, os filtros, o tipo de aparelho e os erros/lentidão, e pôr uma seção de comportamento no resumo semanal.",
-        "details": "- search_outcome (resumido no navegador quando a busca termina: ao abrir uma carta, ao buscar de novo ou ao sair): outcome = clicked | refined | abandoned; position = 1 | 2-5 | 6-20 | next_page; mode = name | text. 'refined' = outra busca em até 60 s sem abrir carta.\n- search_entry: via = suggestion | enter | debounce; suggestion_position = 1 | 2-3 | 4-10 (só com via=suggestion).\n- filter_used (a cada busca aplicada, um evento por filtro ativo): filter = color | color_scope | type | cmc | rarity | format | sort; result = some | none (none = a busca com esse filtro não achou nada).\n- client: device = phone | tablet | desktop (largura); display = browser | standalone (PWA instalado); uma vez por dia, junto do aviso de visita.\n- api_error: endpoint = search | autocomplete | detail | prices | feedback; kind = network | timeout | 4xx | 5xx. search_time: duration = <0.5s | 0.5-2s | >2s (tempo percebido de cada busca).\n- Resumo semanal: seção 'Comportamento' com a taxa de buscas que terminam em clique, posição do clique, busca refeita, uso das sugestões, filtros mais usados, aparelhos, erros e tempo de busca.\n- docs/uso.md: a lista de eventos com o que cada um responde.",
+        "details": "- search_outcome (resumido no navegador quando a busca termina: ao abrir uma carta, ao buscar de novo ou ao sair): outcome = clicked | refined | abandoned; position = 1 | 2-5 | 6-20 | next_page; mode = name | text. 'refined' = outra busca em até 60 s sem abrir carta.\n- search_entry: via = suggestion | enter | debounce; suggestion_position = 1 | 2-3 | 4-10 (só com via=suggestion).\n- filter_used (a cada busca aplicada, um evento por filtro ativo): filter = color | color_scope | type | cmc | rarity | format | sort; result = some | none (none = a busca com esse filtro não achou nada).\n- client: device = phone | tablet | desktop (largura); display = browser | standalone (PWA instalado); uma vez por dia, junto do aviso de visita.\n- api_error: endpoint = search | autocomplete | detail | prices | feedback; kind = network | timeout | 4xx | 5xx. search_time: duration = <0.5s | 0.5-2s | >2s (tempo percebido de cada busca).\n- Resumo semanal: seção 'Comportamento' com a taxa de buscas que terminam em clique, posição do clique, busca refeita, uso das sugestões, filtros mais usados, aparelhos, erros e tempo de busca.\n- docs/uso.md: a lista de eventos com o que cada um responde.\n- O resumo semanal e a lista em docs/uso.md entram com a tarefa 76.",
         "testStrategy": "Vitest para o resumo de search_outcome (cada caminho) e as faixas; E2E confere que buscar e abrir a 1ª carta gera clicked/1; no staging, os eventos aparecem em usage_events depois de usar o app.",
         "priority": "high",
         "dependencies": [
           "74",
           "75"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
         "updatedAt": "2026-10-21T13:00:00.000Z"
       }
@@ -1112,7 +1112,7 @@
       "version": "1.0.0",
       "lastModified": "2026-10-21T13:00:00.000Z",
       "taskCount": 78,
-      "completedCount": 74,
+      "completedCount": 75,
       "tags": [
         "master"
       ]

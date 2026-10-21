@@ -6,7 +6,7 @@
         :mode="state.mode"
         :query="state.query"
         @update:mode="(mode) => update({ mode })"
-        @search="(query) => update({ query })"
+        @search="onSearch"
         @open="openSuggestion"
       />
     </section>
@@ -105,6 +105,7 @@
               :cards="page.content"
               :compact="!isDesktop"
               :class="{ 'results--stale': loading }"
+              @open="openResult"
             />
             <div v-if="page.totalPages > 1" class="results__pages">
               <q-pagination
@@ -235,7 +236,14 @@ import SearchLoading from '@/components/SearchLoading.vue';
 import SortControl from '@/components/SortControl.vue';
 import BrandMessage, { type MessageAction } from '@/components/BrandMessage.vue';
 import { ApiError, cardApi, isCanceled } from '@/services/api';
+import { searchTracker, usage } from '@/services/api/usage';
 import type { CardSuggestion, CardSummary, Page } from '@/types/api';
+import {
+  activeFilters as usedFilters,
+  duration,
+  searchKind,
+  suggestionPosition,
+} from '@/utils/behavior';
 import { debounce } from '@/utils/debounce';
 import {
   activeFilterChips,
@@ -282,11 +290,23 @@ const chips = computed(() => activeFilterChips(state.value));
  * Opens a suggested card. The typed text goes into the URL first, so "back" returns to that search
  * (two navigations at once would cancel each other, hence the await).
  */
-async function openSuggestion(card: CardSuggestion, query: string) {
+async function openSuggestion(card: CardSuggestion, query: string, index: number) {
+  usage.track('search_entry', {
+    via: 'suggestion',
+    suggestion_position: suggestionPosition(index),
+  });
+  searchTracker.pickedSuggestion();
   if (query !== state.value.query) {
     await router.replace({ query: toQuery({ ...state.value, query, page: 0 }) });
   }
   await router.push({ name: 'card', params: { id: card.id } });
+}
+
+/** New words typed: how they were committed goes to the usage metrics (an emptied field does not count). */
+function onSearch(query: string, via: 'enter' | 'debounce') {
+  if (query.trim() && query.trim() !== state.value.query.trim())
+    usage.track('search_entry', { via });
+  update({ query });
 }
 
 function clearFilters() {
@@ -323,14 +343,30 @@ function describe(e: unknown) {
 const searchKey = computed(() => `${state.value.mode}:${state.value.query.trim()}`);
 const shownKey = ref<string | null>(null);
 
+/** The filters, sort, words and mode last reported as `filter_used` (a page change is not a new use). */
+let reportedFilters: string | null = null;
+
+/** Usage metrics (proposal 008) for a search that came back: its time, a new search, its filters. */
+function trackSearch(found: Page<CardSummary>, key: string, ms: number) {
+  usage.track('search_time', { duration: duration(ms) });
+  if (shownKey.value !== key) searchTracker.started(searchKind(state.value));
+  const filters = JSON.stringify([state.value.filters, state.value.sort, key]);
+  if (filters === reportedFilters) return;
+  reportedFilters = filters;
+  const result = found.totalElements > 0 ? 'some' : 'none';
+  for (const filter of usedFilters(state.value)) usage.track('filter_used', { filter, result });
+}
+
 async function load() {
   request?.abort();
   const controller = (request = new AbortController());
   const key = searchKey.value;
   loading.value = true;
   error.value = null;
+  const startedAt = performance.now();
   try {
     page.value = await cardApi.search(params.value, { signal: controller.signal });
+    trackSearch(page.value, key, performance.now() - startedAt);
     shownKey.value = key;
   } catch (e) {
     if (isCanceled(e)) return;
@@ -369,6 +405,11 @@ const emptyActions = computed(() => {
   }
   return actions;
 });
+
+/** A result was opened: the search ended in a click at that position. */
+function openResult(index: number) {
+  searchTracker.opened(index, page.value?.page ?? 0);
+}
 
 function goToPage(n: number) {
   update({ page: n - 1 });

@@ -10,11 +10,12 @@
         <span role="columnheader" class="text-right">Preço (USD)</span>
       </div>
       <router-link
-        v-for="card in cards"
+        v-for="(card, i) in cards"
         :key="card.id"
         :to="{ name: 'card', params: { id: card.id } }"
         class="results-table__row results-table__card"
         role="row"
+        @click="emit('open', i)"
       >
         <span role="cell"
           ><CardThumb :image-url="card.imageUrl" :alt="card.name" :width="38"
@@ -38,8 +39,12 @@
 
   <!-- Mobile: one white card per result, cost and rarity on the left, price on the right -->
   <ul v-else class="results-list" aria-label="Cartas encontradas">
-    <li v-for="card in cards" :key="card.id">
-      <router-link :to="{ name: 'card', params: { id: card.id } }" class="results-list__card">
+    <li v-for="(card, i) in cards" :key="card.id">
+      <router-link
+        :to="{ name: 'card', params: { id: card.id } }"
+        class="results-list__card"
+        @click="emit('open', i)"
+      >
         <CardThumb :image-url="card.imageUrl" :alt="card.name" :width="42" />
         <div class="results-list__text">
           <CardName :name="card.name" class="results-list__name" />
@@ -76,6 +81,8 @@ import { formatPrice, formatPriceUsd, isDoubleFaced, translatedName } from '@/ut
  * the name, the official Portuguese one when there is one (PRD §3.5).
  */
 defineProps<{ cards: CardSummary[]; compact?: boolean }>();
+/** A result was opened, by its index on this page (for the usage metrics). */
+const emit = defineEmits<{ open: [index: number] }>();
 
 const portuguese = (card: CardSummary) => translatedName(card.name, card.printedName);
 </script>

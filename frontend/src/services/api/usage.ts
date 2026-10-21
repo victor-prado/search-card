@@ -1,3 +1,4 @@
+import { createSearchTracker, device } from '@/utils/behavior';
 import { checkVisit } from '@/utils/usage';
 import type { UsageEvent, UsageEventName, UsageProps } from '@/utils/usage-events';
 
@@ -109,3 +110,23 @@ export const usage = createUsageReporter({
   now: () => new Date(),
   setTimer: (fn, ms) => setTimeout(fn, ms),
 });
+
+/** How each search ends (proposal 008), across the search page and the card it opens. */
+export const searchTracker = createSearchTracker(
+  (name, props) => usage.track(name, props),
+  () => Date.now(),
+);
+
+/** The `client` event sent with the daily visit: device by width, and whether the PWA is installed. */
+export function clientEvent(): UsageEvent {
+  let standalone = false;
+  try {
+    standalone = window.matchMedia('(display-mode: standalone)').matches;
+  } catch {
+    // Old browsers: counted as the browser
+  }
+  return {
+    name: 'client',
+    props: { device: device(window.innerWidth), display: standalone ? 'standalone' : 'browser' },
+  };
+}
