@@ -1,6 +1,6 @@
 # 009 — Preço em reais
 
-**Status:** ideia
+**Status:** aprovada (2026-10-22)
 
 ## O problema
 

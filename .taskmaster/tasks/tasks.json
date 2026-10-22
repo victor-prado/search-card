@@ -1106,12 +1106,66 @@
         "status": "done",
         "subtasks": [],
         "updatedAt": "2026-10-21T13:00:00.000Z"
+      },
+      {
+        "id": "79",
+        "title": "Backend: cotação do dólar (PTAX)",
+        "description": "Guardar por data a PTAX de venda do Banco Central, buscada pelo job de sync, para converter os preços em reais (proposta 009).",
+        "details": "- Migração V10__exchange_rates.sql: exchange_rates (rate_date DATE PK, usd_brl NUMERIC(10,4) NOT NULL, fetched_at). Uma linha por dia útil, ~250 por ano. Se precisar de outra moeda um dia, entra numa migração nova.\n- Cliente da API Olinda do BCB (serviço PTAX, CotacaoDolarPeriodo), com User-Agent e Accept, timeout curto; só o job chama, nunca a busca.\n- Depois do sync das traduções, no SyncScheduler, num try próprio: busca do dia seguinte à última cotação guardada até hoje; com a tabela vazia, desde a data mais antiga de price_history (o gráfico de 1 ano precisa do câmbio de cada dia). Upsert por data, idempotente. Falha só vai para o log: a conversão usa a última cotação que houver.\n- Registro em sync_runs com kind = exchange_rates (contagem = cotações gravadas).\n- Desligável por EXCHANGE_RATE_SYNC_ENABLED (padrão true); .env.example e arquitetura §4.6.\n- arquitetura.md: a tabela em §6 e o fluxo em §4.5 (subseção curta, como a das traduções).",
+        "testStrategy": "Testes com o cliente simulado: primeira carga desde o price_history mais antigo, carga incremental, dia sem cotação (fim de semana), falha da API sem tocar no que já existe, idempotência; ./gradlew test verde. No staging, a tabela preenchida depois de um deploy.",
+        "priority": "high",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-22T12:00:00.000Z"
+      },
+      {
+        "id": "80",
+        "title": "Backend: preço em reais na API",
+        "description": "Devolver o preço em reais junto do dólar na busca, no detalhe e no histórico, convertido pela PTAX (proposta 009).",
+        "details": "- Cotação de um dia = a do próprio dia ou, sem ela (fim de semana, feriado, falha), a última anterior. Sem nenhuma cotação no banco, priceBrl = null e o frontend mostra o dólar.\n- GET /api/cards/search: cada item ganha priceBrl (priceUsd × cotação mais recente), arredondado em 2 casas. sort=price continua por price_usd: a ordem é a mesma.\n- GET /api/cards/{id}: priceBrl e exchangeRate {date, usdBrl} (a cotação usada, para o rótulo 'pelo dólar de 21/10').\n- GET /api/cards/{id}/prices: cada ponto ganha priceBrl, pela cotação do seu dia (o gráfico mostra também o efeito do câmbio). Uma consulta só, com a cotação por data (LATERAL ou janela), sem uma consulta por ponto.\n- A cotação mais recente pode ficar em memória, renovada depois de cada sync de cotação, para a busca não ganhar um join.\n- frontend/src/types/api.ts espelha os campos novos.\n- arquitetura §4.3: os campos novos nas três rotas.",
+        "testStrategy": "Testes: conversão e arredondamento, cotação de fim de semana pega a de sexta, histórico com dias de cotações diferentes, sem cotação = priceBrl null, busca sem consulta a mais (contagem de SQL ou EXPLAIN); ./gradlew test verde; performance da busca igual à de docs/performance.md.",
+        "priority": "high",
+        "dependencies": [
+          "79"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-22T12:00:00.000Z"
+      },
+      {
+        "id": "81",
+        "title": "Frontend: preço em reais",
+        "description": "Mostrar o preço em reais onde hoje há dólar, com o US$ ao lado no detalhe e o aviso dizendo de onde vem o número (proposta 009).",
+        "details": "- utils/format.ts: formatPriceBrl ('R$ 1,10') e a coluna sem símbolo para a tabela; priceBrl nulo cai para o dólar, com o rótulo do dólar.\n- Busca: a coluna vira 'Preço (R$)' na tabela e 'R$' nos cartões do celular.\n- Detalhe: '≈ R$ 340' em destaque, 'US$ 67,20' em tom secundário ao lado; o gráfico (PriceTrendChart, price-chart.ts), os ticks, o tooltip e o texto para leitor de tela em reais.\n- Aviso de preço: 'Referência do mercado americano (TCGplayer, via Scryfall), convertida pelo dólar do Banco Central de DD/MM. Nas lojas brasileiras pode ser diferente.' (desktop completo, celular curto, como hoje); no Sobre, 'De onde vêm os dados' cita a cotação do Banco Central.\n- Mockup (docs/mockup/mockup.html) e arquitetura §5.1 atualizados junto, para o app continuar seguindo o mockup.",
+        "testStrategy": "Vitest: formatação, queda para o dólar sem priceBrl, geometria do gráfico com priceBrl; E2E (respostas simuladas com priceBrl) nas telas de busca e detalhe, desktop e celular; a11y sem violação; npm run lint:check, typecheck, test, test:e2e e build:pwa verdes.",
+        "priority": "high",
+        "dependencies": [
+          "80"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-22T12:00:00.000Z"
+      },
+      {
+        "id": "82",
+        "title": "Link \"Ver preços na LigaMagic\" no detalhe",
+        "description": "Um link do detalhe para a página da carta na LigaMagic, sem dado deles nem comissão, e um evento para saber se é usado (proposta 009).",
+        "details": "- No bloco de preço do detalhe, abaixo do aviso: 'Ver preços na LigaMagic', em nova aba (target=_blank, rel=noopener noreferrer), com o ícone de link externo.\n- URL pela página da carta pelo nome em inglês (https://www.ligamagic.com.br/?view=cards/card&card=<nome>); conferir à mão cartas de duas faces, split e com vírgula/apóstrofo, e usar só a face da frente se o nome completo não abrir a carta.\n- Evento price_link (sem propriedades, ou link = ligamagic) na lista fechada: usage/UsageEvents.kt, frontend/src/utils/usage-events.ts e docs/uso.md; o resumo semanal mostra quantos detalhes viraram clique no link.\n- arquitetura §5.1 e o mockup.",
+        "testStrategy": "Vitest para a montagem da URL (DFC, split, caracteres especiais); E2E: o link existe, abre em nova aba e conta o evento; teste do backend para o evento novo aceito; conferência à mão de 5 cartas no staging.",
+        "priority": "medium",
+        "dependencies": [
+          "81"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-22T12:00:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-10-21T13:00:00.000Z",
-      "taskCount": 78,
+      "lastModified": "2026-10-22T12:00:00.000Z",
+      "taskCount": 82,
       "completedCount": 76,
       "tags": [
         "master"
