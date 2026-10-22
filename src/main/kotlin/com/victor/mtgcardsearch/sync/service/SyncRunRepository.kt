@@ -9,7 +9,8 @@ import java.time.ZoneOffset
 
 /**
  * The sync_runs log: one row per sync that ran (skipped syncs are not recorded), for each [kind] of sync:
- * [CATALOG] (Oracle Cards) or [TRANSLATIONS] (the Portuguese text from All Cards).
+ * [CATALOG] (Oracle Cards), [TRANSLATIONS] (the Portuguese text from All Cards) or [EXCHANGE_RATES]
+ * (the Banco Central's dollar rate).
  */
 @Repository
 class SyncRunRepository(private val jdbc: JdbcTemplate) {
@@ -58,5 +59,6 @@ class SyncRunRepository(private val jdbc: JdbcTemplate) {
     companion object {
         const val CATALOG = "oracle_cards"
         const val TRANSLATIONS = "translations_pt"
+        const val EXCHANGE_RATES = "exchange_rates"
     }
 }

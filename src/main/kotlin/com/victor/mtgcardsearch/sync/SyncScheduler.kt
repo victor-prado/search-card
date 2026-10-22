@@ -1,5 +1,6 @@
 package com.victor.mtgcardsearch.sync
 
+import com.victor.mtgcardsearch.sync.service.ExchangeRateSyncService
 import com.victor.mtgcardsearch.sync.service.ScryfallSyncService
 import com.victor.mtgcardsearch.sync.service.TranslationSyncService
 import org.slf4j.LoggerFactory
@@ -14,12 +15,13 @@ import java.time.Instant
 /**
  * Triggers the sync: daily on `sync.cron`, and once at startup when `sync.run-on-startup=true`. Each run
  * syncs the catalog, then the Portuguese translations — which only download when they are older than
- * `translation-sync.max-age`, so most runs skip them after one query.
+ * `translation-sync.max-age`, so most runs skip them after one query — and then the dollar rate.
  */
 @Component
 class SyncScheduler(
     private val syncService: ScryfallSyncService,
     private val translationSyncService: TranslationSyncService,
+    private val exchangeRateSyncService: ExchangeRateSyncService,
     private val taskScheduler: TaskScheduler,
     @Value("\${sync.run-on-startup:false}") private val runOnStartup: Boolean,
 ) {
@@ -49,6 +51,11 @@ class SyncScheduler(
             translationSyncService.sync()
         } catch (e: Exception) {
             log.debug("Translation sync failed", e)
+        }
+        try {
+            exchangeRateSyncService.sync()
+        } catch (e: Exception) {
+            log.debug("Exchange rate sync failed", e)
         }
     }
 }

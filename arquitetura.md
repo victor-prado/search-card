@@ -56,7 +56,7 @@ search-card/
 ├── src/main/kotlin/com/victor/mtgcardsearch/   # card · price · sync · common (ver §4)
 ├── src/main/resources/
 │   ├── application.properties
-│   └── db/migration/                   # V1__catalog.sql · V2__sync.sql · V3__card_stats.sql · V4__search_indexes.sql · V5__feedback.sql · V6__card_translations.sql · V7__card_translations_artist.sql · V8__card_translations_text_index.sql · V9__usage.sql
+│   └── db/migration/                   # V1__catalog.sql · V2__sync.sql · V3__card_stats.sql · V4__search_indexes.sql · V5__feedback.sql · V6__card_translations.sql · V7__card_translations_artist.sql · V8__card_translations_text_index.sql · V9__usage.sql · V10__exchange_rates.sql
 ├── src/test/kotlin/…                   # testes (banco searchcard_test), incl. ponta a ponta e relevância
 ├── perf/search-load.js                 # teste de carga (k6) — ver docs/performance.md
 ├── frontend/                           # Quasar (ver §5): telas de busca e de detalhe
@@ -209,7 +209,7 @@ Decisões (implementadas na tarefa 35 — `sync/service/TranslationSyncService.k
 
 - **Separado do sync do catálogo:** uma falha aqui não toca no catálogo, e o catálogo não espera o download de 401 MB. O `SyncScheduler` roda o catálogo e depois as traduções, cada um no seu `try` — se o catálogo falhar, as traduções ainda rodam sobre o catálogo que já está no banco. Com o catálogo vazio, não baixa nada (`EmptyCatalog`): as traduções se ligam às cartas por `oracle_id` (FK com `ON UPDATE CASCADE`).
 - **Download fora da transação:** o arquivo é lido e as melhores impressões ficam em memória (uma por carta); só a troca da tabela (delete + insert em lote) roda numa transação curta, com um advisory lock próprio (`mtg-card-search:translations`) — não o do catálogo, que fica preso durante todo o sync dele.
-- **`sync_runs.kind`** (V6): `oracle_cards` ou `translations_pt`. O catálogo continua pulando pelo `updated_at` do Oracle Cards; as traduções pulam pelo `finished_at` do último sucesso. `cards_upserted` = cartas com tradução, `cards_skipped` = impressões em português não usadas (de cartas fora do catálogo, sem nada traduzido ou trocadas por uma melhor).
+- **`sync_runs.kind`** (V6): `oracle_cards`, `translations_pt` ou `exchange_rates` (§4.5.2). O catálogo continua pulando pelo `updated_at` do Oracle Cards; as traduções pulam pelo `finished_at` do último sucesso. `cards_upserted` = cartas com tradução, `cards_skipped` = impressões em português não usadas (de cartas fora do catálogo, sem nada traduzido ou trocadas por uma melhor).
 - **Por que no máximo semanal:** o sync do catálogo roda todo dia e a cada deploy (§7) — e, no plano gratuito, a cada vez que o backend acordava, várias vezes por dia —, e não pode baixar o All Cards a cada vez. O Scryfall não tem impressão em português depois de *Modern Horizons 3* (junho de 2024), então as traduções quase não mudam.
 - **Nome traduzido:** algumas impressões em português vêm com o nome em inglês (a de Delver of Secrets em MID; a de ISD traz "Investigador de Segredos"), daí a preferência pela que tem o nome diferente do inglês. Nome de carta com faces = os `printed_name` das faces unidos por ` // `.
 - **Imagem:** das impressões escolhidas, ~73% têm imagem `lowres` e ~27% só `placeholder`; nesse caso `image_url` fica nulo e o detalhe usa a imagem em inglês.
@@ -217,6 +217,15 @@ Decisões (implementadas na tarefa 35 — `sync/service/TranslationSyncService.k
 - **Cobertura:** 25,3 mil das 34,7 mil cartas do catálogo (73%) têm impressão em português; 25,1 mil com nome e 21,7 mil com texto traduzido. Por formato: Standard 30%, Pioneer 76%, Modern 83%, Commander 79%, Legacy 79%, Pauper 85%.
 - **Só tradução oficial** (PRD §3.5): não há tradução automática do Oracle.
 - **Medido em 2026-10-16** (jar local num só núcleo, com as opções de JVM do `Dockerfile` e heap de 358 MB): 25.049 cartas com tradução, de 39.543 impressões em português lidas; 49 s e 47 s de CPU — no Render, ~2 min com 0,5 CPU (`0.5c-512mb`; no gratuito, com 0,1 CPU, passava de 8 min), uma vez por semana. Memória do processo até 433 MB (o sync do catálogo, logo antes, chegou a 357 MB): o heap fica no teto de sempre, e o que cresce é o lixo das 546 mil linhas lidas, que o SerialGC recolhe. `card_translations` ocupa 17 MB (9,7 MB de dados e 7,4 MB de índices) depois do primeiro sync — 25 MB em produção depois de dois, porque a troca (delete + insert) deixa o espaço das linhas antigas para o autovacuum reaproveitar; estabiliza em ~2× os dados. O banco local inteiro, 103 MB. A busca sem acento (`f_unaccent(lower(printed_name)) % …`) usa o índice e responde em ~3 ms.
+
+### 4.5.2 Cotação do dólar (proposta 009)
+
+Os preços vêm em dólar do Scryfall e são mostrados em reais pela PTAX de venda do Banco Central (serviço Olinda, dados abertos, `CotacaoDolarPeriodo`), uma por dia útil, guardada em `exchange_rates` (V10).
+
+- **Quando:** no `SyncScheduler`, depois das traduções, num `try` próprio (`sync/service/ExchangeRateSyncService.kt`, `sync/client/PtaxClient.kt`). Pede do dia seguinte à última cotação guardada até hoje (no fuso de Brasília); com a tabela vazia, desde uma semana antes do `price_history` mais antigo, para o gráfico ter o câmbio de cada dia. Já com a de hoje, nem chama a API.
+- **Dia sem cotação** (fim de semana, feriado, hoje antes do boletim de fechamento, ~13h): não tem linha; a conversão usa a última anterior. Como o sync roda às 6h UTC, a cotação mais nova é quase sempre a do dia útil anterior.
+- **Falha:** só o log e uma linha `FAILED` em `sync_runs` (`kind = exchange_rates`, `cards_upserted` = cotações gravadas); os preços seguem com a última cotação guardada. Timeout de 20 s, para um Banco Central lento não prender o job.
+- **User-Agent** do projeto, o mesmo do Scryfall.
 
 ### 4.6 Configuração
 
@@ -234,6 +243,7 @@ Variáveis de ambiente (todas no `.env.example`; o `application.properties` lê 
 | `FEEDBACK_CLIENT_IP_HEADER` | Header com o IP real do cliente para esse limite (padrão `CF-Connecting-IP`, o do Cloudflare na frente do Render; vazio = endereço da conexão) |
 | `FEEDBACK_GITHUB_TOKEN` / `FEEDBACK_GITHUB_REPO` | Cópia de cada feedback como issue (token fine-grained só com Issues no repositório `dono/nome`); vazias, a cópia fica desligada — ver [`docs/feedback.md`](docs/feedback.md) |
 | `TRANSLATION_SYNC_ENABLED` / `TRANSLATION_SYNC_MAX_AGE` | Liga o sync das traduções em português (padrão `true`) e diz de quanto em quanto tempo, no mínimo, ele baixa o All Cards (padrão `7d`) — §4.5.1 |
+| `EXCHANGE_RATE_SYNC_ENABLED` | Liga a busca da cotação do dólar no Banco Central (padrão `true`) — §4.5.2 |
 | `USAGE_ENABLED`, `USAGE_RATE_LIMIT_MAX` / `_WINDOW`, `USAGE_REPORT_ENABLED`, `USAGE_REPORT_CRON`, `USAGE_REPORT_ON_STARTUP` | Métricas de uso e o resumo semanal (padrões: ligadas; 30 envios por IP em 10 min; resumo às segundas, 8h51 em São Paulo; desligado no staging) — [`docs/uso.md`](docs/uso.md) |
 
 HikariCP com ~10 conexões (PRD §7).
@@ -375,6 +385,7 @@ Schema de referência no PRD §4. Tabelas:
 | `price_history` | Snapshot diário de `price_usd` da impressão representativa | `sync` escreve, `price` lê |
 | `feedback` | O que o usuário escreveu no diálogo "Opine" (as duas respostas, o nome opcional e `thanks_approved`), sem IP nem contato. Não se reconstrói | `feedback` escreve e lê os nomes aprovados; a aprovação é à mão, por SQL ([`docs/feedback.md`](docs/feedback.md)) |
 | `card_translations` | A tradução oficial em português de cada carta que tem uma (nome, tipo e texto impressos, faces em JSONB, imagem, artista, set e data da impressão escolhida), chave `(oracle_id, lang)`. Reconstruível pelo sync. ~25 mil linhas, 17 MB com índices depois do primeiro sync e ~2× isso depois dos seguintes (25 MB em produção, 2026-10-16) | `sync` escreve, `card` lê |
+| `exchange_rates` | A PTAX de venda do dólar por dia útil (V10), para os preços em reais (§4.5.2). ~250 linhas por ano. Reconstruível pelo Banco Central | `sync` escreve |
 | `usage_daily` · `usage_events` · `usage_card_views` · `usage_zero_results` | Métricas de uso (V9): totais por dia (métricas e eventos do navegador) e por semana (cartas abertas; termos das buscas sem resultado, apagados depois de 8 semanas). Nenhuma coluna de IP, ID ou navegador. Não se reconstrói, mas perder é só perder histórico | `usage` escreve e lê |
 
 Convenções:
