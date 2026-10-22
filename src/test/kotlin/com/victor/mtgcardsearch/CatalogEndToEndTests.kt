@@ -151,7 +151,7 @@ class CatalogEndToEndTests(
     @Test
     fun `the sync's price snapshot is the card's trend, by id or oracle id`() {
         assertThat(mvc.get().uri("/api/cards/$VALKI/prices")).hasStatusOk().bodyJson()
-            .isStrictlyEqualTo("""[{"date": "2026-10-07", "priceUsd": 3.15}]""")
+            .isStrictlyEqualTo("""[{"date": "2026-10-07", "priceUsd": 3.15, "priceBrl": null}]""") // no exchange rate synced
         assertThat(mvc.get().uri("/api/cards/$VALKI_ORACLE/prices")).hasStatusOk().bodyJson()
             .extractingPath("$.length()").isEqualTo(1)
     }
