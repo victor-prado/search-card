@@ -29,3 +29,4 @@ Uma vez por semana, vale olhar o feedback novo e o uso: confirma ou derruba algu
 | 006 | [Gerenciar decks](propostas/006-decks.md) | ideia |
 | 007 | [Regras e erratas na carta](propostas/007-regras-e-erratas.md) | ideia |
 | 008 | [Métricas de comportamento](propostas/008-metricas-de-comportamento.md) | em andamento |
+| 009 | [Preço em reais](propostas/009-preco-em-reais.md) | ideia |
