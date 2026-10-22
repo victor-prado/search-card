@@ -44,6 +44,10 @@ class CardApiTests(
         listOf(bolt, counterspell, delver).forEach(em::persist)
         (0L..9L).forEach { em.persist(PriceHistory(bolt, TODAY.minusDays(it), BigDecimal("1.50"))) }
         em.flush()
+        // Business days only, and none yet for today (before the closing bulletin): 2026-10-03/04 are a weekend
+        em.createNativeQuery(
+            "INSERT INTO exchange_rates (rate_date, usd_brl) VALUES ('2026-10-02', 5.0000), ('2026-10-05', 5.2000), ('2026-10-06', 5.5000)",
+        ).executeUpdate()
         em.createNativeQuery(
             """
             INSERT INTO card_translations (oracle_id, lang, printed_name, printed_type_line, printed_text, image_url, artist, set_code, released_at)
@@ -93,7 +97,8 @@ class CardApiTests(
                 "id": "bolt-id", "name": "Lightning Bolt", "layout": "normal", "manaCost": "{R}", "typeLine": "Instant",
                 "cmc": 1.00,
                 "colors": ["R"], "rarity": "common", "setCode": "tst", "releasedAt": "1993-08-05",
-                "imageUrl": "https://img.test/bolt.jpg", "artist": "Test Artist", "priceUsd": 1.50, "printedName": "Raio"
+                "imageUrl": "https://img.test/bolt.jpg", "artist": "Test Artist", "priceUsd": 1.50, "priceBrl": 8.25,
+                "printedName": "Raio"
               }]
             }
             """,
@@ -112,6 +117,20 @@ class CardApiTests(
     }
 
     @Test
+    fun `search converts each price at the newest rate, rounded to cents`() {
+        assertThat(mvc.get().uri("/api/cards/search")).hasStatusOk().bodyJson().extractingPath("$.content[*].priceBrl")
+            .isEqualTo(listOf(5.50, 1.82, 8.25)) // Counterspell 1.00, Delver 0.33 (1.815), Bolt 1.50 × 5.5
+    }
+
+    @Test
+    fun `search without an exchange rate has no price in reais`() {
+        em.createNativeQuery("DELETE FROM exchange_rates").executeUpdate()
+
+        assertThat(mvc.get().uri("/api/cards/search")).hasStatusOk().bodyJson().extractingPath("$.content[*].priceBrl")
+            .isEqualTo(listOf(null, null, null))
+    }
+
+    @Test
     fun `search without params lists every card by name`() {
         assertThat(mvc.get().uri("/api/cards/search?size=2&page=1")).hasStatusOk().bodyJson().isLenientlyEqualTo(
             """{"page": 1, "size": 2, "totalElements": 3, "totalPages": 2, "content": [{"name": "Lightning Bolt"}]}""",
@@ -126,7 +145,8 @@ class CardApiTests(
             """
             {
               "id": "delver-id", "oracleId": "delver-oracle", "layout": "transform", "colorIdentity": ["U"],
-              "artist": "Test Artist", "priceUsd": 0.33, "releasedAt": "2011-09-30",
+              "artist": "Test Artist", "priceUsd": 0.33, "priceBrl": 1.82, "releasedAt": "2011-09-30",
+              "exchangeRate": {"date": "2026-10-06", "usdBrl": 5.5000},
               "legalities": {"modern": "legal", "pauper": "legal"},
               "faces": [
                 {"index": 0, "name": "Delver of Secrets", "manaCost": "{U}", "power": "1", "toughness": "1"},
@@ -184,6 +204,15 @@ class CardApiTests(
     }
 
     @Test
+    fun `detail without an exchange rate has no price in reais`() {
+        em.createNativeQuery("DELETE FROM exchange_rates").executeUpdate()
+
+        assertThat(mvc.get().uri("/api/cards/bolt-id")).hasStatusOk().bodyJson().isLenientlyEqualTo(
+            """{"priceUsd": 1.50, "priceBrl": null, "exchangeRate": null}""",
+        )
+    }
+
+    @Test
     fun `detail accepts the oracle id`() {
         assertThat(mvc.get().uri("/api/cards/bolt-oracle")).hasStatusOk().bodyJson().extractingPath("$.id").isEqualTo("bolt-id")
     }
@@ -201,13 +230,20 @@ class CardApiTests(
         assertThat(result).hasStatusOk().bodyJson().isStrictlyEqualTo(
             """
             [
-              {"date": "2026-10-05", "priceUsd": 1.50},
-              {"date": "2026-10-06", "priceUsd": 1.50},
-              {"date": "2026-10-07", "priceUsd": 1.50}
+              {"date": "2026-10-05", "priceUsd": 1.50, "priceBrl": 7.80},
+              {"date": "2026-10-06", "priceUsd": 1.50, "priceBrl": 8.25},
+              {"date": "2026-10-07", "priceUsd": 1.50, "priceBrl": 8.25}
             ]
             """,
         )
         assertThat(mvc.get().uri("/api/cards/bolt-id/prices")).hasStatusOk().bodyJson().extractingPath("$.length()").isEqualTo(10)
+    }
+
+    @Test
+    fun `prices converts each day at its own rate, or the newest before it`() {
+        // 2026-09-28 to 10-01: before any rate; 10-03/04: the weekend, at Friday's rate
+        assertThat(mvc.get().uri("/api/cards/bolt-id/prices?days=10")).hasStatusOk().bodyJson().extractingPath("$[*].priceBrl")
+            .isEqualTo(listOf(null, null, null, null, 7.50, 7.50, 7.50, 7.80, 8.25, 8.25))
     }
 
     @Test

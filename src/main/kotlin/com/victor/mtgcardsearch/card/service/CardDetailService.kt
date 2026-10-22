@@ -5,6 +5,8 @@ import com.victor.mtgcardsearch.card.domain.CardDetail
 import com.victor.mtgcardsearch.card.domain.CardFace
 import com.victor.mtgcardsearch.card.repository.CachedCardRepository
 import com.victor.mtgcardsearch.card.repository.CardTranslationRepository
+import com.victor.mtgcardsearch.price.domain.ExchangeRate
+import com.victor.mtgcardsearch.price.repository.ExchangeRateRepository
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -18,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional
 class CardDetailService(
     private val cardRepository: CachedCardRepository,
     private val translationRepository: CardTranslationRepository,
+    private val exchangeRateRepository: ExchangeRateRepository,
 ) {
 
     /**
@@ -25,9 +28,9 @@ class CardDetailService(
      * Scryfall picks a new representative printing (which changes the card's id).
      */
     fun getCardDetail(id: String): CardDetail? =
-        (cardRepository.findByIdOrNull(id) ?: cardRepository.findByOracleId(id))?.toDetail()
+        (cardRepository.findByIdOrNull(id) ?: cardRepository.findByOracleId(id))?.toDetail(exchangeRateRepository.latest())
 
-    private fun CachedCard.toDetail() = CardDetail(
+    private fun CachedCard.toDetail(rate: ExchangeRate?) = CardDetail(
         id = id,
         oracleId = oracleId,
         name = name,
@@ -49,6 +52,8 @@ class CardDetailService(
         imageUrl = imageUrl,
         artist = artist,
         priceUsd = priceUsd,
+        priceBrl = rate?.toBrl(priceUsd),
+        exchangeRate = rate,
         updatedAt = updatedAt,
         legalities = inPopularityOrder(legalities),
         faces = faces.map { it.toDetail() }, // @OrderBy faceIndex

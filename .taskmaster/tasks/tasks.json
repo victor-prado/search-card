@@ -1115,15 +1115,15 @@
         "testStrategy": "Testes com o cliente simulado: primeira carga desde o price_history mais antigo, carga incremental, dia sem cotação (fim de semana), falha da API sem tocar no que já existe, idempotência; ./gradlew test verde. No staging, a tabela preenchida depois de um deploy.",
         "priority": "high",
         "dependencies": [],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-10-22T12:00:00.000Z"
+        "updatedAt": "2026-10-22T17:49:03.886Z"
       },
       {
         "id": "80",
         "title": "Backend: preço em reais na API",
         "description": "Devolver o preço em reais junto do dólar na busca, no detalhe e no histórico, convertido pela PTAX (proposta 009).",
-        "details": "- Cotação de um dia = a do próprio dia ou, sem ela (fim de semana, feriado, falha), a última anterior. Sem nenhuma cotação no banco, priceBrl = null e o frontend mostra o dólar.\n- GET /api/cards/search: cada item ganha priceBrl (priceUsd × cotação mais recente), arredondado em 2 casas. sort=price continua por price_usd: a ordem é a mesma.\n- GET /api/cards/{id}: priceBrl e exchangeRate {date, usdBrl} (a cotação usada, para o rótulo 'pelo dólar de 21/10').\n- GET /api/cards/{id}/prices: cada ponto ganha priceBrl, pela cotação do seu dia (o gráfico mostra também o efeito do câmbio). Uma consulta só, com a cotação por data (LATERAL ou janela), sem uma consulta por ponto.\n- A cotação mais recente pode ficar em memória, renovada depois de cada sync de cotação, para a busca não ganhar um join.\n- frontend/src/types/api.ts espelha os campos novos.\n- arquitetura §4.3: os campos novos nas três rotas.",
+        "details": "- Cotação de um dia = a do próprio dia ou, sem ela (fim de semana, feriado, falha), a última anterior. Sem nenhuma cotação no banco, priceBrl = null e o frontend mostra o dólar.\n- GET /api/cards/search: cada item ganha priceBrl (priceUsd × cotação mais recente), arredondado em 2 casas. sort=price continua por price_usd: a ordem é a mesma.\n- GET /api/cards/{id}: priceBrl e exchangeRate {date, usdBrl} (a cotação usada, para o rótulo 'pelo dólar de 21/10').\n- GET /api/cards/{id}/prices: cada ponto ganha priceBrl, pela cotação do seu dia (o gráfico mostra também o efeito do câmbio). Uma consulta só, com a cotação por data (LATERAL ou janela), sem uma consulta por ponto.\n- A cotação mais recente pode ficar em memória, renovada depois de cada sync de cotação, para a busca não ganhar um join.\n- arquitetura §4.3: os campos novos nas três rotas.",
         "testStrategy": "Testes: conversão e arredondamento, cotação de fim de semana pega a de sexta, histórico com dias de cotações diferentes, sem cotação = priceBrl null, busca sem consulta a mais (contagem de SQL ou EXPLAIN); ./gradlew test verde; performance da busca igual à de docs/performance.md.",
         "priority": "high",
         "dependencies": [
@@ -1137,7 +1137,7 @@
         "id": "81",
         "title": "Frontend: preço em reais",
         "description": "Mostrar o preço em reais onde hoje há dólar, com o US$ ao lado no detalhe e o aviso dizendo de onde vem o número (proposta 009).",
-        "details": "- utils/format.ts: formatPriceBrl ('R$ 1,10') e a coluna sem símbolo para a tabela; priceBrl nulo cai para o dólar, com o rótulo do dólar.\n- Busca: a coluna vira 'Preço (R$)' na tabela e 'R$' nos cartões do celular.\n- Detalhe: '≈ R$ 340' em destaque, 'US$ 67,20' em tom secundário ao lado; o gráfico (PriceTrendChart, price-chart.ts), os ticks, o tooltip e o texto para leitor de tela em reais.\n- Aviso de preço: 'Referência do mercado americano (TCGplayer, via Scryfall), convertida pelo dólar do Banco Central de DD/MM. Nas lojas brasileiras pode ser diferente.' (desktop completo, celular curto, como hoje); no Sobre, 'De onde vêm os dados' cita a cotação do Banco Central.\n- Mockup (docs/mockup/mockup.html) e arquitetura §5.1 atualizados junto, para o app continuar seguindo o mockup.",
+        "details": "- types/api.ts espelha os campos novos da tarefa 80 (priceBrl na busca, no detalhe e no histórico; exchangeRate {date, usdBrl} no detalhe), e as fixtures do E2E e os objetos dos testes ganham esses campos.\n- utils/format.ts: formatPriceBrl ('R$ 1,10') e a coluna sem símbolo para a tabela; priceBrl nulo cai para o dólar, com o rótulo do dólar.\n- Busca: a coluna vira 'Preço (R$)' na tabela e 'R$' nos cartões do celular.\n- Detalhe: '≈ R$ 340' em destaque, 'US$ 67,20' em tom secundário ao lado; o gráfico (PriceTrendChart, price-chart.ts), os ticks, o tooltip e o texto para leitor de tela em reais.\n- Aviso de preço: 'Referência do mercado americano (TCGplayer, via Scryfall), convertida pelo dólar do Banco Central de DD/MM. Nas lojas brasileiras pode ser diferente.' (desktop completo, celular curto, como hoje); no Sobre, 'De onde vêm os dados' cita a cotação do Banco Central.\n- Mockup (docs/mockup/mockup.html) e arquitetura §5.1 atualizados junto, para o app continuar seguindo o mockup.",
         "testStrategy": "Vitest: formatação, queda para o dólar sem priceBrl, geometria do gráfico com priceBrl; E2E (respostas simuladas com priceBrl) nas telas de busca e detalhe, desktop e celular; a11y sem violação; npm run lint:check, typecheck, test, test:e2e e build:pwa verdes.",
         "priority": "high",
         "dependencies": [
@@ -1164,9 +1164,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-10-22T12:00:00.000Z",
+      "lastModified": "2026-10-22T17:49:03.887Z",
       "taskCount": 82,
-      "completedCount": 76,
+      "completedCount": 77,
       "tags": [
         "master"
       ]

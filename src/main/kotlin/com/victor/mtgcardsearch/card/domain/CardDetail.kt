@@ -1,5 +1,6 @@
 package com.victor.mtgcardsearch.card.domain
 
+import com.victor.mtgcardsearch.price.domain.ExchangeRate
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.OffsetDateTime
@@ -33,6 +34,10 @@ data class CardDetail(
     val artist: String?,
     /** Estimate only, never a sale price (PRD §8). */
     val priceUsd: BigDecimal?,
+    /** [priceUsd] in reais at [exchangeRate] (proposal 009); null without a price or a rate. */
+    val priceBrl: BigDecimal? = null,
+    /** The newest exchange rate, the one [priceBrl] uses — for "converted at the rate of 21/10". */
+    val exchangeRate: ExchangeRate? = null,
     /** When Scryfall last updated this data (the bulk file's date). */
     val updatedAt: OffsetDateTime?,
     /** Format → legal / not_legal / restricted / banned, straight from Scryfall, in Scryfall's format order. */

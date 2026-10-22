@@ -9,6 +9,7 @@ import com.victor.mtgcardsearch.card.domain.SearchCriteria
 import com.victor.mtgcardsearch.card.domain.SortDirection
 import com.victor.mtgcardsearch.common.BilingualNameMatch
 import com.victor.mtgcardsearch.common.escapeLike
+import com.victor.mtgcardsearch.price.repository.ExchangeRateRepository
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.PageRequest
@@ -155,6 +156,7 @@ class CardSearchRepository(
             imageUrl = rs.getString("image_url"),
             artist = rs.getString("artist"),
             priceUsd = rs.getBigDecimal("price_usd"),
+            priceBrl = rs.getBigDecimal("price_brl"),
             printedName = rs.getString("printed_name"),
         )
     }
@@ -173,7 +175,7 @@ class CardSearchRepository(
     private companion object {
         // Qualified: card_translations also has image_url, set_code and released_at (of the Portuguese printing)
         const val SUMMARY_COLUMNS = "c.id, c.name, c.layout, c.mana_cost, c.type_line, c.cmc, c.colors, c.rarity, " +
-            "c.set_code, c.released_at, c.image_url, c.artist, c.price_usd, t.printed_name"
+            "c.set_code, c.released_at, c.image_url, c.artist, c.price_usd, ${ExchangeRateRepository.PRICE_BRL_SQL}, t.printed_name"
         const val SUGGESTION_COLUMNS = "c.id, c.name, c.type_line, c.mana_cost, t.printed_name"
     }
 }
