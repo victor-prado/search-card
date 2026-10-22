@@ -7,7 +7,7 @@
         <span role="columnheader">Carta</span>
         <span role="columnheader">Custo</span>
         <span role="columnheader">Raridade</span>
-        <span role="columnheader" class="text-right">Preço (USD)</span>
+        <span role="columnheader" class="text-right">Preço ({{ currencyLabel }})</span>
       </div>
       <router-link
         v-for="(card, i) in cards"
@@ -31,7 +31,7 @@
         <span role="cell"><ManaCost :cost="card.manaCost" /></span>
         <span role="cell" class="results-table__rarity"><RarityBadge :rarity="card.rarity" /></span>
         <span role="cell" class="results-table__price tabular-nums">{{
-          formatPrice(card.priceUsd)
+          formatPrice(priceIn(card, currency))
         }}</span>
       </router-link>
     </div>
@@ -59,7 +59,7 @@
               <RarityBadge :rarity="card.rarity" :size="13" class="results-list__rarity" />
             </span>
             <span class="tabular-nums results-list__price">{{
-              formatPriceUsd(card.priceUsd)
+              formatPriceIn(priceIn(card, currency), currency)
             }}</span>
           </div>
         </div>
@@ -69,22 +69,34 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import CardName from '@/components/CardName.vue';
 import CardThumb from '@/components/CardThumb.vue';
 import ManaCost from '@/components/ManaCost.vue';
 import RarityBadge from '@/components/RarityBadge.vue';
 import type { CardSummary } from '@/types/api';
-import { formatPrice, formatPriceUsd, isDoubleFaced, translatedName } from '@/utils/format';
+import {
+  formatPrice,
+  formatPriceIn,
+  isDoubleFaced,
+  priceCurrency,
+  priceIn,
+  translatedName,
+} from '@/utils/format';
 
 /**
  * Search results: a table on desktop, a card list when `compact` (mobile). Rows open the detail. Under
- * the name, the official Portuguese one when there is one (PRD §3.5).
+ * the name, the official Portuguese one when there is one (PRD §3.5). Prices in reais (proposal 009),
+ * or all in dollars while there is no exchange rate.
  */
-defineProps<{ cards: CardSummary[]; compact?: boolean }>();
+const props = defineProps<{ cards: CardSummary[]; compact?: boolean }>();
 /** A result was opened, by its index on this page (for the usage metrics). */
 const emit = defineEmits<{ open: [index: number] }>();
 
 const portuguese = (card: CardSummary) => translatedName(card.name, card.printedName);
+
+const currency = computed(() => priceCurrency(props.cards));
+const currencyLabel = computed(() => (currency.value === 'BRL' ? 'R$' : 'USD'));
 </script>
 
 <style scoped lang="scss">

@@ -20,6 +20,11 @@
   "imageUrl": "https://cards.scryfall.io/normal/front/1/8/18303862-4726-4136-814f-157aa7006579.jpg?1783918420",
   "artist": "David Martin & Franz Vohwinkel",
   "priceUsd": 0.15,
+  "priceBrl": 0.76,
+  "exchangeRate": {
+    "date": "2026-10-22",
+    "usdBrl": 5.0383
+  },
   "updatedAt": "2026-10-07T09:01:59.955Z",
   "legalities": {
     "commander": "legal",

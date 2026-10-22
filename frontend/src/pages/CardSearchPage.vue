@@ -122,7 +122,17 @@
               />
             </div>
           </template>
-          <p v-if="page.content.length && isDesktop" class="results__note">
+          <template v-if="page.content.length && inReais">
+            <p v-if="isDesktop" class="results__note">
+              Preços são estimativas do mercado americano (TCGplayer, via Scryfall) para a impressão
+              representativa de cada carta, convertidas pelo dólar do Banco Central e atualizadas
+              uma vez por dia. Nas lojas brasileiras podem ser diferentes. Não são preço de venda.
+            </p>
+            <p v-else class="results__note">
+              Preços estimados nos EUA, convertidos pelo dólar do dia. Não são preço de venda.
+            </p>
+          </template>
+          <p v-else-if="page.content.length && isDesktop" class="results__note">
             Preços são estimativas da impressão representativa de cada carta, atualizadas uma vez
             por dia. Não são preço de venda.
           </p>
@@ -245,6 +255,7 @@ import {
   suggestionPosition,
 } from '@/utils/behavior';
 import { debounce } from '@/utils/debounce';
+import { priceCurrency } from '@/utils/format';
 import {
   activeFilterChips,
   effectiveSort,
@@ -316,6 +327,8 @@ function clearFilters() {
 // ─── results ─────────────────────────────────────────────
 
 const page = ref<Page<CardSummary> | null>(null);
+/** Prices in reais once there is an exchange rate (proposal 009); the note says where they come from. */
+const inReais = computed(() => !!page.value && priceCurrency(page.value.content) === 'BRL');
 const loading = ref(false);
 const error = ref<{ title: string; detail?: string | undefined } | null>(null);
 const resultsEl = ref<HTMLElement>();

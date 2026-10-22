@@ -45,16 +45,47 @@ const number = new Intl.NumberFormat('pt-BR', {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
-const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'USD' });
+const usd = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'USD' });
+const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
-/** `0,21` — for columns already labeled "USD". Prices are estimates (PRD §8). */
+/** `0,21` — for columns already labeled with the currency. Prices are estimates (PRD §8). */
 export function formatPrice(value: number | null | undefined): string {
   return value == null ? '—' : number.format(value);
 }
 
 /** `US$ 1,10`. */
 export function formatPriceUsd(value: number | null | undefined): string {
-  return value == null ? '—' : currency.format(value);
+  return value == null ? '—' : usd.format(value);
+}
+
+/** `R$ 5,54`. */
+export function formatPriceBrl(value: number | null | undefined): string {
+  return value == null ? '—' : brl.format(value);
+}
+
+/**
+ * Prices are shown in reais, converted from Scryfall's dollar by the Banco Central's rate (proposal
+ * 009); in dollars only while there is no rate yet. A list or a chart is all in one currency.
+ */
+export type Currency = 'BRL' | 'USD';
+
+interface Priced {
+  priceUsd: number | null;
+  priceBrl: number | null;
+}
+
+/** `BRL` when every item with a price also has it in reais, else `USD` for all of them. */
+export function priceCurrency(items: readonly Priced[]): Currency {
+  return items.every((i) => i.priceUsd == null || i.priceBrl != null) ? 'BRL' : 'USD';
+}
+
+export function priceIn(item: Priced, currency: Currency): number | null {
+  return currency === 'BRL' ? item.priceBrl : item.priceUsd;
+}
+
+/** `R$ 5,54` or `US$ 1,10`. */
+export function formatPriceIn(value: number | null | undefined, currency: Currency): string {
+  return currency === 'BRL' ? formatPriceBrl(value) : formatPriceUsd(value);
 }
 
 /** Layouts with a back face to flip to; shown as a "DFC" badge. */

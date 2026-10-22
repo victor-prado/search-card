@@ -33,6 +33,8 @@ const base: CardDetail = {
   imageUrl: 'https://img/bolt.jpg',
   artist: 'Christopher Rush',
   priceUsd: 1.1,
+  priceBrl: 5.54,
+  exchangeRate: { date: '2026-10-22', usdBrl: 5.0383 },
   updatedAt: null,
   legalities: { standard: 'not_legal', modern: 'legal' },
   faces: [],
@@ -255,8 +257,8 @@ describe('price chart', () => {
   it('places points on the whole period, so a short history starts mid-chart', () => {
     const layout = layoutChart(
       [
-        { date: '2026-10-06', priceUsd: 1 },
-        { date: '2026-10-07', priceUsd: 2 },
+        { date: '2026-10-06', priceUsd: 1, priceBrl: null },
+        { date: '2026-10-07', priceUsd: 2, priceBrl: null },
       ],
       box,
       3,
@@ -272,10 +274,10 @@ describe('price chart', () => {
   it('breaks the line where a day has no price', () => {
     const layout = layoutChart(
       [
-        { date: '2026-10-01', priceUsd: 1 },
-        { date: '2026-10-02', priceUsd: 1.2 },
-        { date: '2026-10-03', priceUsd: null },
-        { date: '2026-10-04', priceUsd: 1.1 },
+        { date: '2026-10-01', priceUsd: 1, priceBrl: null },
+        { date: '2026-10-02', priceUsd: 1.2, priceBrl: null },
+        { date: '2026-10-03', priceUsd: null, priceBrl: null },
+        { date: '2026-10-04', priceUsd: 1.1, priceBrl: null },
       ],
       box,
       4,
@@ -287,13 +289,38 @@ describe('price chart', () => {
 
   it('handles one point and no data', () => {
     expect(
-      layoutChart([{ date: '2026-10-07', priceUsd: 0.33 }], box, 90, '2026-10-07').points[0],
+      layoutChart([{ date: '2026-10-07', priceUsd: 0.33, priceBrl: null }], box, 90, '2026-10-07')
+        .points[0],
     ).toMatchObject({ x: 300 });
     expect(layoutChart([], box, 90, '2026-10-07')).toEqual({
       points: [],
       segments: [],
       yTicks: [],
     });
+  });
+
+  it('draws the line in reais when asked', () => {
+    const layout = layoutChart(
+      [
+        { date: '2026-10-06', priceUsd: 1, priceBrl: 5 },
+        { date: '2026-10-07', priceUsd: 1, priceBrl: 6 },
+      ],
+      box,
+      2,
+      '2026-10-07',
+      'BRL',
+    );
+    expect(layout.points.map((p) => p.price)).toEqual([5, 6]);
+    expect(layout.yTicks.map((t) => t.value)).toContain(6);
+    expect(
+      priceChange(
+        [
+          { date: 'a', priceUsd: 1, priceBrl: 5 },
+          { date: 'b', priceUsd: 1, priceBrl: 6 },
+        ],
+        'BRL',
+      ),
+    ).toBeCloseTo(0.2);
   });
 
   it('snaps to the nearest point and computes the change', () => {
@@ -307,11 +334,11 @@ describe('price chart', () => {
     expect(nearestPoint([], 70)).toBe(-1);
     expect(
       priceChange([
-        { date: 'a', priceUsd: 2 },
-        { date: 'b', priceUsd: null },
-        { date: 'c', priceUsd: 3 },
+        { date: 'a', priceUsd: 2, priceBrl: null },
+        { date: 'b', priceUsd: null, priceBrl: null },
+        { date: 'c', priceUsd: 3, priceBrl: null },
       ]),
     ).toBe(0.5);
-    expect(priceChange([{ date: 'a', priceUsd: 2 }])).toBeNull();
+    expect(priceChange([{ date: 'a', priceUsd: 2, priceBrl: null }])).toBeNull();
   });
 });

@@ -165,7 +165,13 @@
 
         <CardFaces :card="shownCard!" :highlight="images.length > 1 ? shown : undefined" />
 
-        <PriceTrendChart :card-id="card.id" :price="card.priceUsd" :height="isPhone ? 110 : 160" />
+        <PriceTrendChart
+          :card-id="card.id"
+          :price-usd="card.priceUsd"
+          :price-brl="card.priceBrl"
+          :exchange-rate="card.exchangeRate"
+          :height="isPhone ? 110 : 160"
+        />
 
         <LegalityTable :legalities="card.legalities" />
       </div>

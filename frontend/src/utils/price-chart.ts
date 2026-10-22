@@ -1,4 +1,5 @@
 import type { PricePoint } from '@/types/api';
+import { type Currency, priceIn } from '@/utils/format';
 
 /**
  * Geometry of the price trend chart (one series, one y-axis), in pixels of the drawing area. Kept
@@ -73,6 +74,7 @@ export function layoutChart(
   box: ChartBox,
   days: number,
   today: string,
+  currency: Currency = 'USD',
 ): ChartLayout {
   const { width, height, padding: p } = box;
   const end = dayOf(today);
@@ -80,10 +82,11 @@ export function layoutChart(
   const plotW = Math.max(1, width - p.left - p.right);
   const plotH = Math.max(1, height - p.top - p.bottom);
 
-  const priced = data.filter((d): d is PricePoint & { priceUsd: number } => d.priceUsd != null);
+  const values = data.map((d) => ({ date: d.date, price: priceIn(d, currency) }));
+  const priced = values.filter((d): d is { date: string; price: number } => d.price != null);
   if (priced.length === 0) return { points: [], segments: [], yTicks: [] };
 
-  const prices = priced.map((d) => d.priceUsd);
+  const prices = priced.map((d) => d.price);
   const ticks = niceTicks(Math.min(...prices), Math.max(...prices));
   const lo = ticks[0]!;
   const hi = ticks[ticks.length - 1]!;
@@ -92,22 +95,17 @@ export function layoutChart(
     p.left + (days <= 1 ? plotW : ((dayOf(date) - start) / (end - start)) * plotW);
   const y = (v: number) => p.top + plotH - ((v - lo) / (hi - lo)) * plotH;
 
-  const points = priced.map((d) => ({
-    date: d.date,
-    price: d.priceUsd,
-    x: x(d.date),
-    y: y(d.priceUsd),
-  }));
+  const points = priced.map((d) => ({ date: d.date, price: d.price, x: x(d.date), y: y(d.price) }));
 
   // Consecutive priced days form a segment; a gap in the data (a null day) starts a new one
   const segments: string[] = [];
   let current: string[] = [];
-  data.forEach((d) => {
-    if (d.priceUsd == null) {
+  values.forEach((d) => {
+    if (d.price == null) {
       if (current.length) segments.push(current.join(' '));
       current = [];
     } else {
-      current.push(`${round(x(d.date))},${round(y(d.priceUsd))}`);
+      current.push(`${round(x(d.date))},${round(y(d.price))}`);
     }
   });
   if (current.length) segments.push(current.join(' '));
@@ -130,10 +128,10 @@ export function nearestPoint(points: PlottedPoint[], px: number): number {
 }
 
 /** Change from the first to the last priced point, as a fraction (0.12 = +12 %); null if < 2 points. */
-export function priceChange(data: PricePoint[]): number | null {
-  const priced = data.filter((d) => d.priceUsd != null);
-  const first = priced[0]?.priceUsd;
-  const last = priced[priced.length - 1]?.priceUsd;
+export function priceChange(data: PricePoint[], currency: Currency = 'USD'): number | null {
+  const priced = data.map((d) => priceIn(d, currency)).filter((p) => p != null);
+  const first = priced[0];
+  const last = priced[priced.length - 1];
   if (priced.length < 2 || first == null || last == null || first === 0) return null;
   return (last - first) / first;
 }

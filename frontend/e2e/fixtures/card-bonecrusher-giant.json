@@ -5,7 +5,7 @@
   "layout": "adventure",
   "manaCost": "{2}{R} // {1}{R}",
   "cmc": 3.0,
-  "typeLine": "Creature \u2014 Giant // Instant \u2014 Adventure",
+  "typeLine": "Creature — Giant // Instant — Adventure",
   "oracleText": "Whenever this creature becomes the target of a spell, this creature deals 2 damage to that spell's controller.\n//\nDamage can't be prevented this turn. Stomp deals 2 damage to any target.",
   "power": "4",
   "toughness": "3",
@@ -20,6 +20,11 @@
   "imageUrl": "https://cards.scryfall.io/normal/front/b/5/b5b71cd2-de35-451f-b16e-2e3936169407.jpg?1783922435",
   "artist": "Victor Adame Minguez",
   "priceUsd": 0.38,
+  "priceBrl": 1.91,
+  "exchangeRate": {
+    "date": "2026-10-22",
+    "usdBrl": 5.0383
+  },
   "updatedAt": "2026-10-07T09:01:59.955Z",
   "legalities": {
     "commander": "legal",
@@ -51,7 +56,7 @@
       "index": 0,
       "name": "Bonecrusher Giant",
       "manaCost": "{2}{R}",
-      "typeLine": "Creature \u2014 Giant",
+      "typeLine": "Creature — Giant",
       "oracleText": "Whenever this creature becomes the target of a spell, this creature deals 2 damage to that spell's controller.",
       "power": "4",
       "toughness": "3",
@@ -65,7 +70,7 @@
       "index": 1,
       "name": "Stomp",
       "manaCost": "{1}{R}",
-      "typeLine": "Instant \u2014 Adventure",
+      "typeLine": "Instant — Adventure",
       "oracleText": "Damage can't be prevented this turn. Stomp deals 2 damage to any target.",
       "power": null,
       "toughness": null,
@@ -79,20 +84,20 @@
   "translations": {
     "pt": {
       "printedName": "Gigante Esmaga-ossos // Pisar",
-      "printedTypeLine": "Criatura \u2014 Gigante // M\u00e1gica instant\u00e2nea \u2014 Aventura",
-      "printedText": "Toda vez que Gigante Esmaga-ossos se torna alvo de uma m\u00e1gica, Gigante Esmaga-ossos causa 2 pontos de dano ao controlador daquela m\u00e1gica.\n//\nNenhum dano pode ser prevenido neste turno. Pisar causa 2 pontos de dano a qualquer alvo.",
+      "printedTypeLine": "Criatura — Gigante // Mágica instantânea — Aventura",
+      "printedText": "Toda vez que Gigante Esmaga-ossos se torna alvo de uma mágica, Gigante Esmaga-ossos causa 2 pontos de dano ao controlador daquela mágica.\n//\nNenhum dano pode ser prevenido neste turno. Pisar causa 2 pontos de dano a qualquer alvo.",
       "faces": [
         {
           "index": 0,
           "printedName": "Gigante Esmaga-ossos",
-          "printedTypeLine": "Criatura \u2014 Gigante",
-          "printedText": "Toda vez que Gigante Esmaga-ossos se torna alvo de uma m\u00e1gica, Gigante Esmaga-ossos causa 2 pontos de dano ao controlador daquela m\u00e1gica.",
+          "printedTypeLine": "Criatura — Gigante",
+          "printedText": "Toda vez que Gigante Esmaga-ossos se torna alvo de uma mágica, Gigante Esmaga-ossos causa 2 pontos de dano ao controlador daquela mágica.",
           "imageUrl": null
         },
         {
           "index": 1,
           "printedName": "Pisar",
-          "printedTypeLine": "M\u00e1gica instant\u00e2nea \u2014 Aventura",
+          "printedTypeLine": "Mágica instantânea — Aventura",
           "printedText": "Nenhum dano pode ser prevenido neste turno. Pisar causa 2 pontos de dano a qualquer alvo.",
           "imageUrl": null
         }

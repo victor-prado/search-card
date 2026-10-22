@@ -131,7 +131,7 @@ test('shows the Scryfall attribution and the price disclaimer', async ({ page })
   await expect(
     page.getByRole('contentinfo').getByRole('link', { name: 'Scryfall' }),
   ).toHaveAttribute('href', 'https://scryfall.com');
-  await expect(page.getByText(/Preços são estimativas/)).toBeVisible();
+  await expect(page.getByText(/Preços são estimativas do mercado americano/)).toBeVisible();
 });
 
 test('header: "Sobre" opens the about page, the beta notice is in the footer', async ({ page }) => {

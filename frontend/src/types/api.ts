@@ -52,6 +52,8 @@ export interface CardSummary {
   artist: string | null;
   /** Estimate only, never a sale price (PRD §8). */
   priceUsd: number | null;
+  /** `priceUsd` in reais at the newest exchange rate (proposal 009); null without a price or a rate. */
+  priceBrl: number | null;
   /** Official Portuguese name; null when the card was never printed in Portuguese. */
   printedName: string | null;
 }
@@ -101,6 +103,10 @@ export interface CardDetail {
   imageUrl: string | null;
   artist: string | null;
   priceUsd: number | null;
+  /** `priceUsd` in reais at `exchangeRate` (proposal 009); null without a price or a rate. */
+  priceBrl: number | null;
+  /** The newest dollar rate, the one `priceBrl` uses; null before the first exchange rate sync. */
+  exchangeRate: ExchangeRate | null;
   /** ISO timestamp of the Scryfall data. */
   updatedAt: string | null;
   /** Format → legality, in Scryfall's format order. */
@@ -147,6 +153,16 @@ export interface PricePoint {
   /** ISO date (UTC). */
   date: string;
   priceUsd: number | null;
+  /** In reais at that day's rate (or the newest before it): the line also shows the dollar moving. */
+  priceBrl: number | null;
+}
+
+/** The Banco Central's PTAX sell rate on `date` (`price/domain/ExchangeRate.kt`). */
+export interface ExchangeRate {
+  /** ISO date. */
+  date: string;
+  /** What one US dollar costs in reais. */
+  usdBrl: number;
 }
 
 /** Paged response (`common/api/PageResponse.kt`). */

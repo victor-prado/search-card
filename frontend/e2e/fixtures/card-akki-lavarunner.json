@@ -5,7 +5,7 @@
   "layout": "flip",
   "manaCost": "{3}{R}",
   "cmc": 4.0,
-  "typeLine": "Creature \u2014 Goblin Warrior // Legendary Creature \u2014 Goblin Shaman",
+  "typeLine": "Creature — Goblin Warrior // Legendary Creature — Goblin Shaman",
   "oracleText": "Haste\nWhenever this creature deals damage to an opponent, flip it.\n//\nProtection from red\nIf a red source would deal damage to a player, it deals that much damage plus 1 to that player instead.",
   "power": "1",
   "toughness": "1",
@@ -20,6 +20,11 @@
   "imageUrl": "https://cards.scryfall.io/normal/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.jpg?1783944304",
   "artist": "Matt Cavotta",
   "priceUsd": 0.52,
+  "priceBrl": 2.62,
+  "exchangeRate": {
+    "date": "2026-10-22",
+    "usdBrl": 5.0383
+  },
   "updatedAt": "2026-10-07T09:01:59.955Z",
   "legalities": {
     "commander": "legal",
@@ -51,7 +56,7 @@
       "index": 0,
       "name": "Akki Lavarunner",
       "manaCost": "{3}{R}",
-      "typeLine": "Creature \u2014 Goblin Warrior",
+      "typeLine": "Creature — Goblin Warrior",
       "oracleText": "Haste\nWhenever this creature deals damage to an opponent, flip it.",
       "power": "1",
       "toughness": "1",
@@ -65,7 +70,7 @@
       "index": 1,
       "name": "Tok-Tok, Volcano Born",
       "manaCost": null,
-      "typeLine": "Legendary Creature \u2014 Goblin Shaman",
+      "typeLine": "Legendary Creature — Goblin Shaman",
       "oracleText": "Protection from red\nIf a red source would deal damage to a player, it deals that much damage plus 1 to that player instead.",
       "power": "2",
       "toughness": "2",

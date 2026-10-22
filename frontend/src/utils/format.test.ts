@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { FORMATS, findIgnoringAccents, foldText, translatedName } from './format';
+import {
+  FORMATS,
+  findIgnoringAccents,
+  foldText,
+  formatPriceBrl,
+  formatPriceIn,
+  formatPriceUsd,
+  priceCurrency,
+  priceIn,
+  translatedName,
+} from './format';
 
 describe('Portuguese names', () => {
   it('folds case and accents like the backend', () => {
@@ -45,5 +55,28 @@ describe('format filter', () => {
       'legacy',
       'vintage',
     ]);
+  });
+});
+
+describe('prices in reais', () => {
+  // Intl separates the symbol with a no-break space
+  const text = (s: string) => s.replace(/\u00a0/g, ' ');
+
+  it('formats each currency', () => {
+    expect(text(formatPriceBrl(5.54))).toBe('R$ 5,54');
+    expect(text(formatPriceUsd(1.1))).toBe('US$ 1,10');
+    expect(text(formatPriceIn(1234.5, 'BRL'))).toBe('R$ 1.234,50');
+    expect(formatPriceBrl(null)).toBe('—');
+  });
+
+  it('uses reais only when every priced item has them, so a list never mixes currencies', () => {
+    const inReais = { priceUsd: 1.1, priceBrl: 5.54 };
+    const noPrice = { priceUsd: null, priceBrl: null };
+    const noRate = { priceUsd: 0.5, priceBrl: null };
+    expect(priceCurrency([inReais, noPrice])).toBe('BRL');
+    expect(priceCurrency([inReais, noRate])).toBe('USD');
+    expect(priceCurrency([])).toBe('BRL');
+    expect(priceIn(inReais, 'BRL')).toBe(5.54);
+    expect(priceIn(inReais, 'USD')).toBe(1.1);
   });
 });

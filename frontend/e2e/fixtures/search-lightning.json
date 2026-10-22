@@ -14,6 +14,7 @@
       "imageUrl": "https://cards.scryfall.io/normal/front/9/0/90911c79-24c3-4566-b72c-02ccde083f1b.jpg?1783908116",
       "artist": "Jason A. Engle",
       "priceUsd": 0.29,
+      "priceBrl": 1.46,
       "printedName": "Machado Relampejante"
     },
     {
@@ -30,7 +31,8 @@
       "imageUrl": "https://cards.scryfall.io/normal/front/2/c/2c4c1c3d-e1dc-48c1-b036-5917da1048a9.jpg?1783942241",
       "artist": "Harold McNeill",
       "priceUsd": null,
-      "printedName": "Golpe Rel\u00e2mpago"
+      "priceBrl": null,
+      "printedName": "Golpe Relâmpago"
     },
     {
       "id": "7673784e-db4b-43a1-8d55-1bb9fc1e284f",
@@ -44,8 +46,9 @@
       "setCode": "msc",
       "releasedAt": "2026-06-26",
       "imageUrl": "https://cards.scryfall.io/normal/front/7/6/7673784e-db4b-43a1-8d55-1bb9fc1e284f.jpg?1783903008",
-      "artist": "Milivoj \u0106eran",
+      "artist": "Milivoj Ćeran",
       "priceUsd": 0.87,
+      "priceBrl": 4.38,
       "printedName": "Raio"
     },
     {
@@ -53,7 +56,7 @@
       "name": "Lightning Colt",
       "layout": "normal",
       "manaCost": "{3}{R}{R}",
-      "typeLine": "Instant Creature \u2014 Horse",
+      "typeLine": "Instant Creature — Horse",
       "cmc": 5.0,
       "colors": ["R"],
       "rarity": "rare",
@@ -62,6 +65,7 @@
       "imageUrl": "https://cards.scryfall.io/normal/front/1/b/1b7a9707-24fc-4214-8572-7ca47575b782.jpg?1783925939",
       "artist": "Christine Lee Risinger",
       "priceUsd": 0.41,
+      "priceBrl": 2.07,
       "printedName": null
     },
     {
@@ -78,14 +82,15 @@
       "imageUrl": "https://cards.scryfall.io/normal/front/5/4/54d05157-d154-4203-bf3e-add110cb1cee.jpg?1783945684",
       "artist": "Arnie Swekel",
       "priceUsd": 0.15,
-      "printedName": "Dardo de Rel\u00e2mpago"
+      "priceBrl": 0.76,
+      "printedName": "Dardo de Relâmpago"
     },
     {
       "id": "2ca822a3-4793-4cbc-a2f3-f43985e7ce8f",
       "name": "Lightning Mare",
       "layout": "normal",
       "manaCost": "{R}{R}",
-      "typeLine": "Creature \u2014 Elemental Horse",
+      "typeLine": "Creature — Elemental Horse",
       "cmc": 2.0,
       "colors": ["R"],
       "rarity": "uncommon",
@@ -94,7 +99,8 @@
       "imageUrl": "https://cards.scryfall.io/normal/front/2/c/2ca822a3-4793-4cbc-a2f3-f43985e7ce8f.jpg?1783934548",
       "artist": "Lucas Graciano",
       "priceUsd": 0.27,
-      "printedName": "\u00c9gua do Rel\u00e2mpago"
+      "priceBrl": 1.36,
+      "printedName": "Égua do Relâmpago"
     },
     {
       "id": "d1b731b2-70cb-4e94-8c9a-d694f617a521",
@@ -110,6 +116,7 @@
       "imageUrl": "https://cards.scryfall.io/normal/front/d/1/d1b731b2-70cb-4e94-8c9a-d694f617a521.jpg?1783918458",
       "artist": "Eric Peterson",
       "priceUsd": 0.17,
+      "priceBrl": 0.86,
       "printedName": "Fenda de Raios"
     },
     {
@@ -117,7 +124,7 @@
       "name": "Lightning Wolf",
       "layout": "normal",
       "manaCost": "{3}{R}",
-      "typeLine": "Creature \u2014 Wolf",
+      "typeLine": "Creature — Wolf",
       "cmc": 4.0,
       "colors": ["R"],
       "rarity": "common",
@@ -126,14 +133,15 @@
       "imageUrl": "https://cards.scryfall.io/normal/front/7/2/7211e4c3-e940-41da-88e4-4630eab447a6.jpg?1783924830",
       "artist": "Alessandra Pisano",
       "priceUsd": 0.15,
-      "printedName": "Lobo-rel\u00e2mpago"
+      "priceBrl": 0.76,
+      "printedName": "Lobo-relâmpago"
     },
     {
       "id": "f58dba4f-1abb-47a3-a684-29c32bab95c0",
       "name": "Emeritus of Conflict // Lightning Bolt",
       "layout": "prepare",
       "manaCost": "{1}{R} // {R}",
-      "typeLine": "Creature \u2014 Human Wizard // Instant",
+      "typeLine": "Creature — Human Wizard // Instant",
       "cmc": 2.0,
       "colors": ["R"],
       "rarity": "mythic",
@@ -142,6 +150,7 @@
       "imageUrl": "https://cards.scryfall.io/normal/front/f/5/f58dba4f-1abb-47a3-a684-29c32bab95c0.jpg?1783903670",
       "artist": "Alix Branwyn",
       "priceUsd": 1.99,
+      "priceBrl": 10.03,
       "printedName": null
     },
     {
@@ -149,7 +158,7 @@
       "name": "Lightning Angel",
       "layout": "normal",
       "manaCost": "{1}{U}{R}{W}",
-      "typeLine": "Creature \u2014 Angel",
+      "typeLine": "Creature — Angel",
       "cmc": 4.0,
       "colors": ["R", "U", "W"],
       "rarity": "rare",
@@ -158,7 +167,8 @@
       "imageUrl": "https://cards.scryfall.io/normal/front/3/8/384cf91c-6cea-4279-b66d-d81b5791d411.jpg?1783939108",
       "artist": "rk post",
       "priceUsd": 0.33,
-      "printedName": "Anjo do Rel\u00e2mpago"
+      "priceBrl": 1.66,
+      "printedName": "Anjo do Relâmpago"
     },
     {
       "id": "2ca1ead8-44d8-406f-af36-276f41a47904",
@@ -174,7 +184,8 @@
       "imageUrl": "https://cards.scryfall.io/normal/front/2/c/2ca1ead8-44d8-406f-af36-276f41a47904.jpg?1783938471",
       "artist": "Richard Thomas",
       "priceUsd": null,
-      "printedName": "Explos\u00e3o do Rel\u00e2mpago"
+      "priceBrl": null,
+      "printedName": "Explosão do Relâmpago"
     },
     {
       "id": "7fcfc2ad-a1a4-4f65-a239-f11383aaafe1",
@@ -190,6 +201,7 @@
       "imageUrl": "https://cards.scryfall.io/normal/front/7/f/7fcfc2ad-a1a4-4f65-a239-f11383aaafe1.jpg?1783946988",
       "artist": "John Matson",
       "priceUsd": 0.66,
+      "priceBrl": 3.33,
       "printedName": "Nuvem de Raios"
     },
     {
@@ -204,8 +216,9 @@
       "setCode": "mrd",
       "releasedAt": "2003-10-02",
       "imageUrl": "https://cards.scryfall.io/normal/front/a/8/a800f326-3416-4917-a1cf-0f90255777d3.jpg?1783944514",
-      "artist": "Brian Sn\u00f5ddy",
+      "artist": "Brian Snõddy",
       "priceUsd": 0.66,
+      "priceBrl": 3.33,
       "printedName": "Espirais de Raios"
     },
     {
@@ -222,14 +235,15 @@
       "imageUrl": "https://cards.scryfall.io/normal/front/4/1/4101e3fe-b0e7-4f0f-b9ac-9b61a4d628b3.jpg?1783912843",
       "artist": "Eli Minaya",
       "priceUsd": 0.28,
-      "printedName": "H\u00e9lice de Raios"
+      "priceBrl": 1.41,
+      "printedName": "Hélice de Raios"
     },
     {
       "id": "f72fcda4-feb4-46e4-87d9-88bd95474fe9",
       "name": "Lightning Spear",
       "layout": "normal",
       "manaCost": "{1}{R}",
-      "typeLine": "Artifact \u2014 Equipment",
+      "typeLine": "Artifact — Equipment",
       "cmc": 2.0,
       "colors": ["R"],
       "rarity": "common",
@@ -238,7 +252,8 @@
       "imageUrl": "https://cards.scryfall.io/normal/front/f/7/f72fcda4-feb4-46e4-87d9-88bd95474fe9.jpg?1783926842",
       "artist": "Steven Belledin",
       "priceUsd": 0.18,
-      "printedName": "Lan\u00e7a Relampejante"
+      "priceBrl": 0.91,
+      "printedName": "Lança Relampejante"
     },
     {
       "id": "c9c0388e-a04c-4757-a06d-8e8046f5a783",
@@ -254,6 +269,7 @@
       "imageUrl": "https://cards.scryfall.io/normal/front/c/9/c9c0388e-a04c-4757-a06d-8e8046f5a783.jpg?1783943338",
       "artist": "Luca Zontini",
       "priceUsd": 0.29,
+      "priceBrl": 1.46,
       "printedName": "Tempestade Relampejante"
     },
     {
@@ -270,6 +286,7 @@
       "imageUrl": "https://cards.scryfall.io/normal/front/0/4/0452d78d-eafc-4ccb-a478-d1f46bcefffe.jpg?1783945116",
       "artist": "Ron Spears",
       "priceUsd": 0.53,
+      "priceBrl": 2.67,
       "printedName": "Surto de Raios"
     },
     {
@@ -277,7 +294,7 @@
       "name": "Lightning Diadem",
       "layout": "normal",
       "manaCost": "{5}{R}",
-      "typeLine": "Enchantment \u2014 Aura",
+      "typeLine": "Enchantment — Aura",
       "cmc": 6.0,
       "colors": ["R"],
       "rarity": "common",
@@ -286,6 +303,7 @@
       "imageUrl": "https://cards.scryfall.io/normal/front/9/2/9223ac16-e6fc-4ba6-91d9-7ff27cc17271.jpg?1783930383",
       "artist": "Ryan Alexander Lee",
       "priceUsd": 0.11,
+      "priceBrl": 0.55,
       "printedName": "Diadema de Raios"
     },
     {
@@ -293,7 +311,7 @@
       "name": "Lightning Dragon",
       "layout": "normal",
       "manaCost": "{2}{R}{R}",
-      "typeLine": "Creature \u2014 Dragon",
+      "typeLine": "Creature — Dragon",
       "cmc": 4.0,
       "colors": ["R"],
       "rarity": "rare",
@@ -302,14 +320,15 @@
       "imageUrl": "https://cards.scryfall.io/normal/front/3/7/37d67f0d-82ed-4e40-baa6-8e4985af2224.jpg?1783939268",
       "artist": "Ron Spencer",
       "priceUsd": null,
-      "printedName": "Drag\u00e3o do Rel\u00e2mpago"
+      "priceBrl": null,
+      "printedName": "Dragão do Relâmpago"
     },
     {
       "id": "38c82a1d-5db1-4090-b446-cc5bc6dc811d",
       "name": "Lightning Hounds",
       "layout": "normal",
       "manaCost": "{2}{R}{R}",
-      "typeLine": "Creature \u2014 Dog",
+      "typeLine": "Creature — Dog",
       "cmc": 4.0,
       "colors": ["R"],
       "rarity": "common",
@@ -318,7 +337,8 @@
       "imageUrl": "https://cards.scryfall.io/normal/front/3/8/38c82a1d-5db1-4090-b446-cc5bc6dc811d.jpg?1783945936",
       "artist": "Andrew Robinson",
       "priceUsd": 0.14,
-      "printedName": "Sabujos do Rel\u00e2mpago"
+      "priceBrl": 0.71,
+      "printedName": "Sabujos do Relâmpago"
     }
   ],
   "page": 0,

@@ -111,9 +111,10 @@
         <a href="https://scryfall.com" target="_blank" rel="noopener" class="about__strong-link"
           >Scryfall</a
         >
-        e são atualizados uma vez por dia. Os preços são <strong>estimativas</strong>, em dólar, de
-        uma impressão de referência de cada carta. Servem para ter uma ideia do valor, não são preço
-        de venda.
+        e são atualizados uma vez por dia. Os preços são <strong>estimativas</strong> do mercado
+        americano (TCGplayer) para uma impressão de referência de cada carta, convertidas para reais
+        pela cotação do dólar do Banco Central. Servem para ter uma ideia do valor: nas lojas
+        brasileiras pode ser diferente, e não são preço de venda.
       </p>
       <!-- Usage metrics (proposals 003 and 008): what the app counts, said plainly -->
       <p>

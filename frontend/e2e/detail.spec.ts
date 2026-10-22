@@ -21,6 +21,11 @@ test('single-faced card: image, artist credit, price trend and legality', async 
   await expect(page.locator('article[aria-label]')).toHaveCount(0);
 
   await expect(page.getByText('não é preço de venda')).toBeVisible();
+  // In reais, converted by the Banco Central's dollar, with the dollar beside it (proposal 009)
+  const price = page.getByRole('region', { name: 'Preço estimado' });
+  await expect(price).toContainText(/≈\sR\$\s4,38/);
+  await expect(price).toContainText(/US\$\s0,87 · dólar a R\$\s5,04 em 22 de out\./);
+  await expect(price).toContainText('convertido pelo dólar do Banco Central');
   const chart = page.locator('svg[role="img"]');
   await expect(chart).toBeVisible();
   await expect(chart.locator('polyline')).not.toHaveCount(0);
@@ -152,13 +157,15 @@ test('a card without price or history says so', async ({ page }) => {
         headers: { 'access-control-allow-origin': '*' },
         contentType: 'application/json',
         body: JSON.stringify(
-          route.request().url().includes('/prices') ? [] : { ...CARDS.bolt, priceUsd: null },
+          route.request().url().includes('/prices')
+            ? []
+            : { ...CARDS.bolt, priceUsd: null, priceBrl: null },
         ),
       }),
   );
   await page.goto(`/cards/${CARDS.bolt.id}`);
 
-  const price = page.getByRole('region', { name: 'Preço estimado (USD)' });
+  const price = page.getByRole('region', { name: 'Preço estimado' });
   await expect(price).toContainText('—');
   await expect(price).toContainText('Ainda não há histórico de preço para esta carta');
   // One face only: the type line sits under the title

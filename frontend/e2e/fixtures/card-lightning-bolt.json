@@ -18,8 +18,13 @@
   "setCode": "msc",
   "releasedAt": "2026-06-26",
   "imageUrl": "https://cards.scryfall.io/normal/front/7/6/7673784e-db4b-43a1-8d55-1bb9fc1e284f.jpg?1783903008",
-  "artist": "Milivoj \u0106eran",
+  "artist": "Milivoj Ćeran",
   "priceUsd": 0.87,
+  "priceBrl": 4.38,
+  "exchangeRate": {
+    "date": "2026-10-22",
+    "usdBrl": 5.0383
+  },
   "updatedAt": "2026-10-07T09:01:59.955Z",
   "legalities": {
     "commander": "legal",
@@ -50,7 +55,7 @@
   "translations": {
     "pt": {
       "printedName": "Raio",
-      "printedTypeLine": "M\u00e1gica Instant\u00e2nea",
+      "printedTypeLine": "Mágica Instantânea",
       "printedText": "Raio causa 3 pontos de dano a qualquer alvo.",
       "faces": [],
       "imageUrl": "https://cards.scryfall.io/normal/front/3/e/3e055d35-9a1a-4c05-9736-1d2aed2098ef.jpg?1782852503",

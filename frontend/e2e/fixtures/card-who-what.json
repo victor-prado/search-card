@@ -20,6 +20,11 @@
   "imageUrl": "https://cards.scryfall.io/normal/front/f/e/fea4a077-718b-44af-87be-90df61aab643.jpg?1783931321",
   "artist": "Dan Frazier",
   "priceUsd": 0.25,
+  "priceBrl": 1.26,
+  "exchangeRate": {
+    "date": "2026-10-22",
+    "usdBrl": 5.0383
+  },
   "updatedAt": "2026-10-07T09:01:59.955Z",
   "legalities": {
     "commander": "not_legal",

@@ -3,11 +3,21 @@
     <!-- A grid: on desktop the periods sit to the right of the value; on phones they go under it
          and the note moves to the bottom, as in the mockup -->
     <div class="price__current">
-      <h2 :id="`${uid}-title`" class="price__title">Preço estimado (USD)</h2>
-      <div class="price__value tabular-nums">{{ formatPriceUsd(price) }}</div>
+      <h2 :id="`${uid}-title`" class="price__title">Preço estimado</h2>
+      <div class="price__value tabular-nums">{{ headline }}</div>
+      <div v-if="inReais && exchangeRate" class="price__usd tabular-nums">
+        {{ formatPriceUsd(priceUsd) }} · dólar a {{ formatPriceBrl(exchangeRate.usdBrl) }} em
+        {{ formatShortDate(exchangeRate.date) }}
+      </div>
     </div>
     <div class="price__note">
-      Impressão representativa · atualizado diariamente · não é preço de venda
+      <template v-if="inReais">
+        Preço nos EUA (TCGplayer, via Scryfall) convertido pelo dólar do Banco Central · impressão
+        representativa · não é preço de venda
+      </template>
+      <template v-else>
+        Impressão representativa · atualizado diariamente · não é preço de venda
+      </template>
     </div>
     <div role="group" aria-label="Período" class="price__ranges">
       <button
@@ -83,7 +93,7 @@
           :style="{ left: `${tipLeft}px`, top: `${hovered.y}px` }"
           aria-hidden="true"
         >
-          <strong class="tabular-nums">{{ formatPriceUsd(hovered.price) }}</strong>
+          <strong class="tabular-nums">{{ formatPriceIn(hovered.price, chartCurrency) }}</strong>
           <span>{{ formatShortDate(hovered.date) }}</span>
         </div>
       </template>
@@ -104,18 +114,39 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 import { cardApi, isCanceled } from '@/services/api';
-import type { PricePoint } from '@/types/api';
-import { formatPrice, formatPriceUsd, formatShortDate } from '@/utils/format';
+import type { ExchangeRate, PricePoint } from '@/types/api';
+import {
+  formatPrice,
+  formatPriceBrl,
+  formatPriceIn,
+  formatPriceUsd,
+  formatShortDate,
+  priceCurrency,
+} from '@/utils/format';
 import { layoutChart, nearestPoint, priceChange, todayUtc } from '@/utils/price-chart';
 
 /**
  * The price section of the detail page (mockup: "Preço estimado"): the current estimate, a period
  * selector and the trend line of the representative printing. One series, so no legend; a
  * crosshair snaps to the nearest day on hover, and the arrow keys move it when the chart has focus.
+ *
+ * In reais, converted from Scryfall's dollar by the Banco Central's rate, with the dollar beside it
+ * (proposal 009); in dollars only while there is no rate.
  */
 const props = withDefaults(
-  defineProps<{ cardId: string; price: number | null; height?: number }>(),
+  defineProps<{
+    cardId: string;
+    priceUsd: number | null;
+    priceBrl: number | null;
+    exchangeRate: ExchangeRate | null;
+    height?: number;
+  }>(),
   { height: 150 },
+);
+
+const inReais = computed(() => props.priceBrl != null);
+const headline = computed(() =>
+  props.priceBrl != null ? `≈ ${formatPriceBrl(props.priceBrl)}` : formatPriceUsd(props.priceUsd),
 );
 
 const RANGES = [
@@ -161,6 +192,9 @@ async function load() {
 
 watch([() => props.cardId, days], load, { immediate: true });
 
+/** The line in reais once every day has a rate (always, after the first exchange rate sync). */
+const chartCurrency = computed(() => priceCurrency(series.value));
+
 // ─── geometry ────────────────────────────────────────────
 
 const plotEl = ref<HTMLElement>();
@@ -180,6 +214,7 @@ const layoutWith = (left: number) =>
     { width: width.value, height: props.height, padding: { ...PAD, left } },
     days.value,
     todayUtc(),
+    chartCurrency.value,
   );
 
 /** The ticks do not depend on the padding, so a first pass sizes the left side to its labels. */
@@ -227,16 +262,17 @@ const tipLeft = computed(() => {
 /** What a screen reader hears: the period's range and change, or the focused day. */
 const summary = computed(() => {
   if (hovered.value) {
-    return `${formatShortDate(hovered.value.date)}: ${formatPriceUsd(hovered.value.price)}`;
+    return `${formatShortDate(hovered.value.date)}: ${formatPriceIn(hovered.value.price, chartCurrency.value)}`;
   }
   const prices = layout.value.points.map((p) => p.price);
   if (prices.length === 0) return '';
-  const change = priceChange(series.value);
+  const change = priceChange(series.value, chartCurrency.value);
   const changeText =
     change == null ? '' : `, variação de ${Math.round(change * 100).toLocaleString('pt-BR')} %`;
   return (
     `Tendência de preço, ${currentRange.value.label.toLowerCase()}: ` +
-    `mínimo ${formatPriceUsd(Math.min(...prices))}, máximo ${formatPriceUsd(Math.max(...prices))}` +
+    `mínimo ${formatPriceIn(Math.min(...prices), chartCurrency.value)}, ` +
+    `máximo ${formatPriceIn(Math.max(...prices), chartCurrency.value)}` +
     changeText
   );
 });
@@ -301,6 +337,12 @@ onBeforeUnmount(() => {
   @media (max-width: 599px) {
     font-size: 28px;
   }
+}
+
+.price__usd {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-secondary);
 }
 
 .price__note {
