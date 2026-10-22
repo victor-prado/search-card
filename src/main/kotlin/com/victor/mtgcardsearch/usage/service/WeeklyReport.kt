@@ -51,7 +51,8 @@ data class WeeklyReport(
         val suggestions = daily.n("autocomplete")
         appendLine("Sugestões pedidas: $suggestions, ${daily.n("autocomplete.empty")} sem nenhuma; " +
             "${daily.n("autocomplete.matched_pt")} com a primeira pelo nome em português. " +
-            "Detalhes abertos: ${daily.n("detail.views")}; trocados para português: ${count("detail_lang_pt")}.")
+            "Detalhes abertos: ${daily.n("detail.views")}; trocados para português: ${count("detail_lang_pt")}; " +
+            "com clique em \"Ver preços na LigaMagic\": ${count("price_link")}.")
         appendLine()
 
         appendLine("### Termos sem resultado")

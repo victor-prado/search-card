@@ -108,12 +108,24 @@
       ><span>hoje</span>
     </div>
     <p :id="`${uid}-summary`" class="sr-only" aria-live="polite">{{ summary }}</p>
+    <!-- Only a link: the prices of Brazilian stores stay on LigaMagic (proposal 009) -->
+    <a
+      :href="ligaMagicUrl(cardName)"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="price__liga"
+      @click="usage.track('price_link')"
+    >
+      Ver preços na LigaMagic<span aria-hidden="true" class="price__liga-arrow">↗</span
+      ><span class="sr-only"> (abre em outra aba)</span>
+    </a>
   </section>
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 import { cardApi, isCanceled } from '@/services/api';
+import { usage } from '@/services/api/usage';
 import type { ExchangeRate, PricePoint } from '@/types/api';
 import {
   formatPrice,
@@ -121,6 +133,7 @@ import {
   formatPriceIn,
   formatPriceUsd,
   formatShortDate,
+  ligaMagicUrl,
   priceCurrency,
 } from '@/utils/format';
 import { layoutChart, nearestPoint, priceChange, todayUtc } from '@/utils/price-chart';
@@ -136,6 +149,8 @@ import { layoutChart, nearestPoint, priceChange, todayUtc } from '@/utils/price-
 const props = withDefaults(
   defineProps<{
     cardId: string;
+    /** English name, for the LigaMagic link. */
+    cardName: string;
     priceUsd: number | null;
     priceBrl: number | null;
     exchangeRate: ExchangeRate | null;
@@ -299,7 +314,8 @@ onBeforeUnmount(() => {
     'current ranges'
     'note ranges'
     'chart chart'
-    'axis axis';
+    'axis axis'
+    'liga liga';
   align-items: start;
   gap: 0 12px;
   padding: 20px;
@@ -308,7 +324,7 @@ onBeforeUnmount(() => {
 
   @media (max-width: 599px) {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'current' 'ranges' 'chart' 'axis' 'note';
+    grid-template-areas: 'current' 'ranges' 'chart' 'axis' 'note' 'liga';
     padding: 16px;
   }
 }
@@ -519,6 +535,34 @@ onBeforeUnmount(() => {
   font-size: 12px;
   font-weight: 700;
   color: var(--text-secondary);
+}
+
+// A text link with a 44px touch target, like the other links of the detail
+.price__liga {
+  grid-area: liga;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  color: var(--accent);
+  font-weight: 800;
+  font-size: 14px;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+.price__liga-arrow {
+  margin-left: 4px;
 }
 
 // 40px as in the mockup, with a 44px touch target around each

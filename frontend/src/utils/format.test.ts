@@ -6,6 +6,7 @@ import {
   formatPriceBrl,
   formatPriceIn,
   formatPriceUsd,
+  ligaMagicUrl,
   priceCurrency,
   priceIn,
   translatedName,
@@ -78,5 +79,22 @@ describe('prices in reais', () => {
     expect(priceCurrency([])).toBe('BRL');
     expect(priceIn(inReais, 'BRL')).toBe(5.54);
     expect(priceIn(inReais, 'USD')).toBe(1.1);
+  });
+});
+
+describe('LigaMagic link', () => {
+  it('opens the card page by the English name of the front face', () => {
+    expect(ligaMagicUrl('Lightning Bolt')).toBe(
+      'https://www.ligamagic.com.br/?view=cards%2Fcard&card=Lightning+Bolt',
+    );
+    expect(ligaMagicUrl('Delver of Secrets // Insectile Aberration')).toBe(
+      'https://www.ligamagic.com.br/?view=cards%2Fcard&card=Delver+of+Secrets',
+    );
+    expect(ligaMagicUrl('Sheoldred, the Apocalypse')).toBe(
+      'https://www.ligamagic.com.br/?view=cards%2Fcard&card=Sheoldred%2C+the+Apocalypse',
+    );
+    expect(ligaMagicUrl("Urza's Saga")).toBe(
+      'https://www.ligamagic.com.br/?view=cards%2Fcard&card=Urza%27s+Saga',
+    );
   });
 });

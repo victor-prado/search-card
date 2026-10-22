@@ -28,6 +28,7 @@ class WeeklyReportTests {
             EventCount("client", mapOf("device" to "desktop", "display" to "standalone"), 10),
             EventCount("api_error", mapOf("endpoint" to "search", "kind" to "5xx"), 2),
             EventCount("detail_lang_pt", emptyMap(), 25),
+            EventCount("price_link", emptyMap(), 4),
         ),
         topCards = listOf("Lightning Bolt" to 30L, "Sol Ring" to 12L),
         zeroResults = listOf(ZeroResultCount("name", "contra magica", 7)),
@@ -53,7 +54,7 @@ class WeeklyReportTests {
             .contains("| Só filtros | 0 | 0 (—) |")
             .contains("| `contra magica` | nome | 7 |")
             .contains("1. Lightning Bolt — 30")
-            .contains("trocados para português: 25")
+            .contains("trocados para português: 25; com clique em \"Ver preços na LigaMagic\": 4.")
     }
 
     @Test

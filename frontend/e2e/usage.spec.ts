@@ -35,6 +35,34 @@ test('switching the detail to Portuguese is an event, sent in the next batch', a
     .toContain('detail_lang_pt');
 });
 
+test('the LigaMagic link opens the card there in a new tab, and is an event', async ({
+  page,
+  context,
+}) => {
+  await page.clock.install();
+  const api = await mockApi(page);
+  // Never reach the real site from a test
+  await context.route('https://www.ligamagic.com.br/**', (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<title>LigaMagic</title>' }),
+  );
+  await page.goto(`/cards/${CARDS.delver.id}`);
+
+  const link = page.getByRole('link', { name: /Ver preços na LigaMagic/ });
+  await expect(link).toHaveAttribute(
+    'href',
+    'https://www.ligamagic.com.br/?view=cards%2Fcard&card=Delver+of+Secrets',
+  );
+  await expect(link).toHaveAttribute('target', '_blank');
+  const popup = context.waitForEvent('page');
+  await link.click();
+  await expect((await popup).url()).toContain('ligamagic.com.br');
+
+  await page.clock.runFor(31_000);
+  await expect
+    .poll(() => api.usage.flatMap((report) => report.events ?? []).map((e) => e.name))
+    .toContain('price_link');
+});
+
 test('a search typed and opened at the first result: how it started, how it ended', async ({
   page,
 }) => {

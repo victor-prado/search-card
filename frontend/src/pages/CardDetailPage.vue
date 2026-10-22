@@ -167,6 +167,7 @@
 
         <PriceTrendChart
           :card-id="card.id"
+          :card-name="card.name"
           :price-usd="card.priceUsd"
           :price-brl="card.priceBrl"
           :exchange-rate="card.exchangeRate"

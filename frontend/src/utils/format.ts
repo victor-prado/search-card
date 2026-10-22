@@ -95,6 +95,16 @@ export function isDoubleFaced(layout: string): boolean {
   return DOUBLE_FACED.has(layout);
 }
 
+/**
+ * The card's page on LigaMagic, where Brazilian stores list their prices (proposal 009): only a link,
+ * none of their data. By the English name of the front face (`Delver of Secrets`, not the whole
+ * `Delver of Secrets // Insectile Aberration`).
+ */
+export function ligaMagicUrl(name: string): string {
+  const params = new URLSearchParams({ view: 'cards/card', card: splitCardName(name).front });
+  return `https://www.ligamagic.com.br/?${params.toString()}`;
+}
+
 /** `Delver of Secrets // Insectile Aberration` → front and the rest, so the back can be dimmed. */
 export function splitCardName(name: string): { front: string; back: string | null } {
   const i = name.indexOf(' // ');

@@ -59,6 +59,7 @@ A lista fechada — o backend descarta o resto. Fica em `usage/UsageEvents.kt` e
 | `api_error` | `endpoint`: `search`, `autocomplete`, `detail`, `prices`, `feedback`; `kind`: `network`, `timeout`, `4xx`, `5xx` | Onde o app falha? |
 | `search_time` | `duration`: `<0.5s`, `0.5-2s`, `>2s` | A busca está lenta? |
 | `detail_lang_pt` | — | O português no detalhe é usado? |
+| `price_link` | — | O preço convertido basta, ou a pessoa vai atrás do preço das lojas na LigaMagic? (proposta 009) |
 
 `props` guarda as propriedades como `chave=valor` em ordem alfabética, separadas por `;`
 (ex.: `mode=name;outcome=clicked;position=1`), para manter a combinação.

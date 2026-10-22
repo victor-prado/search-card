@@ -12,6 +12,7 @@ class UsageEventsTests {
             .isEqualTo("mode=name;outcome=clicked;position=2-5")
         assertThat(UsageEvents.canonicalProps("search_time", mapOf("duration" to "<0.5s"))).isEqualTo("duration=<0.5s")
         assertThat(UsageEvents.canonicalProps("detail_lang_pt", emptyMap())).isEqualTo("")
+        assertThat(UsageEvents.canonicalProps("price_link", emptyMap())).isEqualTo("")
     }
 
     @Test
