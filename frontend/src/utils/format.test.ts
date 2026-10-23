@@ -83,18 +83,21 @@ describe('prices in reais', () => {
 });
 
 describe('LigaMagic link', () => {
-  it('opens the card page by the English name of the front face', () => {
-    expect(ligaMagicUrl('Lightning Bolt')).toBe(
-      'https://www.ligamagic.com.br/?view=cards%2Fcard&card=Lightning+Bolt',
+  const url = (card: string) => `https://www.ligamagic.com.br/?view=cards%2Fcard&card=${card}`;
+
+  it('opens the card page by its English name, written as LigaMagic does', () => {
+    expect(ligaMagicUrl('Lightning Bolt', 'normal')).toBe(url('Lightning+Bolt'));
+    // Checked by hand on LigaMagic: double-faced by the front, split whole, adventure with one slash
+    expect(ligaMagicUrl('Delver of Secrets // Insectile Aberration', 'transform')).toBe(
+      url('Delver+of+Secrets'),
     );
-    expect(ligaMagicUrl('Delver of Secrets // Insectile Aberration')).toBe(
-      'https://www.ligamagic.com.br/?view=cards%2Fcard&card=Delver+of+Secrets',
+    expect(ligaMagicUrl('Fire // Ice', 'split')).toBe(url('Fire+%2F%2F+Ice'));
+    expect(ligaMagicUrl('Bonecrusher Giant // Stomp', 'adventure')).toBe(
+      url('Bonecrusher+Giant+%2F+Stomp'),
     );
-    expect(ligaMagicUrl('Sheoldred, the Apocalypse')).toBe(
-      'https://www.ligamagic.com.br/?view=cards%2Fcard&card=Sheoldred%2C+the+Apocalypse',
+    expect(ligaMagicUrl('Sheoldred, the Apocalypse', 'normal')).toBe(
+      url('Sheoldred%2C+the+Apocalypse'),
     );
-    expect(ligaMagicUrl("Urza's Saga")).toBe(
-      'https://www.ligamagic.com.br/?view=cards%2Fcard&card=Urza%27s+Saga',
-    );
+    expect(ligaMagicUrl("Urza's Saga", 'saga')).toBe(url('Urza%27s+Saga'));
   });
 });

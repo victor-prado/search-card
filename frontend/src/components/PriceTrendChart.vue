@@ -110,7 +110,7 @@
     <p :id="`${uid}-summary`" class="sr-only" aria-live="polite">{{ summary }}</p>
     <!-- Only a link: the prices of Brazilian stores stay on LigaMagic (proposal 009) -->
     <a
-      :href="ligaMagicUrl(cardName)"
+      :href="ligaMagicUrl(cardName, cardLayout)"
       target="_blank"
       rel="noopener noreferrer"
       class="price__liga"
@@ -149,8 +149,9 @@ import { layoutChart, nearestPoint, priceChange, todayUtc } from '@/utils/price-
 const props = withDefaults(
   defineProps<{
     cardId: string;
-    /** English name, for the LigaMagic link. */
+    /** English name and layout, for the LigaMagic link. */
     cardName: string;
+    cardLayout: string;
     priceUsd: number | null;
     priceBrl: number | null;
     exchangeRate: ExchangeRate | null;

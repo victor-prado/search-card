@@ -73,8 +73,8 @@ caminho a partir do Mana Bem.
   continua pelo dólar, o que dá a mesma ordem.
 - **2026-10-22 — link e não dado para a LigaMagic:** é a fonte mais usada no Brasil, e um link
   respeita os termos dela e ainda leva a pessoa ao preço real.
-- **2026-10-22 — o link da LigaMagic pelo nome em inglês da face da frente:** a página da carta lá
-  (`?view=cards/card&card=`) é pelo nome em inglês; numa carta de duas faces, o nome inteiro
-  (`Delver of Secrets // Insectile Aberration`) pode não abrir a carta, e a face da frente deve abrir. Como
-  não dá para testar a LigaMagic a partir do ambiente de desenvolvimento, a conferência é à mão, no
-  staging.
+- **2026-10-23 — o link da LigaMagic pelo nome como ela escreve:** a página da carta lá
+  (`?view=cards/card&card=`) é pelo nome em inglês, mas cada tipo de carta tem a sua grafia,
+  conferida à mão no staging: split com o nome inteiro (`Fire // Ice`; pela metade, "Fire" cai numa
+  busca enorme), aventura com barra simples (`Bonecrusher Giant / Stomp`) e duas faces pela frente
+  (`Delver of Secrets`). Outros tipos (flip, por exemplo) vão pela frente, sem conferência.
