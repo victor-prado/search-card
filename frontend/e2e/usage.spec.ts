@@ -47,7 +47,7 @@ test('the LigaMagic link opens the card there in a new tab, and is an event', as
   );
   await page.goto(`/cards/${CARDS.delver.id}`);
 
-  const link = page.getByRole('link', { name: /Ver preços na LigaMagic/ });
+  const link = page.getByRole('link', { name: /Ver na LigaMagic/ });
   await expect(link).toHaveAttribute(
     'href',
     'https://www.ligamagic.com.br/?view=cards%2Fcard&card=Delver+of+Secrets',

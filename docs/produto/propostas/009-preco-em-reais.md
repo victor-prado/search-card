@@ -26,7 +26,7 @@ caminho a partir do Mana Bem.
 - **Rótulo honesto:** "≈ R$ 340 · preço nos EUA convertido pelo dólar do dia". O aviso de preço
   estimado diz de onde vem o número: "Referência do mercado americano (TCGplayer, via Scryfall),
   convertida pela cotação do Banco Central. Nas lojas brasileiras pode ser diferente."
-- **Link "Ver preços na LigaMagic"** no detalhe, para a página da carta lá pelo nome em inglês. É só
+- **Link "Ver na LigaMagic"** no detalhe, para a página da carta lá pelo nome em inglês. É só
   um link, sem dado deles e sem comissão.
 - **Gráfico:** cada dia convertido pela cotação daquele dia, então a linha mostra também o efeito
   do câmbio, que é o que se sente aqui.

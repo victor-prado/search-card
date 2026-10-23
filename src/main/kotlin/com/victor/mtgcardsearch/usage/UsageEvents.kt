@@ -37,7 +37,7 @@ object UsageEvents {
         "search_time" to mapOf("duration" to setOf("<0.5s", "0.5-2s", ">2s")),
         // The detail switched to Portuguese (proposal 002)
         "detail_lang_pt" to emptyMap(),
-        // "Ver preços na LigaMagic" opened from the detail (proposal 009)
+        // "Ver na LigaMagic" opened from the detail (proposal 009)
         "price_link" to emptyMap(),
     )
 

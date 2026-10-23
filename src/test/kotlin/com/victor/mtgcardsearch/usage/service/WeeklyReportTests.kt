@@ -54,7 +54,7 @@ class WeeklyReportTests {
             .contains("| Só filtros | 0 | 0 (—) |")
             .contains("| `contra magica` | nome | 7 |")
             .contains("1. Lightning Bolt — 30")
-            .contains("trocados para português: 25; com clique em \"Ver preços na LigaMagic\": 4.")
+            .contains("trocados para português: 25; com clique em \"Ver na LigaMagic\": 4.")
     }
 
     @Test

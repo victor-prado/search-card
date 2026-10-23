@@ -116,7 +116,7 @@
       class="price__liga"
       @click="usage.track('price_link')"
     >
-      Ver preços na LigaMagic<span aria-hidden="true" class="price__liga-arrow">↗</span
+      Ver na LigaMagic<span aria-hidden="true" class="price__liga-arrow">↗</span
       ><span class="sr-only"> (abre em outra aba)</span>
     </a>
   </section>
