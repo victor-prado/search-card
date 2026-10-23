@@ -74,7 +74,7 @@ caminho a partir do Mana Bem.
 - **2026-10-22 — link e não dado para a LigaMagic:** é a fonte mais usada no Brasil, e um link
   respeita os termos dela e ainda leva a pessoa ao preço real.
 - **2026-10-23 — o link da LigaMagic pelo nome como ela escreve:** a página da carta lá
-  (`?view=cards/card&card=`) é pelo nome em inglês, mas cada tipo de carta tem a sua grafia,
-  conferida à mão no staging: split com o nome inteiro (`Fire // Ice`; pela metade, "Fire" cai numa
-  busca enorme), aventura com barra simples (`Bonecrusher Giant / Stomp`) e duas faces pela frente
-  (`Delver of Secrets`). Outros tipos (flip, por exemplo) vão pela frente, sem conferência.
+  (`?view=cards/card&card=`) é pelo nome em inglês, conferido à mão no staging: as de duas faces
+  (transform, modal) pela face da frente (`Delver of Secrets`) e as outras com o nome inteiro
+  (`Fire // Ice`, `Bonecrusher Giant // Stomp`); pela metade, o link cai numa busca da LigaMagic
+  ("Fire" traz uma lista enorme). As flip (Akki Lavarunner) seguem o nome inteiro, a conferir.

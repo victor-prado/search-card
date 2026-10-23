@@ -98,16 +98,11 @@ export function isDoubleFaced(layout: string): boolean {
 /**
  * The card's page on LigaMagic, where Brazilian stores list their prices (proposal 009): only a link,
  * none of their data. By the English name, written as LigaMagic does (checked by hand on 2026-10-23):
- * split cards whole (`Fire // Ice`), adventures with a single slash (`Bonecrusher Giant / Stomp`) and
- * double-faced cards by the front face (`Delver of Secrets`). Any other part opens LigaMagic's search.
+ * double-faced cards by the front face (`Delver of Secrets`), every other card whole (`Fire // Ice`,
+ * `Bonecrusher Giant // Stomp`). Half a name opens LigaMagic's search instead.
  */
 export function ligaMagicUrl(name: string, layout: string): string {
-  const card =
-    layout === 'split'
-      ? name
-      : layout === 'adventure'
-        ? name.replaceAll(' // ', ' / ')
-        : splitCardName(name).front;
+  const card = isDoubleFaced(layout) ? splitCardName(name).front : name;
   const params = new URLSearchParams({ view: 'cards/card', card });
   return `https://www.ligamagic.com.br/?${params.toString()}`;
 }

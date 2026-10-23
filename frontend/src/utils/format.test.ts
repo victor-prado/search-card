@@ -87,13 +87,16 @@ describe('LigaMagic link', () => {
 
   it('opens the card page by its English name, written as LigaMagic does', () => {
     expect(ligaMagicUrl('Lightning Bolt', 'normal')).toBe(url('Lightning+Bolt'));
-    // Checked by hand on LigaMagic: double-faced by the front, split whole, adventure with one slash
+    // Checked by hand on LigaMagic: double-faced by the front, split and adventure whole
     expect(ligaMagicUrl('Delver of Secrets // Insectile Aberration', 'transform')).toBe(
       url('Delver+of+Secrets'),
     );
     expect(ligaMagicUrl('Fire // Ice', 'split')).toBe(url('Fire+%2F%2F+Ice'));
     expect(ligaMagicUrl('Bonecrusher Giant // Stomp', 'adventure')).toBe(
-      url('Bonecrusher+Giant+%2F+Stomp'),
+      url('Bonecrusher+Giant+%2F%2F+Stomp'),
+    );
+    expect(ligaMagicUrl('Akki Lavarunner // Tok-Tok, Volcano Born', 'flip')).toBe(
+      url('Akki+Lavarunner+%2F%2F+Tok-Tok%2C+Volcano+Born'),
     );
     expect(ligaMagicUrl('Sheoldred, the Apocalypse', 'normal')).toBe(
       url('Sheoldred%2C+the+Apocalypse'),
