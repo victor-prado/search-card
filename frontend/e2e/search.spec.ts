@@ -136,7 +136,7 @@ test('shows the Scryfall attribution and the price disclaimer', async ({ page })
 
 test('header: "Sobre" opens the about page, the beta notice is in the footer', async ({ page }) => {
   await mockApi(page);
-  await page.goto('/');
+  await page.goto('/?q=lightning');
 
   await expect(page.getByRole('link', { name: /Mana Bem, versão beta/ })).toBeVisible();
   await expect(page.getByRole('contentinfo')).toContainText('Versão beta');
@@ -279,4 +279,103 @@ test('relevance has no direction to flip', async ({ page }) => {
   await page.goto('/?q=lightning');
   await expect(page.getByLabel('Ordenar por')).toHaveValue('relevance');
   await expect(page.getByRole('button', { name: 'Ordem crescente' })).toBeDisabled();
+});
+
+// ─── home page (mockup "Início") ───
+
+test('home page: the brand, what the app does and the field, without searching', async ({
+  page,
+}) => {
+  const api = await mockApi(page);
+  await page.goto('/');
+
+  const main = page.getByRole('main');
+  await expect(
+    main.getByRole('heading', { level: 1, name: 'Pra você mandar bem no Magic' }),
+  ).toBeVisible();
+  await expect(main.getByText(/Ache qualquer carta de Magic: The Gathering/)).toBeVisible();
+  // The big logo is in the middle: the header keeps only the links
+  await expect(page.getByRole('link', { name: /Mana Bem, versão beta/ })).toHaveCount(0);
+  await expect(
+    page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Sobre' }),
+  ).toBeVisible();
+  // No filters, no results until something is searched
+  await expect(page.getByRole('complementary', { name: 'Filtros' })).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Filtros avançados' })).toBeHidden();
+
+  // A pause while typing does not leave the page: only Enter does
+  const field = page.getByRole('combobox', { name: 'Buscar pelo nome da carta' });
+  await field.fill('lightning');
+  await page.waitForTimeout(900);
+  await expect(page).toHaveURL('/');
+  expect(api.searches).toHaveLength(0);
+
+  await field.press('Enter');
+  await expect(page).toHaveURL(/\/\?q=lightning$/);
+  await expect(page.getByRole('row', { name: /^Lightning Bolt/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Mana Bem, versão beta/ })).toBeVisible();
+
+  // "Back" returns to the home page, and so does the logo
+  await page.goBack();
+  await expect(page).toHaveURL('/');
+  await expect(main.getByRole('heading', { name: 'Pra você mandar bem no Magic' })).toBeVisible();
+  await page.goForward();
+  await page.getByRole('link', { name: /Mana Bem, versão beta/ }).click();
+  await expect(page).toHaveURL('/');
+});
+
+test('home page: "Filtros avançados" unfold and "Ver cartas" applies them', async ({ page }) => {
+  await page.clock.install();
+  const api = await mockApi(page);
+  await page.goto('/');
+
+  const toggle = page.getByRole('button', { name: 'Filtros avançados' });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  const panel = page.getByRole('region', { name: 'Filtros avançados' });
+  await panel.getByRole('button', { name: 'Vermelho' }).click();
+  // Nothing is searched until "Ver cartas"
+  expect(api.searches).toHaveLength(0);
+
+  await panel.getByRole('button', { name: 'Ver cartas' }).click();
+  await expect(page).toHaveURL(/\/\?colors=R$/);
+  await expect(page.getByRole('complementary', { name: 'Filtros' })).toBeVisible();
+  expect(api.searches.at(-1)?.getAll('colors')).toEqual(['R']);
+
+  await page.clock.runFor(31_000);
+  await expect
+    .poll(() => api.usage.flatMap((report) => report.events ?? []).map((e) => e.name))
+    .toContain('advanced_filters_open');
+});
+
+test('home page: "Ver cartas" with nothing marked lists every card by name', async ({ page }) => {
+  const api = await mockApi(page);
+  await page.goto('/');
+
+  await page.getByRole('button', { name: 'Filtros avançados' }).click();
+  await page
+    .getByRole('region', { name: 'Filtros avançados' })
+    .getByRole('button', { name: 'Ver cartas' })
+    .click();
+
+  await expect(page).toHaveURL(/\/\?sort=name$/);
+  await expect(page.getByLabel('Ordenar por')).toHaveValue('name');
+  expect(api.searches.at(-1)?.get('sort')).toBe('name');
+});
+
+test('home page: clearing the last filter of a search without words goes back to it', async ({
+  page,
+}) => {
+  await mockApi(page);
+  await page.goto('/?colors=R');
+
+  await page
+    .getByRole('list', { name: 'Filtros ativos' })
+    .getByRole('button', { name: /^Remover/ })
+    .click();
+  await expect(page).toHaveURL('/');
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Pra você mandar bem no Magic' }),
+  ).toBeVisible();
 });

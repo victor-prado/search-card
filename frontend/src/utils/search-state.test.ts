@@ -8,6 +8,7 @@ import {
   emptyState,
   filterCount,
   fromQuery,
+  isHome,
   removeChip,
   resultCountLabel,
   searchSummary,
@@ -272,5 +273,23 @@ describe('loading and empty states', () => {
       switchTo: 'name',
     });
     expect(emptyResult(state({}, { cmcMin: 99 })).switchTo).toBeNull();
+  });
+});
+
+describe('home page', () => {
+  it('is the state with nothing typed, filtered or sorted', () => {
+    expect(isHome(fromQuery({}))).toBe(true);
+    // Picking the mode, a relation with no colors or a page does not leave it
+    expect(isHome(fromQuery({ mode: 'oracle' }))).toBe(true);
+    expect(isHome(fromQuery({ ident: 'exact', page: '2' }))).toBe(true);
+    expect(isHome(fromQuery({ q: '  ' }))).toBe(true);
+  });
+
+  it('is left by words, a filter or a sort', () => {
+    expect(isHome(fromQuery({ q: 'bolt' }))).toBe(false);
+    expect(isHome(fromQuery({ text: 'draw a card' }))).toBe(false);
+    expect(isHome(fromQuery({ colors: 'R' }))).toBe(false);
+    expect(isHome(fromQuery({ format: 'modern' }))).toBe(false);
+    expect(isHome(fromQuery({ sort: 'name' }))).toBe(false);
   });
 });

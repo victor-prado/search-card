@@ -39,6 +39,8 @@ object UsageEvents {
         "detail_lang_pt" to emptyMap(),
         // "Ver na LigaMagic" opened from the detail (proposal 009)
         "price_link" to emptyMap(),
+        // "Filtros avançados" opened on the home page
+        "advanced_filters_open" to emptyMap(),
     )
 
     /**

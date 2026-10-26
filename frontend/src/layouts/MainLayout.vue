@@ -3,7 +3,10 @@
     <!-- Phone search: the search field below continues the header, so no line between them -->
     <q-header
       class="app-header"
-      :class="{ 'app-header--joined': isPhone && route.name === 'search' }"
+      :class="{
+        'app-header--joined': isPhone && route.name === 'search' && !onHome,
+        'app-header--home': onHome,
+      }"
     >
       <!-- Staging site only (QCLI_ENVIRONMENT=staging): the same on every screen, so the header height holds -->
       <EnvironmentBanner v-if="isStaging" />
@@ -33,8 +36,18 @@
         <span class="app-header__spacer" aria-hidden="true"></span>
       </div>
 
-      <div v-else class="page-container app-header__inner">
-        <router-link to="/" class="app-brand" aria-label="Mana Bem, versão beta — início">
+      <div
+        v-else
+        class="page-container app-header__inner"
+        :class="{ 'app-header__inner--home': onHome }"
+      >
+        <!-- The home page has the big logo in the middle: the header keeps only the links -->
+        <router-link
+          v-if="!onHome"
+          to="/"
+          class="app-brand"
+          aria-label="Mana Bem, versão beta — início"
+        >
           <AppLogo :size="isPhone ? 40 : 50" />
           <span class="app-beta" aria-hidden="true">Beta</span>
         </router-link>
@@ -117,11 +130,12 @@ import FeedbackIcon from '@/components/FeedbackIcon.vue';
 import { useBackToSearch } from '@/composables/back-to-search';
 import { useFeedbackDialog } from '@/composables/feedback-dialog';
 import { isStaging } from '@/utils/environment';
+import { fromQuery, isHome } from '@/utils/search-state';
 
 /**
  * Header and footer of the mockup. The header changes with the screen: logo + "Sobre" (desktop) and
  * "Opine" on the search and the "Sobre" page; on the card detail, a "Buscar outra carta" field (desktop) or a way
- * back to the search (phone). The footer keeps the Scryfall attribution (PRD §8) and the beta notice,
+ * back to the search (phone); on the home page, only the links (the logo is big in the middle). The footer keeps the Scryfall attribution (PRD §8) and the beta notice,
  * plus the link to "Sobre" on phones.
  */
 
@@ -133,6 +147,7 @@ const feedback = useFeedbackDialog();
 
 const isPhone = computed(() => $q.screen.xs);
 const isCard = computed(() => route.name === 'card');
+const onHome = computed(() => route.name === 'search' && isHome(fromQuery(route.query)));
 
 const other = ref('');
 function searchOther() {
@@ -151,6 +166,12 @@ function searchOther() {
 }
 
 .app-header--joined {
+  border-bottom-color: transparent;
+}
+
+// Home page: no bar, just the links over the page (mockup "Início")
+.app-header--home {
+  background: var(--bg);
   border-bottom-color: transparent;
 }
 
@@ -177,6 +198,16 @@ function searchOther() {
 
 .app-header__inner--detail {
   padding: 0 12px;
+}
+
+// Without the logo, the same height as with it (50px + padding): a header that changes height
+// between screens makes QLayout re-measure in a ResizeObserver loop
+.app-header__inner--home {
+  justify-content: flex-end;
+
+  @media (min-width: 600px) {
+    min-height: 78px;
+  }
 }
 
 .app-header__back {

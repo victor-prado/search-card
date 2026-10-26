@@ -389,6 +389,14 @@ export function filterCount(f: SearchFilters): number {
   ].filter(Boolean).length;
 }
 
+/**
+ * The home page (mockup "Início"): nothing typed, filtered or sorted yet. The mode can be picked
+ * there without leaving it.
+ */
+export function isHome(state: Pick<SearchState, 'query' | 'filters' | 'sort'>): boolean {
+  return !state.query.trim() && filterCount(state.filters) === 0 && state.sort == null;
+}
+
 /** Toggles a color button; C (colorless) and the colors exclude each other. */
 export function toggleColor(
   colors: readonly ColorFilterValue[],

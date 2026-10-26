@@ -36,6 +36,8 @@ export const USAGE_EVENTS = {
   detail_lang_pt: {},
   // "Ver na LigaMagic" opened from the detail (proposal 009)
   price_link: {},
+  // "Filtros avançados" opened on the home page
+  advanced_filters_open: {},
 } as const;
 
 type Events = typeof USAGE_EVENTS;

@@ -1,5 +1,5 @@
 <template>
-  <div class="filter-panel">
+  <div class="filter-panel" :class="{ 'filter-panel--grid': grid }">
     <fieldset class="filter-panel__group">
       <legend class="filter-panel__legend">Cor</legend>
       <!-- Each color is its mana symbol (docs/marca); picked, the button gets the green border and ring -->
@@ -142,7 +142,8 @@ import {
  * CMC range, rarity, format).
  * Buttons, checkboxes and selects apply at once; typed fields after a short pause.
  */
-const props = defineProps<{ modelValue: SearchFilters }>();
+/** `grid`: three columns, for the home page's "Filtros avançados" panel (mockup "Início"). */
+const props = defineProps<{ modelValue: SearchFilters; grid?: boolean }>();
 const emit = defineEmits<{ 'update:modelValue': [filters: SearchFilters] }>();
 
 const TYPING_DELAY = 400;
@@ -233,6 +234,19 @@ onBeforeUnmount(() => {
 
   @media (max-width: 1023px) {
     gap: 22px;
+  }
+
+  // Color and its relation, type and CMC, rarity (one column) and format, in two rows of three
+  &--grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: 20px 24px;
+
+    .filter-panel__rarities {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+    }
   }
 }
 

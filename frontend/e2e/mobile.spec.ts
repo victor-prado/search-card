@@ -91,3 +91,27 @@ test('bottom bar flips the sort, and the sheet sorts on "Ver N resultados"', asy
   await expect(page).not.toHaveURL(/dir=/);
   expect(api.searches.at(-1)?.get('dir')).toBe('desc');
 });
+
+test('home page: "Filtros avançados" open the filter sheet', async ({ page }) => {
+  const api = await mockApi(page);
+  await page.goto('/');
+
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Pra você mandar bem no Magic' }),
+  ).toBeVisible();
+  // No bottom bar and no results before a search
+  await expect(page.getByRole('button', { name: /^Filtros$/ })).toHaveCount(0);
+  expect(api.searches).toHaveLength(0);
+
+  await page.getByRole('button', { name: 'Filtros avançados' }).click();
+  const sheet = page.getByRole('dialog');
+  await sheet.getByRole('button', { name: 'Vermelho' }).click();
+  await sheet.getByRole('button', { name: 'Ver 18 resultados' }).click();
+
+  await expect(sheet).toBeHidden();
+  await expect(page).toHaveURL(/\/\?colors=R$/);
+  await expect(page.getByText('18 cartas')).toBeVisible();
+
+  await page.goBack();
+  await expect(page).toHaveURL('/');
+});

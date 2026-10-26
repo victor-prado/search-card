@@ -20,7 +20,7 @@ DROP = 'M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46
 DROP_R = 'M50 4 C56 16 86 46 86 70 C86 92 70 108 50 108 Z'
 CHECK = 'M32 66 L45 79 L70 50'
 FAISCA = 'M0 -8 Q1.6 -1.6 8 0 Q1.6 1.6 0 8 Q-1.6 1.6 -8 0 Q-1.6 -1.6 0 -8 Z'
-VERDE, FUNDO, MATA, SOL, SOL_CLARO = '#1B7A5A', '#0F5240', '#0F2A24', '#F2B33D', '#FFD77A'
+VERDE, FUNDO, MATA, SOL = '#1B7A5A', '#0F5240', '#0F2A24', '#F2B33D'
 VERDE_CLARO, BRANCO = '#8FD9B6', '#FFFFFF'
 # As cinco cores, na ordem da roda: branco, azul, preto, vermelho e verde
 CORES = ['#EFE3BE', '#2A6FD0', '#3B3447', '#D2373F', '#1E8C55']
@@ -54,16 +54,6 @@ def simbolo(contorno=BRANCO, apagado=False):
 def faiscas():
     return ''.join(f'<path transform="translate({x} {y}) scale({k})" d="{FAISCA}" fill="{SOL}"/>'
                    for x, y, k in [(14, 14, 1.1), (106, 16, 0.9), (110, 76, 1.2), (8, 80, 0.8), (90, 2, 0.7)])
-
-
-def boas_vindas():
-    """Três cartas verdes com moldura de sol e o símbolo num círculo branco (sem verso oficial: política de fãs)."""
-    cartas = ''.join(
-        f'<g transform="translate({115 + dx} 96) rotate({rot})"><rect x="-34" y="-48" width="68" height="96" rx="9" fill="{FUNDO}" stroke="{SOL}" stroke-width="2.5"/>'
-        f'<rect x="-27" y="-41" width="54" height="82" rx="5" fill="none" stroke="{SOL_CLARO}" stroke-opacity=".5" stroke-width="1.2"/></g>'
-        for rot, dx in [(-16, -38), (0, 0), (16, 38)])
-    selo = f'<g transform="translate(70 30) scale(.75)"><circle cx="60" cy="62" r="60" fill="#FFFFFF"/>{gota(60, 52, 0.72)}{pontos()}</g>'
-    return cartas + selo
 
 
 class Nome:
@@ -123,7 +113,6 @@ SAIDAS = {
     'simbolo.svg': svg(120, 120, '0 0 120 120', simbolo()),
     'simbolo-apagado.svg': svg(120, 120, '0 0 120 120', simbolo(apagado=True)),
     'simbolo-faiscas.svg': svg(132, 132, '-6 -8 132 132', faiscas() + simbolo()),
-    'boas-vindas.svg': svg(230, 180, '0 0 230 180', boas_vindas()),
 }
 DOCS = {
     'logo-mana-bem.svg': logo(),

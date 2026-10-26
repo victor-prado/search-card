@@ -93,7 +93,6 @@ node docs/marca/gerar-png.mjs        # PLAYWRIGHT_CHROMIUM=/caminho/do/chrome, s
 | `svg/gota.svg` · `png/gota.png` | Só a gota com o certo — abaixo de ~38 px |
 | `svg/simbolo-apagado.svg` | Sem resultado, erro, página inexistente |
 | `svg/simbolo-faiscas.svg` | Deu certo (agradecimento do "Opine") |
-| `svg/boas-vindas.svg` | Topo da busca: três cartas verdes com moldura de sol e o símbolo num círculo branco |
 | `svg/favicon.svg` · `png/favicon-16.png` · `png/favicon-32.png` · `png/favicon.ico` | Ícone da aba (só a gota) |
 | `svg/icone-app.svg` · `png/icone-app-512.png` · `-192` | Ícone do app (PWA): o símbolo sobre a Mata fechada, cantos arredondados |
 | `svg/icone-app-maskable.svg` · `png/icone-app-maskable-512.png` · `png/icone-app-180.png` | Fundo cheio com margem segura: *maskable* do PWA e `apple-touch-icon` (o iOS arredonda os cantos sozinho) |

@@ -1,7 +1,19 @@
 <template>
   <q-page class="search-page">
-    <section class="page-container search-page__top">
-      <SearchHero />
+    <SearchHome
+      v-if="home"
+      class="page-container"
+      :mode="state.mode"
+      :compact="!isDesktop"
+      @update:mode="(mode) => update({ mode })"
+      @search="onSearch"
+      @open="openSuggestion"
+      @apply="(filters) => update({ filters })"
+      @open-filters="openSheet"
+    />
+
+    <section v-if="!home" class="page-container search-page__top">
+      <h1 class="sr-only">Buscar cartas</h1>
       <SearchBox
         :mode="state.mode"
         :query="state.query"
@@ -11,7 +23,7 @@
       />
     </section>
 
-    <div class="page-container search-page__body">
+    <div v-if="!home" class="page-container search-page__body">
       <aside v-if="isDesktop" aria-label="Filtros" class="filters-aside">
         <div class="filters-aside__head">
           <h2 class="filters-aside__title font-display">Filtros</h2>
@@ -144,7 +156,7 @@
     </div>
 
     <!-- Mobile: filters and sort live in a bar at the bottom; filters open in a sheet -->
-    <div v-if="!isDesktop" class="mobile-bar">
+    <div v-if="!isDesktop && !home" class="mobile-bar">
       <button
         type="button"
         class="outline-btn mobile-bar__filters"
@@ -241,7 +253,7 @@ import gota from '@/assets/marca/gota.svg';
 import FilterPanel from '@/components/FilterPanel.vue';
 import ColorSymbol from '@/components/ColorSymbol.vue';
 import SearchBox from '@/components/SearchBox.vue';
-import SearchHero from '@/components/SearchHero.vue';
+import SearchHome from '@/components/SearchHome.vue';
 import SearchLoading from '@/components/SearchLoading.vue';
 import SortControl from '@/components/SortControl.vue';
 import BrandMessage, { type MessageAction } from '@/components/BrandMessage.vue';
@@ -263,6 +275,7 @@ import {
   emptyResult,
   filterCount,
   fromQuery,
+  isHome,
   removeChip,
   resultCountLabel,
   searchSummary,
@@ -278,7 +291,8 @@ import {
 
 /**
  * Search screen (mockup "Busca de cartas"): the route's query string is the state, so every search
- * is a shareable link and "back" from a card returns to the same results.
+ * is a shareable link and "back" from a card returns to the same results. With nothing searched yet
+ * it is the home page (mockup "Início", `SearchHome`), which searches nothing.
  */
 const route = useRoute();
 const router = useRouter();
@@ -286,11 +300,24 @@ const $q = useQuasar();
 
 const isDesktop = computed(() => $q.screen.gt.sm);
 const state = computed(() => fromQuery(route.query));
+const home = computed(() => isHome(state.value));
 
-/** Applies a change; anything but a page change goes back to the first page. */
-function update(patch: Partial<SearchState>) {
+/**
+ * The URL for a change; anything but a page change goes back to the first page. Leaving the home
+ * page takes a new history entry, so "back" returns to it; the rest replaces the current one.
+ * Filters applied from the home page with none marked list the whole catalog, by name.
+ */
+function navigate(patch: Partial<SearchState>) {
   const next = { ...state.value, page: 0, ...patch };
-  void router.replace({ query: toQuery(next) });
+  if (!home.value) return router.replace({ query: toQuery(next) });
+  if ('filters' in patch && isHome(next)) next.sort = 'name';
+  const location = { query: toQuery(next) };
+  return isHome(next) ? router.replace(location) : router.push(location);
+}
+
+/** Applies a change. */
+function update(patch: Partial<SearchState>) {
+  void navigate(patch);
 }
 
 const activeFilters = computed(() => filterCount(state.value.filters));
@@ -307,9 +334,7 @@ async function openSuggestion(card: CardSuggestion, query: string, index: number
     suggestion_position: suggestionPosition(index),
   });
   searchTracker.pickedSuggestion();
-  if (query !== state.value.query) {
-    await router.replace({ query: toQuery({ ...state.value, query, page: 0 }) });
-  }
+  if (query !== state.value.query) await navigate({ query });
   await router.push({ name: 'card', params: { id: card.id } });
 }
 
@@ -389,7 +414,19 @@ async function load() {
   }
 }
 
-watch(() => JSON.stringify(params.value), load, { immediate: true });
+// The home page searches nothing; leaving it starts the first search
+watch(
+  () => (home.value ? null : JSON.stringify(params.value)),
+  (key) => {
+    if (key) return load();
+    request?.abort();
+    page.value = null;
+    error.value = null;
+    shownKey.value = null;
+    loading.value = false;
+  },
+  { immediate: true },
+);
 
 /** A new search (or the first): the spinning symbol and a skeleton instead of stale results. */
 const searching = computed(
@@ -450,6 +487,7 @@ function openSheet() {
   draftSort.value = { sort: state.value.sort, dir: state.value.dir };
   draftCount.value = page.value?.totalElements ?? null;
   sheetOpen.value = true;
+  if (!page.value) countDraft();
 }
 
 /** How many cards the draft filters would give — the "Ver N resultados" button. */

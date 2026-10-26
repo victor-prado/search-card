@@ -149,9 +149,16 @@ import type { SearchMode } from '@/utils/search-state';
 /**
  * The search field (mockup: "Nome da carta" / "Texto da carta" toggle + one input). Name mode suggests
  * cards while typing (debounced, < 200 ms on the backend); picking one emits `open`. The
- * typed text is committed with `search` after a pause, on Enter or on "Ver todos os resultados".
+ * typed text is committed with `search` on Enter, on "Ver todos os resultados" and, with
+ * `autoCommit` (the default), after a pause — the home page waits for Enter, so a pause in the
+ * typing does not leave it.
  */
-const props = defineProps<{ mode: SearchMode; query: string }>();
+const props = withDefaults(
+  defineProps<{ mode: SearchMode; query: string; autoCommit?: boolean }>(),
+  {
+    autoCommit: true,
+  },
+);
 const emit = defineEmits<{
   'update:mode': [mode: SearchMode];
   /** `via`: Enter (or "Ver todos"), or the pause while typing — for the usage metrics. */
@@ -225,7 +232,7 @@ async function fetchSuggestions(q: string) {
 const suggest = debounce((q: string) => void fetchSuggestions(q), SUGGEST_DELAY);
 
 function onInput() {
-  commit();
+  if (props.autoCommit) commit();
   const q = text.value.trim();
   if (props.mode === 'name' && q.length >= 2) {
     suggest(q);
