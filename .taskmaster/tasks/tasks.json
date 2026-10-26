@@ -1169,9 +1169,9 @@
         "testStrategy": "Vitest do FilterPanel (um símbolo por cor, Incolor = C, aria-pressed); E2E de busca e mobile com o filtro de cor; axe (a11y.spec) sem violações; conferência visual contra o mockup em 1440 e 390 px.",
         "priority": "medium",
         "dependencies": [],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-10-26T12:00:00.000Z"
+        "updatedAt": "2026-10-26T17:00:00.000Z"
       },
       {
         "id": "84",
@@ -1202,9 +1202,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-10-26T16:00:00.000Z",
+      "lastModified": "2026-10-26T17:00:00.000Z",
       "taskCount": 85,
-      "completedCount": 81,
+      "completedCount": 82,
       "tags": [
         "master"
       ]

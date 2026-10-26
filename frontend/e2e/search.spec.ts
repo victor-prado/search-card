@@ -186,12 +186,24 @@ test('top of the search: welcome heading and the "Texto da carta" mode', async (
   await expect(page.getByRole('listbox', { name: 'Sugestões' })).toBeHidden();
 });
 
-test('filters: the dots pick colors and the tip explains the relation to them', async ({
+test('filters: the mana symbols pick colors and the tip explains the relation to them', async ({
   page,
 }) => {
   const api = await mockApi(page);
   await page.goto('/?q=lightning');
   const filters = page.getByRole('complementary', { name: 'Filtros' });
+
+  // Each color is its official mana symbol; Incolor is the C
+  for (const [name, icon] of [
+    ['Branco', 'ms-w'],
+    ['Azul', 'ms-u'],
+    ['Preto', 'ms-b'],
+    ['Vermelho', 'ms-r'],
+    ['Verde', 'ms-g'],
+    ['Incolor', 'ms-c'],
+  ] as const) {
+    await expect(filters.getByRole('button', { name }).locator(`i.ms-cost.${icon}`)).toBeVisible();
+  }
 
   await filters.getByRole('button', { name: 'Azul' }).click();
   await expect(filters.getByRole('button', { name: 'Azul' })).toHaveAttribute(
@@ -255,6 +267,7 @@ test('results: the count, the sort flips and each chip removes its filter', asyn
 
   const chips = page.getByRole('list', { name: 'Filtros ativos' });
   await expect(chips.getByRole('listitem')).toHaveText(['Vermelho ×', 'CMC ≤ 5 ×']);
+  await expect(chips.getByRole('listitem').first().locator('i.ms-cost.ms-r')).toBeVisible();
   await chips.getByRole('button', { name: 'Remover filtro de CMC' }).click();
   await expect(page).not.toHaveURL(/cmcMax/);
   await expect(page).toHaveURL(/[?&]colors=R/);

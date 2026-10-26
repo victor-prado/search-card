@@ -53,7 +53,7 @@
 
         <ul v-if="chips.length" class="chips" aria-label="Filtros ativos">
           <li v-for="chip in chips" :key="chip.key" class="chip">
-            <ManaDot
+            <ColorSymbol
               v-for="c in chip.colors ?? []"
               :key="c"
               :color="c"
@@ -239,7 +239,7 @@ import { useRoute, useRouter } from 'vue-router';
 import CardResults from '@/components/CardResults.vue';
 import gota from '@/assets/marca/gota.svg';
 import FilterPanel from '@/components/FilterPanel.vue';
-import ManaDot from '@/components/ManaDot.vue';
+import ColorSymbol from '@/components/ColorSymbol.vue';
 import SearchBox from '@/components/SearchBox.vue';
 import SearchHero from '@/components/SearchHero.vue';
 import SearchLoading from '@/components/SearchLoading.vue';

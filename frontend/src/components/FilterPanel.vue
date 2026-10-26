@@ -2,7 +2,7 @@
   <div class="filter-panel">
     <fieldset class="filter-panel__group">
       <legend class="filter-panel__legend">Cor</legend>
-      <!-- Each color is its dot (docs/marca); picked, the button gets the green border and ring -->
+      <!-- Each color is its mana symbol (docs/marca); picked, the button gets the green border and ring -->
       <div class="filter-panel__colors">
         <button
           v-for="c in COLOR_OPTIONS"
@@ -13,7 +13,7 @@
           :aria-pressed="modelValue.colors.includes(c)"
           @click="set({ colors: toggleColor(modelValue.colors, c) })"
         >
-          <ManaDot :color="c" />
+          <ColorSymbol :color="c" class="color-btn__symbol" />
           <span aria-hidden="true">{{ COLOR_LABELS[c] }}</span>
         </button>
       </div>
@@ -121,7 +121,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
 import gota from '@/assets/marca/gota.svg';
-import ManaDot from '@/components/ManaDot.vue';
+import ColorSymbol from '@/components/ColorSymbol.vue';
 import RarityBadge from '@/components/RarityBadge.vue';
 import { debounce } from '@/utils/debounce';
 import { COLOR_LABELS, FORMATS, formatLabel } from '@/utils/format';
@@ -138,7 +138,7 @@ import {
 } from '@/utils/search-state';
 
 /**
- * The mockup's filter fields (color — the dots —, relation to the colors with its tip, type line,
+ * The mockup's filter fields (color — the mana symbols —, relation to the colors with its tip, type line,
  * CMC range, rarity, format).
  * Buttons, checkboxes and selects apply at once; typed fields after a short pause.
  */
@@ -356,6 +356,15 @@ onBeforeUnmount(() => {
   @media (max-width: 1023px) {
     min-height: 68px;
     font-size: 13px;
+  }
+}
+
+// 24 px in the panel, 30 px in the phone's drawer, as in the mockup
+.color-btn__symbol {
+  font-size: calc(24px / 1.3);
+
+  @media (max-width: 1023px) {
+    font-size: calc(30px / 1.3);
   }
 }
 
