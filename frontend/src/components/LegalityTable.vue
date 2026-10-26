@@ -9,28 +9,30 @@
         <span class="legal__badge" :class="`legal__badge--${row.status}`">{{ row.label }}</span>
       </li>
     </ul>
-    <p class="legal__note">Legalidade exibida exatamente como informada pelo Scryfall.</p>
+    <p class="legal__note">
+      Os formatos mais jogados, no papel e no MTG Arena, como informados pelo Scryfall.
+    </p>
   </section>
 </template>
 
 <script setup lang="ts">
 import { computed, useId } from 'vue';
 import type { Legality } from '@/types/api';
-import { LEGALITY_LABELS, formatName } from '@/utils/format';
+import { LEGALITY_LABELS, shownLegalities } from '@/utils/format';
 
 /**
- * Every format Scryfall reports, in the API's order — most popular in Brazil first, Commander leading
- * (mockup: "Legalidade por formato").
+ * The formats most played, on paper and on MTG Arena, in the app's order — Commander leading (mockup:
+ * "Legalidade por formato"). The others Scryfall reports are left out (`shownLegalities`).
  */
 const props = defineProps<{ legalities: Record<string, Legality> }>();
 
 const uid = useId();
 
 const rows = computed(() =>
-  Object.entries(props.legalities).map(([key, status]) => ({
+  shownLegalities(props.legalities).map(({ key, label, status }) => ({
     key,
     status,
-    name: formatName(key),
+    name: label,
     label: LEGALITY_LABELS[status] ?? status,
   })),
 );

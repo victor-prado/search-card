@@ -9,6 +9,7 @@ import {
   ligaMagicUrl,
   priceCurrency,
   priceIn,
+  shownLegalities,
   translatedName,
 } from './format';
 
@@ -45,8 +46,8 @@ describe('Portuguese names', () => {
   });
 });
 
-describe('format filter', () => {
-  it('offers the formats most popular in Brazil first', () => {
+describe('formats', () => {
+  it('offers the paper formats most played in Brazil first, then the MTG Arena ones', () => {
     expect(FORMATS.map((f) => f.key)).toEqual([
       'commander',
       'pauper',
@@ -55,7 +56,29 @@ describe('format filter', () => {
       'pioneer',
       'legacy',
       'vintage',
+      'historic',
+      'timeless',
+      'alchemy',
+      'brawl',
     ]);
+  });
+
+  it('shows only those formats in the legality table, in their order', () => {
+    const rows = shownLegalities({
+      oathbreaker: 'legal',
+      brawl: 'banned',
+      penny: 'not_legal',
+      standard: 'not_legal',
+      commander: 'legal',
+      vintage: 'restricted',
+    });
+    expect(rows).toEqual([
+      { key: 'commander', label: 'Commander', status: 'legal' },
+      { key: 'standard', label: 'Standard', status: 'not_legal' },
+      { key: 'vintage', label: 'Vintage', status: 'restricted' },
+      { key: 'brawl', label: 'Brawl', status: 'banned' },
+    ]);
+    expect(shownLegalities({})).toEqual([]);
   });
 });
 

@@ -1195,16 +1195,16 @@
         "testStrategy": "Vitest: FORMATS com os 11 na ordem; LegalityTable ignora formatos fora da lista e mantém a ordem; E2E do detalhe com os 11 e do filtro com as opções novas; conferir no staging uma carta do Arena (ex.: uma de Alchemy) e uma só de papel.",
         "priority": "medium",
         "dependencies": [],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-10-26T12:00:00.000Z"
+        "updatedAt": "2026-10-26T16:00:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-10-26T12:00:00.000Z",
+      "lastModified": "2026-10-26T16:00:00.000Z",
       "taskCount": 85,
-      "completedCount": 80,
+      "completedCount": 81,
       "tags": [
         "master"
       ]

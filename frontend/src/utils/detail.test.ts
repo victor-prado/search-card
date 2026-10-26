@@ -8,7 +8,7 @@ import {
   inLanguage,
   usesTranslatedImage,
 } from './card-faces';
-import { formatName, layoutLabel } from './format';
+import { layoutLabel } from './format';
 import { layoutChart, nearestPoint, niceTicks, priceChange } from './price-chart';
 
 const base: CardDetail = {
@@ -102,13 +102,11 @@ describe('card faces', () => {
     expect(faceStats({ power: null, toughness: null, loyalty: null, defense: null })).toBeNull();
   });
 
-  it('names layouts and formats', () => {
+  it('names layouts', () => {
     expect(layoutLabel('transform')).toBe('Transform · DFC');
     expect(layoutLabel('normal')).toBeNull();
     expect(layoutLabel('modal_dfc')).toBe('Modal · DFC');
     expect(layoutLabel('double_faced_token')).toBe('Double faced token');
-    expect(formatName('paupercommander')).toBe('Pauper Commander');
-    expect(formatName('newformat')).toBe('Newformat');
   });
 });
 

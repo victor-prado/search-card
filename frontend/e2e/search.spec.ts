@@ -228,6 +228,10 @@ test('filters: "Legal no formato" lists the most popular formats in Brazil first
     'Pioneer',
     'Legacy',
     'Vintage',
+    'Historic',
+    'Timeless',
+    'Alchemy',
+    'Brawl',
   ]);
   await format.selectOption({ label: 'Commander' });
   await expect(page).toHaveURL(/[?&]format=commander/);

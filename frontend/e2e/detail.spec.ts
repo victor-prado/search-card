@@ -39,10 +39,12 @@ test('single-faced card: image, artist credit, price trend and legality', async 
   );
 
   const legality = page.getByRole('region', { name: 'Legalidade por formato' });
-  await expect(legality.getByRole('listitem')).toHaveCount(
-    Object.keys(CARDS.bolt.legalities).length,
-  );
-  // Most popular in Brazil first, in the API's order
+  // Only the formats most played, on paper and on MTG Arena, in the app's order: the fixture has
+  // others (Oathbreaker, Penny Dreadful…) that stay out
+  await expect(legality.getByRole('listitem')).toHaveCount(11);
+  await expect(legality.getByText('Oathbreaker')).toHaveCount(0);
+  await expect(legality.getByRole('listitem').nth(7)).toHaveText(/^Historic\s*Banida$/);
+  await expect(legality.getByRole('listitem').nth(10)).toHaveText(/^Brawl\s*Legal$/);
   await expect(legality.getByRole('listitem').nth(0)).toHaveText(/^Commander\s*Legal$/);
   await expect(legality.getByRole('listitem').nth(1)).toHaveText(/^Pauper\s*Legal$/);
   await expect(legality.getByRole('listitem').nth(2)).toHaveText(/^Standard\s*Não legal$/);

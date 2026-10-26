@@ -19,8 +19,10 @@ export const COLOR_LABELS: Record<ColorFilterValue, string> = {
 };
 
 /**
- * The formats the filter offers, as in the mockup; keys are Scryfall's. Most popular in Brazil first,
- * like the detail's legality table (FORMAT_ORDER in the backend's CardDetailService).
+ * The formats the app shows, in this order: the filter's options and the detail's legality table.
+ * Keys are Scryfall's. The paper formats most played in Brazil first, then the MTG Arena ones; the
+ * other formats Scryfall reports (Oathbreaker, Penny Dreadful, Old School…) are left out, to keep the
+ * lists short. The API still sends every format.
  */
 export const FORMATS: ReadonlyArray<{ key: string; label: string }> = [
   { key: 'commander', label: 'Commander' },
@@ -30,7 +32,21 @@ export const FORMATS: ReadonlyArray<{ key: string; label: string }> = [
   { key: 'pioneer', label: 'Pioneer' },
   { key: 'legacy', label: 'Legacy' },
   { key: 'vintage', label: 'Vintage' },
+  { key: 'historic', label: 'Historic' },
+  { key: 'timeless', label: 'Timeless' },
+  { key: 'alchemy', label: 'Alchemy' },
+  { key: 'brawl', label: 'Brawl' },
 ];
+
+/** The legality table's rows: just the {@link FORMATS}, in their order, skipping any the card lacks. */
+export function shownLegalities(
+  legalities: Record<string, Legality>,
+): Array<{ key: string; label: string; status: Legality }> {
+  return FORMATS.flatMap((f) => {
+    const status = legalities[f.key];
+    return status ? [{ ...f, status }] : [];
+  });
+}
 
 /** Scryfall format key → label; unknown keys are capitalized (`historic` → `Historic`). */
 export function formatLabel(key: string): string {
@@ -167,37 +183,6 @@ export function colorList(colors: readonly (Color | 'C')[]): string {
  */
 export function thumbnailUrl(imageUrl: string | null): string | null {
   return imageUrl?.replace('cards.scryfall.io/normal/', 'cards.scryfall.io/small/') ?? null;
-}
-
-/** Scryfall format keys → names, for the legality table. */
-const FORMAT_NAMES: Record<string, string> = {
-  standard: 'Standard',
-  future: 'Future',
-  historic: 'Historic',
-  timeless: 'Timeless',
-  gladiator: 'Gladiator',
-  pioneer: 'Pioneer',
-  modern: 'Modern',
-  legacy: 'Legacy',
-  pauper: 'Pauper',
-  vintage: 'Vintage',
-  penny: 'Penny Dreadful',
-  commander: 'Commander',
-  oathbreaker: 'Oathbreaker',
-  standardbrawl: 'Standard Brawl',
-  brawl: 'Brawl',
-  competitivebrawl: 'Competitive Brawl',
-  alchemy: 'Alchemy',
-  paupercommander: 'Pauper Commander',
-  duel: 'Duel Commander',
-  oldschool: 'Old School',
-  premodern: 'Premodern',
-  predh: 'PreDH',
-  tlr: 'TLR',
-};
-
-export function formatName(key: string): string {
-  return FORMAT_NAMES[key] ?? formatLabel(key);
 }
 
 export const LEGALITY_LABELS: Record<Legality, string> = {

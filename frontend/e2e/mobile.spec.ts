@@ -45,6 +45,10 @@ test('the sheet lists the most popular formats in Brazil first', async ({ page }
     'Pioneer',
     'Legacy',
     'Vintage',
+    'Historic',
+    'Timeless',
+    'Alchemy',
+    'Brawl',
   ]);
 });
 
