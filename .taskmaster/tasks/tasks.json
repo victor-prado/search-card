@@ -1160,12 +1160,50 @@
         "status": "done",
         "subtasks": [],
         "updatedAt": "2026-10-26T12:00:00.000Z"
+      },
+      {
+        "id": "83",
+        "title": "Símbolos de mana no filtro de cor",
+        "description": "O filtro de cor e o chip da cor ativa mostram os símbolos de mana oficiais (W, U, B, R, G e C) no lugar das bolinhas, como no mockup.",
+        "details": "- FilterPanel: cada botão de cor com o símbolo do mana-font (o mesmo de ManaCost, `ms ms-cost ms-w`… em `utils/mana.ts`), 24 px no desktop e 30 px na gaveta do celular; Incolor vira o símbolo C, sem o círculo tracejado. O nome continua embaixo e o botão marcado mantém a borda --accent e o --focus-ring.\n- Chips dos filtros ativos (desktop e a linha rolável do celular, em CardSearchPage): o símbolo da cor no lugar da bolinha.\n- ManaDot fica só para a marca: a página Sobre (as cinco bolinhas do símbolo). A dica abaixo de 'Relação com as cores' continua com a gota.\n- Os símbolos são decorativos (aria-hidden): o rótulo do botão diz a cor.\n- arquitetura §5.1 (filtros e 'Símbolos de custo de mana') e docs/marca/README.md, onde dizem que as bolinhas ficam para os filtros.",
+        "testStrategy": "Vitest do FilterPanel (um símbolo por cor, Incolor = C, aria-pressed); E2E de busca e mobile com o filtro de cor; axe (a11y.spec) sem violações; conferência visual contra o mockup em 1440 e 390 px.",
+        "priority": "medium",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-26T12:00:00.000Z"
+      },
+      {
+        "id": "84",
+        "title": "Página inicial de buscador",
+        "description": "Sem busca nem filtro, a rota / vira a página inicial do mockup ('Início'): a marca grande, o que o app faz, o seletor Nome/Texto e o campo, com os filtros recolhidos em 'Filtros avançados'. A tela de resultados perde o cartão de boas-vindas.",
+        "details": "- Estado inicial = query string sem q/text e sem filtros (`utils/search-state.ts`). Nele, CardSearchPage não busca nada: mostra só a página inicial (um componente novo, ex.: SearchHome, no lugar do SearchHero), centrada, com o símbolo grande (AppLogo / simbolo.svg), 'Mana Bem' com o selo Beta, 'Pra você mandar bem no Magic' e o texto do mockup, o seletor Nome da carta/Texto da carta e o SearchBox com o exemplo 'Ex.: Lightning Bolt ou Raio'. As sugestões continuam a partir de 2 letras.\n- Cabeçalho: na página inicial, sem o logo pequeno (o grande já está no centro); no desktop só 'Sobre' e 'Opine', no celular só 'Opine' e 'Sobre o projeto' no rodapé.\n- 'Filtros avançados' (com o ícone de filtros e uma seta): no desktop abre, abaixo do campo, um painel com o FilterPanel numa grade de três colunas (raridade em uma coluna), 'Limpar' e 'Ver cartas', que aplica os filtros mesmo sem texto; no celular abre a gaveta de filtros que já existe ('Ver N resultados').\n- Ao buscar (Enter, sugestão, 'Ver cartas'), a página vira a tela de resultados de hoje, agora sem o SearchHero: campo, filtros ao lado e resultados. O h1 'Buscar cartas' fica só para leitor de tela. O logo do cabeçalho leva de volta à página inicial (/), e 'voltar' do navegador também (a URL muda).\n- Hoje / sem nada lista o catálogo em ordem de nome: isso deixa de acontecer. Conferir o que depende disso (searchTracker, contagem de buscas em usage, E2E, back-to-search) e os links 'Buscar cartas' das telas de erro e do Sobre, que passam a abrir a página inicial.\n- Métricas: um evento novo na lista fechada para saber se os filtros avançados são abertos (ex.: advanced_filters_open), em UsageEvents.kt, utils/usage-events.ts e docs/uso.md.\n- Apagar SearchHero e boas-vindas.svg se não forem mais usados (a marca é gerada por docs/marca/gerar-marca.py: tirar de lá também).\n- arquitetura §5.1 (tabela de telas, 'Topo' e 'Quando busca') e CLAUDE.md ('Estado atual').",
+        "testStrategy": "Vitest de search-state (o que é estado inicial); E2E: / abre a página inicial sem chamar /api/cards/search; Enter e sugestão levam aos resultados; 'Filtros avançados' abre e 'Ver cartas' busca só com filtros; voltar retorna à inicial; mobile abre a gaveta; axe nas telas novas (desktop e mobile); conferência visual contra o mockup.",
+        "priority": "high",
+        "dependencies": [
+          "83"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-26T12:00:00.000Z"
+      },
+      {
+        "id": "85",
+        "title": "Só os formatos mais jogados na legalidade e no filtro",
+        "description": "A legalidade no detalhe e o filtro 'Legal no formato' mostram 11 formatos: Commander, Pauper, Standard, Modern, Pioneer, Legacy, Vintage e, do MTG Arena, Historic, Timeless, Alchemy e Brawl.",
+        "details": "- Frontend: uma lista só, nessa ordem (FORMATS em utils/format.ts, com os quatro do Arena depois do Vintage), usada pelo filtro e pela LegalityTable, que mostra só os formatos dela (na ordem dela) e esconde os outros que o Scryfall manda.\n- A API continua mandando a legalidade crua e completa (§4.3), para não precisar mudar o backend se a lista mudar; FORMAT_ORDER do CardDetailService pode ficar como está ou ir para a mesma ordem.\n- Link antigo com ?format= de um formato fora da lista continua funcionando (o formatOptions já acrescenta o atual).\n- Nota abaixo da tabela: 'Os formatos mais jogados, no papel e no MTG Arena, como informados pelo Scryfall.'\n- arquitetura §4.3 (nota do detalhe) e §5.1 ('Legalidade'); o porquê da lista vai na seção de decisões de uma proposta ou no commit.",
+        "testStrategy": "Vitest: FORMATS com os 11 na ordem; LegalityTable ignora formatos fora da lista e mantém a ordem; E2E do detalhe com os 11 e do filtro com as opções novas; conferir no staging uma carta do Arena (ex.: uma de Alchemy) e uma só de papel.",
+        "priority": "medium",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-26T12:00:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
       "lastModified": "2026-10-26T12:00:00.000Z",
-      "taskCount": 82,
+      "taskCount": 85,
       "completedCount": 80,
       "tags": [
         "master"
