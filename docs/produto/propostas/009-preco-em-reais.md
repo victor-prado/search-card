@@ -1,6 +1,6 @@
 # 009 — Preço em reais
 
-**Status:** aprovada (2026-10-22)
+**Status:** lançada (2026-10-26)
 
 ## O problema
 
