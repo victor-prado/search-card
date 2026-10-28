@@ -101,6 +101,16 @@ for (const [name, card] of [
   });
 }
 
+test('detail: suggestions in the header field', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile', 'phones have only the way back to the search');
+  await page.goto(`/cards/${CARDS.bolt.id}`);
+  await page
+    .getByRole('combobox', { name: 'Buscar outra carta' })
+    .pressSequentially('lightning b', { delay: 30 });
+  await expect(page.getByRole('listbox', { name: 'Sugestões' })).toBeVisible();
+  await audit(page);
+});
+
 test('detail: in Portuguese', async ({ page }) => {
   await page.goto(`/cards/${CARDS.delver.id}?lang=pt`);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Investigador de Segredos/);

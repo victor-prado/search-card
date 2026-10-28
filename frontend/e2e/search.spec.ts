@@ -154,7 +154,7 @@ test('card detail: the header searches for another card', async ({ page }) => {
   await page.goto(`/cards/${CARDS.bolt.id}`);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lightning Bolt');
 
-  const field = page.getByRole('searchbox', { name: 'Buscar outra carta' });
+  const field = page.getByRole('combobox', { name: 'Buscar outra carta' });
   await field.fill('lightning');
   await field.press('Enter');
 

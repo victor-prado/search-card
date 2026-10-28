@@ -1,6 +1,6 @@
 <template>
-  <div class="search-box">
-    <div role="group" aria-label="Modo de busca" class="search-box__modes">
+  <div class="search-box" :class="{ 'search-box--compact': compact }">
+    <div v-if="!compact" role="group" aria-label="Modo de busca" class="search-box__modes">
       <button
         v-for="m in MODES"
         :key="m.value"
@@ -40,9 +40,7 @@
           autocomplete="off"
           spellcheck="false"
           enterkeyhint="search"
-          :placeholder="
-            mode === 'name' ? 'Ex.: Lightning Bolt ou Raio' : 'Ex.: draw a card ou compre um card'
-          "
+          :placeholder="placeholder"
           :aria-expanded="listOpen"
           :aria-controls="listId"
           aria-autocomplete="list"
@@ -53,9 +51,9 @@
           @focus="focused = true"
           @blur="focused = false"
         />
-        <span class="search-box__hint tabular-nums gt-sm">{{ hint }}</span>
+        <span v-if="!compact" class="search-box__hint tabular-nums gt-sm">{{ hint }}</span>
         <button
-          v-if="text"
+          v-if="text && !compact"
           type="button"
           class="search-box__clear"
           aria-label="Limpar busca"
@@ -151,12 +149,14 @@ import type { SearchMode } from '@/utils/search-state';
  * cards while typing (debounced, < 200 ms on the backend); picking one emits `open`. The
  * typed text is committed with `search` on Enter, on "Ver todos os resultados" and, with
  * `autoCommit` (the default), after a pause — the home page waits for Enter, so a pause in the
- * typing does not leave it.
+ * typing does not leave it. `compact` is the "Buscar outra carta" field of the detail header: name
+ * mode only, without the toggle, the hint and the clear button.
  */
 const props = withDefaults(
-  defineProps<{ mode: SearchMode; query: string; autoCommit?: boolean }>(),
+  defineProps<{ mode: SearchMode; query: string; autoCommit?: boolean; compact?: boolean }>(),
   {
     autoCommit: true,
+    compact: false,
   },
 );
 const emit = defineEmits<{
@@ -191,9 +191,16 @@ const suggestions = ref<CardSuggestion[]>([]);
 const active = ref(-1);
 let controller: AbortController | undefined;
 
-const label = computed(() =>
-  props.mode === 'name' ? 'Buscar pelo nome da carta' : 'Buscar no texto da carta',
-);
+const label = computed(() => {
+  if (props.compact) return 'Buscar outra carta';
+  return props.mode === 'name' ? 'Buscar pelo nome da carta' : 'Buscar no texto da carta';
+});
+const placeholder = computed(() => {
+  if (props.compact) return 'Buscar outra carta…';
+  return props.mode === 'name'
+    ? 'Ex.: Lightning Bolt ou Raio'
+    : 'Ex.: draw a card ou compre um card';
+});
 const hint = computed(() =>
   props.mode === 'name'
     ? 'em inglês ou português, tolera erros'
@@ -533,6 +540,39 @@ onBeforeUnmount(() => {
   color: var(--accent);
   font-size: 15px;
   font-weight: 800;
+}
+
+// ─── compact: the detail header field (mockup "Detalhe da carta — desktop") ───
+
+.search-box--compact {
+  .search-box__field {
+    gap: 10px;
+    min-height: 46px;
+    padding: 0 14px;
+    background: var(--bg);
+    border-color: var(--border);
+    border-radius: 14px;
+    color: var(--text-secondary);
+
+    &:focus-within {
+      border-color: var(--brand);
+    }
+  }
+
+  .search-box__icon {
+    width: 20px;
+    height: 20px;
+    color: inherit;
+  }
+
+  .search-box__input {
+    font-size: 16px;
+  }
+
+  .search-box__list {
+    left: auto;
+    width: max(100%, 420px);
+  }
 }
 
 // 40px as in the mockup, with a 44px touch target around them

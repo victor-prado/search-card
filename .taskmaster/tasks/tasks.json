@@ -1203,20 +1203,20 @@
         "id": "86",
         "title": "Sugestões no campo 'Buscar outra carta' do detalhe",
         "description": "No detalhe da carta (desktop), o campo 'Buscar outra carta…' do cabeçalho é um <input> simples (MainLayout.vue, searchOther): não mostra as sugestões do autocomplete que a busca e a página inicial mostram. Ele deve sugerir cartas enquanto se digita, como o SearchBox.",
-        "details": "- Hoje: MainLayout.vue tem um <form role=search> com <input v-model=other>; Enter faz router.push para a busca por nome (?q=). Não chama cardApi.autocomplete.\n- Correção: o campo do cabeçalho reaproveita o combobox de sugestões do SearchBox (mesma lógica: a partir de 2 letras, 200 ms de debounce, requisição anterior cancelada, setas/Enter/Esc, nome que casou em cima e o outro nome + tipo embaixo, trecho em negrito sem acento, 'Ver todos os resultados para …'). O SearchBox tem o seletor Nome/Texto, que não cabe no cabeçalho: extrair o combobox num componente/composable que os dois usem, ou dar ao SearchBox uma variante compacta sem o seletor, só no modo nome.\n- Escolher uma sugestão abre o detalhe da carta escolhida (router.push para /cards/:id; o 'voltar' do detalhe continua coerente com composables/back-to-search.ts). Enter ou 'Ver todos os resultados' mantém o comportamento atual (busca por nome). O campo limpa depois de navegar.\n- Visual do cabeçalho do mockup (Detalhe da carta — desktop) para o campo; a lista de sugestões igual à da busca, posicionada sob o campo, acima do conteúdo da página (z-index sobre o detalhe).\n- Métricas: contar o início da busca e a sugestão escolhida (com a posição) como o SearchBox já faz (proposta 008), sem eventos novos fora da lista de UsageEvents.kt.\n- Fora: o celular, onde o detalhe só tem o link 'Busca' no cabeçalho, não um campo.\n- arquitetura.md §5.1 (Cabeçalho e rodapé: o campo 'Buscar outra carta' com sugestões) e §5.2 se surgir componente novo.",
+        "details": "- Hoje: MainLayout.vue tem um <form role=search> com <input v-model=other>; Enter faz router.push para a busca por nome (?q=). Não chama cardApi.autocomplete.\n- Correção: o campo do cabeçalho reaproveita o combobox de sugestões do SearchBox (mesma lógica: a partir de 2 letras, 200 ms de debounce, requisição anterior cancelada, setas/Enter/Esc, nome que casou em cima e o outro nome + tipo embaixo, trecho em negrito sem acento, 'Ver todos os resultados para …'). O SearchBox tem o seletor Nome/Texto, que não cabe no cabeçalho: extrair o combobox num componente/composable que os dois usem, ou dar ao SearchBox uma variante compacta sem o seletor, só no modo nome.\n- Escolher uma sugestão abre o detalhe da carta escolhida (router.push para /cards/:id; o 'voltar' do detalhe continua coerente com composables/back-to-search.ts). Enter ou 'Ver todos os resultados' mantém o comportamento atual (busca por nome). O campo limpa depois de navegar.\n- Visual do cabeçalho do mockup (Detalhe da carta — desktop) para o campo; a lista de sugestões igual à da busca, posicionada sob o campo, acima do conteúdo da página (z-index sobre o detalhe).\n- Métricas: contar o início da busca e a sugestão escolhida (com a posição) como o SearchBox já faz (proposta 008), sem eventos novos fora da lista de UsageEvents.kt.\n- Fora: o celular, onde o detalhe só tem o link 'Busca' no cabeçalho, não um campo.\n- arquitetura.md §5.1 (Cabeçalho e rodapé: o campo 'Buscar outra carta' com sugestões) e §5.2 se surgir componente novo.\n\nFeito: o SearchBox ganhou a prop `compact` (sem seletor Nome/Texto, sem a dica e sem o botão de limpar; rótulo e placeholder 'Buscar outra carta'; lista com pelo menos 420 px), usada no MainLayout com autoCommit desligado e `:key` pela rota, para o campo ficar vazio a cada navegação. A sugestão conta search_entry (via suggestion, com a posição) e Enter conta via enter. E2E: detail.spec.ts (sugere e abre a carta, campo vazio depois), search.spec.ts (Enter, agora pelo papel combobox) e a11y.spec.ts (lista aberta no detalhe).",
         "testStrategy": "Vitest do combobox extraído (ou da variante) e do MainLayout: sugere com 2+ letras, cancela a anterior, escolher abre o detalhe, Enter busca por nome. E2E (detail.spec.ts, API simulada): no detalhe, digitar 'lightning b' mostra as sugestões e escolher uma abre a carta; Enter leva à busca. a11y.spec.ts: o detalhe com a lista de sugestões aberta sem violação séria. Conferir no staging.",
         "priority": "medium",
         "dependencies": [],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-10-28T12:00:00.000Z"
+        "updatedAt": "2026-10-28T18:30:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-10-28T12:00:00.000Z",
+      "lastModified": "2026-10-28T18:30:00.000Z",
       "taskCount": 86,
-      "completedCount": 83,
+      "completedCount": 84,
       "tags": [
         "master"
       ]

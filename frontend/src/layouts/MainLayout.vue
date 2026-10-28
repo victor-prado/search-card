@@ -53,29 +53,18 @@
         </router-link>
 
         <!-- Desktop, card detail: a search field in place of the links (mockup "Detalhe da carta (DFC)") -->
-        <form v-if="isCard" role="search" class="app-search" @submit.prevent="searchOther">
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.4"
-            stroke-linecap="round"
-            aria-hidden="true"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <path d="M20 20l-3.5-3.5" />
-          </svg>
-          <input
-            v-model="other"
-            type="search"
-            class="app-search__input"
-            aria-label="Buscar outra carta"
-            placeholder="Buscar outra carta…"
-            enterkeyhint="search"
+        <div v-if="isCard" role="search" class="app-search">
+          <!-- Keyed by the route, so the field starts blank on each card and after leaving one -->
+          <SearchBox
+            :key="route.fullPath"
+            mode="name"
+            query=""
+            :auto-commit="false"
+            compact
+            @search="searchOther"
+            @open="openOther"
           />
-        </form>
+        </div>
 
         <nav v-else aria-label="Principal" class="app-nav">
           <router-link v-if="!isPhone" :to="{ name: 'about' }" class="app-nav__link"
@@ -121,14 +110,18 @@
 
 <script setup lang="ts">
 import { useQuasar } from 'quasar';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AppLogo from '@/components/AppLogo.vue';
 import EnvironmentBanner from '@/components/EnvironmentBanner.vue';
 import FeedbackDialog from '@/components/FeedbackDialog.vue';
 import FeedbackIcon from '@/components/FeedbackIcon.vue';
+import SearchBox from '@/components/SearchBox.vue';
 import { useBackToSearch } from '@/composables/back-to-search';
 import { useFeedbackDialog } from '@/composables/feedback-dialog';
+import { searchTracker, usage } from '@/services/api/usage';
+import type { CardSuggestion } from '@/types/api';
+import { suggestionPosition } from '@/utils/behavior';
 import { isStaging } from '@/utils/environment';
 import { fromQuery, isHome } from '@/utils/search-state';
 
@@ -149,11 +142,20 @@ const isPhone = computed(() => $q.screen.xs);
 const isCard = computed(() => route.name === 'card');
 const onHome = computed(() => route.name === 'search' && isHome(fromQuery(route.query)));
 
-const other = ref('');
-function searchOther() {
-  const q = other.value.trim();
-  other.value = '';
-  void router.push({ name: 'search', query: q ? { q } : {} });
+/** The "Buscar outra carta" field: Enter or "Ver todos" searches by name. */
+function searchOther(query: string) {
+  if (query) usage.track('search_entry', { via: 'enter' });
+  void router.push({ name: 'search', query: query ? { q: query } : {} });
+}
+
+/** A suggestion opens that card straight away, as on the search. */
+function openOther(card: CardSuggestion, _query: string, index: number) {
+  usage.track('search_entry', {
+    via: 'suggestion',
+    suggestion_position: suggestionPosition(index),
+  });
+  searchTracker.pickedSuggestion();
+  void router.push({ name: 'card', params: { id: card.id } });
 }
 </script>
 
@@ -302,36 +304,7 @@ function searchOther() {
 
 .app-search {
   flex: 1 1 320px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 46px;
-  padding: 0 14px;
-  background: var(--bg);
-  border: 2px solid var(--border);
-  border-radius: 14px;
-  color: var(--text-secondary);
-
-  &:focus-within {
-    border-color: var(--brand);
-    box-shadow: 0 0 0 4px var(--focus-ring);
-  }
-}
-
-.app-search__input {
-  flex: 1;
   min-width: 0;
-  border: 0;
-  outline: none;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: 16px;
-  font-weight: 600;
-
-  &::placeholder {
-    color: var(--text-muted);
-  }
 }
 
 .app-page {

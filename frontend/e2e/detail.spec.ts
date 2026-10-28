@@ -53,6 +53,24 @@ test('single-faced card: image, artist credit, price trend and legality', async 
   ).toContainText('Legal');
 });
 
+test('the header field suggests another card and opens it', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile', 'phones have only the way back to the search');
+  await page.goto(`/cards/${CARDS.delver.id}`);
+
+  const field = page.getByRole('combobox', { name: 'Buscar outra carta' });
+  await field.pressSequentially('lightning b', { delay: 30 });
+  const bolt = page
+    .getByRole('listbox', { name: 'Sugestões' })
+    .getByRole('option', { name: /^Lightning Bolt/ });
+  await expect(bolt).toContainText('Instant');
+  await bolt.click();
+
+  await expect(page).toHaveURL(`/cards/${CARDS.bolt.id}`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lightning Bolt');
+  // A blank field on the new card
+  await expect(field).toHaveValue('');
+});
+
 test('transform DFC: front and back panels, and the image flips', async ({ page }) => {
   const [front, back] = CARDS.delver.faces;
   await page.goto(`/cards/${CARDS.delver.id}`);
