@@ -32,11 +32,12 @@ rulings.
   20,1 mil cartas (99,9% da Wizards, 69 do próprio Scryfall), 16 MB de texto.
 - Ligados à carta pelo `oracle_id`, como as traduções: continua um resultado por carta.
 - **No [mockup](../../mockup/mockup.html)** (telas "Detalhe da carta", desktop e celular): a seção
-  "Notas de regras", com o total, num cartão logo abaixo das faces e antes do preço. Cada nota traz a
-  data e o texto em inglês (`lang="en"`); o subtítulo diz que são da Wizards e só existem em inglês,
-  como no Gatherer. Até três notas aparecem abertas; com mais, "Ver mais N notas" mostra o resto,
-  para uma carta com muitos rulings não empurrar o preço e a legalidade para longe. Com o Português
-  escolhido no seletor de idioma, a seção não muda. Os textos do mockup são ilustrativos.
+  "Notas de regras", com o total. No desktop, abaixo das faces, a legalidade e as notas ficam lado a
+  lado (legalidade à esquerda), e o preço vai para baixo, com a largura toda; no celular, as notas
+  vêm logo abaixo do texto, antes do preço. Cada nota traz a data e o texto em inglês (`lang="en"`);
+  o subtítulo diz que são da Wizards e em inglês. Até três notas aparecem abertas; com mais, "Ver
+  mais N notas" mostra o resto. Com o Português escolhido no seletor de idioma, a seção não muda.
+  Os textos do mockup são ilustrativos.
 
 ## Como saber se deu certo
 
