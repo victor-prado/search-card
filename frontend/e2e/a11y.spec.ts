@@ -5,9 +5,10 @@ import { CARDS, mockApi } from './mock-api';
 // Accessibility audit (axe-core, WCAG 2.1 A/AA) of every screen of the mockup, desktop and mobile.
 // Serious and critical violations fail the test; the report lists each rule and the offending nodes.
 
-async function audit(page: Page) {
+async function audit(page: Page, disabledRules: string[] = []) {
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .disableRules(disabledRules)
     .analyze();
   const blocking = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
   const report = blocking.map(
@@ -100,6 +101,16 @@ for (const [name, card] of [
     await audit(page);
   });
 }
+
+test('detail: in Windows high contrast, the format pills keep their icons', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto(`/cards/${CARDS.bolt.id}`);
+  const pills = page.getByRole('region', { name: 'Formatos' }).getByRole('listitem');
+  await expect(pills.first().locator('svg')).toBeVisible();
+  await expect(pills.nth(7)).toHaveCSS('border-top-style', 'dashed');
+  // Contrast is the system palette's job in this mode, not the page's
+  await audit(page, ['color-contrast']);
+});
 
 test('detail: every ruling open', async ({ page }) => {
   await page.goto(`/cards/${CARDS.delver.id}`);

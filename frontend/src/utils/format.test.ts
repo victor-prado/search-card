@@ -7,6 +7,7 @@ import {
   formatPriceBrl,
   formatPriceIn,
   formatPriceUsd,
+  legalityPill,
   ligaMagicUrl,
   moreRulingsLabel,
   priceCurrency,
@@ -139,5 +140,14 @@ describe('rulings', () => {
   it('says how many rulings "Ver mais" opens', () => {
     expect(moreRulingsLabel(2)).toBe('Ver mais 2 notas');
     expect(moreRulingsLabel(1)).toBe('Ver mais 1 nota');
+  });
+});
+
+describe('format pills', () => {
+  it('says banned and restricted in words, legal and not legal only to screen readers', () => {
+    expect(legalityPill('banned')).toEqual({ text: ' · banida', srText: null });
+    expect(legalityPill('restricted')).toEqual({ text: ' · restrita a 1 cópia', srText: null });
+    expect(legalityPill('legal')).toEqual({ text: null, srText: ': legal' });
+    expect(legalityPill('not_legal')).toEqual({ text: null, srText: ': não legal' });
   });
 });

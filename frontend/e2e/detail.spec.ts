@@ -43,14 +43,31 @@ test('single-faced card: image, artist credit, price trend and legality', async 
   // others (Oathbreaker, Penny Dreadful…) that stay out
   await expect(legality.getByRole('listitem')).toHaveCount(11);
   await expect(legality.getByText('Oathbreaker')).toHaveCount(0);
-  await expect(legality.getByRole('listitem').nth(7)).toHaveText(/^Historic\s*Banida$/);
-  await expect(legality.getByRole('listitem').nth(10)).toHaveText(/^Brawl\s*Legal$/);
-  await expect(legality.getByRole('listitem').nth(0)).toHaveText(/^Commander\s*Legal$/);
-  await expect(legality.getByRole('listitem').nth(1)).toHaveText(/^Pauper\s*Legal$/);
-  await expect(legality.getByRole('listitem').nth(2)).toHaveText(/^Standard\s*Não legal$/);
+  // Pills in that order: legal and not legal said in text only to screen readers (the pill has ✓ / ✕),
+  // banned in words, with a dashed outline
+  const pills = legality.getByRole('listitem');
+  await expect(pills.nth(0)).toHaveText(/^\s*Commander: legal$/);
+  await expect(pills.nth(1)).toHaveText(/^\s*Pauper: legal$/);
+  await expect(pills.nth(2)).toHaveText(/^\s*Standard: não legal$/);
+  await expect(pills.nth(7)).toHaveText(/^\s*Historic · banida$/);
+  await expect(pills.nth(7)).toHaveCSS('border-top-style', 'dashed');
+  await expect(pills.nth(10)).toHaveText(/^\s*Brawl: legal$/);
+  await expect(pills.nth(0).locator('svg')).toBeVisible();
+  await expect(legality.locator('.legal__legend')).toHaveText(/legal\s+não legal/);
+});
+
+test('a restricted format says so in words', async ({ page }) => {
+  await page.route('**/api/cards/' + CARDS.delver.id, (route) =>
+    route.fulfill({
+      json: { ...CARDS.delver, legalities: { ...CARDS.delver.legalities, vintage: 'restricted' } },
+      headers: { 'Access-Control-Allow-Origin': '*' },
+    }),
+  );
+  await page.goto(`/cards/${CARDS.delver.id}`);
+
   await expect(
-    legality.getByRole('listitem').filter({ has: page.getByText('Modern', { exact: true }) }),
-  ).toContainText('Legal');
+    page.getByRole('region', { name: 'Formatos' }).getByRole('listitem').nth(6),
+  ).toHaveText(/^\s*Vintage · restrita a 1 cópia$/);
 });
 
 test('rulings: the first three, "Ver mais" for the rest, between the formats and the price', async ({

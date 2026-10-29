@@ -185,6 +185,23 @@ export function thumbnailUrl(imageUrl: string | null): string | null {
   return imageUrl?.replace('cards.scryfall.io/normal/', 'cards.scryfall.io/small/') ?? null;
 }
 
+/**
+ * What a format pill says beside the format's name: banned and restricted in words, which are rare and
+ * matter most; legal and not legal only for screen readers (the pill shows ✓ or ✕).
+ */
+export function legalityPill(status: Legality): { text: string | null; srText: string | null } {
+  switch (status) {
+    case 'banned':
+      return { text: ' · banida', srText: null };
+    case 'restricted':
+      return { text: ' · restrita a 1 cópia', srText: null };
+    case 'not_legal':
+      return { text: null, srText: ': não legal' };
+    default:
+      return { text: null, srText: ': legal' };
+  }
+}
+
 export const LEGALITY_LABELS: Record<Legality, string> = {
   legal: 'Legal',
   not_legal: 'Não legal',

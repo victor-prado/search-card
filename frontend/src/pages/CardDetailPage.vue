@@ -166,8 +166,8 @@
 
         <CardFaces :card="shownCard!" :highlight="images.length > 1 ? shown : undefined" />
 
-        <!-- Text, formats, rulings, price: one under the other, full width (desktop: formats in a panel) -->
-        <LegalityTable :legalities="card.legalities" :boxed="!isPhone" />
+        <!-- Text, formats, rulings, price: one under the other, full width -->
+        <LegalityTable :legalities="card.legalities" />
         <CardRulings v-if="rulings.length" :rulings="rulings" />
 
         <PriceTrendChart

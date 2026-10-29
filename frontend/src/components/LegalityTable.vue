@@ -1,10 +1,43 @@
 <template>
-  <section :aria-labelledby="`${uid}-title`" :class="{ 'legal--boxed': boxed }">
-    <h2 :id="`${uid}-title`" class="legal__title font-display">Formatos</h2>
-    <ul class="legal__grid">
-      <li v-for="row in rows" :key="row.key" class="legal__row">
-        <span class="legal__format">{{ row.name }}</span>
-        <span class="legal__badge" :class="`legal__badge--${row.status}`">{{ row.label }}</span>
+  <section :aria-labelledby="`${uid}-title`" class="legal">
+    <div class="legal__head">
+      <h2 :id="`${uid}-title`" class="legal__title font-display">Formatos</h2>
+      <!-- Visual only: each pill also says its status in text, for screen readers -->
+      <span class="legal__legend" aria-hidden="true">
+        <span class="legal__key legal__key--legal"
+          ><svg viewBox="0 0 24 24" width="11" height="11"><path :d="CHECK" /></svg
+        ></span>
+        legal
+        <span class="legal__key legal__key--not_legal"
+          ><svg viewBox="0 0 24 24" width="9" height="9"><path :d="CROSS" /></svg
+        ></span>
+        não legal
+      </span>
+    </div>
+    <ul class="legal__pills">
+      <li
+        v-for="pill in pills"
+        :key="pill.key"
+        class="legal__pill"
+        :class="`legal__pill--${pill.status}`"
+      >
+        <svg
+          v-if="pill.status !== 'restricted'"
+          class="legal__icon"
+          viewBox="0 0 24 24"
+          :width="pill.status === 'not_legal' ? 12 : 14"
+          :height="pill.status === 'not_legal' ? 12 : 14"
+          aria-hidden="true"
+        >
+          <path v-if="pill.status === 'legal'" :d="CHECK" />
+          <path v-else-if="pill.status === 'not_legal'" :d="CROSS" />
+          <template v-else>
+            <circle cx="12" cy="12" r="8.5" />
+            <path d="M6 18L18 6" />
+          </template>
+        </svg>
+        {{ pill.name }}<span v-if="pill.text" class="legal__status">{{ pill.text }}</span
+        ><span v-if="pill.srText" class="sr-only">{{ pill.srText }}</span>
       </li>
     </ul>
     <p class="legal__note">
@@ -16,134 +49,179 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue';
 import type { Legality } from '@/types/api';
-import { LEGALITY_LABELS, shownLegalities } from '@/utils/format';
+import { legalityPill, shownLegalities } from '@/utils/format';
 
 /**
- * The formats most played, on paper and on MTG Arena, in the app's order — Commander leading (mockup:
- * "Formatos"). The others Scryfall reports are left out (`shownLegalities`).
+ * The formats most played, on paper and on MTG Arena, as pills in the app's order — Commander leading
+ * (mockup: "Formatos"). Legal is filled with ✓, not legal an outline with ✕; banned (dashed red outline)
+ * and restricted say so in words. The status never rests on color alone. The others Scryfall reports are
+ * left out (`shownLegalities`).
  */
-const props = defineProps<{
-  legalities: Record<string, Legality>;
-  /** In a white panel (desktop detail), with the rows on the page tone. */
-  boxed?: boolean;
-}>();
+const props = defineProps<{ legalities: Record<string, Legality> }>();
 
 const uid = useId();
 
-const rows = computed(() =>
+const CHECK = 'M5 12.5l4.5 4.5L19 7.5';
+const CROSS = 'M6 6l12 12M18 6L6 18';
+
+const pills = computed(() =>
   shownLegalities(props.legalities).map(({ key, label, status }) => ({
     key,
     status,
     name: label,
-    label: LEGALITY_LABELS[status] ?? status,
+    ...legalityPill(status),
   })),
 );
 </script>
 
 <style scoped lang="scss">
-.legal--boxed {
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.legal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   padding: 20px;
   background: var(--surface);
   border-radius: var(--radius-lg);
 
-  .legal__row {
-    padding: 10px 12px;
-    background: var(--bg);
+  @media (max-width: 599px) {
+    padding: 16px;
   }
 }
 
+.legal__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
 .legal__title {
-  margin: 0 0 12px;
+  margin: 0;
   font-size: 22px;
   font-weight: 800;
   line-height: 1.3;
 
   @media (max-width: 599px) {
-    margin-bottom: 10px;
     font-size: 20px;
   }
 }
 
-.legal__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  @media (max-width: 599px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-}
-
-.legal__row {
-  display: flex;
-  justify-content: space-between;
+.legal__legend {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-width: 0;
-  padding: 10px 14px;
-  background: var(--surface);
-  border-radius: var(--radius);
-
-  @media (max-width: 599px) {
-    gap: 6px;
-    padding: 10px 12px;
-  }
+  gap: 4px;
+  font-size: 13px;
+  color: var(--text-secondary);
 }
 
-.legal__format {
-  min-width: 0;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
+.legal__key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
 
-.legal__badge {
-  flex: 0 0 auto;
-  padding: 2px 10px;
-  border-radius: var(--radius-pill);
-  font-size: 12px;
-  font-weight: 800;
-
-  @media (max-width: 599px) {
-    padding: 1px 8px;
-    font-size: 11px;
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   &--legal {
+    width: 18px;
+    height: 18px;
     background: var(--primary);
     color: var(--on-primary);
-  }
 
-  // The mockup only shows Legal and Não legal; Restrita and Banida follow the brand's sun and error colors
-  &--restricted {
-    background: var(--sun-soft);
-    color: var(--ink);
-  }
-
-  &--banned {
-    background: var(--danger);
-    color: #ffffff;
+    @media (forced-colors: active) {
+      border: 2px solid;
+    }
   }
 
   &--not_legal {
-    border: 1.5px solid var(--border-strong);
-    color: var(--text-secondary);
+    width: 15px;
+    height: 15px;
+    margin-left: 8px;
+    border: 1.5px solid var(--legal-outline);
+    color: var(--text-muted);
   }
 }
 
-.legal__format {
-  @media (max-width: 599px) {
-    font-size: 14px;
+.legal__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legal__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px 5px 10px;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+
+  &--legal {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--on-primary);
+
+    // Windows high contrast drops the fill: a heavier border keeps legal apart from the outlines
+    @media (forced-colors: active) {
+      border-width: 3px;
+    }
+  }
+
+  &--not_legal {
+    border-color: var(--legal-outline);
+    color: var(--text-muted);
+  }
+
+  // A dashed outline, not a red fill: with red-green color blindness a red fill reads like the green one
+  &--banned {
+    border: 2px dashed var(--legal-banned);
+    color: var(--legal-banned);
+  }
+
+  &--restricted {
+    padding-left: 12px;
+    background: var(--sun-soft);
+    border-color: var(--sun-soft);
+    color: var(--ink);
+  }
+}
+
+.legal__icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  .legal__pill--banned & {
+    stroke-width: 2.8;
   }
 }
 
 .legal__note {
-  margin: 12px 0 0;
+  margin: 0;
   font-size: 13px;
   color: var(--text-secondary);
 
