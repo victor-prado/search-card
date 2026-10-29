@@ -1221,7 +1221,7 @@
         "dependencies": [],
         "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-10-29T16:00:00.000Z"
+        "updatedAt": "2026-10-29T19:30:00.000Z"
       },
       {
         "id": "88",
@@ -1233,30 +1233,30 @@
         "dependencies": [
           "87"
         ],
-        "status": "review",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-10-29T15:00:00.000Z"
+        "updatedAt": "2026-10-29T19:30:00.000Z"
       },
       {
         "id": "89",
         "title": "Frontend: notas de regras no detalhe",
         "description": "Seção \"Notas de regras\" no detalhe da carta, como no mockup: no desktop ao lado da legalidade, com o preço embaixo (proposta 007).",
-        "details": "- types/api.ts: rulings no CardDetail; fixtures do E2E e objetos dos testes com o campo (incluindo uma carta com mais de três rulings e uma sem).\n- Componente novo (ex.: CardRulings.vue): título \"Notas de regras · N\", subtítulo \"Da Wizards of the Coast, em inglês\" (no celular, \"Da Wizards of the Coast. Só existem em inglês.\"), lista com a data (\"24 de set. de 2021\", utils/format.ts) acima do texto, o texto com lang=\"en\". Até três abertas; com mais, \"Ver mais N notas\" / \"Ver menos\" (botão com aria-expanded e aria-controls). Sem rulings, a seção não aparece.\n- CardDetailPage, desktop: abaixo das faces, uma linha com a legalidade (à esquerda, num cartão branco, título \"Legalidade\", formatos em duas colunas) e as notas (à direita); quebra em coluna quando não cabe; o preço (bloco inteiro, com o gráfico e o link da LigaMagic) vai para baixo, com a largura toda. Na ordem do HTML, a legalidade vem antes das notas. Sem rulings, a legalidade ocupa a linha toda.\n- Celular: as notas logo abaixo do texto da carta, antes do preço; a legalidade continua no fim.\n- Com o Português escolhido no seletor de idioma, a seção não muda.\n- Métricas: evento novo rulings_more (ao abrir \"Ver mais\"), na lista fechada do backend (usage/UsageEvents.kt) e do frontend (utils/usage-events.ts), em docs/uso.md e no resumo semanal (proposta 008).\n- Sobre, \"De onde vêm os dados\": as notas de regras vêm da Wizards, pelo Scryfall, em inglês.\n- arquitetura.md §5.1 (tabela das telas do mockup e decisões da tela de detalhe) e §5.2 se entrar componente novo; ao lançar, a proposta 007 ganha a data e o que se aprendeu.\n\nFeito: CardRulings.vue (título com o total, nota da Wizards — a do celular diz \"Só existem em inglês.\" —, data acima do texto em lang=en, três abertas e \"Ver mais N notas\"/\"Ver menos\" com aria-expanded; só abrir conta rulings_more). CardDetailPage: no desktop, .detail__rules com LegalityTable (prop boxed: cartão branco, título só \"Legalidade\" visível, grade de 150 px, linhas no tom da página, 14 px sem quebrar palavra) e CardRulings lado a lado, colunas iguais que empilham quando não cabem; o preço embaixo. No celular: faces, notas, preço, legalidade. formatFullDate, RULINGS_SHOWN e moreRulingsLabel em utils/format.ts; types/api.ts com CardRuling; fixtures do E2E com rulings (Delver 5, Bolt 2, as outras []). rulings_more em UsageEvents.kt, usage-events.ts, docs/uso.md e no resumo semanal. Sobre: as notas são da Wizards, pelo Scryfall, em inglês. E2E: detail.spec (três e Ver mais, layout desktop/celular, carta sem notas, em português), a11y (todas abertas), usage (evento só ao abrir). Conferido em prints de 1440, 1024 e 390 px. Os textos das notas nas fixtures são escritos à mão.",
+        "details": "- types/api.ts: rulings no CardDetail; fixtures do E2E e objetos dos testes com o campo (incluindo uma carta com mais de três rulings e uma sem).\n- Componente novo (ex.: CardRulings.vue): título \"Notas de regras · N\", subtítulo \"Da Wizards of the Coast, em inglês\" (no celular, \"Da Wizards of the Coast. Só existem em inglês.\"), lista com a data (\"24 de set. de 2021\", utils/format.ts) acima do texto, o texto com lang=\"en\". Até três abertas; com mais, \"Ver mais N notas\" / \"Ver menos\" (botão com aria-expanded e aria-controls). Sem rulings, a seção não aparece.\n- CardDetailPage, desktop: abaixo das faces, uma linha com a legalidade (à esquerda, num cartão branco, título \"Legalidade\", formatos em duas colunas) e as notas (à direita); quebra em coluna quando não cabe; o preço (bloco inteiro, com o gráfico e o link da LigaMagic) vai para baixo, com a largura toda. Na ordem do HTML, a legalidade vem antes das notas. Sem rulings, a legalidade ocupa a linha toda.\n- Celular: as notas logo abaixo do texto da carta, antes do preço; a legalidade continua no fim.\n- Com o Português escolhido no seletor de idioma, a seção não muda.\n- Métricas: evento novo rulings_more (ao abrir \"Ver mais\"), na lista fechada do backend (usage/UsageEvents.kt) e do frontend (utils/usage-events.ts), em docs/uso.md e no resumo semanal (proposta 008).\n- Sobre, \"De onde vêm os dados\": as notas de regras vêm da Wizards, pelo Scryfall, em inglês.\n- arquitetura.md §5.1 (tabela das telas do mockup e decisões da tela de detalhe) e §5.2 se entrar componente novo; ao lançar, a proposta 007 ganha a data e o que se aprendeu.\n\nFeito: CardRulings.vue (título com o total, nota da Wizards — a do celular diz \"Só existem em inglês.\" —, data acima do texto em lang=en, três abertas e \"Ver mais N notas\"/\"Ver menos\" com aria-expanded; só abrir conta rulings_more). CardDetailPage: no desktop, .detail__rules com LegalityTable (prop boxed: cartão branco, título só \"Legalidade\" visível, grade de 150 px, linhas no tom da página, 14 px sem quebrar palavra) e CardRulings lado a lado, colunas iguais que empilham quando não cabem; o preço embaixo. No celular: faces, notas, preço, legalidade. formatFullDate, RULINGS_SHOWN e moreRulingsLabel em utils/format.ts; types/api.ts com CardRuling; fixtures do E2E com rulings (Delver 5, Bolt 2, as outras []). rulings_more em UsageEvents.kt, usage-events.ts, docs/uso.md e no resumo semanal. Sobre: as notas são da Wizards, pelo Scryfall, em inglês. E2E: detail.spec (três e Ver mais, layout desktop/celular, carta sem notas, em português), a11y (todas abertas), usage (evento só ao abrir). Conferido em prints de 1440, 1024 e 390 px. Os textos das notas nas fixtures são escritos à mão.\n\nDepois do staging: formatos, notas e preço um embaixo do outro também no desktop; a raridade virou selo ao lado da identidade (saiu do crédito); a legalidade virou \"Formatos\", em pílulas (✓ legal cheia, ✕ não legal contorno, banida tracejada em vermelho, \"restrita a 1 cópia\"), conferida em simulação de daltonismo e no alto contraste do Windows. Na produção em 2026-10-29.",
         "testStrategy": "Vitest: o componente com 0, 2 e 5 rulings (abrir/fechar, aria-expanded), a formatação da data e o evento rulings_more. E2E (detail.spec.ts, API simulada), desktop e celular: a seção aparece com a ordem e o layout do mockup, \"Ver mais\" mostra o resto, a carta sem rulings não tem a seção; a11y.spec.ts com a seção aberta sem violação. npm run lint:check, typecheck, test, test:e2e e build:pwa verdes; ./gradlew test pelo evento novo. Conferir no staging contra o mockup (1440 px e 390 px).",
         "priority": "high",
         "dependencies": [
           "88"
         ],
-        "status": "review",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-10-29T16:00:00.000Z"
+        "updatedAt": "2026-10-29T19:30:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-10-29T16:00:00.000Z",
+      "lastModified": "2026-10-29T19:30:00.000Z",
       "taskCount": 89,
-      "completedCount": 85,
+      "completedCount": 87,
       "tags": [
         "master"
       ]
