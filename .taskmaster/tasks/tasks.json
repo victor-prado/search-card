@@ -1210,12 +1210,52 @@
         "status": "done",
         "subtasks": [],
         "updatedAt": "2026-10-28T18:30:00.000Z"
+      },
+      {
+        "id": "87",
+        "title": "Backend: sync dos rulings",
+        "description": "Guardar as notas de regras (rulings) da Wizards de cada carta, tiradas do bulk \"rulings\" do Scryfall pelo job de sync (proposta 007).",
+        "details": "- Migração V11__card_rulings.sql: card_rulings (oracle_id → cached_cards.oracle_id com ON UPDATE CASCADE e ON DELETE CASCADE, published_at DATE NOT NULL, position INT NOT NULL para manter a ordem do bulk, comment TEXT NOT NULL); PK (oracle_id, position) e índice por oracle_id. Medido em 2026-10-21: 79,7 mil rulings de 20,1 mil cartas, 16 MB de texto.\n- Só source = \"wotc\" (decisão da proposta 007); os de \"scryfall\" e os de oracle_id fora do catálogo são descartados.\n- ScryfallClient: entrada type = \"rulings\" do /bulk-data, com User-Agent e Accept; ler em streaming (Jackson), sem carregar o arquivo inteiro.\n- RulingsSyncService + RulingsWriter: no SyncScheduler, depois do catálogo, num try próprio (falha não toca no catálogo, nas traduções nem na cotação). Pula quando o updated_at do bulk não é mais novo que o do último sucesso (sync_runs.kind = rulings, source_updated_at). Download fora da transação; a troca da tabela (delete + insert em lote) numa transação curta com advisory lock próprio (mtg-card-search:rulings). Com o catálogo vazio, não baixa nada.\n- sync_runs: cards_upserted = cartas com rulings, cards_skipped = rulings descartados.\n- Desligável por RULINGS_SYNC_ENABLED (padrão true): application.properties, .env.example e arquitetura §4.6.\n- Medir tempo, memória e tamanho da tabela com o volume real (como na §4.5.1) e anotar em arquitetura.md: subseção nova em §4.5 (fluxo e decisões), a tabela em §6, a migração em §3, o módulo sync em §4.2.",
+        "testStrategy": "Testes com o cliente simulado: carga com rulings da Wizards e do Scryfall (só os da Wizards ficam), oracle_id fora do catálogo descartado, ordem preservada, segunda carga troca a tabela, bulk sem mudança pula, falha do download sem tocar no que já existe, catálogo vazio não baixa; ./gradlew test verde. No staging, card_rulings preenchida depois de um deploy.",
+        "priority": "high",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-29T12:00:00.000Z"
+      },
+      {
+        "id": "88",
+        "title": "Backend: rulings no detalhe da API",
+        "description": "GET /api/cards/{id} passa a trazer as notas de regras da carta (proposta 007).",
+        "details": "- Campo novo no detalhe: rulings = [{publishedAt, comment}] (publishedAt em ISO, 2021-09-24), na ordem do Scryfall (por published_at e, no mesmo dia, pela position do bulk); [] sem rulings, nunca null.\n- Uma consulta a mais por oracle_id no CardDetailService (índice da V11), sem mudar a busca nem o autocomplete: a lista de resultados não traz rulings.\n- O texto vai como veio, em inglês; nada é traduzido (princípio 2).\n- arquitetura.md §4.3: o campo na linha de GET /api/cards/{id}.",
+        "testStrategy": "Teste do controller/serviço: carta com rulings (ordem e formato da data), carta sem rulings ([]), detalhe pedido pelo oracle_id; ./gradlew test verde.",
+        "priority": "high",
+        "dependencies": [
+          "87"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-29T12:00:00.000Z"
+      },
+      {
+        "id": "89",
+        "title": "Frontend: notas de regras no detalhe",
+        "description": "Seção \"Notas de regras\" no detalhe da carta, como no mockup: no desktop ao lado da legalidade, com o preço embaixo (proposta 007).",
+        "details": "- types/api.ts: rulings no CardDetail; fixtures do E2E e objetos dos testes com o campo (incluindo uma carta com mais de três rulings e uma sem).\n- Componente novo (ex.: CardRulings.vue): título \"Notas de regras · N\", subtítulo \"Da Wizards of the Coast, em inglês\" (no celular, \"Da Wizards of the Coast. Só existem em inglês.\"), lista com a data (\"24 de set. de 2021\", utils/format.ts) acima do texto, o texto com lang=\"en\". Até três abertas; com mais, \"Ver mais N notas\" / \"Ver menos\" (botão com aria-expanded e aria-controls). Sem rulings, a seção não aparece.\n- CardDetailPage, desktop: abaixo das faces, uma linha com a legalidade (à esquerda, num cartão branco, título \"Legalidade\", formatos em duas colunas) e as notas (à direita); quebra em coluna quando não cabe; o preço (bloco inteiro, com o gráfico e o link da LigaMagic) vai para baixo, com a largura toda. Na ordem do HTML, a legalidade vem antes das notas. Sem rulings, a legalidade ocupa a linha toda.\n- Celular: as notas logo abaixo do texto da carta, antes do preço; a legalidade continua no fim.\n- Com o Português escolhido no seletor de idioma, a seção não muda.\n- Métricas: evento novo rulings_more (ao abrir \"Ver mais\"), na lista fechada do backend (usage/UsageEvents.kt) e do frontend (utils/usage-events.ts), em docs/uso.md e no resumo semanal (proposta 008).\n- Sobre, \"De onde vêm os dados\": as notas de regras vêm da Wizards, pelo Scryfall, em inglês.\n- arquitetura.md §5.1 (tabela das telas do mockup e decisões da tela de detalhe) e §5.2 se entrar componente novo; ao lançar, a proposta 007 ganha a data e o que se aprendeu.",
+        "testStrategy": "Vitest: o componente com 0, 2 e 5 rulings (abrir/fechar, aria-expanded), a formatação da data e o evento rulings_more. E2E (detail.spec.ts, API simulada), desktop e celular: a seção aparece com a ordem e o layout do mockup, \"Ver mais\" mostra o resto, a carta sem rulings não tem a seção; a11y.spec.ts com a seção aberta sem violação. npm run lint:check, typecheck, test, test:e2e e build:pwa verdes; ./gradlew test pelo evento novo. Conferir no staging contra o mockup (1440 px e 390 px).",
+        "priority": "high",
+        "dependencies": [
+          "88"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-10-29T12:00:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-10-28T18:30:00.000Z",
-      "taskCount": 86,
+      "lastModified": "2026-10-29T12:00:00.000Z",
+      "taskCount": 89,
       "completedCount": 84,
       "tags": [
         "master"

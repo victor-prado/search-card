@@ -1,6 +1,6 @@
 # 007 — Regras e erratas na carta
 
-**Status:** ideia
+**Status:** aprovada (2026-10-29, tarefas 87–89)
 
 ## O problema
 
@@ -41,8 +41,9 @@ rulings.
 
 ## Como saber se deu certo
 
-Quem pediu volta a usar o app para isso, e o "Opine" para de pedir "regras" na carta. (Sem métricas de
-uso, a [proposta 003](003-metricas-de-uso.md) é que diria se a seção é aberta.)
+Quem pediu volta a usar o app para isso, e o "Opine" para de pedir "regras" na carta. Um evento novo
+na lista fechada da [proposta 008](008-metricas-de-comportamento.md), o clique em "Ver mais N
+notas", mostra se a seção é lida além das primeiras notas.
 
 ## Fora desta proposta
 
@@ -61,8 +62,6 @@ uso, a [proposta 003](003-metricas-de-uso.md) é que diria se a seção é abert
 - **Rulings em português:** a Wizards não os traduz, nem no Gatherer. Traduzir à mão (e revisar a cada
   ruling novo) ou por máquina contraria o princípio 2 e exigiria mudar a visão. Decidir depois de ver
   se a seção em inglês é usada.
-- **Rulings do Scryfall** (`source: scryfall`, 69): mostrar junto, com a fonte indicada, ou só os da
-  Wizards.
 
 ## Princípios da visão
 
@@ -75,4 +74,16 @@ uso, a [proposta 003](003-metricas-de-uso.md) é que diria se a seção é abert
 
 ## Decisões
 
-Nenhuma ainda.
+- **2026-10-29 — só os rulings da Wizards** (`source: wotc`): os 69 do Scryfall ficam de fora, e a
+  seção pode dizer sem ressalva que as notas são da Wizards. Se fizerem falta, voltam com a fonte
+  indicada.
+- **2026-10-29 — no desktop, legalidade e notas lado a lado, e o preço embaixo** (legalidade à
+  esquerda): as duas são consulta de regra, e o preço, com o gráfico, pede a largura toda. No
+  celular, as notas logo abaixo do texto, antes do preço.
+- **2026-10-29 — até três notas abertas**, o resto em "Ver mais N notas": há cartas com mais de 20
+  rulings, e a seção não pode empurrar o resto da página para longe.
+- **2026-10-29 — o subtítulo não cita o Gatherer:** só diz de quem são as notas e que estão em
+  inglês. Quem não conhece o Gatherer não ganha nada com a comparação.
+- **2026-10-29 — sync diário, pulado quando o bulk não mudou:** o arquivo é pequeno (5,4 MB), então
+  roda junto do catálogo, como o Oracle Cards, pelo `updated_at` do bulk; a tabela é trocada inteira
+  numa transação curta, como as traduções.
