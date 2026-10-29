@@ -60,6 +60,9 @@ class ScryfallClient(builder: RestClient.Builder, properties: ScryfallProperties
         /** Every printing in every language (~400 MB gzipped): read only for the Portuguese translations (§4.5.1). */
         const val ALL_CARDS = "all_cards"
 
+        /** Every Wizards and Scryfall ruling (~5 MB gzipped), linked to its card by oracle_id (§4.5.3). */
+        const val RULINGS = "rulings"
+
         private val GZIP = MediaType("application", "gzip")
         private const val BUFFER_SIZE = 64 * 1024
     }

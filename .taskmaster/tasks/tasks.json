@@ -1215,13 +1215,13 @@
         "id": "87",
         "title": "Backend: sync dos rulings",
         "description": "Guardar as notas de regras (rulings) da Wizards de cada carta, tiradas do bulk \"rulings\" do Scryfall pelo job de sync (proposta 007).",
-        "details": "- Migração V11__card_rulings.sql: card_rulings (oracle_id → cached_cards.oracle_id com ON UPDATE CASCADE e ON DELETE CASCADE, published_at DATE NOT NULL, position INT NOT NULL para manter a ordem do bulk, comment TEXT NOT NULL); PK (oracle_id, position) e índice por oracle_id. Medido em 2026-10-21: 79,7 mil rulings de 20,1 mil cartas, 16 MB de texto.\n- Só source = \"wotc\" (decisão da proposta 007); os de \"scryfall\" e os de oracle_id fora do catálogo são descartados.\n- ScryfallClient: entrada type = \"rulings\" do /bulk-data, com User-Agent e Accept; ler em streaming (Jackson), sem carregar o arquivo inteiro.\n- RulingsSyncService + RulingsWriter: no SyncScheduler, depois do catálogo, num try próprio (falha não toca no catálogo, nas traduções nem na cotação). Pula quando o updated_at do bulk não é mais novo que o do último sucesso (sync_runs.kind = rulings, source_updated_at). Download fora da transação; a troca da tabela (delete + insert em lote) numa transação curta com advisory lock próprio (mtg-card-search:rulings). Com o catálogo vazio, não baixa nada.\n- sync_runs: cards_upserted = cartas com rulings, cards_skipped = rulings descartados.\n- Desligável por RULINGS_SYNC_ENABLED (padrão true): application.properties, .env.example e arquitetura §4.6.\n- Medir tempo, memória e tamanho da tabela com o volume real (como na §4.5.1) e anotar em arquitetura.md: subseção nova em §4.5 (fluxo e decisões), a tabela em §6, a migração em §3, o módulo sync em §4.2.",
+        "details": "- Migração V11__card_rulings.sql: card_rulings (oracle_id → cached_cards.oracle_id com ON UPDATE CASCADE e ON DELETE CASCADE, published_at DATE NOT NULL, position INT NOT NULL para manter a ordem do bulk, comment TEXT NOT NULL); PK (oracle_id, position) e índice por oracle_id. Medido em 2026-10-21: 79,7 mil rulings de 20,1 mil cartas, 16 MB de texto.\n- Só source = \"wotc\" (decisão da proposta 007); os de \"scryfall\" e os de oracle_id fora do catálogo são descartados.\n- ScryfallClient: entrada type = \"rulings\" do /bulk-data, com User-Agent e Accept; ler em streaming (Jackson), sem carregar o arquivo inteiro.\n- RulingsSyncService + RulingsWriter: no SyncScheduler, depois do catálogo, num try próprio (falha não toca no catálogo, nas traduções nem na cotação). Pula quando o updated_at do bulk não é mais novo que o do último sucesso (sync_runs.kind = rulings, source_updated_at). Download fora da transação; a troca da tabela (delete + insert em lote) numa transação curta com advisory lock próprio (mtg-card-search:rulings). Com o catálogo vazio, não baixa nada.\n- sync_runs: cards_upserted = cartas com rulings, cards_skipped = rulings descartados.\n- Desligável por RULINGS_SYNC_ENABLED (padrão true): application.properties, .env.example e arquitetura §4.6.\n- Medir tempo, memória e tamanho da tabela com o volume real (como na §4.5.1) e anotar em arquitetura.md: subseção nova em §4.5 (fluxo e decisões), a tabela em §6, a migração em §3, o módulo sync em §4.2.\n\nFeito: V11__card_rulings.sql (sem índice extra: a PK (oracle_id, position) serve à leitura por carta); ScryfallClient.RULINGS e ScryfallRuling; RulingsSyncService (pula pelo updated_at do bulk, como o catálogo; EmptyCatalog; lock mtg-card-search:rulings) e RulingsWriter; no SyncScheduler logo depois do catálogo, antes das traduções; rulings-sync.enabled / RULINGS_SYNC_ENABLED; sync_runs.kind = rulings. Os comentários vão sem os espaços das pontas, e comentário em branco é descartado. RulingsSyncServiceTests (amostra rulings-sample.jsonl escrita à mão no formato do arquivo real). Falta medir tempo, memória e tamanho da tabela com o volume real no staging (sem acesso ao Scryfall na sessão) e anotar em arquitetura §4.5.3.",
         "testStrategy": "Testes com o cliente simulado: carga com rulings da Wizards e do Scryfall (só os da Wizards ficam), oracle_id fora do catálogo descartado, ordem preservada, segunda carga troca a tabela, bulk sem mudança pula, falha do download sem tocar no que já existe, catálogo vazio não baixa; ./gradlew test verde. No staging, card_rulings preenchida depois de um deploy.",
         "priority": "high",
         "dependencies": [],
-        "status": "pending",
+        "status": "review",
         "subtasks": [],
-        "updatedAt": "2026-10-29T12:00:00.000Z"
+        "updatedAt": "2026-10-29T14:30:00.000Z"
       },
       {
         "id": "88",
@@ -1254,7 +1254,7 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-10-29T12:00:00.000Z",
+      "lastModified": "2026-10-29T14:30:00.000Z",
       "taskCount": 89,
       "completedCount": 84,
       "tags": [

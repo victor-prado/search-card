@@ -9,13 +9,13 @@ import java.time.ZoneOffset
 
 /**
  * The sync_runs log: one row per sync that ran (skipped syncs are not recorded), for each [kind] of sync:
- * [CATALOG] (Oracle Cards), [TRANSLATIONS] (the Portuguese text from All Cards) or [EXCHANGE_RATES]
- * (the Banco Central's dollar rate).
+ * [CATALOG] (Oracle Cards), [RULINGS] (the Wizards rulings), [TRANSLATIONS] (the Portuguese text from
+ * All Cards) or [EXCHANGE_RATES] (the Banco Central's dollar rate).
  */
 @Repository
 class SyncRunRepository(private val jdbc: JdbcTemplate) {
 
-    /** Bulk updated_at of the newest successful sync, or null if the catalog was never synced. */
+    /** Bulk updated_at of the newest successful sync of [kind], or null if it never succeeded. */
     fun lastSuccessfulSourceUpdatedAt(kind: String = CATALOG): OffsetDateTime? =
         jdbc.queryForObject(
             "SELECT max(source_updated_at) FROM sync_runs WHERE status = 'SUCCESS' AND kind = ?",
@@ -58,6 +58,7 @@ class SyncRunRepository(private val jdbc: JdbcTemplate) {
 
     companion object {
         const val CATALOG = "oracle_cards"
+        const val RULINGS = "rulings"
         const val TRANSLATIONS = "translations_pt"
         const val EXCHANGE_RATES = "exchange_rates"
     }
