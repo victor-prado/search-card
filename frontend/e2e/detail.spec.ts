@@ -53,7 +53,7 @@ test('single-faced card: image, artist credit, price trend and legality', async 
   ).toContainText('Legal');
 });
 
-test('rulings: the first three, "Ver mais" for the rest, beside the legality on desktop', async ({
+test('rulings: the first three, "Ver mais" for the rest, between the formats and the price', async ({
   page,
 }, info) => {
   await page.goto(`/cards/${CARDS.delver.id}`);
@@ -80,17 +80,12 @@ test('rulings: the first three, "Ver mais" for the rest, beside the legality on 
   const legality = page.getByRole('region', { name: 'Formatos' });
   const price = page.getByRole('region', { name: 'Preço estimado' });
   const [r, l, p] = await Promise.all([rulings, legality, price].map((x) => x.boundingBox()));
-  if (info.project.name === 'desktop') {
-    // Side by side, the legality first; the price below both, full width
-    expect(l!.x).toBeLessThan(r!.x);
-    expect(Math.abs(l!.y - r!.y)).toBeLessThan(2);
-    expect(p!.y).toBeGreaterThan(Math.max(l!.y + l!.height, r!.y + r!.height));
-  } else {
-    // Phones: the formats under the text, then the rulings, the price at the end
-    expect(l!.y).toBeLessThan(r!.y);
-    expect(r!.y).toBeLessThan(p!.y);
-    await expect(rulings).toContainText('Só existem em inglês.');
-  }
+  // One under the other, full width: the formats, the rulings, the price
+  expect(l!.y + l!.height).toBeLessThanOrEqual(r!.y);
+  expect(r!.y + r!.height).toBeLessThanOrEqual(p!.y);
+  expect(Math.abs(l!.width - p!.width)).toBeLessThan(2);
+  expect(Math.abs(r!.width - p!.width)).toBeLessThan(2);
+  if (info.project.name !== 'desktop') await expect(rulings).toContainText('Só existem em inglês.');
 });
 
 test('a card without rulings has no rulings section', async ({ page }) => {
@@ -151,8 +146,9 @@ test('transform DFC: front and back panels, and the image flips', async ({ page 
       .getByRole('article', { name: 'Verso: Insectile Aberration' })
       .getByRole('img', { name: 'Indicador de cor: azul' }),
   ).toHaveClass(/ms-ci-u/);
-  // The representative printing: set and rarity, with its name beside the diamond
-  await expect(page.getByText(/Impressão representativa: INR/)).toContainText('Comum');
+  // The representative printing's set under the image; its rarity, a chip beside the identity
+  await expect(page.getByText(/Impressão representativa: INR/)).not.toContainText('Comum');
+  await expect(page.locator('.detail__chip').filter({ hasText: 'Comum' })).toBeVisible();
 
   const image = page.locator('img.detail__image');
   await expect(image).toHaveAttribute('src', front!.imageUrl!);

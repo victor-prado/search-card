@@ -24,7 +24,7 @@ import { LEGALITY_LABELS, shownLegalities } from '@/utils/format';
  */
 const props = defineProps<{
   legalities: Record<string, Legality>;
-  /** In a white panel, beside the rulings (desktop detail): the rows on the page tone, in narrower columns. */
+  /** In a white panel (desktop detail), with the rows on the page tone. */
   boxed?: boolean;
 }>();
 
@@ -46,19 +46,9 @@ const rows = computed(() =>
   background: var(--surface);
   border-radius: var(--radius-lg);
 
-  .legal__grid {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  }
-
   .legal__row {
     padding: 10px 12px;
     background: var(--bg);
-  }
-
-  // Narrower than the full-width table: whole words, so "Standard" never breaks in two
-  .legal__format {
-    font-size: 14px;
-    overflow-wrap: normal;
   }
 }
 

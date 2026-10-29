@@ -92,11 +92,19 @@ function toggle() {
   }
 }
 
+// Desktop: the title, and the note on the right; phones: the note under the title
 .rulings__head {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 16px;
   margin-bottom: 8px;
+
+  @media (max-width: 599px) {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
 
 .rulings__title {
@@ -128,18 +136,32 @@ function toggle() {
   list-style: none;
 }
 
+// Desktop: the date in its own column, beside the text; phones: above it
 .rulings__item {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 12px 0;
+  display: grid;
+  grid-template-columns: 136px minmax(0, 1fr);
+  gap: 16px;
+  padding: 14px 0;
   border-top: 1px solid var(--divider);
+
+  @media (max-width: 599px) {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 0;
+  }
 }
 
 .rulings__date {
-  font-size: 12px;
+  padding-top: 2px;
+  font-size: 13px;
   font-weight: 800;
   color: var(--text-secondary);
+
+  @media (max-width: 599px) {
+    padding-top: 0;
+    font-size: 12px;
+  }
 }
 
 .rulings__text {

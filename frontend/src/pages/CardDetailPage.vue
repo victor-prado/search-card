@@ -91,12 +91,9 @@
             >Impressão em português: {{ translatedPrinting }}</span
           >
           <span v-else-if="card.setCode" class="detail__printing">
-            <!-- Phones: one line, "Ilustração: … · SET · ◆ Comum" (the label stays for screen readers) -->
+            <!-- Phones: one line, "Ilustração: … · SET" (the label stays for screen readers) -->
             <span class="detail__printing-label">Impressão representativa: </span
             >{{ card.setCode.toUpperCase() }}
-            <template v-if="card.rarity"
-              >· <RarityBadge :rarity="card.rarity" :size="13"
-            /></template>
           </span>
         </div>
         <!-- The tip: the second face is one tap away -->
@@ -140,6 +137,10 @@
               </template>
               <template v-else>incolor</template>
             </span>
+            <!-- The representative printing's rarity, as a chip beside the identity -->
+            <span v-if="card.rarity" class="detail__chip">
+              <RarityBadge :rarity="card.rarity" :size="13" />
+            </span>
           </div>
 
           <!-- English (Oracle) or the official Portuguese printing (PRD §3.5) -->
@@ -165,16 +166,9 @@
 
         <CardFaces :card="shownCard!" :highlight="images.length > 1 ? shown : undefined" />
 
-        <!-- Text, formats, rulings, price. Phones: one under the other -->
-        <template v-if="isPhone">
-          <LegalityTable :legalities="card.legalities" />
-          <CardRulings v-if="rulings.length" :rulings="rulings" />
-        </template>
-        <!-- Desktop: formats and rulings side by side, both rules lookups; the price below, full width -->
-        <div v-if="!isPhone" class="detail__rules">
-          <LegalityTable :legalities="card.legalities" boxed class="detail__legality" />
-          <CardRulings v-if="rulings.length" :rulings="rulings" class="detail__rulings" />
-        </div>
+        <!-- Text, formats, rulings, price: one under the other, full width (desktop: formats in a panel) -->
+        <LegalityTable :legalities="card.legalities" :boxed="!isPhone" />
+        <CardRulings v-if="rulings.length" :rulings="rulings" />
 
         <PriceTrendChart
           :card-id="card.id"
@@ -694,25 +688,6 @@ onBeforeUnmount(() => {
 
 .detail__language-note--alone {
   margin-top: 14px;
-}
-
-// ─── legality and rulings (desktop) ───
-
-.detail__rules {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 16px;
-}
-
-.detail__legality {
-  flex: 1 1 340px;
-  min-width: 0;
-}
-
-.detail__rulings {
-  flex: 1 1 340px;
-  min-width: 0;
 }
 
 // ─── messages ───
