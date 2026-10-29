@@ -1227,15 +1227,15 @@
         "id": "88",
         "title": "Backend: rulings no detalhe da API",
         "description": "GET /api/cards/{id} passa a trazer as notas de regras da carta (proposta 007).",
-        "details": "- Campo novo no detalhe: rulings = [{publishedAt, comment}] (publishedAt em ISO, 2021-09-24), na ordem do Scryfall (por published_at e, no mesmo dia, pela position do bulk); [] sem rulings, nunca null.\n- Uma consulta a mais por oracle_id no CardDetailService (índice da V11), sem mudar a busca nem o autocomplete: a lista de resultados não traz rulings.\n- O texto vai como veio, em inglês; nada é traduzido (princípio 2).\n- arquitetura.md §4.3: o campo na linha de GET /api/cards/{id}.",
+        "details": "- Campo novo no detalhe: rulings = [{publishedAt, comment}] (publishedAt em ISO, 2021-09-24), na ordem do Scryfall (por published_at e, no mesmo dia, pela position do bulk); [] sem rulings, nunca null.\n- Uma consulta a mais por oracle_id no CardDetailService (índice da V11), sem mudar a busca nem o autocomplete: a lista de resultados não traz rulings.\n- O texto vai como veio, em inglês; nada é traduzido (princípio 2).\n- arquitetura.md §4.3: o campo na linha de GET /api/cards/{id}.\n\nFeito: CardRulingRepository (JdbcTemplate, ORDER BY published_at, position, pela PK da V11) e CardDetail.rulings / CardDetail.Ruling(publishedAt, comment), lido no CardDetailService junto da tradução. CardApiTests: ordem por data e, no mesmo dia, por position (com uma nota mais nova antes no arquivo), carta sem notas ([]), detalhe pelo oracle_id. arquitetura §4.2, §4.3 e §6.",
         "testStrategy": "Teste do controller/serviço: carta com rulings (ordem e formato da data), carta sem rulings ([]), detalhe pedido pelo oracle_id; ./gradlew test verde.",
         "priority": "high",
         "dependencies": [
           "87"
         ],
-        "status": "pending",
+        "status": "review",
         "subtasks": [],
-        "updatedAt": "2026-10-29T12:00:00.000Z"
+        "updatedAt": "2026-10-29T15:00:00.000Z"
       },
       {
         "id": "89",
@@ -1254,7 +1254,7 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-10-29T14:30:00.000Z",
+      "lastModified": "2026-10-29T15:00:00.000Z",
       "taskCount": 89,
       "completedCount": 84,
       "tags": [

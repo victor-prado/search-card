@@ -66,6 +66,15 @@ class CardApiTests(
             """[{"faceIndex": 1, "printedName": "Aberração Insetídea", "printedTypeLine": "Criatura — Humano Inseto", "printedText": "Voar", "imageUrl": "https://img.test/verso.jpg"},
                 {"faceIndex": 0, "printedName": "Investigador de Segredos", "printedTypeLine": "Criatura — Humano Mago", "printedText": "Olhe o card do topo.", "imageUrl": null}]""",
         ).executeUpdate()
+        // Positions as the sync numbers them, in the file's order: a later ruling can come first in the file
+        em.createNativeQuery(
+            """
+            INSERT INTO card_rulings (oracle_id, position, published_at, comment) VALUES
+                ('delver-oracle', 0, DATE '2021-09-24', 'The mana value of a transforming card is the mana value of its front face.'),
+                ('delver-oracle', 1, DATE '2011-09-22', 'You may reveal the card even if it isn''t an instant or sorcery card.'),
+                ('delver-oracle', 2, DATE '2011-09-22', 'The revealed card stays on top of your library.')
+            """.trimIndent(),
+        ).executeUpdate()
     }
 
     // ─── autocomplete ───────────────────────────────────────
@@ -201,6 +210,28 @@ class CardApiTests(
     @Test
     fun `detail by oracle id keeps the translation`() {
         assertThat(mvc.get().uri("/api/cards/bolt-oracle")).hasStatusOk().bodyJson().extractingPath("$.translations.pt.printedName").isEqualTo("Raio")
+    }
+
+    @Test
+    fun `detail brings the rulings oldest first, in Scryfall's order on the same day`() {
+        assertThat(mvc.get().uri("/api/cards/delver-id")).hasStatusOk().bodyJson().extractingPath("$.rulings").isEqualTo(
+            listOf(
+                mapOf("publishedAt" to "2011-09-22", "comment" to "You may reveal the card even if it isn't an instant or sorcery card."),
+                mapOf("publishedAt" to "2011-09-22", "comment" to "The revealed card stays on top of your library."),
+                mapOf("publishedAt" to "2021-09-24", "comment" to "The mana value of a transforming card is the mana value of its front face."),
+            ),
+        )
+    }
+
+    @Test
+    fun `detail of a card without rulings has an empty list`() {
+        assertThat(mvc.get().uri("/api/cards/bolt-id")).hasStatusOk().bodyJson().extractingPath("$.rulings").isEqualTo(emptyList<Any>())
+    }
+
+    @Test
+    fun `detail by oracle id keeps the rulings`() {
+        assertThat(mvc.get().uri("/api/cards/delver-oracle")).hasStatusOk().bodyJson().extractingPath("$.rulings[*].publishedAt")
+            .isEqualTo(listOf("2011-09-22", "2011-09-22", "2021-09-24"))
     }
 
     @Test

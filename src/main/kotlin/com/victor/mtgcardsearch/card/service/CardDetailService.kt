@@ -4,6 +4,7 @@ import com.victor.mtgcardsearch.card.domain.CachedCard
 import com.victor.mtgcardsearch.card.domain.CardDetail
 import com.victor.mtgcardsearch.card.domain.CardFace
 import com.victor.mtgcardsearch.card.repository.CachedCardRepository
+import com.victor.mtgcardsearch.card.repository.CardRulingRepository
 import com.victor.mtgcardsearch.card.repository.CardTranslationRepository
 import com.victor.mtgcardsearch.price.domain.ExchangeRate
 import com.victor.mtgcardsearch.price.repository.ExchangeRateRepository
@@ -12,7 +13,8 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 /**
- * Card detail: the representative printing, all faces, the legality table and the official translations.
+ * Card detail: the representative printing, all faces, the legality table, the official translations and
+ * the Wizards rulings.
  * Reads only the local catalog.
  */
 @Service
@@ -20,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional
 class CardDetailService(
     private val cardRepository: CachedCardRepository,
     private val translationRepository: CardTranslationRepository,
+    private val rulingRepository: CardRulingRepository,
     private val exchangeRateRepository: ExchangeRateRepository,
 ) {
 
@@ -58,6 +61,7 @@ class CardDetailService(
         legalities = inPopularityOrder(legalities),
         faces = faces.map { it.toDetail() }, // @OrderBy faceIndex
         translations = translationRepository.findByOracleId(oracleId),
+        rulings = rulingRepository.findByOracleId(oracleId),
     )
 
     private fun CardFace.toDetail() = CardDetail.Face(

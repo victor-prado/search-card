@@ -49,6 +49,8 @@ data class CardDetail(
      * printed in another language. Printed text can predate errata: [oracleText] stays the reference.
      */
     val translations: Map<String, Translation> = emptyMap(),
+    /** Wizards rulings (proposal 007), in English as published, oldest first; empty without any. */
+    val rulings: List<Ruling> = emptyList(),
 ) {
     data class Face(
         val index: Int,
@@ -82,6 +84,11 @@ data class CardDetail(
         /** The translated printing, not the representative one. */
         val setCode: String?,
         val releasedAt: LocalDate?,
+    )
+
+    data class Ruling(
+        val publishedAt: LocalDate,
+        val comment: String,
     )
 
     data class TranslationFace(
