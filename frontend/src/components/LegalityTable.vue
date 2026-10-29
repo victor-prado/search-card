@@ -1,8 +1,6 @@
 <template>
   <section :aria-labelledby="`${uid}-title`" :class="{ 'legal--boxed': boxed }">
-    <h2 :id="`${uid}-title`" class="legal__title font-display">
-      Legalidade<span class="legal__title-rest"> por formato</span>
-    </h2>
+    <h2 :id="`${uid}-title`" class="legal__title font-display">Formatos</h2>
     <ul class="legal__grid">
       <li v-for="row in rows" :key="row.key" class="legal__row">
         <span class="legal__format">{{ row.name }}</span>
@@ -22,11 +20,11 @@ import { LEGALITY_LABELS, shownLegalities } from '@/utils/format';
 
 /**
  * The formats most played, on paper and on MTG Arena, in the app's order — Commander leading (mockup:
- * "Legalidade por formato"). The others Scryfall reports are left out (`shownLegalities`).
+ * "Formatos"). The others Scryfall reports are left out (`shownLegalities`).
  */
 const props = defineProps<{
   legalities: Record<string, Legality>;
-  /** In a white panel, beside the rulings (desktop detail): just "Legalidade", the rows on the page tone. */
+  /** In a white panel, beside the rulings (desktop detail): the rows on the page tone, in narrower columns. */
   boxed?: boolean;
 }>();
 
@@ -47,14 +45,6 @@ const rows = computed(() =>
   padding: 20px;
   background: var(--surface);
   border-radius: var(--radius-lg);
-
-  .legal__title-rest {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-  }
 
   .legal__grid {
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -81,17 +71,6 @@ const rows = computed(() =>
   @media (max-width: 599px) {
     margin-bottom: 10px;
     font-size: 20px;
-  }
-}
-
-// Phones: just "Legalidade", as in the mockup; the full name stays for screen readers
-.legal__title-rest {
-  @media (max-width: 599px) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
   }
 }
 

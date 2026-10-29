@@ -38,7 +38,7 @@ test('single-faced card: image, artist credit, price trend and legality', async 
     'true',
   );
 
-  const legality = page.getByRole('region', { name: 'Legalidade por formato' });
+  const legality = page.getByRole('region', { name: 'Formatos' });
   // Only the formats most played, on paper and on MTG Arena, in the app's order: the fixture has
   // others (Oathbreaker, Penny Dreadful…) that stay out
   await expect(legality.getByRole('listitem')).toHaveCount(11);
@@ -77,7 +77,7 @@ test('rulings: the first three, "Ver mais" for the rest, beside the legality on 
   await less.click();
   await expect(items).toHaveCount(3);
 
-  const legality = page.getByRole('region', { name: 'Legalidade por formato' });
+  const legality = page.getByRole('region', { name: 'Formatos' });
   const price = page.getByRole('region', { name: 'Preço estimado' });
   const [r, l, p] = await Promise.all([rulings, legality, price].map((x) => x.boundingBox()));
   if (info.project.name === 'desktop') {
@@ -86,9 +86,9 @@ test('rulings: the first three, "Ver mais" for the rest, beside the legality on 
     expect(Math.abs(l!.y - r!.y)).toBeLessThan(2);
     expect(p!.y).toBeGreaterThan(Math.max(l!.y + l!.height, r!.y + r!.height));
   } else {
-    // Phones: the rulings under the text, then the price, the legality at the end
+    // Phones: the formats under the text, then the rulings, the price at the end
+    expect(l!.y).toBeLessThan(r!.y);
     expect(r!.y).toBeLessThan(p!.y);
-    expect(p!.y).toBeLessThan(l!.y);
     await expect(rulings).toContainText('Só existem em inglês.');
   }
 });
@@ -97,7 +97,7 @@ test('a card without rulings has no rulings section', async ({ page }) => {
   await page.goto(`/cards/${CARDS.fireIce.id}`);
 
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Legalidade por formato' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Formatos' })).toBeVisible();
   await expect(page.getByRole('region', { name: /Notas de regras/ })).toHaveCount(0);
 });
 

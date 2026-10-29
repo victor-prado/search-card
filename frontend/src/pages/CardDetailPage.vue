@@ -165,9 +165,12 @@
 
         <CardFaces :card="shownCard!" :highlight="images.length > 1 ? shown : undefined" />
 
-        <!-- Phones: the rulings right under the text; the legality stays at the end -->
-        <CardRulings v-if="isPhone && rulings.length" :rulings="rulings" />
-        <!-- Desktop: legality and rulings side by side, both rules lookups; the price below, full width -->
+        <!-- Text, formats, rulings, price. Phones: one under the other -->
+        <template v-if="isPhone">
+          <LegalityTable :legalities="card.legalities" />
+          <CardRulings v-if="rulings.length" :rulings="rulings" />
+        </template>
+        <!-- Desktop: formats and rulings side by side, both rules lookups; the price below, full width -->
         <div v-if="!isPhone" class="detail__rules">
           <LegalityTable :legalities="card.legalities" boxed class="detail__legality" />
           <CardRulings v-if="rulings.length" :rulings="rulings" class="detail__rulings" />
@@ -182,8 +185,6 @@
           :exchange-rate="card.exchangeRate"
           :height="isPhone ? 110 : 160"
         />
-
-        <LegalityTable v-if="isPhone" :legalities="card.legalities" />
       </div>
     </div>
   </q-page>
@@ -216,7 +217,7 @@ import { manaIcon } from '@/utils/mana';
 
 /**
  * Card detail screen (mockup "Detalhe da carta"): the representative image with a flip button for
- * double-faced cards, every face's rules text, the legality table, the Wizards rulings and the price trend.
+ * double-faced cards, every face's rules text, the formats (legality), the Wizards rulings and the price trend.
  */
 const props = defineProps<{ id: string }>();
 

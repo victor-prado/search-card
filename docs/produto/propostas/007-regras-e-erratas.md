@@ -32,9 +32,9 @@ rulings.
   20,1 mil cartas (99,9% da Wizards, 69 do próprio Scryfall), 16 MB de texto.
 - Ligados à carta pelo `oracle_id`, como as traduções: continua um resultado por carta.
 - **No [mockup](../../mockup/mockup.html)** (telas "Detalhe da carta", desktop e celular): a seção
-  "Notas de regras", com o total. No desktop, abaixo das faces, a legalidade e as notas ficam lado a
-  lado (legalidade à esquerda), e o preço vai para baixo, com a largura toda; no celular, as notas
-  vêm logo abaixo do texto, antes do preço. Cada nota traz a data e o texto em inglês (`lang="en"`);
+  "Notas de regras", com o total. No desktop, abaixo das faces, os formatos (a legalidade) e as notas ficam
+  lado a lado (formatos à esquerda), e o preço vai para baixo, com a largura toda; no celular, um
+  embaixo do outro, na mesma ordem: texto, formatos, notas e preço. Cada nota traz a data e o texto em inglês (`lang="en"`);
   o subtítulo diz que são da Wizards e em inglês. Até três notas aparecem abertas; com mais, "Ver
   mais N notas" mostra o resto. Com o Português escolhido no seletor de idioma, a seção não muda.
   Os textos do mockup são ilustrativos.
@@ -80,6 +80,10 @@ notas", mostra se a seção é lida além das primeiras notas.
 - **2026-10-29 — no desktop, legalidade e notas lado a lado, e o preço embaixo** (legalidade à
   esquerda): as duas são consulta de regra, e o preço, com o gráfico, pede a largura toda. No
   celular, as notas logo abaixo do texto, antes do preço.
+- **2026-10-29 — a mesma ordem no celular, e "Formatos":** depois de ver no staging, a ordem é texto,
+  formatos, notas e preço também no celular (antes, as notas vinham logo depois do texto e a
+  legalidade no fim). A legalidade ocupa pouco e responde primeiro "posso usar no meu formato?". O
+  título "Legalidade" vira "Formatos", mais curto e mais claro.
 - **2026-10-29 — até três notas abertas**, o resto em "Ver mais N notas": há cartas com mais de 20
   rulings, e a seção não pode empurrar o resto da página para longe.
 - **2026-10-29 — o subtítulo não cita o Gatherer:** só diz de quem são as notas e que estão em
