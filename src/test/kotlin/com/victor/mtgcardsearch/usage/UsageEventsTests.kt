@@ -13,6 +13,7 @@ class UsageEventsTests {
         assertThat(UsageEvents.canonicalProps("search_time", mapOf("duration" to "<0.5s"))).isEqualTo("duration=<0.5s")
         assertThat(UsageEvents.canonicalProps("detail_lang_pt", emptyMap())).isEqualTo("")
         assertThat(UsageEvents.canonicalProps("price_link", emptyMap())).isEqualTo("")
+        assertThat(UsageEvents.canonicalProps("rulings_more", emptyMap())).isEqualTo("")
         assertThat(UsageEvents.canonicalProps("advanced_filters_open", emptyMap())).isEqualTo("")
     }
 

@@ -118,6 +118,15 @@ export interface CardDetail {
    * Printed text can predate errata: `oracleText` stays the reference.
    */
   translations: Partial<Record<TranslationLang, CardTranslation>>;
+  /** Wizards rulings (proposal 007), in English as published, oldest first; empty without any. */
+  rulings: CardRuling[];
+}
+
+/** One Wizards ruling of a card. */
+export interface CardRuling {
+  /** ISO date, e.g. `2021-09-24`. */
+  publishedAt: string;
+  comment: string;
 }
 
 /** A translated face (`CardDetail.TranslationFace`), same `index` as in `CardDetail.faces`. */

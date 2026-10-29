@@ -114,7 +114,8 @@
         e são atualizados uma vez por dia. Os preços são <strong>estimativas</strong> do mercado
         americano (TCGplayer) para uma impressão de referência de cada carta, convertidas para reais
         pela cotação do dólar do Banco Central. Servem para ter uma ideia do valor: nas lojas
-        brasileiras pode ser diferente, e não são preço de venda.
+        brasileiras pode ser diferente, e não são preço de venda. As notas de regras de cada carta
+        são da Wizards of the Coast, também pelo Scryfall, e ficam em inglês, como ela publica.
       </p>
       <!-- Usage metrics (proposals 003 and 008): what the app counts, said plainly -->
       <p>

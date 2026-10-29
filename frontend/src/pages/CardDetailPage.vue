@@ -165,6 +165,14 @@
 
         <CardFaces :card="shownCard!" :highlight="images.length > 1 ? shown : undefined" />
 
+        <!-- Phones: the rulings right under the text; the legality stays at the end -->
+        <CardRulings v-if="isPhone && rulings.length" :rulings="rulings" />
+        <!-- Desktop: legality and rulings side by side, both rules lookups; the price below, full width -->
+        <div v-if="!isPhone" class="detail__rules">
+          <LegalityTable :legalities="card.legalities" boxed class="detail__legality" />
+          <CardRulings v-if="rulings.length" :rulings="rulings" class="detail__rulings" />
+        </div>
+
         <PriceTrendChart
           :card-id="card.id"
           :card-name="card.name"
@@ -175,7 +183,7 @@
           :height="isPhone ? 110 : 160"
         />
 
-        <LegalityTable :legalities="card.legalities" />
+        <LegalityTable v-if="isPhone" :legalities="card.legalities" />
       </div>
     </div>
   </q-page>
@@ -186,6 +194,7 @@ import { useQuasar } from 'quasar';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import gota from '@/assets/marca/gota.svg';
 import CardFaces from '@/components/CardFaces.vue';
+import CardRulings from '@/components/CardRulings.vue';
 import LegalityTable from '@/components/LegalityTable.vue';
 import ManaCost from '@/components/ManaCost.vue';
 import PriceTrendChart from '@/components/PriceTrendChart.vue';
@@ -207,7 +216,7 @@ import { manaIcon } from '@/utils/mana';
 
 /**
  * Card detail screen (mockup "Detalhe da carta"): the representative image with a flip button for
- * double-faced cards, every face's rules text, the price trend and the legality table.
+ * double-faced cards, every face's rules text, the legality table, the Wizards rulings and the price trend.
  */
 const props = defineProps<{ id: string }>();
 
@@ -309,6 +318,9 @@ const chips = computed(() => {
     c.cmc != null ? `CMC ${c.cmc.toLocaleString('pt-BR')}` : null,
   ].filter((chip): chip is string => chip != null);
 });
+
+/** The Wizards rulings; an older API without the field counts as none. */
+const rulings = computed(() => card.value?.rulings ?? []);
 
 /** Color identity with the official mana symbols, in WUBRG order. */
 const identity = computed(() =>
@@ -681,6 +693,25 @@ onBeforeUnmount(() => {
 
 .detail__language-note--alone {
   margin-top: 14px;
+}
+
+// ─── legality and rulings (desktop) ───
+
+.detail__rules {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.detail__legality {
+  flex: 1 1 340px;
+  min-width: 0;
+}
+
+.detail__rulings {
+  flex: 1 1 340px;
+  min-width: 0;
 }
 
 // ─── messages ───

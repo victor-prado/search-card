@@ -53,6 +53,66 @@ test('single-faced card: image, artist credit, price trend and legality', async 
   ).toContainText('Legal');
 });
 
+test('rulings: the first three, "Ver mais" for the rest, beside the legality on desktop', async ({
+  page,
+}, info) => {
+  await page.goto(`/cards/${CARDS.delver.id}`);
+
+  const rulings = page.getByRole('region', { name: /Notas de regras/ });
+  await expect(rulings.getByRole('heading', { level: 2 })).toHaveText('Notas de regras · 5');
+  await expect(rulings).toContainText('Da Wizards of the Coast');
+  const items = rulings.getByRole('listitem');
+  await expect(items).toHaveCount(3);
+  await expect(items.first()).toHaveText(
+    /^22 de set\. de 2011\s*You may reveal the card even if it isn't an instant or sorcery card\.$/,
+  );
+  await expect(items.first().locator('[lang="en"]')).toHaveCount(1);
+
+  const more = rulings.getByRole('button', { name: 'Ver mais 2 notas' });
+  await expect(more).toHaveAttribute('aria-expanded', 'false');
+  await more.click();
+  await expect(items).toHaveCount(5);
+  const less = rulings.getByRole('button', { name: 'Ver menos' });
+  await expect(less).toHaveAttribute('aria-expanded', 'true');
+  await less.click();
+  await expect(items).toHaveCount(3);
+
+  const legality = page.getByRole('region', { name: 'Legalidade por formato' });
+  const price = page.getByRole('region', { name: 'Preço estimado' });
+  const [r, l, p] = await Promise.all([rulings, legality, price].map((x) => x.boundingBox()));
+  if (info.project.name === 'desktop') {
+    // Side by side, the legality first; the price below both, full width
+    expect(l!.x).toBeLessThan(r!.x);
+    expect(Math.abs(l!.y - r!.y)).toBeLessThan(2);
+    expect(p!.y).toBeGreaterThan(Math.max(l!.y + l!.height, r!.y + r!.height));
+  } else {
+    // Phones: the rulings under the text, then the price, the legality at the end
+    expect(r!.y).toBeLessThan(p!.y);
+    expect(p!.y).toBeLessThan(l!.y);
+    await expect(rulings).toContainText('Só existem em inglês.');
+  }
+});
+
+test('a card without rulings has no rulings section', async ({ page }) => {
+  await page.goto(`/cards/${CARDS.fireIce.id}`);
+
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Legalidade por formato' })).toBeVisible();
+  await expect(page.getByRole('region', { name: /Notas de regras/ })).toHaveCount(0);
+});
+
+test('in Portuguese the rulings stay in English, all shown when three or fewer', async ({
+  page,
+}) => {
+  await page.goto(`/cards/${CARDS.bolt.id}?lang=pt`);
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Raio');
+  const rulings = page.getByRole('region', { name: /Notas de regras/ });
+  await expect(rulings.getByRole('listitem')).toHaveCount(2);
+  await expect(rulings).toContainText('Lightning Bolt can target any creature');
+  await expect(rulings.getByRole('button')).toHaveCount(0);
+});
+
 test('the header field suggests another card and opens it', async ({ page }, info) => {
   test.skip(info.project.name === 'mobile', 'phones have only the way back to the search');
   await page.goto(`/cards/${CARDS.delver.id}`);

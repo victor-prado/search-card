@@ -101,6 +101,13 @@ for (const [name, card] of [
   });
 }
 
+test('detail: every ruling open', async ({ page }) => {
+  await page.goto(`/cards/${CARDS.delver.id}`);
+  await page.getByRole('button', { name: 'Ver mais 2 notas' }).click();
+  await expect(page.getByRole('button', { name: 'Ver menos' })).toBeVisible();
+  await audit(page);
+});
+
 test('detail: suggestions in the header field', async ({ page }, info) => {
   test.skip(info.project.name === 'mobile', 'phones have only the way back to the search');
   await page.goto(`/cards/${CARDS.bolt.id}`);

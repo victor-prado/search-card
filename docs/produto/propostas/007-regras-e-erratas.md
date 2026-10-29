@@ -1,6 +1,6 @@
 # 007 — Regras e erratas na carta
 
-**Status:** aprovada (2026-10-29, tarefas 87–89)
+**Status:** em andamento (aprovada em 2026-10-29, tarefas 87–89)
 
 ## O problema
 

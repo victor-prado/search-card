@@ -52,7 +52,8 @@ data class WeeklyReport(
         appendLine("Sugestões pedidas: $suggestions, ${daily.n("autocomplete.empty")} sem nenhuma; " +
             "${daily.n("autocomplete.matched_pt")} com a primeira pelo nome em português. " +
             "Detalhes abertos: ${daily.n("detail.views")}; trocados para português: ${count("detail_lang_pt")}; " +
-            "com clique em \"Ver na LigaMagic\": ${count("price_link")}. " +
+            "com clique em \"Ver na LigaMagic\": ${count("price_link")}; " +
+            "com as notas de regras abertas em \"Ver mais\": ${count("rulings_more")}. " +
             "Filtros avançados abertos na página inicial: ${count("advanced_filters_open")}.")
         appendLine()
 

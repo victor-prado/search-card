@@ -216,10 +216,29 @@ const shortDate = new Intl.DateTimeFormat('pt-BR', {
   timeZone: 'UTC',
 });
 const longDate = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeZone: 'UTC' });
+const fullDate = new Intl.DateTimeFormat('pt-BR', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
 
 /** `2026-10-07` → `07 de out.` */
 export function formatShortDate(date: string): string {
   return shortDate.format(new Date(`${date}T00:00:00Z`));
+}
+
+/** Rulings shown before "Ver mais N notas" in the detail (proposal 007). */
+export const RULINGS_SHOWN = 3;
+
+/** `Ver mais 2 notas`, `Ver mais 1 nota` */
+export function moreRulingsLabel(hidden: number): string {
+  return `Ver mais ${hidden} ${hidden === 1 ? 'nota' : 'notas'}`;
+}
+
+/** `2021-09-24` → `24 de set. de 2021` (the date of a ruling) */
+export function formatFullDate(date: string): string {
+  return fullDate.format(new Date(`${date}T00:00:00Z`));
 }
 
 /** `2026-10-07` → `07/10/2026` */

@@ -63,5 +63,15 @@
       "setCode": "clb",
       "releasedAt": "2022-06-10"
     }
-  }
+  },
+  "rulings": [
+    {
+      "publishedAt": "2024-11-08",
+      "comment": "Lightning Bolt can target any creature, player, planeswalker or battle."
+    },
+    {
+      "publishedAt": "2024-11-08",
+      "comment": "If the target becomes illegal before Lightning Bolt resolves, it doesn't resolve."
+    }
+  ]
 }

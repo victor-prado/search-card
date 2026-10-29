@@ -3,10 +3,12 @@ import {
   FORMATS,
   findIgnoringAccents,
   foldText,
+  formatFullDate,
   formatPriceBrl,
   formatPriceIn,
   formatPriceUsd,
   ligaMagicUrl,
+  moreRulingsLabel,
   priceCurrency,
   priceIn,
   shownLegalities,
@@ -125,5 +127,17 @@ describe('LigaMagic link', () => {
       url('Sheoldred%2C+the+Apocalypse'),
     );
     expect(ligaMagicUrl("Urza's Saga", 'saga')).toBe(url('Urza%27s+Saga'));
+  });
+});
+
+describe('rulings', () => {
+  it('dates a ruling with the day, the short month and the year', () => {
+    expect(formatFullDate('2021-09-24')).toBe('24 de set. de 2021');
+    expect(formatFullDate('2011-09-02')).toBe('2 de set. de 2011');
+  });
+
+  it('says how many rulings "Ver mais" opens', () => {
+    expect(moreRulingsLabel(2)).toBe('Ver mais 2 notas');
+    expect(moreRulingsLabel(1)).toBe('Ver mais 1 nota');
   });
 });

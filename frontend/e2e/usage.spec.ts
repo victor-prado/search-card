@@ -35,6 +35,24 @@ test('switching the detail to Portuguese is an event, sent in the next batch', a
     .toContain('detail_lang_pt');
 });
 
+test('"Ver mais" in the rulings is an event, only when opening', async ({ page }) => {
+  await page.clock.install();
+  const api = await mockApi(page);
+  await page.goto(`/cards/${CARDS.delver.id}`);
+
+  await page.getByRole('button', { name: 'Ver mais 2 notas' }).click();
+  await page.getByRole('button', { name: 'Ver menos' }).click();
+
+  await page.clock.runFor(31_000);
+  await expect
+    .poll(() => api.usage.flatMap((report) => report.events ?? []).map((e) => e.name))
+    .toContain('rulings_more');
+  const sent = api.usage
+    .flatMap((report) => report.events ?? [])
+    .filter((e) => e.name === 'rulings_more');
+  expect(sent).toHaveLength(1);
+});
+
 test('the LigaMagic link opens the card there in a new tab, and is an event', async ({
   page,
   context,

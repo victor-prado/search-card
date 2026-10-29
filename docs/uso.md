@@ -60,6 +60,7 @@ A lista fechada — o backend descarta o resto. Fica em `usage/UsageEvents.kt` e
 | `search_time` | `duration`: `<0.5s`, `0.5-2s`, `>2s` | A busca está lenta? |
 | `detail_lang_pt` | — | O português no detalhe é usado? |
 | `price_link` | — | O preço convertido basta, ou a pessoa vai atrás do preço das lojas na LigaMagic? (proposta 009) |
+| `rulings_more` | — | As notas de regras do detalhe são lidas além das três primeiras? (proposta 007) |
 | `advanced_filters_open` | — | Na página inicial, quem chega abre os filtros avançados ou só digita? |
 
 `props` guarda as propriedades como `chave=valor` em ordem alfabética, separadas por `;`

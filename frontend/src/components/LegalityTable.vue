@@ -1,5 +1,5 @@
 <template>
-  <section :aria-labelledby="`${uid}-title`">
+  <section :aria-labelledby="`${uid}-title`" :class="{ 'legal--boxed': boxed }">
     <h2 :id="`${uid}-title`" class="legal__title font-display">
       Legalidade<span class="legal__title-rest"> por formato</span>
     </h2>
@@ -24,7 +24,11 @@ import { LEGALITY_LABELS, shownLegalities } from '@/utils/format';
  * The formats most played, on paper and on MTG Arena, in the app's order — Commander leading (mockup:
  * "Legalidade por formato"). The others Scryfall reports are left out (`shownLegalities`).
  */
-const props = defineProps<{ legalities: Record<string, Legality> }>();
+const props = defineProps<{
+  legalities: Record<string, Legality>;
+  /** In a white panel, beside the rulings (desktop detail): just "Legalidade", the rows on the page tone. */
+  boxed?: boolean;
+}>();
 
 const uid = useId();
 
@@ -39,6 +43,35 @@ const rows = computed(() =>
 </script>
 
 <style scoped lang="scss">
+.legal--boxed {
+  padding: 20px;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+
+  .legal__title-rest {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .legal__grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+
+  .legal__row {
+    padding: 10px 12px;
+    background: var(--bg);
+  }
+
+  // Narrower than the full-width table: whole words, so "Standard" never breaks in two
+  .legal__format {
+    font-size: 14px;
+    overflow-wrap: normal;
+  }
+}
+
 .legal__title {
   margin: 0 0 12px;
   font-size: 22px;
