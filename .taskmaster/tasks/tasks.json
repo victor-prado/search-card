@@ -1250,12 +1250,80 @@
         "status": "review",
         "subtasks": [],
         "updatedAt": "2026-10-29T16:00:00.000Z"
+      },
+      {
+        "id": "90",
+        "title": "Produto: registrar a saída do histórico de preço",
+        "description": "Registrar a decisão de tirar o histórico de preço (gráfico de tendência) do produto: proposta nova e a visão atualizada. Só documentação.",
+        "details": "- Proposta docs/produto/propostas/010-sem-historico-de-preco.md (a partir do _modelo.md), status \"aprovada\": o problema (o gráfico não se mostrou útil o bastante e o price_history é a tabela que mais cresce, perto do limite de 1 GB do banco — arquitetura §6), a menor versão (detalhe só com o preço de hoje, como em docs/mockup/exploracao/sem-historico-de-preco.html), como saber se deu certo (ninguém sente falta no \"Opine\"; banco estável) e as Decisões (o que fazer com os dados já gravados — ver a tarefa 94).\n- Índice em docs/produto/README.md.\n- docs/produto/visao.md: em \"O que o Mana Bem é hoje\", \"preço estimado com a tendência\" vira \"preço estimado\"; uma linha no Histórico com a data e o porquê.\n- Pode ir para staging e main de uma vez (só docs).",
+        "testStrategy": "Revisão: a proposta segue o modelo, o índice tem a linha nova e a visão não fala mais em tendência.",
+        "priority": "high",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-03T12:00:00.000Z"
+      },
+      {
+        "id": "91",
+        "title": "Frontend: detalhe sem o gráfico de preço",
+        "description": "O bloco de preço do detalhe mostra só o preço de hoje, sem o seletor de período e sem o gráfico, como no mockup exploratório.",
+        "details": "- Mockup: aplicar a mudança às telas de detalhe (desktop e mobile) de docs/mockup/mockup.html, num commit \"Mockup: …\" antes do código; apagar docs/mockup/exploracao/sem-historico-de-preco.html e o gerador (o mockup principal passa a ser a referência).\n- CardDetailPage.vue: tirar o PriceTrendChart, o segmentado 30d/90d/1a e a chamada de cardApi.prices; o aviso vira \"Preço de hoje nos EUA (TCGplayer, via Scryfall) convertido pelo dólar do Banco Central · impressão representativa · não é preço de venda\". Continuam o \"≈ R$\", a linha do dólar com a cotação e \"Ver na LigaMagic\".\n- Apagar components/PriceTrendChart.vue e utils/price-chart.ts (e os testes deles); tirar prices() de services/api/cards.ts e o tipo do ponto de preço de types/api.ts, com os testes.\n- utils/behavior.ts: tirar o endpoint \"prices\" da classificação dos erros da API.\n- AboutPage.vue: \"o preço estimado, com a tendência dos últimos…\" vira só o preço estimado.\n- E2E: tirar /prices de e2e/mock-api.ts e os casos do gráfico de detail.spec.ts; o a11y continua passando.\n- Docs: arquitetura §5.1 (tela de detalhe: tirar \"Gráfico sem biblioteca\" e \"Período\"; tabela de telas e §5.2 sem PriceTrendChart e price-chart) e \"Preço em reais\"; CLAUDE.md \"Estado atual\" se mudar.",
+        "testStrategy": "npm run lint:check, npm run typecheck, npm test, npm run test:e2e e npm run build:pwa. Conferir no staging o detalhe no desktop e no celular, e que o detalhe não chama mais /prices (aba Rede).",
+        "priority": "high",
+        "dependencies": [
+          "90"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-03T12:00:00.000Z"
+      },
+      {
+        "id": "92",
+        "title": "Backend: tirar o endpoint do histórico de preço",
+        "description": "Remover GET /api/cards/{id}/prices e o código de leitura do histórico, depois que o frontend sem o gráfico estiver em produção.",
+        "details": "- Só depois da tarefa 91 na main: PWAs antigos, em cache, ainda chamam /prices até atualizar; sem o endpoint, eles mostram o erro só no bloco do gráfico, mas é melhor dar uns dias.\n- Apagar price/api/PriceController.kt, price/service/PriceHistoryService.kt, price/domain/PricePoint.kt e a parte de leitura de PriceHistoryRepository; ExchangeRateRepository fica só com a cotação mais recente (sai a leitura por período com floorEntry).\n- usage/UsageEvents.kt: tirar \"prices\" do api_error (o frontend da 91 já não manda).\n- perf/search-load.js: tirar o cenário prices e o limiar dele.\n- Testes: apagar PriceHistoryServiceTests e os casos de /prices em CardApiTests, ApiErrorTests e CatalogEndToEndTests.\n- Docs: arquitetura §4.2 (módulo price), §4.3 (a linha do endpoint), §4.5.2 (leitura) e §5; docs/performance.md se citar o endpoint.",
+        "testStrategy": "./gradlew test com o Postgres do docker compose; /api/cards/{id}/prices responde 404 (RFC 9457) no staging; o detalhe continua com priceUsd, priceBrl e exchangeRate.",
+        "priority": "medium",
+        "dependencies": [
+          "91"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-03T12:00:00.000Z"
+      },
+      {
+        "id": "93",
+        "title": "Backend: parar de gravar o snapshot diário de preço",
+        "description": "O sync do catálogo deixa de gravar em price_history; o preço atual continua em cached_cards.price_usd.",
+        "details": "- sync/service/CatalogWriter.kt: tirar o INSERT em price_history e o que conta ou registra o snapshot.\n- sync/service/ExchangeRateWriter.kt: oldestPriceDate() lê o price_history para a primeira carga das cotações; com a tabela vazia, começar de hoje menos 7 dias (só a cotação mais recente é usada) e tirar a leitura.\n- Testes: ScryfallSyncServiceTests e CachedCardMappingTests sem as verificações de price_history; o teste das cotações com tabela vazia.\n- Docs: arquitetura §4.5 (fluxo e decisões: \"Snapshot de preço\"), §4.5.2 (\"desde uma semana antes do price_history mais antigo\") e §1 (dados não reconstruíveis: sobra o feedback).",
+        "testStrategy": "./gradlew test; no staging, depois de um sync, SELECT max(captured_at) FROM price_history não avança e o preço do detalhe continua o do dia.",
+        "priority": "medium",
+        "dependencies": [
+          "92"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-03T12:00:00.000Z"
+      },
+      {
+        "id": "94",
+        "title": "Banco: apagar o price_history",
+        "description": "Migração que apaga a tabela price_history e a documentação que fala dela. Antes, decidir se guarda uma cópia dos dados.",
+        "details": "- Decidir antes (anotar nas Decisões da proposta 010): guardar uma cópia do histórico de produção (psql \\copy para CSV, fora do repo) ou apagar sem cópia. Os dados não se reconstroem.\n- git pull e conferir o número da próxima migração (hoje V12): DROP TABLE price_history. Apagar price/domain/PriceHistory.kt e o resto do PriceHistoryRepository.\n- Docs: arquitetura §3 (lista de migrações), §6 (tabela e o parágrafo do limite de 1 GB) e §7 (backups: sobra o feedback); CLAUDE.md \"Estado atual\" (Backend: sem histórico de preço; Migrações V1–V12; \"Em aberto\" sem o price_history); docs/deploy-render.md (seções do banco), docs/banco-local.md (tabelas esperadas e o que se perde); comentário do render.yaml.\n- Depois do deploy, conferir o tamanho do banco no painel do Render e anotar em docs/deploy-render.md.",
+        "testStrategy": "./gradlew test (o Flyway aplica a V12 no banco de teste); no staging, \\dt sem price_history; o detalhe e a busca (inclusive sort=price) funcionam.",
+        "priority": "low",
+        "dependencies": [
+          "93"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-03T12:00:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-10-29T16:00:00.000Z",
-      "taskCount": 89,
+      "lastModified": "2026-11-03T12:00:00.000Z",
+      "taskCount": 94,
       "completedCount": 85,
       "tags": [
         "master"
