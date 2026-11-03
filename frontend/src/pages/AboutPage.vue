@@ -69,8 +69,7 @@
           </span>
           <span>
             <strong>Ver tudo de uma carta num lugar só:</strong> texto, as duas faces quando a carta
-            tem verso, legalidade em cada formato e o preço estimado, com a tendência dos últimos
-            meses.
+            tem verso, legalidade em cada formato e o preço estimado.
           </span>
         </li>
       </ul>

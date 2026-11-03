@@ -81,7 +81,7 @@ export function formatPriceBrl(value: number | null | undefined): string {
 
 /**
  * Prices are shown in reais, converted from Scryfall's dollar by the Banco Central's rate (proposal
- * 009); in dollars only while there is no rate yet. A list or a chart is all in one currency.
+ * 009); in dollars only while there is no rate yet. A list is all in one currency.
  */
 export type Currency = 'BRL' | 'USD';
 

@@ -25,18 +25,11 @@ test('single-faced card: image, artist credit, price trend and legality', async 
   const price = page.getByRole('region', { name: 'Preço estimado' });
   await expect(price).toContainText(/≈\sR\$\s4,38/);
   await expect(price).toContainText(/US\$\s0,87 · dólar a R\$\s5,04 em 22 de out\./);
+  await expect(price).toContainText('Preço de hoje nos EUA');
   await expect(price).toContainText('convertido pelo dólar do Banco Central');
-  const chart = page.locator('svg[role="img"]');
-  await expect(chart).toBeVisible();
-  await expect(chart.locator('polyline')).not.toHaveCount(0);
-
-  const yearRequest = page.waitForRequest((r) => r.url().includes('/prices?days=365'));
-  await page.getByRole('button', { name: 'Último ano' }).click();
-  await yearRequest;
-  await expect(page.getByRole('button', { name: 'Último ano' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  // Only today's price: no period selector, no chart (proposal 010)
+  await expect(price.getByRole('group', { name: 'Período' })).toHaveCount(0);
+  await expect(price.locator('svg')).toHaveCount(0);
 
   const legality = page.getByRole('region', { name: 'Formatos' });
   // Only the formats most played, on paper and on MTG Arena, in the app's order: the fixture has
@@ -241,7 +234,7 @@ test('double-faced card: the tip explains the flip, and the identity uses the of
   await expect(identity.locator('i.ms.ms-cost.ms-u')).toBeVisible();
 });
 
-test('a card without price or history says so', async ({ page }) => {
+test('a card without a price says so', async ({ page }) => {
   // Registered after mockApi, so it answers first
   await page.route(
     (url) => url.pathname.startsWith(`/api/cards/${CARDS.bolt.id}`),
@@ -249,18 +242,14 @@ test('a card without price or history says so', async ({ page }) => {
       route.fulfill({
         headers: { 'access-control-allow-origin': '*' },
         contentType: 'application/json',
-        body: JSON.stringify(
-          route.request().url().includes('/prices')
-            ? []
-            : { ...CARDS.bolt, priceUsd: null, priceBrl: null },
-        ),
+        body: JSON.stringify({ ...CARDS.bolt, priceUsd: null, priceBrl: null }),
       }),
   );
   await page.goto(`/cards/${CARDS.bolt.id}`);
 
   const price = page.getByRole('region', { name: 'Preço estimado' });
   await expect(price).toContainText('—');
-  await expect(price).toContainText('Ainda não há histórico de preço para esta carta');
+  await expect(price).toContainText('não é preço de venda');
   // One face only: the type line sits under the title
   await expect(page.getByText('Instant', { exact: true })).toBeVisible();
 });

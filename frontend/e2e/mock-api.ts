@@ -138,10 +138,8 @@ export async function mockApi(page: Page): Promise<MockApi> {
         }
         return json(route, search(params));
       }
-      const [, id, prices] = path.match(/^\/cards\/([^/]+)(\/prices)?$/) ?? [];
-      if (id && byId.has(id)) {
-        return json(route, prices ? priceTrend(Number(params.get('days') ?? 90)) : byId.get(id));
-      }
+      const [, id] = path.match(/^\/cards\/([^/]+)$/) ?? [];
+      if (id && byId.has(id)) return json(route, byId.get(id));
       return route.fulfill({
         status: 404,
         headers: CORS,
@@ -179,17 +177,4 @@ function search(params: URLSearchParams) {
   );
   if (colors.length === 0) return { ...searchPage, page: Number(params.get('page') ?? 0) };
   return { content, page: 0, size: 20, totalElements: content.length, totalPages: 1 };
-}
-
-/** One point a day up to today (UTC), a gentle wave around US$ 1.40, in reais at R$ 5.0383. */
-function priceTrend(days: number) {
-  const today = Date.UTC(
-    new Date().getUTCFullYear(),
-    new Date().getUTCMonth(),
-    new Date().getUTCDate(),
-  );
-  return Array.from({ length: days }, (_, i) => ({
-    date: new Date(today - (days - 1 - i) * 86_400_000).toISOString().slice(0, 10),
-    priceUsd: Math.round((1.4 + 0.3 * Math.sin(i / 7)) * 100) / 100,
-  })).map((p) => ({ ...p, priceBrl: Math.round(p.priceUsd * 5.0383 * 100) / 100 }));
 }

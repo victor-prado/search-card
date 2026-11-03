@@ -1259,9 +1259,9 @@
         "testStrategy": "Revisão: a proposta segue o modelo, o índice tem a linha nova e a visão não fala mais em tendência.",
         "priority": "high",
         "dependencies": [],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-11-03T12:00:00.000Z"
+        "updatedAt": "2026-11-03T14:40:00.000Z"
       },
       {
         "id": "91",
@@ -1273,9 +1273,9 @@
         "dependencies": [
           "90"
         ],
-        "status": "pending",
+        "status": "review",
         "subtasks": [],
-        "updatedAt": "2026-11-03T12:00:00.000Z"
+        "updatedAt": "2026-11-03T14:40:00.000Z"
       },
       {
         "id": "92",
@@ -1322,9 +1322,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-03T12:00:00.000Z",
+      "lastModified": "2026-11-03T14:40:00.000Z",
       "taskCount": 94,
-      "completedCount": 85,
+      "completedCount": 86,
       "tags": [
         "master"
       ]

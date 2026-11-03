@@ -83,19 +83,15 @@ describe('cardApi', () => {
     await expect(api.search({ q: 'bolt' })).resolves.toEqual(page);
   });
 
-  it('builds the autocomplete, detail and price URLs', async () => {
+  it('builds the autocomplete and detail URLs', async () => {
     const { api, urls } = fakeApi();
 
     await api.autocomplete('light', 5);
     await api.getCard('a/b');
-    await api.getPriceTrend('abc', 30);
-    await api.getPriceTrend('abc');
 
     expect(urls).toEqual([
       'http://api.test/api/cards/autocomplete?q=light&limit=5',
       'http://api.test/api/cards/a/b',
-      'http://api.test/api/cards/abc/prices?days=30',
-      'http://api.test/api/cards/abc/prices',
     ]);
   });
 
@@ -139,7 +135,7 @@ describe('cardApi', () => {
   it('reports a 500 without a body', async () => {
     const { api } = fakeApi({ status: 500, data: '' });
 
-    await expect(api.getPriceTrend('x')).rejects.toMatchObject({
+    await expect(api.getCard('x')).rejects.toMatchObject({
       status: 500,
       problem: null,
       message: 'HTTP 500',

@@ -65,7 +65,6 @@ export function apiEndpoint(url: string): UsageValue<'api_error', 'endpoint'> | 
   const path = url.split('?')[0] ?? '';
   if (path.endsWith('/cards/search')) return 'search';
   if (path.endsWith('/cards/autocomplete')) return 'autocomplete';
-  if (/\/cards\/[^/]+\/prices$/.test(path)) return 'prices';
   if (/\/cards\/[^/]+$/.test(path)) return 'detail';
   if (path.endsWith('/feedback')) return 'feedback';
   return null;

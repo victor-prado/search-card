@@ -97,7 +97,7 @@ for (const [name, card] of [
   test(`detail: ${name} card`, async ({ page }) => {
     await page.goto(`/cards/${card.id}`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(page.locator('svg[role="img"]')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Preço estimado' })).toBeVisible();
     await audit(page);
   });
 }

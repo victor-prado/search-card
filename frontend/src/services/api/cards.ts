@@ -1,13 +1,6 @@
 import type { AxiosInstance, AxiosRequestConfig } from 'axios';
 import { http } from './http';
-import type {
-  CardDetail,
-  CardSuggestion,
-  CardSummary,
-  Page,
-  PricePoint,
-  SearchParams,
-} from '@/types/api';
+import type { CardDetail, CardSuggestion, CardSummary, Page, SearchParams } from '@/types/api';
 
 /** Per-call options; `signal` aborts the request (e.g. when a newer autocomplete query starts). */
 export type RequestOptions = Pick<AxiosRequestConfig, 'signal'>;
@@ -56,19 +49,6 @@ export function createCardApi(client: AxiosInstance) {
     /** By Scryfall ID or oracle ID; rejects with a 404 `ApiError` if the card does not exist. */
     async getCard(id: string, options: RequestOptions = {}): Promise<CardDetail> {
       const res = await client.get<CardDetail>(cardPath(id), options);
-      return res.data;
-    },
-
-    /** Last `days` days (1–3650, default 90), oldest first; `[]` when there is no history. */
-    async getPriceTrend(
-      id: string,
-      days?: number,
-      options: RequestOptions = {},
-    ): Promise<PricePoint[]> {
-      const res = await client.get<PricePoint[]>(`${cardPath(id)}/prices`, {
-        params: { days },
-        ...options,
-      });
       return res.data;
     },
   };

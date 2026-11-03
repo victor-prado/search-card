@@ -157,15 +157,6 @@ export interface CardTranslation {
   releasedAt: string | null;
 }
 
-/** `GET /api/cards/{id}/prices` item. */
-export interface PricePoint {
-  /** ISO date (UTC). */
-  date: string;
-  priceUsd: number | null;
-  /** In reais at that day's rate (or the newest before it): the line also shows the dollar moving. */
-  priceBrl: number | null;
-}
-
 /** The Banco Central's PTAX sell rate on `date` (`price/domain/ExchangeRate.kt`). */
 export interface ExchangeRate {
   /** ISO date. */

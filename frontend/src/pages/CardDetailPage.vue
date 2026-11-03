@@ -170,14 +170,12 @@
         <LegalityTable :legalities="card.legalities" />
         <CardRulings v-if="rulings.length" :rulings="rulings" />
 
-        <PriceTrendChart
-          :card-id="card.id"
+        <CardPrice
           :card-name="card.name"
           :card-layout="card.layout"
           :price-usd="card.priceUsd"
           :price-brl="card.priceBrl"
           :exchange-rate="card.exchangeRate"
-          :height="isPhone ? 110 : 160"
         />
       </div>
     </div>
@@ -189,10 +187,10 @@ import { useQuasar } from 'quasar';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import gota from '@/assets/marca/gota.svg';
 import CardFaces from '@/components/CardFaces.vue';
+import CardPrice from '@/components/CardPrice.vue';
 import CardRulings from '@/components/CardRulings.vue';
 import LegalityTable from '@/components/LegalityTable.vue';
 import ManaCost from '@/components/ManaCost.vue';
-import PriceTrendChart from '@/components/PriceTrendChart.vue';
 import RarityBadge from '@/components/RarityBadge.vue';
 import BrandMessage from '@/components/BrandMessage.vue';
 import { ApiError, cardApi, isCanceled } from '@/services/api';
@@ -211,7 +209,7 @@ import { manaIcon } from '@/utils/mana';
 
 /**
  * Card detail screen (mockup "Detalhe da carta"): the representative image with a flip button for
- * double-faced cards, every face's rules text, the formats (legality), the Wizards rulings and the price trend.
+ * double-faced cards, every face's rules text, the formats (legality), the Wizards rulings and today's estimated price.
  */
 const props = defineProps<{ id: string }>();
 

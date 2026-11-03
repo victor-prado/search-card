@@ -1,6 +1,6 @@
 # search-card
 
-Busca e consulta de cartas de Magic: The Gathering — oracle text, imagem e preço representativos, legalidade em todos os formatos e tendência de preço. Uma carta, um resultado; sem conta, sem anúncios. Dados do [Scryfall](https://scryfall.com).
+Busca e consulta de cartas de Magic: The Gathering — oracle text, imagem e preço representativos, legalidade em todos os formatos e preço estimado. Uma carta, um resultado; sem conta, sem anúncios. Dados do [Scryfall](https://scryfall.com).
 
 - **Backend:** Kotlin + Spring Boot 4.x, PostgreSQL 16+ (`pg_trgm`), Flyway
 - **Frontend:** Quasar (Vue 3 + TypeScript), PWA

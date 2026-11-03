@@ -9,7 +9,6 @@ import {
   usesTranslatedImage,
 } from './card-faces';
 import { layoutLabel } from './format';
-import { layoutChart, nearestPoint, niceTicks, priceChange } from './price-chart';
 
 const base: CardDetail = {
   id: 'c1',
@@ -241,103 +240,5 @@ describe('cards in Portuguese', () => {
   it('leaves a card without a translation as it is', () => {
     expect(inLanguage(base, 'pt')).toBe(base);
     expect(hasTranslatedText(base, 'pt')).toBe(false);
-  });
-});
-
-describe('price chart', () => {
-  const box = { width: 300, height: 100, padding: { top: 0, right: 0, bottom: 0, left: 0 } };
-
-  it('picks round ticks, and a band around a flat series', () => {
-    expect(niceTicks(0.18, 0.24)).toEqual([0.15, 0.2, 0.25]);
-    expect(niceTicks(1.5, 1.5)).toEqual([1.2, 1.4, 1.6, 1.8]);
-    expect(niceTicks(0.001, 120)).toEqual([0, 100, 200]);
-  });
-
-  it('places points on the whole period, so a short history starts mid-chart', () => {
-    const layout = layoutChart(
-      [
-        { date: '2026-10-06', priceUsd: 1, priceBrl: null },
-        { date: '2026-10-07', priceUsd: 2, priceBrl: null },
-      ],
-      box,
-      3,
-      '2026-10-07',
-    );
-    expect(layout.points.map((p) => [p.x, p.y])).toEqual([
-      [150, 100],
-      [300, 0],
-    ]);
-    expect(layout.segments).toEqual(['150,100 300,0']);
-  });
-
-  it('breaks the line where a day has no price', () => {
-    const layout = layoutChart(
-      [
-        { date: '2026-10-01', priceUsd: 1, priceBrl: null },
-        { date: '2026-10-02', priceUsd: 1.2, priceBrl: null },
-        { date: '2026-10-03', priceUsd: null, priceBrl: null },
-        { date: '2026-10-04', priceUsd: 1.1, priceBrl: null },
-      ],
-      box,
-      4,
-      '2026-10-04',
-    );
-    expect(layout.segments).toHaveLength(2);
-    expect(layout.points).toHaveLength(3);
-  });
-
-  it('handles one point and no data', () => {
-    expect(
-      layoutChart([{ date: '2026-10-07', priceUsd: 0.33, priceBrl: null }], box, 90, '2026-10-07')
-        .points[0],
-    ).toMatchObject({ x: 300 });
-    expect(layoutChart([], box, 90, '2026-10-07')).toEqual({
-      points: [],
-      segments: [],
-      yTicks: [],
-    });
-  });
-
-  it('draws the line in reais when asked', () => {
-    const layout = layoutChart(
-      [
-        { date: '2026-10-06', priceUsd: 1, priceBrl: 5 },
-        { date: '2026-10-07', priceUsd: 1, priceBrl: 6 },
-      ],
-      box,
-      2,
-      '2026-10-07',
-      'BRL',
-    );
-    expect(layout.points.map((p) => p.price)).toEqual([5, 6]);
-    expect(layout.yTicks.map((t) => t.value)).toContain(6);
-    expect(
-      priceChange(
-        [
-          { date: 'a', priceUsd: 1, priceBrl: 5 },
-          { date: 'b', priceUsd: 1, priceBrl: 6 },
-        ],
-        'BRL',
-      ),
-    ).toBeCloseTo(0.2);
-  });
-
-  it('snaps to the nearest point and computes the change', () => {
-    const pts = [{ x: 0 }, { x: 50 }, { x: 100 }].map((p, i) => ({
-      ...p,
-      y: 0,
-      price: i,
-      date: '',
-    }));
-    expect(nearestPoint(pts, 70)).toBe(1);
-    expect(nearestPoint([], 70)).toBe(-1);
-    expect(
-      priceChange([
-        { date: 'a', priceUsd: 2, priceBrl: null },
-        { date: 'b', priceUsd: null, priceBrl: null },
-        { date: 'c', priceUsd: 3, priceBrl: null },
-      ]),
-    ).toBe(0.5);
-    expect(priceChange([{ date: 'a', priceUsd: 2, priceBrl: null }])).toBeNull();
   });
 });

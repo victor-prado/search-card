@@ -41,7 +41,7 @@ Na primeira vez, se o Chromium não estiver instalado: `npx playwright install c
 
 ## Cliente da API
 
-Use `cardApi` de `@/services/api` (não o axios direto): métodos tipados para autocomplete, busca, detalhe e tendência de preço, com os DTOs em `@/types/api` espelhando o backend (campos ausentes chegam como `null`). Erros viram `ApiError` (`status`, `detail` do corpo RFC 9457; `status` `null` quando o backend não responde). Para descartar requisições antigas — ex.: no autocomplete — passe `{ signal }` de um `AbortController` e ignore os erros em que `isCanceled(e)`.
+Use `cardApi` de `@/services/api` (não o axios direto): métodos tipados para autocomplete, busca e detalhe, com os DTOs em `@/types/api` espelhando o backend (campos ausentes chegam como `null`). Erros viram `ApiError` (`status`, `detail` do corpo RFC 9457; `status` `null` quando o backend não responde). Para descartar requisições antigas — ex.: no autocomplete — passe `{ signal }` de um `AbortController` e ignore os erros em que `isCanceled(e)`.
 
 ## Variáveis (`.env`)
 
