@@ -24,7 +24,7 @@ Uma busca de cartas e uma página de detalhe, numa PWA que funciona bem no celul
 - busca pelo nome, em inglês ou em português, tolerante a erro de digitação, e pelo texto da carta;
 - filtros por cor, identidade de cor, tipo, valor de mana, raridade e formato;
 - detalhe com texto Oracle (e o texto impresso em português, quando existe), faces das cartas de
-  duas faces, preço estimado com a tendência e a legalidade em cada formato;
+  duas faces, preço estimado e a legalidade em cada formato;
 - um canal de feedback anônimo ("Opine").
 
 Está em **beta**, com as primeiras pessoas usando.
@@ -78,6 +78,9 @@ feedback do "Opine" e o que se ouve de quem usa continuam valendo.
 
 ## Histórico
 
+- **2026-11-03** — "O que o Mana Bem é hoje": o detalhe mostra só o preço de hoje, sem a
+  tendência ([proposta 010](propostas/010-sem-historico-de-preco.md)): o gráfico não mostrou uso e o
+  histórico é o que mais cresce no banco.
 - **2026-10-21** — princípio 4 e "Como saber se está dando certo": o app passa a contar visitas,
   buscas e comportamento, só em totais (propostas 003 e 008).
 - **2026-10-20** — esta visão substitui o PRD v4. Contas, coleção, decks e monetização passam de
