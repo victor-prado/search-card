@@ -30,7 +30,7 @@ object UsageEvents {
             "display" to setOf("browser", "standalone"),
         ),
         "api_error" to mapOf(
-            "endpoint" to setOf("search", "autocomplete", "detail", "prices", "feedback"),
+            "endpoint" to setOf("search", "autocomplete", "detail", "feedback"),
             "kind" to setOf("network", "timeout", "4xx", "5xx"),
         ),
         // How long a search took, as the browser saw it

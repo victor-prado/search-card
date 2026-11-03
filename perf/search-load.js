@@ -28,7 +28,6 @@ export const options = {
     'http_req_duration{endpoint:autocomplete}': ['p(95)<200'],
     'http_req_duration{endpoint:search}': ['p(95)<500'],
     'http_req_duration{endpoint:detail}': ['p(95)<500'],
-    'http_req_duration{endpoint:prices}': ['p(95)<500'],
   },
 };
 
@@ -70,7 +69,6 @@ export default function () {
   if (results.length > 0) {
     const id = pick(results).id;
     get(`/api/cards/${id}`, 'detail');
-    get(`/api/cards/${id}/prices?days=${pick([30, 90, 365])}`, 'prices');
   }
   sleep(2);
 }

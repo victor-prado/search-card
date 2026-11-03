@@ -85,6 +85,8 @@ Resultado (2026-10-08, pool HikariCP de 10 conexões):
 | detail | 7 ms | 3 ms | 23 ms | 148 ms |
 | prices | 7 ms | 3 ms | 20 ms | 136 ms |
 
+O endpoint `prices` (o histórico de preço) saiu da API e do teste de carga em 2026-11 ([proposta 010](produto/propostas/010-sem-historico-de-preco.md)); a linha fica como registro da medição.
+
 21.232 requisições, ~225 req/s e **0 erros**. Todos os thresholds passaram. Isoladas, a busca mais lenta (tipo `legendary creature` + identidade + Commander) leva 55 ms e as outras ficam entre 3 e 34 ms. Sob carga, a diferença vem da fila pelas 10 conexões do pool. O pool não precisa crescer: com 100 usuários a fila é curta, e o Postgres Basic do Render limita as conexões de qualquer forma.
 
 ## Relevância da busca por nome

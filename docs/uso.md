@@ -56,7 +56,7 @@ A lista fechada — o backend descarta o resto. Fica em `usage/UsageEvents.kt` e
 | `search_entry` | `via`: `suggestion`, `enter`, `debounce`; `suggestion_position`: `1`, `2-3`, `4-10` | O autocomplete ajuda? |
 | `filter_used` | `filter`: `color`, `color_scope`, `type`, `cmc`, `rarity`, `format`, `sort`; `result`: `some`, `none` | Quais filtros são usados? |
 | `client` | `device`: `phone`, `tablet`, `desktop`; `display`: `browser`, `standalone` (PWA instalado) | Celular ou computador? |
-| `api_error` | `endpoint`: `search`, `autocomplete`, `detail`, `prices`, `feedback`; `kind`: `network`, `timeout`, `4xx`, `5xx` | Onde o app falha? |
+| `api_error` | `endpoint`: `search`, `autocomplete`, `detail`, `feedback`; `kind`: `network`, `timeout`, `4xx`, `5xx` | Onde o app falha? |
 | `search_time` | `duration`: `<0.5s`, `0.5-2s`, `>2s` | A busca está lenta? |
 | `detail_lang_pt` | — | O português no detalhe é usado? |
 | `price_link` | — | O preço convertido basta, ou a pessoa vai atrás do preço das lojas na LigaMagic? (proposta 009) |

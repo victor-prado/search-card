@@ -27,7 +27,7 @@ export const USAGE_EVENTS = {
     display: ['browser', 'standalone'],
   },
   api_error: {
-    endpoint: ['search', 'autocomplete', 'detail', 'prices', 'feedback'],
+    endpoint: ['search', 'autocomplete', 'detail', 'feedback'],
     kind: ['network', 'timeout', '4xx', '5xx'],
   },
   // How long a search took, as the browser saw it

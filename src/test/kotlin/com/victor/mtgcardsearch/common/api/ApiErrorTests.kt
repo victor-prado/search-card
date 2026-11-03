@@ -35,7 +35,6 @@ class ApiErrorTests(@Autowired private val mvc: MockMvcTester) {
         assertProblem("/api/cards/search?sort=power", HttpStatus.BAD_REQUEST, "Unknown sort 'power'")
         assertProblem("/api/cards/search?size=500", HttpStatus.BAD_REQUEST, "size must be between 1 and 100")
         assertProblem("/api/cards/search?cmcMin=5&cmcMax=2", HttpStatus.BAD_REQUEST, "cmcMin must not be greater than cmcMax")
-        assertProblem("/api/cards/x/prices?days=0", HttpStatus.BAD_REQUEST, "days must be between 1 and 3650")
     }
 
     @Test
@@ -48,7 +47,6 @@ class ApiErrorTests(@Autowired private val mvc: MockMvcTester) {
     @Test
     fun `unknown card is a 404 problem`() {
         assertProblem("/api/cards/missing", HttpStatus.NOT_FOUND, "Card 'missing' not found")
-        assertProblem("/api/cards/missing/prices", HttpStatus.NOT_FOUND, "Card 'missing' not found")
     }
 
     @Test

@@ -2,7 +2,6 @@ package com.victor.mtgcardsearch.card.api
 
 import com.victor.mtgcardsearch.card.domain.CachedCard
 import com.victor.mtgcardsearch.card.domain.CardFace
-import com.victor.mtgcardsearch.price.domain.PriceHistory
 import jakarta.persistence.EntityManager
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.entry
@@ -42,7 +41,6 @@ class CardApiTests(
         delver.addFace(CardFace(0, "Delver of Secrets", manaCost = "{U}", power = "1", toughness = "1"))
         delver.addFace(CardFace(1, "Insectile Aberration", power = "3", toughness = "2", colorIndicator = listOf("U")))
         listOf(bolt, counterspell, delver).forEach(em::persist)
-        (0L..9L).forEach { em.persist(PriceHistory(bolt, TODAY.minusDays(it), BigDecimal("1.50"))) }
         em.flush()
         // Business days only, and none yet for today (before the closing bulletin): 2026-10-03/04 are a weekend
         em.createNativeQuery(
@@ -251,40 +249,6 @@ class CardApiTests(
     @Test
     fun `detail of an unknown card is 404`() {
         assertThat(mvc.get().uri("/api/cards/missing")).hasStatus(HttpStatus.NOT_FOUND)
-    }
-
-    // ─── prices ─────────────────────────────────────────────
-
-    @Test
-    fun `prices returns the trend, oldest first`() {
-        val result = mvc.get().uri("/api/cards/bolt-id/prices?days=3")
-        assertThat(result).hasStatusOk().bodyJson().isStrictlyEqualTo(
-            """
-            [
-              {"date": "2026-10-05", "priceUsd": 1.50, "priceBrl": 7.80},
-              {"date": "2026-10-06", "priceUsd": 1.50, "priceBrl": 8.25},
-              {"date": "2026-10-07", "priceUsd": 1.50, "priceBrl": 8.25}
-            ]
-            """,
-        )
-        assertThat(mvc.get().uri("/api/cards/bolt-id/prices")).hasStatusOk().bodyJson().extractingPath("$.length()").isEqualTo(10)
-    }
-
-    @Test
-    fun `prices converts each day at its own rate, or the newest before it`() {
-        // 2026-09-28 to 10-01: before any rate; 10-03/04: the weekend, at Friday's rate
-        assertThat(mvc.get().uri("/api/cards/bolt-id/prices?days=10")).hasStatusOk().bodyJson().extractingPath("$[*].priceBrl")
-            .isEqualTo(listOf(null, null, null, null, 7.50, 7.50, 7.50, 7.80, 8.25, 8.25))
-    }
-
-    @Test
-    fun `prices of a card without history is an empty list`() {
-        assertThat(mvc.get().uri("/api/cards/counterspell-id/prices")).hasStatusOk().bodyJson().isStrictlyEqualTo("[]")
-    }
-
-    @Test
-    fun `prices of an unknown card is 404`() {
-        assertThat(mvc.get().uri("/api/cards/missing/prices")).hasStatus(HttpStatus.NOT_FOUND)
     }
 
     private fun card(

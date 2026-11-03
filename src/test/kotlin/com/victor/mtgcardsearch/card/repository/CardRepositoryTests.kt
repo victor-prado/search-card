@@ -100,17 +100,6 @@ class CardRepositoryTests(
     }
 
     @Test
-    fun `returns price history since a date, oldest first`() {
-        val since = LocalDate.of(2026, 10, 7).minusDays(29)
-        val points = prices.findRecentByCardId("id-delver", since)
-
-        assertThat(points).hasSize(30)
-        assertThat(points.first().capturedAt).isEqualTo(since)
-        assertThat(points.map { it.capturedAt }).isSorted()
-        assertThat(prices.findRecentByCardId("id-0", since)).isEmpty()
-    }
-
-    @Test
     fun `checks whether a day's snapshot exists`() {
         assertThat(prices.existsByCardIdAndCapturedAt("id-delver", LocalDate.of(2026, 10, 7))).isTrue()
         assertThat(prices.existsByCardIdAndCapturedAt("id-delver", LocalDate.of(2026, 10, 8))).isFalse()

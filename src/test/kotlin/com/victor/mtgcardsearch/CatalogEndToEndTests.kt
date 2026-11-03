@@ -146,16 +146,6 @@ class CatalogEndToEndTests(
             .isEqualTo(listOf("Creature — Giant", "Instant — Adventure"))
     }
 
-    // ─── price trend ────────────────────────────────────────
-
-    @Test
-    fun `the sync's price snapshot is the card's trend, by id or oracle id`() {
-        assertThat(mvc.get().uri("/api/cards/$VALKI/prices")).hasStatusOk().bodyJson()
-            .isStrictlyEqualTo("""[{"date": "2026-10-07", "priceUsd": 3.15, "priceBrl": null}]""") // no exchange rate synced
-        assertThat(mvc.get().uri("/api/cards/$VALKI_ORACLE/prices")).hasStatusOk().bodyJson()
-            .extractingPath("$.length()").isEqualTo(1)
-    }
-
     @TestConfiguration
     class FixedClock {
         @Bean
@@ -165,7 +155,6 @@ class CatalogEndToEndTests(
 
     private companion object {
         const val VALKI = "ea7e4c65-b4c4-4795-9475-3cba71c50ea5"
-        const val VALKI_ORACLE = "907ae517-22d5-4ac7-bc3a-3f4d5eaeeb57"
         const val AKKI = "6ee6cd34-c117-4d7e-97d1-8f8464bfaac8"
         const val BRUNA = "6fccdb60-5fce-4a6e-a709-b986f9a4b653"
         const val INVASION = "8fed056f-a8f5-41ec-a7d2-a80a238872d1"
