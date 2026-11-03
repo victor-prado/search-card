@@ -35,20 +35,18 @@ class ScryfallSyncServiceTests(
     fun resetFake() = scryfall.reset()
 
     @Test
-    fun `loads the cards, their faces and today's prices, skipping extras`() {
+    fun `loads the cards and their faces, skipping extras`() {
         val result = sync.sync() as SyncResult.Completed
 
         assertThat(result.cardsUpserted).isEqualTo(5)
         assertThat(result.cardsSkipped).isEqualTo(2)
-        assertThat(result.pricesCaptured).isEqualTo(4) // Black Lotus has no USD price
         assertThat(names("SELECT name FROM cached_cards ORDER BY name")).containsExactly(
             "Black Lotus", "Bonecrusher Giant // Stomp", "Delver of Secrets // Insectile Aberration", "Fire // Ice", "Gleemax",
         )
         assertThat(count("card_faces")).isEqualTo(6)
         assertThat(jdbc.queryForObject("SELECT cmc FROM cached_cards WHERE name = 'Gleemax'", String::class.java))
             .isEqualTo("1000000.00")
-        assertThat(jdbc.queryForObject("SELECT DISTINCT captured_at::text FROM price_history", String::class.java))
-            .isEqualTo("2026-10-07")
+        assertThat(count("price_history")).isZero() // no price history since proposal 010
         assertThat(jdbc.queryForObject("SELECT DISTINCT updated_at FROM cached_cards", OffsetDateTime::class.java)!!.toInstant())
             .isEqualTo(UPDATED_AT.toInstant())
         assertThat(jdbc.queryForList("SELECT status, cards_upserted, cards_skipped FROM sync_runs"))
@@ -99,11 +97,10 @@ class ScryfallSyncServiceTests(
         assertThat(result.cardsUpserted).isEqualTo(5)
         assertThat(count("cached_cards")).isEqualTo(5)
         assertThat(count("card_faces")).isEqualTo(6)
-        assertThat(count("price_history")).isEqualTo(4)
     }
 
     @Test
-    fun `follows a new representative printing, keeping the card's price history`() {
+    fun `follows a new representative printing, keeping the card's faces`() {
         sync.sync()
         val delverOracleId = jdbc.queryForObject("SELECT oracle_id FROM cached_cards WHERE name LIKE 'Delver%'", String::class.java)
         scryfall.transform = { it.replace(DELVER_ID, "new-delver-printing") }
@@ -113,8 +110,6 @@ class ScryfallSyncServiceTests(
 
         assertThat(jdbc.queryForObject("SELECT id FROM cached_cards WHERE oracle_id = ?", String::class.java, delverOracleId))
             .isEqualTo("new-delver-printing")
-        assertThat(jdbc.queryForList("SELECT captured_at::text FROM price_history WHERE card_id = 'new-delver-printing' ORDER BY 1", String::class.java))
-            .containsExactly("2026-10-07", "2026-10-08")
         assertThat(jdbc.queryForObject("SELECT count(*) FROM card_faces WHERE card_id = 'new-delver-printing'", Int::class.java))
             .isEqualTo(2)
         assertThat(count("cached_cards")).isEqualTo(5)

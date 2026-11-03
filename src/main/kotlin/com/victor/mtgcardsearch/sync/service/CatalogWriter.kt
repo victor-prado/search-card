@@ -7,7 +7,6 @@ import tools.jackson.databind.json.JsonMapper
 import java.sql.Date
 import java.sql.Timestamp
 import java.sql.Types
-import java.time.LocalDate
 import java.time.OffsetDateTime
 
 /**
@@ -22,7 +21,7 @@ class CatalogWriter(
 ) {
     /**
      * Inserts or updates [cards] by oracle_id and replaces their faces. When Scryfall picks a new
-     * representative printing, the row's id changes and ON UPDATE CASCADE carries it to faces and price history.
+     * representative printing, the row's id changes and ON UPDATE CASCADE carries it to the faces and the other tables that point to it.
      */
     fun upsert(cards: List<CardRecord>, sourceUpdatedAt: OffsetDateTime) {
         if (cards.isEmpty()) return
@@ -80,10 +79,6 @@ class CatalogWriter(
 
     private fun json(value: Any?): String? = value?.let(jsonMapper::writeValueAsString)
 
-    /** Records today's price of every card that has one. Idempotent: re-running the same day overwrites. */
-    fun snapshotPrices(capturedAt: LocalDate): Int =
-        jdbc.update(SNAPSHOT_PRICES, Date.valueOf(capturedAt))
-
     /** Transaction-scoped lock so two syncs (cron + startup, two instances…) never run at once. */
     fun tryLock(): Boolean =
         jdbc.queryForObject("SELECT pg_try_advisory_xact_lock(hashtext('mtg-card-search:sync'))", Boolean::class.java) == true
@@ -109,12 +104,6 @@ class CatalogWriter(
             INSERT INTO card_faces (card_id, face_index, name, mana_cost, type_line, oracle_text,
                 power, toughness, loyalty, defense, colors, color_indicator, image_url)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CAST(? AS jsonb), CAST(? AS jsonb), ?)
-        """.trimIndent()
-
-        val SNAPSHOT_PRICES = """
-            INSERT INTO price_history (card_id, price_usd, captured_at)
-            SELECT id, price_usd, ? FROM cached_cards WHERE price_usd IS NOT NULL
-            ON CONFLICT (card_id, captured_at) DO UPDATE SET price_usd = EXCLUDED.price_usd
         """.trimIndent()
     }
 }

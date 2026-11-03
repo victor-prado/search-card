@@ -8,11 +8,10 @@ import org.springframework.transaction.support.TransactionTemplate
 import tools.jackson.databind.json.JsonMapper
 import java.time.Duration
 import java.time.Instant
-import java.time.ZoneOffset
 
 /**
  * Daily ingestion of Scryfall's Oracle Cards bulk file (arquitetura §4.5): manifest → skip if unchanged →
- * stream the gzipped JSON Lines → batch upserts → price snapshot. All in one transaction, so a failed
+ * stream the gzipped JSON Lines → batch upserts. All in one transaction, so a failed
  * sync leaves the previous catalog untouched and searches never see a half-written one.
  */
 @Service
@@ -55,10 +54,9 @@ class ScryfallSyncService(
                     }
                     upserted to skipped
                 }
-                val prices = writer.snapshotPrices(entry.updatedAt.withOffsetSameInstant(ZoneOffset.UTC).toLocalDate())
                 runs.record(startedAt, "SUCCESS", entry.updatedAt, counts.first, counts.second)
 
-                SyncResult.Completed(counts.first, counts.second, prices, Duration.between(startedAt, Instant.now()))
+                SyncResult.Completed(counts.first, counts.second, Duration.between(startedAt, Instant.now()))
             }
             log.info("Oracle Cards sync finished: {}", result)
             return result
@@ -86,7 +84,6 @@ sealed interface SyncResult {
         val cardsUpserted: Int,
         /** Extras (tokens, art series…) and objects without oracle_id. */
         val cardsSkipped: Int,
-        val pricesCaptured: Int,
         val duration: Duration,
     ) : SyncResult
 }

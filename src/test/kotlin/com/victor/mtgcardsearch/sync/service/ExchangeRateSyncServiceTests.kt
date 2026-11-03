@@ -23,7 +23,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
-/** "Today" is 2026-10-22 in Brasília; the sample catalog's prices are from 2026-10-07. Each test rolls back. */
+/** "Today" is 2026-10-22 in Brasília. Each test rolls back. */
 @SpringBootTest
 @Transactional
 @Import(ScryfallSyncServiceTests.Config::class)
@@ -41,25 +41,17 @@ class ExchangeRateSyncServiceTests(
             .associate { (it["rate_date"] as java.sql.Date).toLocalDate() to it["usd_brl"] as BigDecimal }
 
     @Test
-    fun `first load starts a week before the oldest price`() {
+    fun `a first load takes the last week, with or without a catalog`() {
         catalogSync.sync()
 
         val result = sync.sync()
 
-        assertThat(ptax.calls).containsExactly(LocalDate.of(2026, 9, 30) to TODAY)
-        assertThat(result).isEqualTo(ExchangeRateSyncResult.Completed(ptax.rates.count { it.date >= LocalDate.of(2026, 9, 30) }))
-        assertThat(storedRates()).containsEntry(LocalDate.of(2026, 10, 7), "5.4321".toBigDecimal())
-            .containsEntry(TODAY, "5.0383".toBigDecimal())
-            .doesNotContainKey(LocalDate.of(2026, 9, 29))
+        assertThat(ptax.calls).containsExactly(LocalDate.of(2026, 10, 15) to TODAY)
+        assertThat(result).isEqualTo(ExchangeRateSyncResult.Completed(ptax.rates.count { it.date >= LocalDate.of(2026, 10, 15) }))
+        assertThat(storedRates()).containsEntry(TODAY, "5.0383".toBigDecimal())
+            .doesNotContainKey(LocalDate.of(2026, 10, 14))
         assertThat(jdbc.queryForList("SELECT status, cards_upserted FROM sync_runs WHERE kind = 'exchange_rates'"))
             .singleElement().isEqualTo(mapOf("status" to "SUCCESS", "cards_upserted" to storedRates().size))
-    }
-
-    @Test
-    fun `without prices, a first load takes the last week`() {
-        sync.sync()
-
-        assertThat(ptax.calls).containsExactly(LocalDate.of(2026, 10, 15) to TODAY)
     }
 
     @Test

@@ -33,7 +33,7 @@ class ExchangeRateSyncService(
         // The PTAX is published by business day in Brasília time
         val today = LocalDate.now(clock.withZone(BRASILIA))
         val from = writer.lastRateDate()?.plusDays(1)
-            ?: (writer.oldestPriceDate() ?: today).minusDays(properties.lookBack.toDays())
+            ?: today.minusDays(properties.lookBack.toDays())
         if (from.isAfter(today)) return ExchangeRateSyncResult.UpToDate
 
         try {

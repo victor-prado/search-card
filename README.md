@@ -131,11 +131,11 @@ O banco começa vazio. As cartas vêm do arquivo *Oracle Cards* que o Scryfall p
 SYNC_RUN_ON_STARTUP=true ./gradlew bootRun
 ```
 
-A aplicação sobe, baixa o arquivo (~25 MB) e grava as cartas, faces e o preço do dia em uns 15 segundos. Acompanhe no log:
+A aplicação sobe, baixa o arquivo (~25 MB) e grava as cartas e as faces em uns 15 segundos. Acompanhe no log:
 
 ```text
 Syncing Oracle Cards updated at 2026-10-07T09:01:59.955Z from https://data.scryfall.io/...
-Oracle Cards sync finished: Completed(cardsUpserted=34665, cardsSkipped=4043, pricesCaptured=31903, ...)
+Oracle Cards sync finished: Completed(cardsUpserted=34665, cardsSkipped=4043, ...)
 ```
 
 Depois disso a aplicação continua rodando; pare com `Ctrl+C`. Para conferir:

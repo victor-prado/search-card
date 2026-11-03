@@ -106,8 +106,8 @@ Pacotes por feature, cada um com suas camadas `api` (controllers/DTOs) → `serv
 ```text
 com.victor.mtgcardsearch
 ├── card/      # cached_cards + card_faces: busca, autocomplete, detalhe
-├── price/     # cotação do dólar (exchange_rates) e o price_history, que o sync ainda grava
-├── sync/      # job Scryfall: manifesto bulk, download, parse em streaming, upsert, snapshot de preço
+├── price/     # cotação do dólar (exchange_rates)
+├── sync/      # job Scryfall: manifesto bulk, download, parse em streaming, upsert
 ├── feedback/  # "Opine": recebe e guarda o que o usuário escreveu, com limite por IP
 ├── usage/     # métricas de uso e comportamento: só totais, e o resumo semanal
 └── common/    # erros, paginação, configuração (CORS, Scryfall client), utilitários
@@ -119,7 +119,7 @@ Não existem pacotes `auth`, `user`, `collection`, `deck`, `allocation` nem `imp
 
 | Módulo | Responsabilidade principal | Tabelas |
 |---|---|---|
-| `sync` | Baixa o bulk **Oracle Cards** (uma linha por carta única, já colapsada na impressão representativa — **não** o Default Cards). Upsert em lote de cartas e faces, grava o snapshot diário de preço. Envia `User-Agent` e `Accept` em toda chamada ao Scryfall. Num segundo job, quando o arquivo muda, lê o bulk **Rulings** para guardar as notas de regras da Wizards (§4.5.3); num terceiro, no máximo semanal, o bulk **All Cards**, só para a tradução oficial em português de cada carta (§4.5.1, tarefa 35). | `cached_cards`, `card_faces`, `price_history`, `card_rulings`, `card_translations` |
+| `sync` | Baixa o bulk **Oracle Cards** (uma linha por carta única, já colapsada na impressão representativa — **não** o Default Cards). Upsert em lote de cartas e faces (o preço de hoje fica em `cached_cards.price_usd`; sem histórico desde a proposta 010). Envia `User-Agent` e `Accept` em toda chamada ao Scryfall. Num segundo job, quando o arquivo muda, lê o bulk **Rulings** para guardar as notas de regras da Wizards (§4.5.3); num terceiro, no máximo semanal, o bulk **All Cards**, só para a tradução oficial em português de cada carta (§4.5.1, tarefa 35). | `cached_cards`, `card_faces`, `card_rulings`, `card_translations` |
 | `card` | Autocomplete < 200 ms (`pg_trgm` sobre `name`), busca por oracle text, filtros estruturados, ordenação, detalhe com todas as faces, a tabela de legalidade crua do Scryfall, a tradução e as notas de regras. | `cached_cards`, `card_faces`, `card_translations`, `card_rulings` |
 | `price` | Leitura da cotação do dólar para os preços em reais (§4.5.2). O histórico de preço não é mais lido por ninguém (proposta 010). | `exchange_rates` |
 | `feedback` | Recebe o diálogo "Opine" (`POST /api/feedback`): valida, limita envios por IP (em memória) e grava; depois do commit, em outra thread, copia cada um para uma issue num repositório privado do GitHub (tarefa 30, `feedback/github/`). Lista os nomes aprovados à mão para os agradecimentos (`GET /api/thanks`, tarefa 32). | `feedback` |
@@ -171,20 +171,19 @@ Notas:
   │    └─ para cada carta:
   │         mapear campos → cached_cards; card_faces[] → card_faces
   │         acumular lote → upsert a cada ~1.000 (ON CONFLICT (id) DO UPDATE)
-  ├─ upsert em price_history (card_id, CURRENT_DATE, price_usd)  — UNIQUE(card_id, captured_at) torna idempotente
   └─ log de resultado (cartas processadas, duração, erro)
 ```
 
 Decisões (implementadas na tarefa 6 — `sync/service/ScryfallSyncService.kt`, migração `V2__sync.sql`):
 
 - **Controle de execução:** tabela `sync_runs` (início, fim, status, `source_updated_at`, contagens, erro). O sync é pulado quando o `updated_at` do bulk não é mais novo que o do último sync com `SUCCESS` — isso sobrevive a reinícios. Execuções concorrentes são barradas por `pg_try_advisory_xact_lock`.
-- **Transação única:** o sync inteiro (download, upserts, snapshot de preço, registro em `sync_runs`) roda numa transação; uma falha deixa o catálogo anterior intacto e grava uma linha `FAILED`. Com o volume real (~35 mil cartas) leva ~11 s.
-- **Mudança de impressão representativa:** upsert por `oracle_id` (`ON CONFLICT (oracle_id)`), que atualiza `id`; as FKs de `card_faces` e `price_history` têm `ON UPDATE CASCADE` (V2), então o histórico de preço acompanha a nova impressão.
+- **Transação única:** o sync inteiro (download, upserts, registro em `sync_runs`) roda numa transação; uma falha deixa o catálogo anterior intacto e grava uma linha `FAILED`. Com o volume real (~35 mil cartas) leva ~11 s.
+- **Mudança de impressão representativa:** upsert por `oracle_id` (`ON CONFLICT (oracle_id)`), que atualiza `id`; as FKs de `card_faces` (e das outras tabelas que apontam para a carta) têm `ON UPDATE CASCADE` (V2), então tudo acompanha a nova impressão.
 - **Extras fora do catálogo:** objetos que não são cartas de jogo — layouts `art_series`, `token`, `double_faced_token`, `emblem`, `planar`, `scheme`, `vanguard`, `front_card` (~4 mil no bulk) — são ignorados, como a busca padrão do Scryfall faz. Nenhum é legal em formato algum.
 - **Campos de cartas com faces:** quando faltam no nível da carta (transform / modal DFC), `mana_cost`, `oracle_text` (faces unidas por `\n//\n`), `colors` (união das faces), imagem e artista vêm das faces.
 - **Faces:** substituídas a cada lote (delete + insert).
 - **`cmc` = `NUMERIC(10,2)`** (V2): Gleemax tem mana value 1.000.000.
-- **Snapshot de preço:** data = `updated_at` do bulk (UTC); só cartas com `price_usd`; idempotente no mesmo dia.
+- **Sem histórico de preço** (proposta 010): o sync não grava mais o snapshot diário em `price_history`; o preço é só o de hoje, em `cached_cards.price_usd`.
 
 Em aberto:
 
@@ -221,7 +220,7 @@ Decisões (implementadas na tarefa 35 — `sync/service/TranslationSyncService.k
 
 Os preços vêm em dólar do Scryfall e são mostrados em reais pela PTAX de venda do Banco Central (serviço Olinda, dados abertos, `CotacaoDolarPeriodo`), uma por dia útil, guardada em `exchange_rates` (V10).
 
-- **Quando:** no `SyncScheduler`, depois das traduções, num `try` próprio (`sync/service/ExchangeRateSyncService.kt`, `sync/client/PtaxClient.kt`). Pede do dia seguinte à última cotação guardada até hoje (no fuso de Brasília); com a tabela vazia, desde uma semana antes do `price_history` mais antigo, para o gráfico ter o câmbio de cada dia. Já com a de hoje, nem chama a API.
+- **Quando:** no `SyncScheduler`, depois das traduções, num `try` próprio (`sync/service/ExchangeRateSyncService.kt`, `sync/client/PtaxClient.kt`). Pede do dia seguinte à última cotação guardada até hoje (no fuso de Brasília); com a tabela vazia, a última semana (`exchange-rate-sync.look-back`): basta a mais recente, e a semana cobre feriados. Já com a de hoje, nem chama a API.
 - **Leitura** (`price/repository/ExchangeRateRepository.kt`): a busca converte no próprio SQL, com a cotação mais recente numa subconsulta que o Postgres roda uma vez por consulta (`PRICE_BRL_SQL`); o detalhe lê a mais recente. Sem cache em memória: a consulta da cotação mais recente usa a chave primária.
 - **Dia sem cotação** (fim de semana, feriado, hoje antes do boletim de fechamento, ~13h): não tem linha; a conversão usa a última anterior. Como o sync roda às 6h UTC, a cotação mais nova é quase sempre a do dia útil anterior.
 - **Falha:** só o log e uma linha `FAILED` em `sync_runs` (`kind = exchange_rates`, `cards_upserted` = cotações gravadas); os preços seguem com a última cotação guardada. Timeout de 20 s, para um Banco Central lento não prender o job.
@@ -397,7 +396,7 @@ Schema de referência no PRD §4. Tabelas:
 |---|---|---|
 | `cached_cards` | Uma linha por carta única (Oracle Cards), com a impressão representativa | `sync` escreve, `card` lê |
 | `card_faces` | Faces secundárias de DFC / split / adventure (`face_index` 0 = frente) | `sync` escreve, `card` lê |
-| `price_history` | Snapshot diário de `price_usd` da impressão representativa; desde a proposta 010, ninguém lê | `sync` escreve |
+| `price_history` | Snapshot diário de `price_usd` da impressão representativa, até a proposta 010: ninguém escreve nem lê; a tabela será apagada (tarefa 94) | — |
 | `feedback` | O que o usuário escreveu no diálogo "Opine" (as duas respostas, o nome opcional e `thanks_approved`), sem IP nem contato. Não se reconstrói | `feedback` escreve e lê os nomes aprovados; a aprovação é à mão, por SQL ([`docs/feedback.md`](docs/feedback.md)) |
 | `card_translations` | A tradução oficial em português de cada carta que tem uma (nome, tipo e texto impressos, faces em JSONB, imagem, artista, set e data da impressão escolhida), chave `(oracle_id, lang)`. Reconstruível pelo sync. ~25 mil linhas, 17 MB com índices depois do primeiro sync e ~2× isso depois dos seguintes (25 MB em produção, 2026-10-16) | `sync` escreve, `card` lê |
 | `card_rulings` | As notas de regras da Wizards de cada carta (V11): data e texto em inglês, na ordem do Scryfall, chave `(oracle_id, position)`. Reconstruível pelo sync. ~80 mil linhas de ~20 mil cartas | `sync` escreve, `card` lê |

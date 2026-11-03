@@ -14,10 +14,6 @@ class ExchangeRateWriter(private val jdbc: JdbcTemplate) {
     fun lastRateDate(): LocalDate? =
         jdbc.queryForObject("SELECT max(rate_date) FROM exchange_rates", Date::class.java)?.toLocalDate()
 
-    /** The oldest price snapshot, where a first load starts: the price chart needs a rate for each of its days. */
-    fun oldestPriceDate(): LocalDate? =
-        jdbc.queryForObject("SELECT min(captured_at) FROM price_history", Date::class.java)?.toLocalDate()
-
     /** Insert or replace each rate by date; idempotent. */
     fun upsert(rates: List<DailyRate>) {
         jdbc.batchUpdate(

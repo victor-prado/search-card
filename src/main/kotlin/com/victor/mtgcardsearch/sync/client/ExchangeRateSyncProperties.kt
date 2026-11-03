@@ -10,6 +10,6 @@ data class ExchangeRateSyncProperties(
     val baseUrl: String = "https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata",
     val userAgent: String,
     val timeout: Duration = Duration.ofSeconds(20),
-    /** On an empty table, also fetch this many days before the oldest price, so its first days have a rate. */
+    /** On an empty table, fetch the rates of this many days back: the newest one is enough, a week covers holidays. */
     val lookBack: Duration = Duration.ofDays(7),
 )
