@@ -1,6 +1,5 @@
 package com.victor.mtgcardsearch.card.domain
 
-import com.victor.mtgcardsearch.price.domain.PriceHistory
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -18,7 +17,7 @@ import java.time.ZoneOffset
 class CachedCardMappingTests(@Autowired private val em: TestEntityManager) {
 
     @Test
-    fun `persists a transform card with its faces, JSONB fields and price history`() {
+    fun `persists a transform card with its faces and JSONB fields`() {
         val card = CachedCard(
             id = "test-delver-id",
             oracleId = "test-delver-oracle",
@@ -41,7 +40,6 @@ class CachedCardMappingTests(@Autowired private val em: TestEntityManager) {
         card.addFace(CardFace(faceIndex = 1, name = "Insectile Aberration", typeLine = "Creature — Human Insect", oracleText = "Flying"))
         card.addFace(CardFace(faceIndex = 0, name = "Delver of Secrets", manaCost = "{U}", typeLine = "Creature — Human Wizard"))
         em.persist(card)
-        em.persist(PriceHistory(card = card, capturedAt = LocalDate.of(2026, 10, 7), priceUsd = BigDecimal("0.25")))
         em.flush()
         em.clear()
 
@@ -58,15 +56,6 @@ class CachedCardMappingTests(@Autowired private val em: TestEntityManager) {
         assertThat(loaded.legalities).containsEntry("legacy", "legal").containsEntry("standard", "not_legal").hasSize(3)
         assertThat(loaded.faces.map { it.faceIndex to it.name })
             .containsExactly(0 to "Delver of Secrets", 1 to "Insectile Aberration")
-
-        val history = em.entityManager
-            .createQuery("select p from PriceHistory p where p.card.id = :id", PriceHistory::class.java)
-            .setParameter("id", "test-delver-id")
-            .resultList
-        assertThat(history).singleElement().satisfies({
-            assertThat(it.capturedAt).isEqualTo(LocalDate.of(2026, 10, 7))
-            assertThat(it.priceUsd).isEqualByComparingTo("0.25")
-        })
     }
 
     @Test

@@ -46,7 +46,6 @@ class ScryfallSyncServiceTests(
         assertThat(count("card_faces")).isEqualTo(6)
         assertThat(jdbc.queryForObject("SELECT cmc FROM cached_cards WHERE name = 'Gleemax'", String::class.java))
             .isEqualTo("1000000.00")
-        assertThat(count("price_history")).isZero() // no price history since proposal 010
         assertThat(jdbc.queryForObject("SELECT DISTINCT updated_at FROM cached_cards", OffsetDateTime::class.java)!!.toInstant())
             .isEqualTo(UPDATED_AT.toInstant())
         assertThat(jdbc.queryForList("SELECT status, cards_upserted, cards_skipped FROM sync_runs"))

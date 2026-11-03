@@ -26,7 +26,7 @@ Ferramenta de busca e consulta de cartas de Magic: The Gathering, sem anúncios 
 Princípios centrais:
 
 1. **A busca do usuário nunca vai ao Scryfall.** O Scryfall só é acessado pelo job de sincronização; todo o resto lê do Postgres local.
-2. **O catálogo é um cache reconstruível.** Não existe conta de usuário; perder o catálogo significa rodar o sync de novo (PRD §7). Os dados não reconstruíveis são o histórico de `price_history` e o feedback dos usuários (`feedback`, tarefa 29, com cópia em issues do GitHub — tarefa 30) — por isso o Postgres está num plano pago, sem expiração. O feedback é um formulário anônimo (sem conta, login, e-mail nem IP), não uma tabela de usuário, então não fere o escopo (PRD §3.4).
+2. **O catálogo é um cache reconstruível.** Não existe conta de usuário; perder o catálogo significa rodar o sync de novo (PRD §7). O dado não reconstruível é o feedback dos usuários (`feedback`, tarefa 29, com cópia em issues do GitHub — tarefa 30) — por isso o Postgres está num plano pago, sem expiração. O feedback é um formulário anônimo (sem conta, login, e-mail nem IP), não uma tabela de usuário, então não fere o escopo (PRD §3.4).
 3. **A base precisa permitir as features futuras sem reescrever a busca** (contas, coleção, decks — PRD §6 "Future"), mas nada delas é construído agora.
 
 ---
@@ -56,7 +56,7 @@ search-card/
 ├── src/main/kotlin/com/victor/mtgcardsearch/   # card · price · sync · common (ver §4)
 ├── src/main/resources/
 │   ├── application.properties
-│   └── db/migration/                   # V1__catalog.sql · V2__sync.sql · V3__card_stats.sql · V4__search_indexes.sql · V5__feedback.sql · V6__card_translations.sql · V7__card_translations_artist.sql · V8__card_translations_text_index.sql · V9__usage.sql · V10__exchange_rates.sql · V11__card_rulings.sql
+│   └── db/migration/                   # V1__catalog.sql · V2__sync.sql · V3__card_stats.sql · V4__search_indexes.sql · V5__feedback.sql · V6__card_translations.sql · V7__card_translations_artist.sql · V8__card_translations_text_index.sql · V9__usage.sql · V10__exchange_rates.sql · V11__card_rulings.sql · V12__drop_price_history.sql
 ├── src/test/kotlin/…                   # testes (banco searchcard_test), incl. ponta a ponta e relevância
 ├── perf/search-load.js                 # teste de carga (k6) — ver docs/performance.md
 ├── frontend/                           # Quasar (ver §5): telas de busca e de detalhe
@@ -183,7 +183,7 @@ Decisões (implementadas na tarefa 6 — `sync/service/ScryfallSyncService.kt`, 
 - **Campos de cartas com faces:** quando faltam no nível da carta (transform / modal DFC), `mana_cost`, `oracle_text` (faces unidas por `\n//\n`), `colors` (união das faces), imagem e artista vêm das faces.
 - **Faces:** substituídas a cada lote (delete + insert).
 - **`cmc` = `NUMERIC(10,2)`** (V2): Gleemax tem mana value 1.000.000.
-- **Sem histórico de preço** (proposta 010): o sync não grava mais o snapshot diário em `price_history`; o preço é só o de hoje, em `cached_cards.price_usd`.
+- **Sem histórico de preço** (proposta 010): o preço é só o de hoje, em `cached_cards.price_usd`; não há snapshot diário (a tabela `price_history` foi apagada na V12).
 
 Em aberto:
 
@@ -396,7 +396,6 @@ Schema de referência no PRD §4. Tabelas:
 |---|---|---|
 | `cached_cards` | Uma linha por carta única (Oracle Cards), com a impressão representativa | `sync` escreve, `card` lê |
 | `card_faces` | Faces secundárias de DFC / split / adventure (`face_index` 0 = frente) | `sync` escreve, `card` lê |
-| `price_history` | Snapshot diário de `price_usd` da impressão representativa, até a proposta 010: ninguém escreve nem lê; a tabela será apagada (tarefa 94) | — |
 | `feedback` | O que o usuário escreveu no diálogo "Opine" (as duas respostas, o nome opcional e `thanks_approved`), sem IP nem contato. Não se reconstrói | `feedback` escreve e lê os nomes aprovados; a aprovação é à mão, por SQL ([`docs/feedback.md`](docs/feedback.md)) |
 | `card_translations` | A tradução oficial em português de cada carta que tem uma (nome, tipo e texto impressos, faces em JSONB, imagem, artista, set e data da impressão escolhida), chave `(oracle_id, lang)`. Reconstruível pelo sync. ~25 mil linhas, 17 MB com índices depois do primeiro sync e ~2× isso depois dos seguintes (25 MB em produção, 2026-10-16) | `sync` escreve, `card` lê |
 | `card_rulings` | As notas de regras da Wizards de cada carta (V11): data e texto em inglês, na ordem do Scryfall, chave `(oracle_id, position)`. Reconstruível pelo sync. ~80 mil linhas de ~20 mil cartas | `sync` escreve, `card` lê |
@@ -409,7 +408,7 @@ Convenções:
 - `colors`, `color_identity` e `legalities` são JSONB armazenados exatamente como vêm do Scryfall.
 - Toda mudança de schema é uma migração Flyway nova; nunca editar uma migração já aplicada. Sempre `git pull` antes de criar uma, para não colidir números de versão entre máquinas (PRD §7).
 
-**Volume e o limite de 1 GB do Postgres Basic:** o Oracle Cards tem na ordem de 30 mil cartas, então `price_history` cresce ~30 mil linhas/dia (~11 milhões/ano, com índice da `UNIQUE`). Isso tende a ser a maior tabela do banco e pode se aproximar do limite de 1 GB em cerca de um ano. Opções a decidir antes do lançamento: retenção (ex.: 365 dias), gravar só quando o preço muda, ou agregação semanal para pontos antigos.
+**Volume e o limite de 1 GB do Postgres:** sem o `price_history` (apagado na V12, proposta 010), que crescia ~30 mil linhas por dia e levaria o banco ao limite em cerca de um ano, as maiores tabelas são reconstruíveis pelo sync (`cached_cards`, `card_rulings`, `card_translations`) e não crescem com o tempo; as de uso crescem poucas linhas por dia.
 
 ---
 
@@ -420,7 +419,7 @@ Convenções:
 | Local | Docker Compose (Postgres) + backend e frontend locais | `.env` a partir do `.env.example` |
 | Render (atual) | `render.yaml`: Postgres (`0.1c-256mb`) e backend (Docker, `0.5c-512mb` desde 2026-10-19) pagos, frontend (static site) no plano gratuito, região Virginia | O backend não hiberna, então o sync diário roda no horário — ver [`docs/deploy-render.md`](docs/deploy-render.md) |
 | Staging (homologação, tarefa 66) | `render.yaml`, no fim: Postgres gratuito (expira em 30 dias), backend gratuito (hiberna) e static site, publicados da branch `staging` | Igual à produção, menos as traduções (desligadas) e a cópia do feedback no GitHub; faixa "Homologação" no site (`QCLI_ENVIRONMENT=staging`, tarefa 67). Fluxo: branch de trabalho → `staging` → `main` — ver [`docs/deploy-render.md`](docs/deploy-render.md) |
-| Produção (lançamento) | Render, planos pagos (os atuais, `0.5c-512mb` web + `0.1c-256mb` Postgres, ou maiores) | Backups recomendados: o banco guarda o feedback e o histórico de preço, que o sync não reconstrói |
+| Produção (lançamento) | Render, planos pagos (os atuais, `0.5c-512mb` web + `0.1c-256mb` Postgres, ou maiores) | Backups recomendados: o banco guarda o feedback, que o sync não reconstrói |
 
 - Deploy a partir do GitHub por Blueprint ([`render.yaml`](render.yaml)); auto-deploy da `main` só depois que o CI passa (`autoDeployTrigger: checksPass`, tarefa 65); trabalho diário em feature branches. `buildFilter` separa backend e frontend.
 - CI no GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml), tarefa 64), a cada push em qualquer branch: `./gradlew test` com Postgres 17 e, no frontend, lint, typecheck, Vitest, build do PWA e E2E do Playwright. Só verifica; quem publica é o Render.

@@ -50,5 +50,7 @@ linhas por dia e é a tabela que vai levar o banco ao limite de 1 GB do plano em
   basta; o custo de manter o histórico (banco, sync, código) não se paga sem sinal de uso.
 - **2026-11-03 — tela primeiro, dados por último:** o frontend sai antes do endpoint, e o endpoint
   antes de parar de gravar; o `DROP TABLE` é a última tarefa (94), porque não tem volta.
-- **Pendente — os dados já gravados:** guardar uma cópia do histórico de produção antes do
-  `DROP TABLE` ou apagar sem cópia (tarefa 94).
+- **2026-11-03 — tabela apagada pela migração V12** (tarefa 94), junto com o código que a gravava e
+  lia.
+- **Pendente — os dados já gravados em produção:** guardar uma cópia do histórico antes de a V12
+  rodar lá, ou apagar sem cópia. A V12 só vai para a `main` depois dessa decisão.

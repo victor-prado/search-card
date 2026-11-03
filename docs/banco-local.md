@@ -60,7 +60,7 @@ docker compose exec postgres psql -U searchcard -d searchcard -c '\dt'  # lista 
 docker compose exec postgres psql -U searchcard -d searchcard -c 'SELECT version, description, success FROM flyway_schema_history'
 ```
 
-Esperado após as migrações: `cached_cards`, `card_faces`, `price_history`, `sync_runs` e `flyway_schema_history`.
+Esperado após as migrações: `cached_cards`, `card_faces`, `sync_runs`, as tabelas das traduções, das notas de regras, das cotações, do feedback e das métricas de uso, e `flyway_schema_history`.
 
 De um cliente gráfico (DBeaver, IntelliJ): `jdbc:postgresql://localhost:5432/searchcard`, usuário e senha `searchcard`.
 
@@ -71,7 +71,7 @@ docker compose down -v               # apaga o volume com todos os dados
 docker compose up -d && ./gradlew bootRun   # recria o banco e as tabelas
 ```
 
-Sem problema: o banco é só um cache do Scryfall e o sync o reconstrói. O único dado que se perde é o histórico de preços (`price_history`).
+Sem problema: o banco local é um cache do Scryfall e o sync o reconstrói. O feedback e as métricas gravados localmente são só de teste.
 
 ## Problemas comuns
 

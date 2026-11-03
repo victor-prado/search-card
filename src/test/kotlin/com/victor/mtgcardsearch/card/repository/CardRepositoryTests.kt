@@ -2,8 +2,6 @@ package com.victor.mtgcardsearch.card.repository
 
 import com.victor.mtgcardsearch.card.domain.CachedCard
 import com.victor.mtgcardsearch.card.domain.CardFace
-import com.victor.mtgcardsearch.price.domain.PriceHistory
-import com.victor.mtgcardsearch.price.repository.PriceHistoryRepository
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -12,8 +10,6 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager
 import org.springframework.data.domain.PageRequest
-import java.math.BigDecimal
-import java.time.LocalDate
 
 /** Runs against the real Postgres (pg_trgm + Flyway V1). Needs the local database up. */
 @DataJpaTest
@@ -22,7 +18,6 @@ class CardRepositoryTests(
     @Autowired private val em: TestEntityManager,
     @Autowired private val cards: CachedCardRepository,
     @Autowired private val faces: CardFaceRepository,
-    @Autowired private val prices: PriceHistoryRepository,
 ) {
     private lateinit var delver: CachedCard
 
@@ -38,11 +33,6 @@ class CardRepositoryTests(
         delver.addFace(CardFace(faceIndex = 1, name = "Insectile Aberration"))
         delver.addFace(CardFace(faceIndex = 0, name = "Delver of Secrets"))
         em.persist(delver)
-
-        val today = LocalDate.of(2026, 10, 7)
-        (0L..99L).forEach { daysAgo ->
-            em.persist(PriceHistory(delver, today.minusDays(daysAgo), BigDecimal("0.25")))
-        }
         em.flush()
         em.clear()
     }
@@ -97,12 +87,6 @@ class CardRepositoryTests(
         assertThat(faces.findByCardIdOrderByFaceIndex("id-delver").map { it.faceIndex to it.name })
             .containsExactly(0 to "Delver of Secrets", 1 to "Insectile Aberration")
         assertThat(faces.findByCardIdOrderByFaceIndex("id-0")).isEmpty()
-    }
-
-    @Test
-    fun `checks whether a day's snapshot exists`() {
-        assertThat(prices.existsByCardIdAndCapturedAt("id-delver", LocalDate.of(2026, 10, 7))).isTrue()
-        assertThat(prices.existsByCardIdAndCapturedAt("id-delver", LocalDate.of(2026, 10, 8))).isFalse()
     }
 
     private fun card(id: String, name: String, layout: String = "normal") = CachedCard(

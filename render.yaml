@@ -6,7 +6,7 @@
 # (task 66): the same app on free plans, deployed from the staging branch.
 #
 # Paid database and backend, free static site (PRD §7). The database is paid since it holds data the
-# sync can't rebuild (price_history and, from task 29, user feedback); the Free one expired 30 days
+# sync can't rebuild (user feedback, from task 29); the Free one expired 30 days
 # after creation. The backend moved off Free (which spun down after 15 idle minutes) to 0.5c-512mb
 # on 2026-10-19: it stays up, so the daily sync (SYNC_CRON) runs on time.
 #

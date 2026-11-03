@@ -111,7 +111,7 @@ O Render avisa por e-mail antes. O banco expirado fica inacessível e é apagado
 
 ## Banco: plano pago
 
-O banco está no plano `0.1c-256mb`, com 1 GB de disco (`diskSizeGB`), desde 2026-10-14. O gratuito expirava 30 dias após a criação e não tinha backup: o catálogo se reconstrói com o sync, mas o histórico de preço (`price_history`) e o feedback dos usuários (tarefa 29) não. Confira no painel do banco se os backups estão ligados. Depois do primeiro sync, o banco ocupa ~86 MB; quem mais cresce é o `price_history` (~30 mil linhas/dia, ver `arquitetura.md` §6), então confira o uso do disco no painel de tempos em tempos.
+O banco está no plano `0.1c-256mb`, com 1 GB de disco (`diskSizeGB`), desde 2026-10-14. O gratuito expirava 30 dias após a criação e não tinha backup: o catálogo se reconstrói com o sync, mas o feedback dos usuários (tarefa 29) não. Confira no painel do banco se os backups estão ligados. Depois do primeiro sync, o banco ocupa ~86 MB. Até 2026-11 quem mais crescia era o `price_history` (~30 mil linhas/dia), apagado pela migração V12 (proposta 010); confira o uso do disco no painel de tempos em tempos.
 
 ## Traduções em português
 
