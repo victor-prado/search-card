@@ -1,6 +1,6 @@
 # 011 — Símbolos no texto da carta
 
-**Status:** aprovada (2026-11-04)
+**Status:** em andamento
 
 ## O problema
 
@@ -60,3 +60,6 @@ ativadas, custos híbridos ou phyrexianos (`{W/P}`) e energia (`{E}`).
 - **2026-11-04 — o mesmo mapa do custo de mana:** o texto usa `manaIcon` de `utils/mana.ts`, que já
   confere todos os símbolos contra o CSS do `mana-font`; um símbolo novo do Scryfall cai no círculo
   com texto, nunca some.
+- **2026-11-04 — o que vira símbolo:** só a notação do Scryfall, em maiúsculas (`{T}`, `{2/W}`,
+  `{W/U/P}`, `{CHAOS}`, `{½}`); qualquer outra coisa entre chaves fica como texto. Ainda falta
+  conferir que o texto impresso em português usa a mesma notação (tarefa 96).

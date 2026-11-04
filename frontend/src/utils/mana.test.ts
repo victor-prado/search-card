@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
-import { colorIndicatorIcon, manaIcon, parseManaCost } from './mana';
+import { colorIndicatorIcon, manaIcon, manaSymbolName, parseCardText, parseManaCost } from './mana';
 
 describe('parseManaCost', () => {
   it('splits symbols and colors them', () => {
@@ -57,6 +57,13 @@ describe('manaIcon', () => {
     ...'2/W 2/U 2/B 2/R 2/G C/W C/U C/B C/R C/G W/P U/P B/P R/P G/P'.split(' '),
   ];
 
+  it('names every symbol in Portuguese', () => {
+    for (const symbol of SCRYFALL) {
+      if (['D', 'L', 'H'].includes(symbol)) continue; // rare; read as themselves
+      expect(manaSymbolName(symbol), symbol).not.toBe(symbol);
+    }
+  });
+
   it('only uses classes that exist in mana-font', () => {
     const require = createRequire(import.meta.url);
     const css = readFileSync(require.resolve('mana-font/css/mana.css'), 'utf8');
@@ -74,5 +81,84 @@ describe('colorIndicatorIcon', () => {
     expect(colorIndicatorIcon(['U'])).toBe('ms-ci ms-ci-1 ms-ci-u');
     expect(colorIndicatorIcon(['G', 'W'])).toBe('ms-ci ms-ci-2 ms-ci-wg');
     expect(colorIndicatorIcon([])).toBeNull();
+  });
+});
+
+describe('parseCardText', () => {
+  const shape = (text: string) =>
+    parseCardText(text).map((p) => (p.type === 'text' ? p.text : `[${p.symbol}|${p.icon}]`));
+
+  it('splits text and symbols (Sol Ring)', () => {
+    expect(parseCardText('{T}: Add {C}{C}.')).toEqual([
+      { type: 'symbol', symbol: 'T', icon: 'ms-tap', label: 'T', colors: [], name: 'virar' },
+      { type: 'text', text: ': Add ' },
+      { type: 'symbol', symbol: 'C', icon: 'ms-c', label: 'C', colors: [], name: 'mana incolor' },
+      { type: 'symbol', symbol: 'C', icon: 'ms-c', label: 'C', colors: [], name: 'mana incolor' },
+      { type: 'text', text: '.' },
+    ]);
+  });
+
+  it('handles hybrid, Phyrexian, energy, half and Un symbols', () => {
+    expect(shape('({W/P} can be paid with either {W} or 2 life.)')).toEqual([
+      '(',
+      '[W/P|ms-wp]',
+      ' can be paid with either ',
+      '[W|ms-w]',
+      ' or 2 life.)',
+    ]);
+    expect(shape('{2/U}{E}{E}{HW}{½}')).toEqual([
+      '[2/U|ms-2u]',
+      '[E|ms-e]',
+      '[E|ms-e]',
+      '[HW|ms-w ms-half]',
+      '[½|ms-1-2]',
+    ]);
+  });
+
+  it('keeps symbols mana-font lacks, without an icon', () => {
+    expect(parseCardText('{W/U/R}')).toEqual([
+      {
+        type: 'symbol',
+        symbol: 'W/U/R',
+        icon: null,
+        label: 'WUR',
+        colors: ['W', 'U', 'R'],
+        name: 'mana branca ou azul ou vermelha',
+      },
+    ]);
+  });
+
+  it('leaves text without symbols, and braces around anything else, as text', () => {
+    expect(shape('Flying')).toEqual(['Flying']);
+    expect(shape('Name a {foo} or {}.')).toEqual(['Name a {foo} or {}.']);
+    expect(parseCardText('')).toEqual([]);
+    expect(parseCardText(null)).toEqual([]);
+  });
+
+  it('keeps line breaks and the faces separator in the text', () => {
+    expect(shape('{T}: Add {G}.\n//\nFlying\nVigilance')).toEqual([
+      '[T|ms-tap]',
+      ': Add ',
+      '[G|ms-g]',
+      '.\n//\nFlying\nVigilance',
+    ]);
+  });
+});
+
+describe('manaSymbolName', () => {
+  it('reads symbols in Portuguese', () => {
+    expect(manaSymbolName('T')).toBe('virar');
+    expect(manaSymbolName('Q')).toBe('desvirar');
+    expect(manaSymbolName('R')).toBe('mana vermelha');
+    expect(manaSymbolName('2')).toBe('2 de mana genérica');
+    expect(manaSymbolName('X')).toBe('X de mana genérica');
+    expect(manaSymbolName('W/U')).toBe('mana branca ou azul');
+    expect(manaSymbolName('2/W')).toBe('2 de mana genérica ou mana branca');
+    expect(manaSymbolName('U/P')).toBe('mana phyrexiana azul');
+    expect(manaSymbolName('G/U/P')).toBe('mana phyrexiana verde ou azul');
+    expect(manaSymbolName('C/W')).toBe('mana incolor ou branca');
+    expect(manaSymbolName('HR')).toBe('meia mana vermelha');
+    expect(manaSymbolName('½')).toBe('meio de mana genérica');
+    expect(manaSymbolName('PW')).toBe('PW');
   });
 });

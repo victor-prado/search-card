@@ -75,3 +75,78 @@ export function parseManaCost(cost: string | null | undefined): ManaCostParts {
     .map((face) => Array.from(face.matchAll(/\{([^}]+)\}/g), (m) => toSymbol(m[1]!.toUpperCase())))
     .filter((face) => face.length > 0);
 }
+
+/** A piece of card text (Oracle, Portuguese printed text, ruling): plain text or one symbol. */
+export type CardTextPart =
+  | { type: 'text'; text: string }
+  | ({
+      type: 'symbol';
+      /** Portuguese name for screen readers ("virar", "mana branca"). */ name: string;
+    } & ManaSymbol);
+
+// Scryfall's notation: {T}, {2}, {W/U}, {2/W}, {W/U/P}, {CHAOS}, {½}… — uppercase, short.
+// Anything else between braces ({foo}, prose) stays text.
+const SYMBOL_IN_TEXT = /\{((?:\d+|[A-Z½∞]{1,5})(?:\/(?:\d+|[A-Z]{1,2})){0,2})\}/g;
+
+/** Splits card text into text and `{…}` symbols; line breaks and the faces' `//` stay in the text. */
+export function parseCardText(text: string | null | undefined): CardTextPart[] {
+  if (!text) return [];
+  const parts: CardTextPart[] = [];
+  let last = 0;
+  for (const m of text.matchAll(SYMBOL_IN_TEXT)) {
+    if (m.index > last) parts.push({ type: 'text', text: text.slice(last, m.index) });
+    const symbol = toSymbol(m[1]!);
+    parts.push({ type: 'symbol', ...symbol, name: manaSymbolName(symbol.symbol) });
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) parts.push({ type: 'text', text: text.slice(last) });
+  return parts;
+}
+
+const COLOR_NAMES: Record<string, string> = {
+  W: 'branca',
+  U: 'azul',
+  B: 'preta',
+  R: 'vermelha',
+  G: 'verde',
+  C: 'incolor',
+};
+
+const SPECIAL_NAMES: Record<string, string> = {
+  T: 'virar',
+  Q: 'desvirar',
+  S: 'mana de neve',
+  E: 'energia',
+  P: 'mana phyrexiana',
+  A: 'bolota',
+  TK: 'tíquete',
+  CHAOS: 'caos',
+};
+
+const GENERIC_NAMES: Record<string, string> = { '½': 'meio', '∞': 'infinito' };
+
+function singleSymbolName(s: string): string {
+  if (COLOR_NAMES[s]) return `mana ${COLOR_NAMES[s]}`;
+  if (SPECIAL_NAMES[s]) return SPECIAL_NAMES[s];
+  const half = /^H([WUBRG])$/.exec(s);
+  if (half) return `meia mana ${COLOR_NAMES[half[1]!]}`;
+  if (/^(\d+|[XYZ])$/.test(s)) return `${s} de mana genérica`;
+  if (GENERIC_NAMES[s]) return `${GENERIC_NAMES[s]} de mana genérica`;
+  return s;
+}
+
+/**
+ * Portuguese name of a Scryfall symbol (without braces) for screen readers: `T` → "virar",
+ * `W/U` → "mana branca ou azul", `2/W` → "2 de mana genérica ou mana branca", `U/P` → "mana
+ * phyrexiana azul". A symbol it does not know is read as itself.
+ */
+export function manaSymbolName(symbol: string): string {
+  const parts = symbol.toUpperCase().split('/');
+  if (parts.length === 1) return singleSymbolName(parts[0]!);
+  const phyrexian = parts.includes('P');
+  const rest = parts.filter((p) => p !== 'P');
+  if (rest.every((p) => COLOR_NAMES[p])) {
+    return `mana${phyrexian ? ' phyrexiana' : ''} ${rest.map((p) => COLOR_NAMES[p]).join(' ou ')}`;
+  }
+  return rest.map(singleSymbolName).join(' ou ') + (phyrexian ? ' (phyrexiana)' : '');
+}
