@@ -9,7 +9,7 @@
     <ul :id="`${uid}-list`" class="rulings__list">
       <li v-for="(ruling, i) in shown" :key="i" class="rulings__item">
         <span class="rulings__date">{{ formatFullDate(ruling.publishedAt) }}</span>
-        <span lang="en" class="rulings__text">{{ ruling.comment }}</span>
+        <span lang="en" class="rulings__text"><CardText :text="ruling.comment" /></span>
       </li>
     </ul>
     <button
@@ -43,6 +43,7 @@
 <script setup lang="ts">
 import { useQuasar } from 'quasar';
 import { computed, ref, useId, watch } from 'vue';
+import CardText from '@/components/CardText.vue';
 import { usage } from '@/services/api/usage';
 import type { CardRuling } from '@/types/api';
 import { RULINGS_SHOWN, formatFullDate, moreRulingsLabel } from '@/utils/format';

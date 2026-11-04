@@ -1,7 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
-import { colorIndicatorIcon, manaIcon, manaSymbolName, parseCardText, parseManaCost } from './mana';
+import {
+  colorIndicatorIcon,
+  hasPip,
+  manaIcon,
+  manaSymbolName,
+  parseCardText,
+  parseManaCost,
+} from './mana';
 
 describe('parseManaCost', () => {
   it('splits symbols and colors them', () => {
@@ -142,6 +149,13 @@ describe('parseCardText', () => {
       '[G|ms-g]',
       '.\n//\nFlying\nVigilance',
     ]);
+  });
+});
+
+describe('hasPip', () => {
+  it('draws mana and tap in a pip, energy and chaos bare', () => {
+    expect(['W', '2', 'W/U', 'T', 'Q', 'C'].every(hasPip)).toBe(true);
+    expect(['E', 'CHAOS', 'TK'].some(hasPip)).toBe(false);
   });
 });
 

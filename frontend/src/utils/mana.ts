@@ -88,6 +88,14 @@ export type CardTextPart =
 // Anything else between braces ({foo}, prose) stays text.
 const SYMBOL_IN_TEXT = /\{((?:\d+|[A-Z½∞]{1,5})(?:\/(?:\d+|[A-Z]{1,2})){0,2})\}/g;
 
+// Printed on the card without the round pip: energy, Planechase's chaos, Unfinity's ticket
+const BARE_SYMBOLS = new Set(['E', 'CHAOS', 'TK']);
+
+/** Whether a symbol is drawn in a round pip (`ms-cost`), like mana and {T}; energy and a few others are not. */
+export function hasPip(symbol: string): boolean {
+  return !BARE_SYMBOLS.has(symbol.toUpperCase());
+}
+
 /** Splits card text into text and `{…}` symbols; line breaks and the faces' `//` stay in the text. */
 export function parseCardText(text: string | null | undefined): CardTextPart[] {
   if (!text) return [];

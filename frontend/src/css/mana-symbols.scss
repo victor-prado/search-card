@@ -13,3 +13,20 @@
   font-style: normal;
   font-display: block; // a fallback letter in place of a mana symbol reads as a wrong cost
 }
+
+// A symbol mana-font lacks ({W/U/R}, a new Scryfall symbol): a grey pip with its text, sized like
+// an .ms-cost pip, so it never disappears (ManaCost and CardText)
+.mana-pip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.3em;
+  height: 1.3em;
+  padding: 0 0.25em;
+  border-radius: 1em;
+  background: #beb9b2;
+  color: #111111;
+  font-size: 0.95em;
+  font-weight: 800;
+  line-height: 1;
+}

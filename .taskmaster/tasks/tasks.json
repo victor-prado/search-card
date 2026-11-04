@@ -1335,21 +1335,21 @@
         "id": "96",
         "title": "Frontend: símbolos no texto das faces e nas notas de regras",
         "description": "Componente que desenha o texto com os símbolos oficiais em linha, usado no texto de cada face do detalhe (inglês e português) e nas notas de regras (proposta 011).",
-        "details": "- Novo `CardText.vue` (props `text`): percorre `parseCardText`; símbolo com ícone = `<i class=\"ms ms-cost\">` com `role=\"img\"` e `aria-label` do nome em português; sem ícone, o mesmo círculo com texto do `ManaCost` (extrair o estilo para não duplicar). Tamanho pela letra do texto (~0,85em), alinhado à linha (`vertical-align`), sem mexer na altura da linha; sem `ms-shadow` se ficar pesado no tamanho pequeno — conferir contra o custo.\n- `CardFaces.vue`: `face__text` passa a usar `CardText` (vale para o Oracle e para o texto em português, que já chegam por `displayFaces`/`inLanguage`).\n- `CardRulings.vue`: `rulings__text` usa `CardText`, mantendo `lang=\"en\"` no texto (o aria-label do símbolo fica em português: pôr `lang=\"pt-BR\"` no `<i>`).\n- Alto contraste do Windows (`forced-colors`): o símbolo continua visível (o mana-font é fonte, herda a cor; conferir os de fundo colorido).\n- `arquitetura.md` §5.1: o parágrafo dos símbolos de mana passa a dizer que o texto das faces e as notas de regras também usam os oficiais (`CardText`); §5.2, a lista de componentes do detalhe. `docs/marca/README.md`: a regra dos símbolos oficiais inclui o texto da carta.\n- Pendente da 95: conferir no banco (ou no staging) que o printed_text em português usa a notação de chaves (`{T}`), e anotar nas Decisões da proposta 011.",
+        "details": "- Novo `CardText.vue` (props `text`): percorre `parseCardText`; símbolo com ícone = `<i class=\"ms ms-cost\">` com `role=\"img\"` e `aria-label` do nome em português; sem ícone, o mesmo círculo com texto do `ManaCost` (extrair o estilo para não duplicar). Tamanho pela letra do texto (~0,85em), alinhado à linha (`vertical-align`), sem mexer na altura da linha; sem `ms-shadow` se ficar pesado no tamanho pequeno — conferir contra o custo.\n- `CardFaces.vue`: `face__text` passa a usar `CardText` (vale para o Oracle e para o texto em português, que já chegam por `displayFaces`/`inLanguage`).\n- `CardRulings.vue`: `rulings__text` usa `CardText`, mantendo `lang=\"en\"` no texto (o aria-label do símbolo fica em português: pôr `lang=\"pt-BR\"` no `<i>`).\n- Alto contraste do Windows (`forced-colors`): o símbolo continua visível (o mana-font é fonte, herda a cor; conferir os de fundo colorido).\n- `arquitetura.md` §5.1: o parágrafo dos símbolos de mana passa a dizer que o texto das faces e as notas de regras também usam os oficiais (`CardText`); §5.2, a lista de componentes do detalhe. `docs/marca/README.md`: a regra dos símbolos oficiais inclui o texto da carta.\n- Pendente da 95: conferir no banco (ou no staging) que o printed_text em português usa a notação de chaves (`{T}`), e anotar nas Decisões da proposta 011.\n\nFeito: `CardText.vue` (sem espaço entre as partes no template), usado em `CardFaces` e `CardRulings`; o círculo com texto saiu do `ManaCost` para `.mana-pip` em css/mana-symbols.scss. Energia, caos e tíquete sem o círculo (`hasPip`), como na carta. Símbolo a 0,8em da letra. Conferido no navegador, desktop e 390 px, em inglês e português, com uma carta de teste. A notação do texto em português continua sem conferência no banco (sem acesso nesta sessão): fica para a 97, ao capturar a fixture da API real.",
         "testStrategy": "npm run lint:check, npm run typecheck, npm test; no navegador (npm run dev com a API local), Sol Ring, Birds of Paradise, Gitaxian Probe, Aetherworks Marvel e uma carta com nota de regras com {T}, em inglês e em português, no desktop e em 390 px.",
         "priority": "medium",
         "dependencies": [
           "95"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-11-04T12:00:00.000Z"
+        "updatedAt": "2026-11-04T15:00:00.000Z"
       },
       {
         "id": "97",
         "title": "Frontend: E2E e acessibilidade dos símbolos no texto",
         "description": "Fixture de uma carta com símbolos no texto e nas notas, e testes E2E e axe-core do detalhe com ela (proposta 011).",
-        "details": "- Fixture nova em `frontend/e2e/fixtures/` capturada da API real (como as outras, ver frontend/README.md) de uma carta com `{T}` e mana no texto, tradução em português e notas de regras com símbolo (ex.: Sol Ring); registrar em `mock-api.ts`.\n- `detail.spec.ts`: o texto em inglês não tem `{`, tem os ícones (`.ms-tap`, `.ms-c`) com o aria-label em português; trocar para Português mostra os símbolos também; as notas idem. `mobile.spec.ts`: o mesmo em 390 px.\n- `a11y.spec.ts`: o detalhe dessa carta, desktop, mobile e `forcedColors: 'active'`, sem violação séria ou crítica.",
+        "details": "- Fixture nova em `frontend/e2e/fixtures/` capturada da API real (como as outras, ver frontend/README.md) de uma carta com `{T}` e mana no texto, tradução em português e notas de regras com símbolo (ex.: Sol Ring); registrar em `mock-api.ts`.\n- `detail.spec.ts`: o texto em inglês não tem `{`, tem os ícones (`.ms-tap`, `.ms-c`) com o aria-label em português; trocar para Português mostra os símbolos também; as notas idem. `mobile.spec.ts`: o mesmo em 390 px.\n- `a11y.spec.ts`: o detalhe dessa carta, desktop, mobile e `forcedColors: 'active'`, sem violação séria ou crítica.\n- Pendente da 95/96: ao capturar a fixture, conferir que o printedText em português usa `{T}` e anotar nas Decisões da proposta 011.",
         "testStrategy": "npm run test:e2e verde localmente e no CI.",
         "priority": "medium",
         "dependencies": [
@@ -1376,9 +1376,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-04T13:00:00.000Z",
+      "lastModified": "2026-11-04T15:00:00.000Z",
       "taskCount": 98,
-      "completedCount": 91,
+      "completedCount": 92,
       "tags": [
         "master"
       ]

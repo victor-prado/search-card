@@ -62,7 +62,7 @@ Todas as trocas de cor da Gota Arcana para a Joinha estão no dicionário `PALET
 
 ## Na interface
 
-- **Cores das cartas** (custo de mana, indicador de cor, filtro de cor e o chip da cor escolhida): símbolos de mana **oficiais** (`mana-font`) — o jogador espera os que já conhece. No filtro, cada símbolo tem o nome simples embaixo (Branco, Azul, Preto, Vermelho, Verde, Incolor = o C); marcado, o botão precisa de um sinal além da cor (borda verde e o anel).
+- **Cores das cartas** (custo de mana, símbolos no texto da carta e nas notas de regras, indicador de cor, filtro de cor e o chip da cor escolhida): símbolos de mana **oficiais** (`mana-font`) — o jogador espera os que já conhece. No filtro, cada símbolo tem o nome simples embaixo (Branco, Azul, Preto, Vermelho, Verde, Incolor = o C); marcado, o botão precisa de um sinal além da cor (borda verde e o anel).
 - **As bolinhas** ficam para a marca: embaixo da gota e na explicação do símbolo, na página Sobre.
 - **Raridade:** o diamante na cor da raridade — Comum preto, Incomum prata, Rara dourado, Mítica laranja-avermelhado —, sempre com o nome ao lado. O diamante fica só para a raridade.
 - **Cartas:** no app, a imagem real do Scryfall, sem cortes; no mockup, uma silhueta genérica de carta.

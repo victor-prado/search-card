@@ -11,7 +11,7 @@
           :title="`{${s.symbol}}`"
           aria-hidden="true"
         ></i>
-        <span v-else class="mana-cost__text" :title="`{${s.symbol}}`" aria-hidden="true">{{
+        <span v-else class="mana-pip" :title="`{${s.symbol}}`" aria-hidden="true">{{
           s.label
         }}</span>
       </template>
@@ -45,19 +45,5 @@ const faces = computed(() => parseManaCost(props.cost));
   margin: 0 0.2em;
   color: var(--text-muted);
   font-size: 0.8em;
-}
-
-.mana-cost__text {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.3em;
-  height: 1.3em;
-  padding: 0 0.25em;
-  border-radius: 1em;
-  background: #beb9b2;
-  color: #111111;
-  font-size: 0.95em;
-  font-weight: 800;
 }
 </style>

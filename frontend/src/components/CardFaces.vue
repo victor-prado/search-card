@@ -24,7 +24,7 @@
       <h2 v-if="face.label" class="face__name">{{ face.name }}</h2>
       <!-- One face: the page shows its type line under the title, as in the mockup -->
       <div v-if="face.typeLine && faces.length > 1" class="face__type">{{ face.typeLine }}</div>
-      <p v-if="face.oracleText" class="face__text">{{ face.oracleText }}</p>
+      <p v-if="face.oracleText" class="face__text"><CardText :text="face.oracleText" /></p>
       <div v-if="faceStats(face)" class="face__stats tabular-nums">{{ faceStats(face) }}</div>
     </article>
   </div>
@@ -32,6 +32,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import CardText from '@/components/CardText.vue';
 import ManaCost from '@/components/ManaCost.vue';
 import type { CardDetail, Color } from '@/types/api';
 import { displayFaces, faceStats } from '@/utils/card-faces';

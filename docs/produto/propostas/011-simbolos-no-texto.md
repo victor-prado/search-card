@@ -62,4 +62,6 @@ ativadas, custos híbridos ou phyrexianos (`{W/P}`) e energia (`{E}`).
   com texto, nunca some.
 - **2026-11-04 — o que vira símbolo:** só a notação do Scryfall, em maiúsculas (`{T}`, `{2/W}`,
   `{W/U/P}`, `{CHAOS}`, `{½}`); qualquer outra coisa entre chaves fica como texto. Ainda falta
-  conferir que o texto impresso em português usa a mesma notação (tarefa 96).
+  conferir que o texto impresso em português usa a mesma notação (tarefa 97).
+- **2026-11-04 — energia sem círculo:** `{E}`, o caos de Planechase e o tíquete de Unfinity vêm
+  impressos sem o círculo cinza; o texto os desenha assim, e o resto (mana, `{T}`, `{Q}`) no círculo.

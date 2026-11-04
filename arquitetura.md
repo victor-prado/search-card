@@ -289,7 +289,7 @@ O PRD define **duas telas**:
 
 O botão de feedback é **"Opine"** (o diálogo se chama "Conta pra gente") e o modo de busca pelo texto é **"Texto da carta"** ("Texto" no seletor do celular). O cabeçalho termina numa linha de 1 px (`--border`).
 
-Símbolos de custo de mana: os oficiais, pelo pacote `mana-font` (tarefa 21) — `css/mana-symbols.scss` importa só as partes de custo e de indicador de cor, com a fonte em woff2 (187 KB, offline no PWA); `utils/mana.ts` traduz cada símbolo do Scryfall para a classe do mana-font (um teste confere todas contra o CSS do pacote) e o que a fonte não tiver vira um círculo com texto. O indicador de cor das faces usa o círculo oficial (`ms-ci`). O filtro de cor e o chip da cor ativa também usam o símbolo oficial (`ColorSymbol`, tarefa 83); as bolinhas das cores (`ManaDot`) ficam só para a marca, na página Sobre; a raridade usa o diamante na cor da raridade (preto, prata, dourado, laranja), sempre com o nome ao lado (`RarityBadge`) — ver `docs/marca/README.md`.
+Símbolos de custo de mana: os oficiais, pelo pacote `mana-font` (tarefa 21) — `css/mana-symbols.scss` importa só as partes de custo e de indicador de cor, com a fonte em woff2 (187 KB, offline no PWA); `utils/mana.ts` traduz cada símbolo do Scryfall para a classe do mana-font (um teste confere todas contra o CSS do pacote) e o que a fonte não tiver vira um círculo com texto. O texto de cada face (em inglês e em português) e as notas de regras desenham cada `{…}` do Scryfall com o mesmo símbolo, em linha com o texto (`CardText`, `parseCardText` em `utils/mana.ts`, proposta 011): só a notação do Scryfall vira símbolo, a energia e o caos ficam sem o círculo, como na carta, o que a fonte não tiver vira o círculo com texto (`.mana-pip`), e o leitor de tela ouve o nome em português ("virar", "mana branca ou azul", `manaSymbolName`); o dado da API não muda. O indicador de cor das faces usa o círculo oficial (`ms-ci`). O filtro de cor e o chip da cor ativa também usam o símbolo oficial (`ColorSymbol`, tarefa 83); as bolinhas das cores (`ManaDot`) ficam só para a marca, na página Sobre; a raridade usa o diamante na cor da raridade (preto, prata, dourado, laranja), sempre com o nome ao lado (`RarityBadge`) — ver `docs/marca/README.md`.
 
 Campos que o mockup pede além do schema do PRD — adicionados na migração `V3__card_stats.sql` (tarefa 8) e preenchidos pelo sync:
 
@@ -331,7 +331,7 @@ frontend/src/
 ├── pages/         # CardSearchPage, CardDetailPage, AboutPage, ErrorNotFound
 ├── components/    # feedback: FeedbackDialog, FeedbackIcon
 │                  # busca: SearchHome, SearchBox, FilterPanel, ColorSymbol, SortControl, CardResults, SearchLoading
-│                  # detalhe: CardFaces, CardRulings, CardPrice, LegalityTable
+│                  # detalhe: CardFaces, CardText, CardRulings, CardPrice, LegalityTable
 │                  # comuns: AppLogo, BrandMessage, ManaDot (só no Sobre), ManaCost, RarityBadge, CardName, CardThumb, EnvironmentBanner (só no staging)
 ├── composables/   # back-to-search (voltar aos resultados), feedback-dialog (abre o diálogo único)
 ├── utils/         # search-state (busca ↔ query string ↔ API), feedback, mana, format, card-faces, debounce, environment (staging), usage · usage-events · behavior (métricas)
