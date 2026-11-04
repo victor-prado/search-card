@@ -31,3 +31,4 @@ Uma vez por semana, vale olhar o feedback novo e o uso: confirma ou derruba algu
 | 008 | [Métricas de comportamento](propostas/008-metricas-de-comportamento.md) | em andamento |
 | 009 | [Preço em reais](propostas/009-preco-em-reais.md) | lançada (2026-10) |
 | 010 | [Sem histórico de preço](propostas/010-sem-historico-de-preco.md) | lançada (2026-11) |
+| 011 | [Símbolos no texto da carta](propostas/011-simbolos-no-texto.md) | aprovada (tarefas 95–98) |

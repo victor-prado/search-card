@@ -1318,12 +1318,66 @@
         "status": "done",
         "subtasks": [],
         "updatedAt": "2026-11-04T10:00:00.000Z"
+      },
+      {
+        "id": "95",
+        "title": "Frontend: separar o texto da carta em texto e símbolos",
+        "description": "Função em utils/mana.ts que quebra um texto do Scryfall (Oracle, texto impresso em português, nota de regras) em trechos de texto e símbolos {…}, com a classe do mana-font e um nome em português para leitor de tela (proposta 011).",
+        "details": "- `parseCardText(text)` → lista de `{type: 'text', text}` | `{type: 'symbol', ...ManaSymbol, name}`; reaproveitar `toSymbol`/`manaIcon` (o mesmo mapa do custo, conferido contra o CSS do mana-font). Só `{…}` com um símbolo conhecido pelo formato do Scryfall vira símbolo; chaves com outra coisa dentro ficam como texto.\n- Quebras de linha e o separador `\\n//\\n` das faces ficam no texto, como hoje (o componente usa `white-space: pre-line`).\n- `manaSymbolName(symbol)`: nome em português para o aria-label — T virar, Q desvirar, W/U/B/R/G mana branca/azul/preta/vermelha/verde, C mana incolor, números (\"dois de mana genérica\"), X, híbridos (\"mana branca ou azul\", \"dois genéricos ou mana branca\"), phyrexianos (\"mana branca phyrexiana\"), S neve, E energia, PW, CHAOS, ½, ∞, TK, A (bolota); o desconhecido diz o próprio símbolo.\n- Conferir no banco local (`SELECT printed_text FROM card_translations WHERE printed_text LIKE '%{%' LIMIT 20` e o contrário, `LIKE '%(T)%'` etc.) que o texto impresso em português usa a mesma notação de chaves; anotar nas Decisões da proposta 011 se houver exceção.",
+        "testStrategy": "Vitest em utils/mana.test.ts: '{T}: Add {C}{C}.' (Sol Ring), '{W/P}', '{2/U}', '{E}{E}', '{HW}', '{½}', texto sem símbolo, chaves sem símbolo ('{foo}' fica texto), quebra de linha e '\\n//\\n' preservados; todo símbolo do mapa tem nome em português.",
+        "priority": "medium",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-04T12:00:00.000Z"
+      },
+      {
+        "id": "96",
+        "title": "Frontend: símbolos no texto das faces e nas notas de regras",
+        "description": "Componente que desenha o texto com os símbolos oficiais em linha, usado no texto de cada face do detalhe (inglês e português) e nas notas de regras (proposta 011).",
+        "details": "- Novo `CardText.vue` (props `text`): percorre `parseCardText`; símbolo com ícone = `<i class=\"ms ms-cost\">` com `role=\"img\"` e `aria-label` do nome em português; sem ícone, o mesmo círculo com texto do `ManaCost` (extrair o estilo para não duplicar). Tamanho pela letra do texto (~0,85em), alinhado à linha (`vertical-align`), sem mexer na altura da linha; sem `ms-shadow` se ficar pesado no tamanho pequeno — conferir contra o custo.\n- `CardFaces.vue`: `face__text` passa a usar `CardText` (vale para o Oracle e para o texto em português, que já chegam por `displayFaces`/`inLanguage`).\n- `CardRulings.vue`: `rulings__text` usa `CardText`, mantendo `lang=\"en\"` no texto (o aria-label do símbolo fica em português: pôr `lang=\"pt-BR\"` no `<i>`).\n- Alto contraste do Windows (`forced-colors`): o símbolo continua visível (o mana-font é fonte, herda a cor; conferir os de fundo colorido).\n- `arquitetura.md` §5.1: o parágrafo dos símbolos de mana passa a dizer que o texto das faces e as notas de regras também usam os oficiais (`CardText`); §5.2, a lista de componentes do detalhe. `docs/marca/README.md`: a regra dos símbolos oficiais inclui o texto da carta.",
+        "testStrategy": "npm run lint:check, npm run typecheck, npm test; no navegador (npm run dev com a API local), Sol Ring, Birds of Paradise, Gitaxian Probe, Aetherworks Marvel e uma carta com nota de regras com {T}, em inglês e em português, no desktop e em 390 px.",
+        "priority": "medium",
+        "dependencies": [
+          "95"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-04T12:00:00.000Z"
+      },
+      {
+        "id": "97",
+        "title": "Frontend: E2E e acessibilidade dos símbolos no texto",
+        "description": "Fixture de uma carta com símbolos no texto e nas notas, e testes E2E e axe-core do detalhe com ela (proposta 011).",
+        "details": "- Fixture nova em `frontend/e2e/fixtures/` capturada da API real (como as outras, ver frontend/README.md) de uma carta com `{T}` e mana no texto, tradução em português e notas de regras com símbolo (ex.: Sol Ring); registrar em `mock-api.ts`.\n- `detail.spec.ts`: o texto em inglês não tem `{`, tem os ícones (`.ms-tap`, `.ms-c`) com o aria-label em português; trocar para Português mostra os símbolos também; as notas idem. `mobile.spec.ts`: o mesmo em 390 px.\n- `a11y.spec.ts`: o detalhe dessa carta, desktop, mobile e `forcedColors: 'active'`, sem violação séria ou crítica.",
+        "testStrategy": "npm run test:e2e verde localmente e no CI.",
+        "priority": "medium",
+        "dependencies": [
+          "96"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-04T12:00:00.000Z"
+      },
+      {
+        "id": "98",
+        "title": "Mockup: símbolos no texto do detalhe",
+        "description": "O mockup mostra uma carta com símbolo no texto, para a tela de detalhe ter a referência visual (proposta 011).",
+        "details": "- O mockup é gerado: mudar em `docs/marca/exploracao/gerar-mockup-joinha.py` (não editar o `docs/mockup/mockup.html` à mão) para que o detalhe (desktop e mobile) tenha pelo menos uma linha de texto com `{T}` e mana desenhados como no app (a mesma proporção em relação à letra).\n- Se o gerador não permitir sem refazer a tela, anotar nas Decisões da proposta 011 e deixar o app como referência.\n- Depois de lançado: proposta 011 com o status `lançada (data)` e o que se aprendeu; índice em docs/produto/README.md; \"Estado atual\" do CLAUDE.md (Frontend) se valer a linha.",
+        "testStrategy": "Abrir o mockup no navegador e comparar com o app (prints de 1440 px e 390 px).",
+        "priority": "low",
+        "dependencies": [
+          "96"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-04T12:00:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-04T10:00:00.000Z",
-      "taskCount": 94,
+      "lastModified": "2026-11-04T12:00:00.000Z",
+      "taskCount": 98,
       "completedCount": 90,
       "tags": [
         "master"
