@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { CARDS, mockApi } from './mock-api';
+import { CARDS, SYMBOLS_CARD, mockApi } from './mock-api';
 
 // Accessibility audit (axe-core, WCAG 2.1 A/AA) of every screen of the mockup, desktop and mobile.
 // Serious and critical violations fail the test; the report lists each rule and the offending nodes.
@@ -93,6 +93,7 @@ for (const [name, card] of [
   ['double-faced', CARDS.delver],
   ['single-faced', CARDS.bolt],
   ['split', CARDS.fireIce],
+  ['mana symbols in the text', SYMBOLS_CARD],
 ] as const) {
   test(`detail: ${name} card`, async ({ page }) => {
     await page.goto(`/cards/${card.id}`);
@@ -109,6 +110,21 @@ test('detail: in Windows high contrast, the format pills keep their icons', asyn
   await expect(pills.first().locator('svg')).toBeVisible();
   await expect(pills.nth(7)).toHaveCSS('border-top-style', 'dashed');
   // Contrast is the system palette's job in this mode, not the page's
+  await audit(page, ['color-contrast']);
+});
+
+test('detail: in Windows high contrast, the symbols in the text stay visible', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto(`/cards/${SYMBOLS_CARD.id}`);
+  const tap = page.locator('.face__text').getByRole('img', { name: 'virar' });
+  await expect(tap).toBeVisible();
+  // The glyph is drawn in the system's text color, not hidden with the pip's background
+  const color = await tap.evaluate((el) => getComputedStyle(el).color);
+  const background = await page
+    .locator('.face')
+    .first()
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(color).not.toBe(background);
   await audit(page, ['color-contrast']);
 });
 

@@ -15,7 +15,38 @@ import whoWhat from './fixtures/card-who-what.json' with { type: 'json' };
  */
 export const CARDS = { akki, bonecrusher, delver, fireIce, bolt, whoWhat };
 
-const byId = new Map<string, unknown>(Object.values(CARDS).map((c) => [c.id, c]));
+/**
+ * A card with mana symbols in its text, its Portuguese text and a ruling (proposal 011). Not captured:
+ * no fixture has them, so it is the captured Lightning Bolt with Sol Ring's Oracle text and made-up
+ * Portuguese text and ruling, covering a hybrid, energy (drawn without the pip) and a symbol
+ * mana-font lacks.
+ */
+export const SYMBOLS_CARD = {
+  ...bolt,
+  id: '5011a1b0-0000-4000-8000-000000000011',
+  name: 'Sol Ring',
+  manaCost: '{1}',
+  typeLine: 'Artifact',
+  oracleText: '{T}: Add {C}{C}.',
+  translations: {
+    pt: {
+      ...bolt.translations.pt,
+      printedName: 'Anel Solar',
+      printedTypeLine: 'Artefato',
+      printedText: '{T}: Adicione {C}{C}.',
+    },
+  },
+  rulings: [
+    {
+      publishedAt: '2021-03-19',
+      comment: 'You may pay {2/W} with {2} or {W}, then get {E}. {W/U/R} is not a real symbol.',
+    },
+  ],
+};
+
+const byId = new Map<string, unknown>(
+  [...Object.values(CARDS), SYMBOLS_CARD].map((c) => [c.id, c]),
+);
 
 // The app (localhost:9100) and the API base URL (localhost:8080) are different origins
 const CORS = { 'access-control-allow-origin': '*' };

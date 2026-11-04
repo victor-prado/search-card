@@ -1349,15 +1349,15 @@
         "id": "97",
         "title": "Frontend: E2E e acessibilidade dos símbolos no texto",
         "description": "Fixture de uma carta com símbolos no texto e nas notas, e testes E2E e axe-core do detalhe com ela (proposta 011).",
-        "details": "- Fixture nova em `frontend/e2e/fixtures/` capturada da API real (como as outras, ver frontend/README.md) de uma carta com `{T}` e mana no texto, tradução em português e notas de regras com símbolo (ex.: Sol Ring); registrar em `mock-api.ts`.\n- `detail.spec.ts`: o texto em inglês não tem `{`, tem os ícones (`.ms-tap`, `.ms-c`) com o aria-label em português; trocar para Português mostra os símbolos também; as notas idem. `mobile.spec.ts`: o mesmo em 390 px.\n- `a11y.spec.ts`: o detalhe dessa carta, desktop, mobile e `forcedColors: 'active'`, sem violação séria ou crítica.\n- Pendente da 95/96: ao capturar a fixture, conferir que o printedText em português usa `{T}` e anotar nas Decisões da proposta 011.",
+        "details": "- Fixture nova em `frontend/e2e/fixtures/` capturada da API real (como as outras, ver frontend/README.md) de uma carta com `{T}` e mana no texto, tradução em português e notas de regras com símbolo (ex.: Sol Ring); registrar em `mock-api.ts`.\n- `detail.spec.ts`: o texto em inglês não tem `{`, tem os ícones (`.ms-tap`, `.ms-c`) com o aria-label em português; trocar para Português mostra os símbolos também; as notas idem. `mobile.spec.ts`: o mesmo em 390 px.\n- `a11y.spec.ts`: o detalhe dessa carta, desktop, mobile e `forcedColors: 'active'`, sem violação séria ou crítica.\n- Pendente da 95/96: ao capturar a fixture, conferir que o printedText em português usa `{T}` e anotar nas Decisões da proposta 011.\n\nFeito: sem acesso à API, ao Scryfall nem ao banco nesta sessão, a carta de teste é `SYMBOLS_CARD` em `e2e/mock-api.ts`, derivada da fixture capturada da Lightning Bolt (o texto de Sol Ring e um texto em português e uma nota inventados, marcados como tal), como o teste da Restrita deriva a do Delver. `detail.spec.ts`: símbolos no texto em inglês e em português e nas notas, nome em português, energia sem círculo, símbolo sem ícone no `.mana-pip`; roda no desktop e no mobile (o `mobile.spec.ts` não precisou mudar). `a11y.spec.ts`: o detalhe dessa carta e o alto contraste. Em revisão até: capturar da API real uma carta com símbolos (ex.: Sol Ring) no lugar da derivada e conferir que o printedText em português usa `{T}`, anotando nas Decisões da proposta 011.",
         "testStrategy": "npm run test:e2e verde localmente e no CI.",
         "priority": "medium",
         "dependencies": [
           "96"
         ],
-        "status": "pending",
+        "status": "review",
         "subtasks": [],
-        "updatedAt": "2026-11-04T12:00:00.000Z"
+        "updatedAt": "2026-11-04T16:00:00.000Z"
       },
       {
         "id": "98",
@@ -1376,7 +1376,7 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-04T15:00:00.000Z",
+      "lastModified": "2026-11-04T16:00:00.000Z",
       "taskCount": 98,
       "completedCount": 92,
       "tags": [

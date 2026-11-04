@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { CARDS, mockApi } from './mock-api';
+import { CARDS, SYMBOLS_CARD, mockApi } from './mock-api';
 
 // Detail screen for each way a card can have faces (PRD §3.2), on desktop and mobile.
 
@@ -252,6 +252,46 @@ test('a card without a price says so', async ({ page }) => {
   await expect(price).toContainText('não é preço de venda');
   // One face only: the type line sits under the title
   await expect(page.getByText('Instant', { exact: true })).toBeVisible();
+});
+
+// ─── Symbols in the text (proposal 011) ───────────────────
+
+test('mana symbols in the text and the rulings are drawn, and named in Portuguese', async ({
+  page,
+}) => {
+  await page.goto(`/cards/${SYMBOLS_CARD.id}`);
+  const text = page.locator('.face__text');
+  await expect(text).toHaveText(': Add .');
+  await expect(text).not.toContainText('{');
+  // The official symbol, in its round pip, as in the mana cost
+  const tap = text.getByRole('img', { name: 'virar' });
+  await expect(tap).toHaveClass(/\bms-tap\b/);
+  await expect(tap).toHaveClass(/\bms-cost\b/);
+  await expect(text.getByRole('img', { name: 'mana incolor' })).toHaveCount(2);
+  await expect(text.getByRole('img', { name: 'virar' })).toHaveAttribute('lang', 'pt-BR');
+
+  const rulings = page.getByRole('region', { name: /Notas de regras/ });
+  await expect(rulings).not.toContainText('{2');
+  await expect(
+    rulings.getByRole('img', { name: '2 de mana genérica ou mana branca' }),
+  ).toBeVisible();
+  // Energy as printed on the card, without the round pip
+  const energy = rulings.getByRole('img', { name: 'energia' });
+  await expect(energy).toHaveClass(/ms-e/);
+  await expect(energy).not.toHaveClass(/ms-cost/);
+  // mana-font has no symbol for it: a grey pip with its text, never dropped
+  await expect(rulings.getByRole('img', { name: 'mana branca ou azul ou vermelha' })).toHaveText(
+    'WUR',
+  );
+
+  // The Portuguese printed text too
+  await page
+    .getByRole('group', { name: 'Idioma do texto' })
+    .getByRole('button', { name: 'Português' })
+    .click();
+  await expect(text).toHaveText(': Adicione .');
+  await expect(text.getByRole('img', { name: 'virar' })).toBeVisible();
+  await expect(text.getByRole('img', { name: 'mana incolor' })).toHaveCount(2);
 });
 
 // ─── Portuguese (PRD §3.5) ───────────────────────────────
