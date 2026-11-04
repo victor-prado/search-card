@@ -30,4 +30,4 @@ Uma vez por semana, vale olhar o feedback novo e o uso: confirma ou derruba algu
 | 007 | [Regras e erratas na carta](propostas/007-regras-e-erratas.md) | em andamento |
 | 008 | [Métricas de comportamento](propostas/008-metricas-de-comportamento.md) | em andamento |
 | 009 | [Preço em reais](propostas/009-preco-em-reais.md) | lançada (2026-10) |
-| 010 | [Sem histórico de preço](propostas/010-sem-historico-de-preco.md) | em andamento |
+| 010 | [Sem histórico de preço](propostas/010-sem-historico-de-preco.md) | lançada (2026-11) |

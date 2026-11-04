@@ -1,6 +1,6 @@
 # 010 — Sem histórico de preço
 
-**Status:** em andamento
+**Status:** lançada (2026-11-04)
 
 ## O problema
 
@@ -52,5 +52,5 @@ linhas por dia e é a tabela que vai levar o banco ao limite de 1 GB do plano em
   antes de parar de gravar; o `DROP TABLE` é a última tarefa (94), porque não tem volta.
 - **2026-11-03 — tabela apagada pela migração V12** (tarefa 94), junto com o código que a gravava e
   lia.
-- **Pendente — os dados já gravados em produção:** guardar uma cópia do histórico antes de a V12
-  rodar lá, ou apagar sem cópia. A V12 só vai para a `main` depois dessa decisão.
+- **2026-11-04 — apagado sem cópia:** o histórico de produção não foi guardado antes de a V12 rodar
+  lá; se a tendência voltar, recomeça do zero.
