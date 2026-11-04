@@ -1363,20 +1363,20 @@
         "id": "98",
         "title": "Mockup: símbolos no texto do detalhe",
         "description": "O mockup mostra uma carta com símbolo no texto, para a tela de detalhe ter a referência visual (proposta 011).",
-        "details": "- O mockup é gerado: mudar em `docs/marca/exploracao/gerar-mockup-joinha.py` (não editar o `docs/mockup/mockup.html` à mão) para que o detalhe (desktop e mobile) tenha pelo menos uma linha de texto com `{T}` e mana desenhados como no app (a mesma proporção em relação à letra).\n- Se o gerador não permitir sem refazer a tela, anotar nas Decisões da proposta 011 e deixar o app como referência.\n- Depois de lançado: proposta 011 com o status `lançada (data)` e o que se aprendeu; índice em docs/produto/README.md; \"Estado atual\" do CLAUDE.md (Frontend) se valer a linha.",
+        "details": "- O mockup é gerado: mudar em `docs/marca/exploracao/gerar-mockup-joinha.py` (não editar o `docs/mockup/mockup.html` à mão) para que o detalhe (desktop e mobile) tenha pelo menos uma linha de texto com `{T}` e mana desenhados como no app (a mesma proporção em relação à letra).\n- Se o gerador não permitir sem refazer a tela, anotar nas Decisões da proposta 011 e deixar o app como referência.\n- Depois de lançado: proposta 011 com o status `lançada (data)` e o que se aprendeu; índice em docs/produto/README.md; \"Estado atual\" do CLAUDE.md (Frontend) se valer a linha.\n\nFeito: o gerador não reproduz mais o mockup (as telas depois da troca de identidade foram editadas direto no mockup.html; rodá-lo apagaria a página inicial, as notas e os formatos), então o trecho entrou direto no mockup.html, como nos commits recentes, e docs/marca/README.md diz isso. Como nem o Delver nem o Raio têm símbolo no texto, o trecho é à parte, logo abaixo do detalhe do desktop: o Sol Ring com `{T}: Add {C}{C}.`, com os SVGs do mana-font a 0,8em da letra; conferido lado a lado com o app em 1440 px. Decisão anotada na proposta 011. Em revisão até o lançamento: proposta 011 `lançada (data)`, o índice e o \"Estado atual\" do CLAUDE.md.",
         "testStrategy": "Abrir o mockup no navegador e comparar com o app (prints de 1440 px e 390 px).",
         "priority": "low",
         "dependencies": [
           "96"
         ],
-        "status": "pending",
+        "status": "review",
         "subtasks": [],
-        "updatedAt": "2026-11-04T12:00:00.000Z"
+        "updatedAt": "2026-11-04T17:00:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-04T16:00:00.000Z",
+      "lastModified": "2026-11-04T17:00:00.000Z",
       "taskCount": 98,
       "completedCount": 92,
       "tags": [

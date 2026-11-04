@@ -65,3 +65,8 @@ ativadas, custos híbridos ou phyrexianos (`{W/P}`) e energia (`{E}`).
   conferir que o texto impresso em português usa a mesma notação (tarefa 97).
 - **2026-11-04 — energia sem círculo:** `{E}`, o caos de Planechase e o tíquete de Unfinity vêm
   impressos sem o círculo cinza; o texto os desenha assim, e o resto (mana, `{T}`, `{Q}`) no círculo.
+- **2026-11-04 — o mockup ganha um trecho à parte:** nem o Delver do detalhe no desktop nem o Raio
+  do celular têm símbolo no texto, e inventar um texto para uma carta real enganaria. O detalhe do
+  mockup ganhou, logo abaixo, um trecho com o Sol Ring (`{T}: Add {C}{C}.`), com os símbolos do
+  `mana-font` em 0,8em da letra, como no app. Editado direto no `mockup.html`, como as telas
+  recentes, e não pelo `gerar-mockup-joinha.py`, que ficou na troca de identidade.
