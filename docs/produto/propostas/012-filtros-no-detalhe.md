@@ -1,6 +1,6 @@
 # 012 — Busca avançada no detalhe da carta
 
-**Status:** aprovada (2026-11-05)
+**Status:** em andamento
 
 ## O problema
 
@@ -17,8 +17,8 @@ celular é pior: o cabeçalho do detalhe só tem o "Busca" para voltar, nem o ca
 
 ## A menor versão
 
-O visual aprovado está na prévia [`docs/mockup/previa-012-busca-avancada.html`](../../mockup/previa-012-busca-avancada.html),
-feita a partir do mockup atual.
+O visual está no [mockup](../../mockup/mockup.html): "Detalhe da carta (DFC) — desktop", "Busca
+avançada no detalhe — desktop", "Detalhe da carta — mobile" e "Busca avançada no detalhe — mobile".
 
 - **Desktop:** ao lado do campo "Buscar outra carta", um botão **"Busca avançada"** (o ícone de
   linhas e a seta, como o "Filtros avançados" da página inicial) abre, logo abaixo do cabeçalho e
@@ -79,3 +79,7 @@ feita a partir do mockup atual.
 - **2026-11-05 — o campo de busca também no celular:** o cabeçalho do detalhe no celular troca o
   "‹ Busca" e o logo centrado pelo símbolo, o campo e o botão, para buscar outra carta sem voltar.
   O caminho de volta desce para "Voltar aos resultados" no topo da página, como no desktop.
+- **2026-11-05 — o mockup a partir de uma prévia:** antes de implementar, uma prévia em HTML, feita
+  das telas do próprio mockup, mostrou o botão e o cabeçalho novo do celular; aprovada, as telas
+  entraram no `mockup.html` (editado direto, como as telas recentes) e a prévia foi apagada. A nota do
+  painel usa o texto dos chips da busca ("Legal em Commander"), como o app.

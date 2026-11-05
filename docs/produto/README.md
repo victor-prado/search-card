@@ -32,4 +32,4 @@ Uma vez por semana, vale olhar o feedback novo e o uso: confirma ou derruba algu
 | 009 | [Preço em reais](propostas/009-preco-em-reais.md) | lançada (2026-10) |
 | 010 | [Sem histórico de preço](propostas/010-sem-historico-de-preco.md) | lançada (2026-11) |
 | 011 | [Símbolos no texto da carta](propostas/011-simbolos-no-texto.md) | lançada (2026-11) |
-| 012 | [Busca avançada no detalhe da carta](propostas/012-filtros-no-detalhe.md) | aprovada |
+| 012 | [Busca avançada no detalhe da carta](propostas/012-filtros-no-detalhe.md) | em andamento |
