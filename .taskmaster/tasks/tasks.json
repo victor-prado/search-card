@@ -1372,6 +1372,73 @@
         "status": "done",
         "subtasks": [],
         "updatedAt": "2026-11-05T12:00:00.000Z"
+      },
+      {
+        "id": "99",
+        "title": "Frontend: gaveta de filtros como componente próprio",
+        "description": "Proposta 012 (docs/produto/propostas/012-filtros-no-detalhe.md). Tirar a gaveta de filtros do celular de dentro da CardSearchPage para um componente (ex.: FilterSheet), sem mudar o comportamento, para o detalhe usar a mesma.",
+        "details": "- Hoje a gaveta (q-dialog position=bottom) vive em `pages/CardSearchPage.vue`: rascunho dos filtros (`draft`), ordenação junto (`draftSort`, `SortControl`), contagem ao vivo com debounce de 250 ms e AbortController (`fetchDraftCount`, \"Ver N resultados\"), \"Limpar\" e fechar no topo, `flush()` do `FilterPanel` ao aplicar.\n- Novo componente em `components/`: recebe o estado de partida (`SearchState`) e o `v-model` de aberto; emite `apply` com filtros + sort/dir. A contagem continua chamando `cardApi.search` com `size=1`.\n- A CardSearchPage passa a usar o componente (o botão Filtros da barra fixa e o \"Filtros avançados\" da página inicial no celular).\n- Sem mudança visual nem de comportamento: os E2E atuais da gaveta continuam passando sem edição.\n- Atualizar a lista de componentes em arquitetura.md §5.2.",
+        "testStrategy": "npm run lint:check, typecheck, test e test:e2e (os testes da gaveta no mobile sem alteração); teste unitário do componente se a contagem/aplicar ficar fácil de isolar.",
+        "priority": "medium",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-05T12:00:00.000Z"
+      },
+      {
+        "id": "100",
+        "title": "Backend + frontend: advanced_filters_open com a origem",
+        "description": "Proposta 012 (docs/produto/propostas/012-filtros-no-detalhe.md). O evento advanced_filters_open ganha a propriedade `from` (home | card), para o resumo semanal separar a página inicial do detalhe.",
+        "details": "- `usage/UsageEvents.kt`: `\"advanced_filters_open\" to mapOf(\"from\" to setOf(\"home\", \"card\"))`; `frontend/src/utils/usage-events.ts` igual; `docs/uso.md` (as três listas andam juntas).\n- `SearchHome` passa a mandar `from: 'home'`.\n- Resumo semanal (`WeeklyReport.kt`): \"Filtros avançados abertos: N na página inicial, M no detalhe\". Os eventos antigos, sem `from`, contam como página inicial (era o único lugar).\n- Sem migração: as propriedades já são guardadas em texto canônico (`canonicalProps`).",
+        "testStrategy": "./gradlew test (UsageEvents aceita from=home/card e descarta outro valor; o resumo soma os dois e trata o evento sem `from`); npm test.",
+        "priority": "low",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-05T12:00:00.000Z"
+      },
+      {
+        "id": "101",
+        "title": "Frontend: filtros avançados no detalhe da carta",
+        "description": "Proposta 012 (docs/produto/propostas/012-filtros-no-detalhe.md). No detalhe, um botão \"Filtros avançados\" no cabeçalho: no desktop abre o painel em três colunas abaixo do cabeçalho; no celular, a gaveta de filtros. Aplicar leva à busca com os filtros (e o nome digitado).",
+        "details": "- Desktop (`MainLayout`, rota `card`): botão ao lado do `SearchBox` compacto, mesmo ícone e texto da página inicial, `aria-expanded`/`aria-controls`; o painel (`FilterPanel grid` + \"Limpar\" / \"Ver cartas\", como em `SearchHome`) abre logo abaixo do cabeçalho, sobre a página, e fecha com Esc, clique fora e ao navegar. Avaliar extrair o painel de `SearchHome` para um componente comum.\n- Celular: botão de ícone (44 px, `aria-label=\"Filtros avançados\"`, `aria-haspopup=dialog`) à direita do cabeçalho do detalhe, no lugar de `.app-header__spacer` (mesma largura, o logo continua centrado; o cabeçalho continua com 68 px). Abre a gaveta da tarefa 99.\n- Rascunho inicial: os filtros da busca de onde a carta veio (`useBackToSearch`: resolver a URL anterior e `fromQuery`), senão `emptyFilters()`; no celular, a ordenação também.\n- Aplicar: `router.push({ name: 'search', query: toQuery(...) })` com os filtros e o `q` digitado no campo do cabeçalho (se houver), modo nome; sem nada marcado nem digitado, `?sort=name` (como \"Ver cartas\" na página inicial). Uma entrada nova no histórico: \"voltar\" volta à carta.\n- Contar `advanced_filters_open` com `from: 'card'` (tarefa 100) ao abrir.\n- Nada muda na API.",
+        "testStrategy": "Vitest para montar a query de aplicar (com e sem nome, com e sem busca anterior). Conferir à mão em 1440 px e 390 px.",
+        "priority": "medium",
+        "dependencies": [
+          "99",
+          "100"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-05T12:00:00.000Z"
+      },
+      {
+        "id": "102",
+        "title": "Frontend: E2E e acessibilidade dos filtros no detalhe",
+        "description": "Proposta 012 (docs/produto/propostas/012-filtros-no-detalhe.md). Testes Playwright (desktop e mobile) dos filtros avançados no detalhe e o axe-core com o painel e a gaveta abertos.",
+        "details": "- E2E desktop: abrir a carta vindo de uma busca com filtros → abrir \"Filtros avançados\" → os filtros da busca estão marcados → mudar uma cor → \"Ver cartas\" leva à busca com a query certa; \"voltar\" retorna à carta. Aberta por link direto, o painel começa vazio. Esc fecha e devolve o foco ao botão.\n- E2E mobile: o botão no cabeçalho do detalhe abre a gaveta, a contagem \"Ver N resultados\" aparece (API simulada) e aplicar leva à busca.\n- `e2e/a11y.spec.ts`: detalhe com o painel aberto (desktop) e com a gaveta aberta (mobile), sem violações.\n- O cabeçalho do celular não muda de altura (sem o laço de ResizeObserver do QLayout).",
+        "testStrategy": "npm run test:e2e e o CI verde.",
+        "priority": "medium",
+        "dependencies": [
+          "101"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-05T12:00:00.000Z"
+      },
+      {
+        "id": "103",
+        "title": "Mockup e documentação: filtros no detalhe",
+        "description": "Proposta 012 (docs/produto/propostas/012-filtros-no-detalhe.md). O mockup mostra o botão \"Filtros avançados\" no cabeçalho do detalhe (desktop e mobile); arquitetura e docs descrevem a tela; ao lançar, a proposta 012 vira `lançada`.",
+        "details": "- `docs/mockup/mockup.html` (editado direto, como as telas recentes — o gerador ficou na troca de identidade): no \"Detalhe da carta (DFC) — desktop\", o botão ao lado de \"Buscar outra carta\"; no \"Detalhe da carta — mobile\", o botão à direita do cabeçalho.\n- `arquitetura.md` §5.1 (tabela de telas e \"Cabeçalho e rodapé\"): o botão, o rascunho a partir da busca anterior e o push para a busca. `docs/uso.md`: o `from`.\n- Ao lançar: proposta 012 `lançada (data)` com o que se aprendeu, índice em docs/produto/README.md e o \"Estado atual\" do CLAUDE.md (Frontend) se valer.",
+        "testStrategy": "Abrir o mockup no navegador e comparar com o app (prints de 1440 px e 390 px).",
+        "priority": "low",
+        "dependencies": [
+          "101"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-05T12:00:00.000Z"
       }
     ],
     "metadata": {
