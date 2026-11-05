@@ -41,8 +41,9 @@ object UsageEvents {
         "price_link" to emptyMap(),
         // "Ver mais N notas" opened in the detail's rulings (proposal 007)
         "rulings_more" to emptyMap(),
-        // "Filtros avançados" opened on the home page
-        "advanced_filters_open" to emptyMap(),
+        // The advanced filters opened: "Filtros avançados" on the home page or "Busca avançada" on the
+        // card detail (proposal 012). Without `from`, sent before it existed: the home page
+        "advanced_filters_open" to mapOf("from" to setOf("home", "card")),
     )
 
     /**

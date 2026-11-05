@@ -54,7 +54,8 @@ data class WeeklyReport(
             "Detalhes abertos: ${daily.n("detail.views")}; trocados para português: ${count("detail_lang_pt")}; " +
             "com clique em \"Ver na LigaMagic\": ${count("price_link")}; " +
             "com as notas de regras abertas em \"Ver mais\": ${count("rulings_more")}. " +
-            "Filtros avançados abertos na página inicial: ${count("advanced_filters_open")}.")
+            "Busca avançada aberta: ${advancedFromHome()} na página inicial, " +
+            "${events.filter { it.name == "advanced_filters_open" }.sum("from", "card")} no detalhe da carta.")
         appendLine()
 
         appendLine("### Termos sem resultado")
@@ -116,6 +117,10 @@ data class WeeklyReport(
     }
 
     private fun count(name: String): Long = events.filter { it.name == name }.sumOf { it.count }
+
+    /** The advanced filters opened on the home page; before proposal 012 it was the only place, so no `from` counts too. */
+    private fun advancedFromHome(): Long =
+        events.filter { it.name == "advanced_filters_open" && it.props["from"] != "card" }.sumOf { it.count }
 
     private fun List<EventCount>.sum(prop: String, value: String): Long =
         filter { it.props[prop] == value }.sumOf { it.count }

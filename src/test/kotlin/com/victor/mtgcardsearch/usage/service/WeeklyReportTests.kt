@@ -30,7 +30,9 @@ class WeeklyReportTests {
             EventCount("detail_lang_pt", emptyMap(), 25),
             EventCount("price_link", emptyMap(), 4),
             EventCount("rulings_more", emptyMap(), 3),
-            EventCount("advanced_filters_open", emptyMap(), 6),
+            EventCount("advanced_filters_open", emptyMap(), 2),
+            EventCount("advanced_filters_open", mapOf("from" to "home"), 4),
+            EventCount("advanced_filters_open", mapOf("from" to "card"), 5),
         ),
         topCards = listOf("Lightning Bolt" to 30L, "Sol Ring" to 12L),
         zeroResults = listOf(ZeroResultCount("name", "contra magica", 7)),
@@ -58,7 +60,7 @@ class WeeklyReportTests {
             .contains("1. Lightning Bolt — 30")
             .contains("trocados para português: 25; com clique em \"Ver na LigaMagic\": 4; " +
                 "com as notas de regras abertas em \"Ver mais\": 3. ")
-            .contains("Filtros avançados abertos na página inicial: 6.")
+            .contains("Busca avançada aberta: 6 na página inicial, 5 no detalhe da carta.")
     }
 
     @Test

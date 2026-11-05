@@ -345,8 +345,8 @@ test('home page: "Filtros avançados" unfold and "Ver cartas" applies them', asy
 
   await page.clock.runFor(31_000);
   await expect
-    .poll(() => api.usage.flatMap((report) => report.events ?? []).map((e) => e.name))
-    .toContain('advanced_filters_open');
+    .poll(() => api.usage.flatMap((report) => report.events ?? []))
+    .toContainEqual({ name: 'advanced_filters_open', props: { from: 'home' } });
 });
 
 test('home page: "Ver cartas" with nothing marked lists every card by name', async ({ page }) => {

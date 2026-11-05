@@ -125,12 +125,12 @@ const panel = ref<InstanceType<typeof FilterPanel>>();
 
 function toggleAdvanced() {
   if (props.compact) {
-    usage.track('advanced_filters_open');
+    usage.track('advanced_filters_open', { from: 'home' });
     emit('open-filters');
     return;
   }
   advancedOpen.value = !advancedOpen.value;
-  if (advancedOpen.value) usage.track('advanced_filters_open');
+  if (advancedOpen.value) usage.track('advanced_filters_open', { from: 'home' });
 }
 
 function apply() {

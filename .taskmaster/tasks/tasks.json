@@ -1389,11 +1389,11 @@
         "id": "100",
         "title": "Backend + frontend: advanced_filters_open com a origem",
         "description": "Proposta 012 (docs/produto/propostas/012-filtros-no-detalhe.md). O evento advanced_filters_open ganha a propriedade `from` (home | card), para o resumo semanal separar a página inicial do detalhe.",
-        "details": "- `usage/UsageEvents.kt`: `\"advanced_filters_open\" to mapOf(\"from\" to setOf(\"home\", \"card\"))`; `frontend/src/utils/usage-events.ts` igual; `docs/uso.md` (as três listas andam juntas).\n- `SearchHome` passa a mandar `from: 'home'`.\n- Resumo semanal (`WeeklyReport.kt`): \"Filtros avançados abertos: N na página inicial, M no detalhe\". Os eventos antigos, sem `from`, contam como página inicial (era o único lugar).\n- Sem migração: as propriedades já são guardadas em texto canônico (`canonicalProps`).",
+        "details": "- `usage/UsageEvents.kt`: `\"advanced_filters_open\" to mapOf(\"from\" to setOf(\"home\", \"card\"))`; `frontend/src/utils/usage-events.ts` igual; `docs/uso.md` (as três listas andam juntas).\n- `SearchHome` passa a mandar `from: 'home'`.\n- Resumo semanal (`WeeklyReport.kt`): \"Filtros avançados abertos: N na página inicial, M no detalhe\". Os eventos antigos, sem `from`, contam como página inicial (era o único lugar).\n- Sem migração: as propriedades já são guardadas em texto canônico (`canonicalProps`).\n\nFeito: `from` (`home` | `card`) em UsageEvents.kt e usage-events.ts; `SearchHome` manda `from: 'home'`; o resumo diz \"Busca avançada aberta: N na página inicial, M no detalhe da carta.\", com os eventos sem `from` somados à página inicial; docs/uso.md atualizado. Testes: UsageEventsTests (aceita home/card, descarta outro valor), WeeklyReportTests (soma com e sem `from`) e o E2E da página inicial confere `{from: 'home'}`. Os do backend rodaram só no CI (Maven Central com 429 na sessão).",
         "testStrategy": "./gradlew test (UsageEvents aceita from=home/card e descarta outro valor; o resumo soma os dois e trata o evento sem `from`); npm test.",
         "priority": "low",
         "dependencies": [],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
         "updatedAt": "2026-11-05T12:00:00.000Z"
       },

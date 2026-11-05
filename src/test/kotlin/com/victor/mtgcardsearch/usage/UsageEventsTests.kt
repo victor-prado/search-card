@@ -15,6 +15,8 @@ class UsageEventsTests {
         assertThat(UsageEvents.canonicalProps("price_link", emptyMap())).isEqualTo("")
         assertThat(UsageEvents.canonicalProps("rulings_more", emptyMap())).isEqualTo("")
         assertThat(UsageEvents.canonicalProps("advanced_filters_open", emptyMap())).isEqualTo("")
+        assertThat(UsageEvents.canonicalProps("advanced_filters_open", mapOf("from" to "home"))).isEqualTo("from=home")
+        assertThat(UsageEvents.canonicalProps("advanced_filters_open", mapOf("from" to "card"))).isEqualTo("from=card")
     }
 
     @Test
@@ -28,6 +30,7 @@ class UsageEventsTests {
         assertThat(UsageEvents.canonicalProps("search_outcome", mapOf("outcome" to "clicked", "query" to "bolt"))).isNull()
         assertThat(UsageEvents.canonicalProps("search_outcome", mapOf("outcome" to "bought"))).isNull()
         assertThat(UsageEvents.canonicalProps("detail_lang_pt", mapOf("card" to "bolt"))).isNull()
+        assertThat(UsageEvents.canonicalProps("advanced_filters_open", mapOf("from" to "results"))).isNull()
     }
 
     @Test

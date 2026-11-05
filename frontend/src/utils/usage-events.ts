@@ -38,8 +38,9 @@ export const USAGE_EVENTS = {
   price_link: {},
   // "Ver mais N notas" opened in the detail's rulings (proposal 007)
   rulings_more: {},
-  // "Filtros avançados" opened on the home page
-  advanced_filters_open: {},
+  // The advanced filters opened: "Filtros avançados" on the home page or "Busca avançada" on the card
+  // detail (proposal 012)
+  advanced_filters_open: { from: ['home', 'card'] },
 } as const;
 
 type Events = typeof USAGE_EVENTS;

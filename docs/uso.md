@@ -61,7 +61,7 @@ A lista fechada — o backend descarta o resto. Fica em `usage/UsageEvents.kt` e
 | `detail_lang_pt` | — | O português no detalhe é usado? |
 | `price_link` | — | O preço convertido basta, ou a pessoa vai atrás do preço das lojas na LigaMagic? (proposta 009) |
 | `rulings_more` | — | As notas de regras do detalhe são lidas além das três primeiras? (proposta 007) |
-| `advanced_filters_open` | — | Na página inicial, quem chega abre os filtros avançados ou só digita? |
+| `advanced_filters_open` | `from`: `home` ("Filtros avançados" na página inicial), `card` ("Busca avançada" no detalhe, proposta 012); sem `from`, os enviados antes de 2026-11, todos da página inicial | Quem chega abre os filtros avançados ou só digita? E no detalhe, alguém começa uma busca nova com filtros? |
 
 `props` guarda as propriedades como `chave=valor` em ordem alfabética, separadas por `;`
 (ex.: `mode=name;outcome=clicked;position=1`), para manter a combinação.
