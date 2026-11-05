@@ -118,8 +118,8 @@ test('in Portuguese the rulings stay in English, all shown when three or fewer',
   await expect(rulings.getByRole('button')).toHaveCount(0);
 });
 
-test('the header field suggests another card and opens it', async ({ page }, info) => {
-  test.skip(info.project.name === 'mobile', 'phones have only the way back to the search');
+// Phones too: the header has the field since proposal 012
+test('the header field suggests another card and opens it', async ({ page }) => {
   await page.goto(`/cards/${CARDS.delver.id}`);
 
   const field = page.getByRole('combobox', { name: 'Buscar outra carta' });

@@ -135,13 +135,36 @@ test('detail: every ruling open', async ({ page }) => {
   await audit(page);
 });
 
-test('detail: suggestions in the header field', async ({ page }, info) => {
-  test.skip(info.project.name === 'mobile', 'phones have only the way back to the search');
+test('detail: suggestions in the header field', async ({ page }) => {
   await page.goto(`/cards/${CARDS.bolt.id}`);
   await page
     .getByRole('combobox', { name: 'Buscar outra carta' })
     .pressSequentially('lightning b', { delay: 30 });
   await expect(page.getByRole('listbox', { name: 'Sugestões' })).toBeVisible();
+  await audit(page);
+});
+
+test('detail: "Busca avançada" open (panel on the desktop, sheet on phones)', async ({
+  page,
+}, info) => {
+  await page.goto('/?q=lightning&colors=R&format=commander');
+  if (info.project.name === 'mobile') {
+    await page
+      .getByRole('link', { name: /^Lightning Bolt/ })
+      .first()
+      .click();
+  } else {
+    await page.getByRole('row', { name: /^Lightning Bolt/ }).click();
+  }
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lightning Bolt');
+  await page.getByRole('button', { name: 'Busca avançada' }).click();
+  if (info.project.name === 'mobile') {
+    await expect(
+      page.getByRole('dialog').getByRole('heading', { name: 'Busca avançada' }),
+    ).toBeVisible();
+  } else {
+    await expect(page.getByRole('region', { name: 'Busca avançada' })).toBeVisible();
+  }
   await audit(page);
 });
 
