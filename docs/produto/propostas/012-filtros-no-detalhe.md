@@ -1,6 +1,6 @@
 # 012 — Busca avançada no detalhe da carta
 
-**Status:** em andamento
+**Status:** lançada (2026-11-05)
 
 ## O problema
 
@@ -49,6 +49,21 @@ avançada no detalhe — desktop", "Detalhe da carta — mobile" e "Busca avanç
   de um mês, o botão pode sair (ou ficar só no desktop).
 - As buscas que começam no detalhe não aumentam o `search_outcome=abandoned`.
 - O axe-core continua sem violações no detalhe, no desktop e no celular.
+
+### O que se aprendeu
+
+- **Uma prévia antes do código poupou retrabalho:** o desenho do cabeçalho do celular mudou na
+  revisão da prévia (o "‹ Busca" virou o campo de busca) e o nome do botão também ("Filtros
+  avançados" → "Busca avançada"), antes de qualquer linha de código.
+- **O layout vive entre navegações:** a busca de origem (`previousSearch`) precisa ser lida na hora
+  de abrir; um `computed` no `MainLayout` ficaria preso à primeira página que o abriu.
+- **No tablet, a gaveta:** entre 600 e 1023 px o cabeçalho é o do desktop, mas o botão abre a
+  gaveta, como a página inicial faz nessas larguras; o painel de três colunas não cabe.
+- **O nome do arquivo de teste importa:** o projeto `mobile` do Playwright ignora tudo que casa com
+  `/search\.spec/`, então `advanced-search.spec.ts` não rodava no celular; virou
+  `detail-advanced.spec.ts`.
+- O uso (`advanced_filters_open` com `from=card`) só aparece no resumo da segunda seguinte; a
+  pergunta de "Como saber se deu certo" fica para daqui a um mês.
 
 ## Fora desta proposta
 
