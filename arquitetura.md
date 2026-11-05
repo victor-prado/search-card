@@ -330,7 +330,7 @@ frontend/src/
 ├── layouts/       # MainLayout (cabeçalho com selo Beta e Sobre; rodapé com atribuição Scryfall e, no celular, "Sobre o projeto")
 ├── pages/         # CardSearchPage, CardDetailPage, AboutPage, ErrorNotFound
 ├── components/    # feedback: FeedbackDialog, FeedbackIcon
-│                  # busca: SearchHome, SearchBox, FilterPanel, ColorSymbol, SortControl, CardResults, SearchLoading
+│                  # busca: SearchHome, SearchBox, FilterPanel, FilterSheet (a gaveta do celular), ColorSymbol, SortControl, CardResults, SearchLoading
 │                  # detalhe: CardFaces, CardText, CardRulings, CardPrice, LegalityTable
 │                  # comuns: AppLogo, BrandMessage, ManaDot (só no Sobre), ManaCost, RarityBadge, CardName, CardThumb, EnvironmentBanner (só no staging)
 ├── composables/   # back-to-search (voltar aos resultados), feedback-dialog (abre o diálogo único)

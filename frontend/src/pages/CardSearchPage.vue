@@ -190,57 +190,12 @@
       />
     </div>
 
-    <q-dialog v-model="sheetOpen" position="bottom" @hide="countRequest?.abort()">
-      <div class="sheet">
-        <div class="sheet__grip" aria-hidden="true"></div>
-        <div class="sheet__head">
-          <h2 class="sheet__title font-display">Filtros</h2>
-          <button type="button" class="link-btn sheet__clear" @click="draft = emptyFilters()">
-            Limpar
-          </button>
-          <button
-            type="button"
-            class="icon-btn sheet__close"
-            aria-label="Fechar filtros"
-            @click="sheetOpen = false"
-          >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.2"
-              stroke-linecap="round"
-              aria-hidden="true"
-            >
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </button>
-        </div>
-        <div class="sheet__body">
-          <FilterPanel ref="sheetPanel" v-model="draft" />
-          <!-- Sorting rides along with the filters: it applies on "Ver N resultados" too -->
-          <div class="sheet__sort">
-            <span class="sheet__sort-title" aria-hidden="true">Ordenar por</span>
-            <SortControl
-              label-hidden
-              :sort="effectiveSort(draftState)"
-              :dir="sortDirection(draftState)"
-              :options="sorts"
-              class="sheet__sort-control"
-              @update:sort="(sort) => (draftSort = withSort(state, sort))"
-              @update:dir="
-                (dir) => (draftSort = { ...draftSort, ...withDirection(draftState, dir) })
-              "
-            />
-          </div>
-        </div>
-        <div class="sheet__actions">
-          <button type="button" class="primary-btn" @click="applySheet">{{ applyLabel }}</button>
-        </div>
-      </div>
-    </q-dialog>
+    <FilterSheet
+      v-model:open="sheetOpen"
+      :state="state"
+      :initial-count="page?.totalElements ?? null"
+      @apply="update"
+    />
   </q-page>
 </template>
 
@@ -251,6 +206,7 @@ import { useRoute, useRouter } from 'vue-router';
 import CardResults from '@/components/CardResults.vue';
 import gota from '@/assets/marca/gota.svg';
 import FilterPanel from '@/components/FilterPanel.vue';
+import FilterSheet from '@/components/FilterSheet.vue';
 import ColorSymbol from '@/components/ColorSymbol.vue';
 import SearchBox from '@/components/SearchBox.vue';
 import SearchHome from '@/components/SearchHome.vue';
@@ -266,7 +222,6 @@ import {
   searchKind,
   suggestionPosition,
 } from '@/utils/behavior';
-import { debounce } from '@/utils/debounce';
 import { priceCurrency } from '@/utils/format';
 import {
   activeFilterChips,
@@ -285,7 +240,6 @@ import {
   toSearchParams,
   withDirection,
   withSort,
-  type SearchFilters,
   type SearchState,
 } from '@/utils/search-state';
 
@@ -475,54 +429,13 @@ const currentDir = computed(() => sortDirection(state.value));
 // ─── mobile filter sheet ─────────────────────────────────
 
 const sheetOpen = ref(false);
-const sheetPanel = ref<InstanceType<typeof FilterPanel>>();
-const draft = ref<SearchFilters>(emptyFilters());
-const draftSort = ref<Pick<SearchState, 'sort' | 'dir'>>({ sort: null, dir: null });
-const draftState = computed(() => ({ ...state.value, ...draftSort.value }));
-const draftCount = ref<number | null>(null);
-let countRequest: AbortController | undefined;
 
 function openSheet() {
-  draft.value = { ...state.value.filters };
-  draftSort.value = { sort: state.value.sort, dir: state.value.dir };
-  draftCount.value = page.value?.totalElements ?? null;
   sheetOpen.value = true;
-  if (!page.value) countDraft();
-}
-
-/** How many cards the draft filters would give — the "Ver N resultados" button. */
-async function fetchDraftCount() {
-  countRequest?.abort();
-  const controller = (countRequest = new AbortController());
-  try {
-    const params = toSearchParams({ ...state.value, filters: draft.value, page: 0 }, 1);
-    draftCount.value = (await cardApi.search(params, { signal: controller.signal })).totalElements;
-  } catch (e) {
-    if (!isCanceled(e)) draftCount.value = null;
-  }
-}
-
-const countDraft = debounce(() => void fetchDraftCount(), 250);
-
-watch(draft, () => sheetOpen.value && countDraft(), { deep: true });
-
-const applyLabel = computed(() => {
-  const n = draftCount.value;
-  if (n == null) return 'Ver resultados';
-  return `Ver ${n.toLocaleString('pt-BR')} ${n === 1 ? 'resultado' : 'resultados'}`;
-});
-
-function applySheet() {
-  sheetPanel.value?.flush();
-  countDraft.cancel();
-  sheetOpen.value = false;
-  update({ filters: draft.value, ...draftSort.value });
 }
 
 onBeforeUnmount(() => {
   request?.abort();
-  countRequest?.abort();
-  countDraft.cancel();
 });
 </script>
 
@@ -582,8 +495,7 @@ onBeforeUnmount(() => {
   }
 }
 
-.outline-btn,
-.primary-btn {
+.outline-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -595,9 +507,6 @@ onBeforeUnmount(() => {
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
-}
-
-.outline-btn {
   background: var(--surface);
   border: 2px solid var(--border);
   color: var(--text);
@@ -605,31 +514,6 @@ onBeforeUnmount(() => {
   &:hover {
     background: var(--surface-hover);
   }
-}
-
-.primary-btn {
-  flex: 1 1 auto;
-  background: var(--accent);
-  border: 0;
-  color: var(--on-accent);
-  font-weight: 700;
-
-  &:hover {
-    background: var(--accent-hover);
-  }
-}
-
-.icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 22px;
-  background: transparent;
-  color: var(--text);
-  cursor: pointer;
 }
 
 // ─── desktop filters ───
@@ -841,99 +725,5 @@ onBeforeUnmount(() => {
   color: var(--on-accent);
   font-size: 12px;
   font-weight: 800;
-}
-
-.sheet {
-  display: flex;
-  flex-direction: column;
-  width: 100vw;
-  max-width: 640px;
-  max-height: 90vh;
-  background: var(--surface);
-  color: var(--text);
-  border-radius: 24px 24px 0 0;
-}
-
-.sheet__grip {
-  width: 44px;
-  height: 5px;
-  margin: 10px auto 0;
-  border-radius: var(--radius-pill);
-  background: #d0e1d8;
-}
-
-.sheet__head {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 10px 16px 6px;
-}
-
-.sheet__title {
-  flex: 1;
-  margin: 0;
-  font-size: 22px;
-  line-height: 1.2;
-}
-
-.sheet__clear {
-  padding: 0 10px;
-  font-size: 15px;
-  font-weight: 800;
-}
-
-.sheet__close {
-  background: var(--bg);
-}
-
-.sheet__body {
-  overflow-y: auto;
-  padding: 8px 16px 16px;
-}
-
-.sheet__sort {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 20px;
-}
-
-.sheet__sort-title {
-  font-size: 14px;
-  font-weight: 800;
-  color: var(--text-secondary);
-}
-
-.sheet__sort-control :deep(.sort-control__select) {
-  flex: 1 1 auto;
-  min-height: 48px;
-  padding: 0 12px;
-  border-radius: 14px;
-  font-size: 16px;
-}
-
-.sheet__sort-control :deep(.sort-control__dirs) {
-  gap: 4px;
-  padding: 4px;
-  background: var(--bg);
-  border-radius: 14px;
-}
-
-.sheet__sort-control :deep(.sort-control__dir) {
-  min-height: 44px;
-  border-radius: 10px;
-}
-
-.sheet__actions {
-  display: flex;
-  padding: 12px 16px 20px;
-  border-top: 1px solid var(--divider);
-
-  .primary-btn {
-    min-height: 52px;
-    border-radius: 16px;
-    font-size: 17px;
-    font-weight: 800;
-  }
 }
 </style>
