@@ -1,4 +1,4 @@
-# 012 — Filtros avançados no detalhe da carta
+# 012 — Busca avançada no detalhe da carta
 
 **Status:** aprovada (2026-11-05)
 
@@ -7,7 +7,7 @@
 Na página de uma carta, o cabeçalho só tem o campo "Buscar outra carta", que busca pelo nome. Quem
 está olhando uma carta e quer começar outra busca com filtros ("azul, até 2 de mana, legal no
 Pauper") precisa voltar para a página inicial ou para os resultados e abrir os filtros de lá. No
-celular é pior: o cabeçalho do detalhe só tem o "Busca" para voltar.
+celular é pior: o cabeçalho do detalhe só tem o "Busca" para voltar, nem o campo de busca.
 
 ## Evidência
 
@@ -17,21 +17,31 @@ celular é pior: o cabeçalho do detalhe só tem o "Busca" para voltar.
 
 ## A menor versão
 
-- **Desktop:** ao lado do campo "Buscar outra carta", um botão "Filtros avançados" (o mesmo ícone de
-  linhas da página inicial) abre, logo abaixo do cabeçalho, o mesmo painel em três colunas da página
-  inicial (`FilterPanel` em grade) com "Limpar" e "Ver cartas".
-- **Celular:** no cabeçalho do detalhe, à direita (no lugar do espaçador que centraliza o logo), um
-  botão de filtros que abre a mesma gaveta da busca, com "Ordenar por" e a contagem ao vivo em
+O visual aprovado está na prévia [`docs/mockup/previa-012-busca-avancada.html`](../../mockup/previa-012-busca-avancada.html),
+feita a partir do mockup atual.
+
+- **Desktop:** ao lado do campo "Buscar outra carta", um botão **"Busca avançada"** (o ícone de
+  linhas e a seta, como o "Filtros avançados" da página inicial) abre, logo abaixo do cabeçalho e
+  sobre a página, o mesmo painel em três colunas da página inicial (`FilterPanel` em grade) com
+  "Limpar" e "Ver cartas".
+- **Celular — cabeçalho novo no detalhe:** à esquerda, o símbolo do Mana Bem (só a gota, sem o nome
+  e o selo Beta; leva ao início); no meio, o campo "Buscar outra carta…" (o mesmo do desktop: só
+  por nome, a sugestão abre a carta, Enter abre a busca); à direita, o botão de busca avançada (só o
+  ícone, 44 px, `aria-label="Busca avançada"`). O cabeçalho continua com 68 px. O botão abre a
+  mesma gaveta da busca, com o título "Busca avançada", "Ordenar por" e a contagem ao vivo em
   "Ver N resultados".
+- **Voltar no celular:** o "‹ Busca" sai do cabeçalho e vira "‹ Voltar aos resultados" no topo da
+  página, como no desktop (e "Buscar cartas" quando a carta foi aberta por link direto).
 - **Aplicar** leva à busca (`/` com a query string) com os filtros escolhidos e, se houver, o nome
   digitado no campo do cabeçalho — uma entrada nova no histórico (`push`), para "voltar" retornar à
   carta.
 - **Ponto de partida:** os filtros da busca de onde a carta foi aberta (se veio de uma), senão
-  vazios — quem olha uma carta de Commander azul provavelmente quer outra do mesmo jeito. "Limpar"
-  zera.
+  vazios — quem olha uma carta de Commander azul provavelmente quer outra do mesmo jeito. Uma linha
+  no topo do painel do desktop diz isso. "Limpar" zera.
 - **Métricas:** `advanced_filters_open` ganha a propriedade `from` (`home` | `card`), na lista
   fechada do backend e do frontend e no resumo semanal.
-- Só frontend, além da lista de eventos: a API e a busca não mudam.
+- Só frontend, além da lista de eventos: a API e a busca não mudam. As outras telas (início,
+  resultados, Sobre) mantêm o cabeçalho de hoje.
 
 ## Como saber se deu certo
 
@@ -47,6 +57,7 @@ celular é pior: o cabeçalho do detalhe só tem o "Busca" para voltar.
 - **Busca pelo texto no cabeçalho do detalhe:** o campo continua só por nome; o modo Texto segue na
   página de busca.
 - **Mudar o painel ou os filtros em si:** são os mesmos da busca.
+- **Cabeçalho novo nas outras telas do celular:** só o detalhe muda.
 
 ## Princípios da visão
 
@@ -62,3 +73,9 @@ celular é pior: o cabeçalho do detalhe só tem o "Busca" para voltar.
   sem mudar o comportamento, e é usada nas duas telas. O painel do desktop segue o da página inicial.
 - **2026-11-05 — partir da busca anterior:** o detalhe já sabe de onde veio (`useBackToSearch`); os
   filtros dela são o rascunho inicial. Aberta por link direto, a carta começa com os filtros vazios.
+- **2026-11-05 — "Busca avançada", não "Filtros avançados":** no detalhe, o botão começa uma busca
+  nova, não filtra o que está na tela. A página inicial continua com "Filtros avançados", e a gaveta
+  aberta pelos resultados continua "Filtros".
+- **2026-11-05 — o campo de busca também no celular:** o cabeçalho do detalhe no celular troca o
+  "‹ Busca" e o logo centrado pelo símbolo, o campo e o botão, para buscar outra carta sem voltar.
+  O caminho de volta desce para "Voltar aos resultados" no topo da página, como no desktop.
