@@ -1,6 +1,6 @@
 # 011 — Símbolos no texto da carta
 
-**Status:** em andamento
+**Status:** lançada (2026-11-05)
 
 ## O problema
 
@@ -34,6 +34,16 @@ ativadas, custos híbridos ou phyrexianos (`{W/P}`) e energia (`{E}`).
 - O axe-core continua sem violações no detalhe (`e2e/a11y.spec.ts`).
 - O Opine não traz reclamação de texto com chaves.
 
+### O que se aprendeu
+
+- **O Oracle nem sempre repete o símbolo:** na Aetherworks Marvel, a carta impressa tem seis
+  símbolos de energia, e o Oracle de hoje diz "Pay six {E}". O app desenha o que o Oracle traz,
+  sem juntar símbolos; é a errata atual, e o seletor já diz "Texto Oracle, com as erratas atuais".
+- **O texto em português usa as mesmas chaves** (`{T}`, `{C}`…): os símbolos aparecem também
+  com o Português escolhido, conferido em produção.
+- **A carta dos testes é derivada:** os E2E usam `SYMBOLS_CARD`, a Lightning Bolt capturada com o
+  texto trocado, porque nenhuma fixture tinha símbolos e não havia acesso à API para capturar uma.
+
 ## Fora desta proposta
 
 - **Símbolos de lealdade** (`+1:`, `−2:` dos planeswalkers): não vêm entre chaves; desenhá-los como
@@ -61,8 +71,8 @@ ativadas, custos híbridos ou phyrexianos (`{W/P}`) e energia (`{E}`).
   confere todos os símbolos contra o CSS do `mana-font`; um símbolo novo do Scryfall cai no círculo
   com texto, nunca some.
 - **2026-11-04 — o que vira símbolo:** só a notação do Scryfall, em maiúsculas (`{T}`, `{2/W}`,
-  `{W/U/P}`, `{CHAOS}`, `{½}`); qualquer outra coisa entre chaves fica como texto. Ainda falta
-  conferir que o texto impresso em português usa a mesma notação (tarefa 97).
+  `{W/U/P}`, `{CHAOS}`, `{½}`); qualquer outra coisa entre chaves fica como texto. O texto
+  impresso em português usa a mesma notação: conferido em produção depois do lançamento.
 - **2026-11-04 — energia sem círculo:** `{E}`, o caos de Planechase e o tíquete de Unfinity vêm
   impressos sem o círculo cinza; o texto os desenha assim, e o resto (mana, `{T}`, `{Q}`) no círculo.
 - **2026-11-04 — o mockup ganha um trecho à parte:** nem o Delver do detalhe no desktop nem o Raio

@@ -1349,36 +1349,36 @@
         "id": "97",
         "title": "Frontend: E2E e acessibilidade dos símbolos no texto",
         "description": "Fixture de uma carta com símbolos no texto e nas notas, e testes E2E e axe-core do detalhe com ela (proposta 011).",
-        "details": "- Fixture nova em `frontend/e2e/fixtures/` capturada da API real (como as outras, ver frontend/README.md) de uma carta com `{T}` e mana no texto, tradução em português e notas de regras com símbolo (ex.: Sol Ring); registrar em `mock-api.ts`.\n- `detail.spec.ts`: o texto em inglês não tem `{`, tem os ícones (`.ms-tap`, `.ms-c`) com o aria-label em português; trocar para Português mostra os símbolos também; as notas idem. `mobile.spec.ts`: o mesmo em 390 px.\n- `a11y.spec.ts`: o detalhe dessa carta, desktop, mobile e `forcedColors: 'active'`, sem violação séria ou crítica.\n- Pendente da 95/96: ao capturar a fixture, conferir que o printedText em português usa `{T}` e anotar nas Decisões da proposta 011.\n\nFeito: sem acesso à API, ao Scryfall nem ao banco nesta sessão, a carta de teste é `SYMBOLS_CARD` em `e2e/mock-api.ts`, derivada da fixture capturada da Lightning Bolt (o texto de Sol Ring e um texto em português e uma nota inventados, marcados como tal), como o teste da Restrita deriva a do Delver. `detail.spec.ts`: símbolos no texto em inglês e em português e nas notas, nome em português, energia sem círculo, símbolo sem ícone no `.mana-pip`; roda no desktop e no mobile (o `mobile.spec.ts` não precisou mudar). `a11y.spec.ts`: o detalhe dessa carta e o alto contraste. Em revisão até: capturar da API real uma carta com símbolos (ex.: Sol Ring) no lugar da derivada e conferir que o printedText em português usa `{T}`, anotando nas Decisões da proposta 011.",
+        "details": "- Fixture nova em `frontend/e2e/fixtures/` capturada da API real (como as outras, ver frontend/README.md) de uma carta com `{T}` e mana no texto, tradução em português e notas de regras com símbolo (ex.: Sol Ring); registrar em `mock-api.ts`.\n- `detail.spec.ts`: o texto em inglês não tem `{`, tem os ícones (`.ms-tap`, `.ms-c`) com o aria-label em português; trocar para Português mostra os símbolos também; as notas idem. `mobile.spec.ts`: o mesmo em 390 px.\n- `a11y.spec.ts`: o detalhe dessa carta, desktop, mobile e `forcedColors: 'active'`, sem violação séria ou crítica.\n- Pendente da 95/96: ao capturar a fixture, conferir que o printedText em português usa `{T}` e anotar nas Decisões da proposta 011.\n\nFeito: sem acesso à API, ao Scryfall nem ao banco nesta sessão, a carta de teste é `SYMBOLS_CARD` em `e2e/mock-api.ts`, derivada da fixture capturada da Lightning Bolt (o texto de Sol Ring e um texto em português e uma nota inventados, marcados como tal), como o teste da Restrita deriva a do Delver. `detail.spec.ts`: símbolos no texto em inglês e em português e nas notas, nome em português, energia sem círculo, símbolo sem ícone no `.mana-pip`; roda no desktop e no mobile (o `mobile.spec.ts` não precisou mudar). `a11y.spec.ts`: o detalhe dessa carta e o alto contraste. Em revisão até: capturar da API real uma carta com símbolos (ex.: Sol Ring) no lugar da derivada e conferir que o printedText em português usa `{T}`, anotando nas Decisões da proposta 011.\n\nFechada em 2026-11-05: o texto em português com `{T}` foi conferido em produção (os símbolos aparecem). A carta dos testes continua derivada (`SYMBOLS_CARD`); trocar por uma capturada fica para quando houver acesso à API.",
         "testStrategy": "npm run test:e2e verde localmente e no CI.",
         "priority": "medium",
         "dependencies": [
           "96"
         ],
-        "status": "review",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-11-04T16:00:00.000Z"
+        "updatedAt": "2026-11-05T12:00:00.000Z"
       },
       {
         "id": "98",
         "title": "Mockup: símbolos no texto do detalhe",
         "description": "O mockup mostra uma carta com símbolo no texto, para a tela de detalhe ter a referência visual (proposta 011).",
-        "details": "- O mockup é gerado: mudar em `docs/marca/exploracao/gerar-mockup-joinha.py` (não editar o `docs/mockup/mockup.html` à mão) para que o detalhe (desktop e mobile) tenha pelo menos uma linha de texto com `{T}` e mana desenhados como no app (a mesma proporção em relação à letra).\n- Se o gerador não permitir sem refazer a tela, anotar nas Decisões da proposta 011 e deixar o app como referência.\n- Depois de lançado: proposta 011 com o status `lançada (data)` e o que se aprendeu; índice em docs/produto/README.md; \"Estado atual\" do CLAUDE.md (Frontend) se valer a linha.\n\nFeito: o gerador não reproduz mais o mockup (as telas depois da troca de identidade foram editadas direto no mockup.html; rodá-lo apagaria a página inicial, as notas e os formatos), então o trecho entrou direto no mockup.html, como nos commits recentes, e docs/marca/README.md diz isso. Como nem o Delver nem o Raio têm símbolo no texto, o trecho é à parte, logo abaixo do detalhe do desktop: o Sol Ring com `{T}: Add {C}{C}.`, com os SVGs do mana-font a 0,8em da letra; conferido lado a lado com o app em 1440 px. Decisão anotada na proposta 011. Em revisão até o lançamento: proposta 011 `lançada (data)`, o índice e o \"Estado atual\" do CLAUDE.md.",
+        "details": "- O mockup é gerado: mudar em `docs/marca/exploracao/gerar-mockup-joinha.py` (não editar o `docs/mockup/mockup.html` à mão) para que o detalhe (desktop e mobile) tenha pelo menos uma linha de texto com `{T}` e mana desenhados como no app (a mesma proporção em relação à letra).\n- Se o gerador não permitir sem refazer a tela, anotar nas Decisões da proposta 011 e deixar o app como referência.\n- Depois de lançado: proposta 011 com o status `lançada (data)` e o que se aprendeu; índice em docs/produto/README.md; \"Estado atual\" do CLAUDE.md (Frontend) se valer a linha.\n\nFeito: o gerador não reproduz mais o mockup (as telas depois da troca de identidade foram editadas direto no mockup.html; rodá-lo apagaria a página inicial, as notas e os formatos), então o trecho entrou direto no mockup.html, como nos commits recentes, e docs/marca/README.md diz isso. Como nem o Delver nem o Raio têm símbolo no texto, o trecho é à parte, logo abaixo do detalhe do desktop: o Sol Ring com `{T}: Add {C}{C}.`, com os SVGs do mana-font a 0,8em da letra; conferido lado a lado com o app em 1440 px. Decisão anotada na proposta 011. Em revisão até o lançamento: proposta 011 `lançada (data)`, o índice e o \"Estado atual\" do CLAUDE.md.\n\nLançada em 2026-11-05: proposta 011 `lançada`, índice e \"Estado atual\" do CLAUDE.md atualizados.",
         "testStrategy": "Abrir o mockup no navegador e comparar com o app (prints de 1440 px e 390 px).",
         "priority": "low",
         "dependencies": [
           "96"
         ],
-        "status": "review",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-11-04T17:00:00.000Z"
+        "updatedAt": "2026-11-05T12:00:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-04T17:00:00.000Z",
+      "lastModified": "2026-11-05T12:00:00.000Z",
       "taskCount": 98,
-      "completedCount": 92,
+      "completedCount": 94,
       "tags": [
         "master"
       ]
