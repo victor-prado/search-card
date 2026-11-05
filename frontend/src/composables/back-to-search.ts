@@ -1,9 +1,11 @@
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { fromQuery, type SearchState } from '@/utils/search-state';
 
 /**
  * The detail screen's way back: to the same results (query string, scroll) when the card was opened
- * from a search, else to a fresh search. Used by the detail page and, on phones, by the header.
+ * from a search, else to a fresh search. Used by the detail page and the "Sobre" page; the detail
+ * header's "Busca avançada" starts from that search (`previousSearch`).
  */
 export function useBackToSearch() {
   const router = useRouter();
@@ -17,6 +19,17 @@ export function useBackToSearch() {
     () => previous.value != null && !previous.value.startsWith('/cards/'),
   );
 
+  /**
+   * The search the card was opened from, or null (opened by a link, or from another card). Read at
+   * the moment of the call, not cached: the layout that asks lives across navigations.
+   */
+  function previousSearch(): SearchState | null {
+    const back: unknown = router.options.history.state.back;
+    if (typeof back !== 'string' || back.startsWith('/cards/')) return null;
+    const route = router.resolve(back);
+    return route.name === 'search' ? fromQuery(route.query) : null;
+  }
+
   const href = computed(() => router.resolve({ name: 'search' }).href);
 
   function goBack() {
@@ -24,5 +37,5 @@ export function useBackToSearch() {
     else void router.push({ name: 'search' });
   }
 
-  return { fromSearch, href, goBack };
+  return { fromSearch, previousSearch, href, goBack };
 }

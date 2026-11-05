@@ -77,27 +77,23 @@
       </svg>
     </button>
 
-    <div
+    <AdvancedSearchPanel
       v-if="!compact"
       v-show="advancedOpen"
       :id="panelId"
+      v-model="draft"
       role="region"
       aria-label="Filtros avançados"
       class="home__panel"
-    >
-      <FilterPanel ref="panel" v-model="draft" grid />
-      <div class="home__actions">
-        <button type="button" class="home__clear" @click="draft = emptyFilters()">Limpar</button>
-        <button type="button" class="home__apply" @click="apply">Ver cartas</button>
-      </div>
-    </div>
+      @apply="(filters) => emit('apply', filters)"
+    />
   </section>
 </template>
 
 <script setup lang="ts">
 import { ref, useId } from 'vue';
 import simbolo from '@/assets/marca/simbolo.svg';
-import FilterPanel from '@/components/FilterPanel.vue';
+import AdvancedSearchPanel from '@/components/AdvancedSearchPanel.vue';
 import SearchBox from '@/components/SearchBox.vue';
 import { usage } from '@/services/api/usage';
 import type { CardSuggestion } from '@/types/api';
@@ -121,7 +117,6 @@ const emit = defineEmits<{
 const panelId = `${useId()}-filters`;
 const advancedOpen = ref(false);
 const draft = ref<SearchFilters>(emptyFilters());
-const panel = ref<InstanceType<typeof FilterPanel>>();
 
 function toggleAdvanced() {
   if (props.compact) {
@@ -131,11 +126,6 @@ function toggleAdvanced() {
   }
   advancedOpen.value = !advancedOpen.value;
   if (advancedOpen.value) usage.track('advanced_filters_open', { from: 'home' });
-}
-
-function apply() {
-  panel.value?.flush();
-  emit('apply', { ...draft.value });
 }
 </script>
 
@@ -271,53 +261,6 @@ function apply() {
 
 .home__panel {
   width: 100%;
-  box-sizing: border-box;
   margin-top: 12px;
-  padding: 20px;
-  background: var(--surface);
-  border-radius: 18px;
-  text-align: left;
-}
-
-.home__actions {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 16px;
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border);
-}
-
-.home__clear {
-  min-height: 44px;
-  background: none;
-  border: 0;
-  color: var(--accent);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-
-  &:hover {
-    color: var(--accent-hover);
-  }
-}
-
-.home__apply {
-  min-height: 44px;
-  padding: 0 20px;
-  border: 0;
-  border-radius: var(--radius);
-  background: var(--accent);
-  color: var(--on-accent);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 800;
-  cursor: pointer;
-
-  &:hover {
-    background: var(--accent-hover);
-  }
 }
 </style>

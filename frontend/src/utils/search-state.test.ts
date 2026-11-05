@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   activeFilterChips,
+  advancedSearch,
+  advancedSearchStart,
   effectiveSort,
   emptyResult,
   colorScopeHint,
@@ -291,5 +293,45 @@ describe('home page', () => {
     expect(isHome(fromQuery({ colors: 'R' }))).toBe(false);
     expect(isHome(fromQuery({ format: 'modern' }))).toBe(false);
     expect(isHome(fromQuery({ sort: 'name' }))).toBe(false);
+  });
+});
+
+describe('advanced search from the card detail', () => {
+  const previous = state(
+    { mode: 'oracle', query: 'draw a card', sort: 'price', dir: 'asc', page: 3 },
+    { colors: ['U'], format: 'commander' },
+  );
+
+  it('starts from the filters and sort of the search the card came from, by name, with the typed words', () => {
+    const start = advancedSearchStart(previous, '  bolt ');
+    expect(start).toEqual(
+      state(
+        { mode: 'name', query: 'bolt', sort: 'price', dir: 'asc' },
+        { colors: ['U'], format: 'commander' },
+      ),
+    );
+  });
+
+  it('starts empty when the card was opened by a link', () => {
+    expect(advancedSearchStart(null, '')).toEqual(emptyState());
+  });
+
+  it('applies the chosen filters, on the first page', () => {
+    const next = advancedSearch(advancedSearchStart(previous, ''), {
+      filters: { ...emptyFilters(), colors: ['R'] },
+    });
+    expect(toQuery(next)).toEqual({ colors: 'R', sort: 'price', dir: 'asc' });
+  });
+
+  it('keeps the typed name along with the filters', () => {
+    const next = advancedSearch(advancedSearchStart(null, 'raio'), {
+      filters: { ...emptyFilters(), format: 'pauper' },
+    });
+    expect(toQuery(next)).toEqual({ q: 'raio', format: 'pauper' });
+  });
+
+  it('with nothing typed, marked or sorted, lists every card by name instead of the home page', () => {
+    const next = advancedSearch(advancedSearchStart(null, ''), { filters: emptyFilters() });
+    expect(toQuery(next)).toEqual({ sort: 'name' });
   });
 });

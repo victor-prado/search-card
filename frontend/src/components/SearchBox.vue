@@ -257,6 +257,9 @@ function closeList() {
   active.value = -1;
 }
 
+/** What is typed in the field right now, committed or not (the detail header's "Busca avançada" takes it). */
+defineExpose({ typed: () => text.value.trim() });
+
 function submit() {
   commit.cancel();
   closeList();

@@ -52,7 +52,7 @@ test('the sheet lists the most popular formats in Brazil first', async ({ page }
   ]);
 });
 
-test('opens a card from the list and comes back with "Busca"', async ({ page }) => {
+test('opens a card from the list and comes back with "Voltar aos resultados"', async ({ page }) => {
   await mockApi(page);
   await page.goto('/?q=lightning');
 
@@ -60,9 +60,10 @@ test('opens a card from the list and comes back with "Busca"', async ({ page }) 
   await expect(page.getByRole('link', { name: /^Lightning Bolt/ })).toContainText('Raio');
   await page.getByRole('link', { name: /^Lightning Bolt/ }).click();
   await expect(page).toHaveURL(`/cards/${CARDS.bolt.id}`);
-  // On phones the way back is in the header, and the attribution stays in the footer
+  // The way back is at the top of the page, as on the desktop (proposal 012: the header has the
+  // search field), and the attribution stays in the footer
   await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Scryfall' })).toBeVisible();
-  await page.getByRole('banner').getByRole('link', { name: 'Busca' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Voltar aos resultados' }).click();
 
   await expect(page).toHaveURL(/\?q=lightning/);
 });

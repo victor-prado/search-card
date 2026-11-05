@@ -458,3 +458,29 @@ export function emptyResult(state: Pick<SearchState, 'mode' | 'query' | 'filters
   }
   return { text: 'Nenhuma carta com esses filtros. Tente afrouxar algum deles.', switchTo: null };
 }
+
+// ─── advanced search from the card detail (proposal 012) ─
+
+/**
+ * Where the card detail's "Busca avançada" starts: the filters and sort of the search the card was
+ * opened from (`previous`), or nothing; always by name, with [typed] (the header field) as the words.
+ */
+export function advancedSearchStart(previous: SearchState | null, typed: string): SearchState {
+  return {
+    ...emptyState(),
+    ...(previous && { filters: previous.filters, sort: previous.sort, dir: previous.dir }),
+    query: typed.trim(),
+  };
+}
+
+/**
+ * The search "Ver cartas" / "Ver N resultados" opens. With nothing typed, marked or sorted it lists
+ * the whole catalog by name, as "Ver cartas" on the home page does, instead of landing on the home page.
+ */
+export function advancedSearch(
+  start: SearchState,
+  patch: Partial<Pick<SearchState, 'filters' | 'sort' | 'dir'>>,
+): SearchState {
+  const next = { ...start, ...patch, page: 0 };
+  return isHome(next) ? { ...next, sort: 'name' } : next;
+}

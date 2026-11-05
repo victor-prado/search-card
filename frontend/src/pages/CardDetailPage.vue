@@ -1,6 +1,6 @@
 <template>
   <q-page class="page-container detail">
-    <a v-if="!isPhone" :href="backHref" class="detail__back" @click.prevent="goBack">
+    <a :href="backHref" class="detail__back" @click.prevent="goBack">
       <svg
         width="18"
         height="18"
@@ -183,7 +183,6 @@
 </template>
 
 <script setup lang="ts">
-import { useQuasar } from 'quasar';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import gota from '@/assets/marca/gota.svg';
 import CardFaces from '@/components/CardFaces.vue';
@@ -213,10 +212,7 @@ import { manaIcon } from '@/utils/mana';
  */
 const props = defineProps<{ id: string }>();
 
-const $q = useQuasar();
-const isPhone = computed(() => $q.screen.xs);
-
-// ─── back link (in the header on phones) ─────────────────
+// ─── back link ───────────────────────────────────────────
 
 const { fromSearch, href: backHref, goBack } = useBackToSearch();
 const backLabel = computed(() => (fromSearch.value ? 'Voltar aos resultados' : 'Buscar cartas'));
