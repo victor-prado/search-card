@@ -1496,13 +1496,13 @@
         "id": "108",
         "title": "Frontend: versos nos estados e na dica",
         "description": "Uma quadra entre o título e a explicação das telas de estado e uma linha em verso na dica das cartas de duas faces (proposta 013).",
-        "details": "- `BrandMessage.vue`: prop opcional `verse` (string com as linhas separadas por `\\n`), desenhada entre o título e o texto, em itálico, `--text-secondary`, 17 px no desktop e 15 px no celular, cada linha num `<br>`. Sem a prop, nada muda.\n- Os textos, exatamente como na proposta 013 (num lugar só, ex.: `utils/verses.ts`): sem resultado (`emptyResult`/`CardSearchPage`), erro da API (`CardSearchPage` e `CardDetailPage`), página inexistente (`ErrorNotFound`) e carta não encontrada (`CardDetailPage`). O título e a explicação de hoje não mudam.\n- Dica das cartas de duas faces (`CardDetailPage`): depois do texto atual, \"Quem vê só a frente não vê a carta inteira.\", em itálico, 13 px, `--text-secondary`.\n- O verso é texto comum para o leitor de tela (sem `aria-hidden`): faz parte da mensagem. Nenhum outro texto do app vira verso.",
+        "details": "- `BrandMessage.vue`: prop opcional `verse` (string com as linhas separadas por `\\n`), desenhada entre o título e o texto, em itálico, `--text-secondary`, 17 px no desktop e 15 px no celular, cada linha num `<br>`. Sem a prop, nada muda.\n- Os textos, exatamente como na proposta 013 (num lugar só, ex.: `utils/verses.ts`): sem resultado (`emptyResult`/`CardSearchPage`), erro da API (`CardSearchPage` e `CardDetailPage`), página inexistente (`ErrorNotFound`) e carta não encontrada (`CardDetailPage`). O título e a explicação de hoje não mudam.\n- Dica das cartas de duas faces (`CardDetailPage`): depois do texto atual, \"Quem vê só a frente não vê a carta inteira.\", em itálico, 13 px, `--text-secondary`.\n- O verso é texto comum para o leitor de tela (sem `aria-hidden`): faz parte da mensagem. Nenhum outro texto do app vira verso.\n\nCancelada em 2026-11-10, antes de começar: o usuário preferiu deixar as telas de estado e a dica com o texto de hoje, sem versos. As quadras não cabiam em todos os casos (a de sem resultado só servia para a busca por nome; a de erro culpava o servidor, quando quase sempre é a conexão), falavam em primeira pessoa, contra a voz da marca, e num erro a brincadeira pode irritar. Os versos saíram da proposta 013 (decisão \"sem versos\") e do mockup.",
         "testStrategy": "Vitest dos textos e do `BrandMessage` com e sem `verse`; E2E da busca sem resultado, do erro da API (simulado), da rota inexistente e da carta inexistente conferindo a quadra; `a11y.spec.ts` sem violações.",
         "priority": "low",
         "dependencies": [],
-        "status": "pending",
+        "status": "cancelled",
         "subtasks": [],
-        "updatedAt": "2026-11-10T12:00:00.000Z"
+        "updatedAt": "2026-11-10T18:00:00.000Z"
       },
       {
         "id": "109",
@@ -1513,17 +1513,16 @@
         "priority": "low",
         "dependencies": [
           "106",
-          "107",
-          "108"
+          "107"
         ],
         "status": "pending",
         "subtasks": [],
-        "updatedAt": "2026-11-10T12:00:00.000Z"
+        "updatedAt": "2026-11-10T18:00:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-10T17:00:00.000Z",
+      "lastModified": "2026-11-10T18:00:00.000Z",
       "taskCount": 109,
       "completedCount": 103,
       "tags": [
