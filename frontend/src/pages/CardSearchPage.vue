@@ -204,7 +204,7 @@ import { useQuasar } from 'quasar';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import CardResults from '@/components/CardResults.vue';
-import gota from '@/assets/marca/gota.svg';
+import gota from '@/assets/marca/gota-gravada.svg';
 import FilterPanel from '@/components/FilterPanel.vue';
 import FilterSheet from '@/components/FilterSheet.vue';
 import ColorSymbol from '@/components/ColorSymbol.vue';

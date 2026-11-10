@@ -2,7 +2,7 @@
   <!-- The Mana Bem logo: the drop with the check and the five colors + the name in Baloo 2 (docs/marca/README.md) -->
   <span class="app-logo" :style="{ '--logo-size': `${size}px` }">
     <img
-      :src="size >= SYMBOL_MIN ? simbolo : gota"
+      :src="size >= SYMBOL_MIN ? simbolo : size >= ENGRAVED_MIN ? gotaGravada : gota"
       alt=""
       aria-hidden="true"
       :width="size >= SYMBOL_MIN ? markSize : Math.round((size * 100) / 104)"
@@ -18,9 +18,12 @@
 import { computed } from 'vue';
 import simbolo from '@/assets/marca/simbolo.svg';
 import gota from '@/assets/marca/gota.svg';
+import gotaGravada from '@/assets/marca/gota-gravada.svg';
 
 /** Below ~38px the five colors don't read: the drop only (brand rule). */
 const SYMBOL_MIN = 38;
+/** From 32px the drop is the engraved one (proposal 013); below, the hatching blurs: the plain drop. */
+const ENGRAVED_MIN = 32;
 
 const props = withDefaults(defineProps<{ /** Height of the logo in px. */ size?: number }>(), {
   size: 50,

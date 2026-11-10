@@ -72,7 +72,7 @@
 </template>
 
 <script setup lang="ts">
-import gota from '@/assets/marca/gota.svg';
+import gota from '@/assets/marca/gota-gravada.svg';
 
 /** Shown while a new search loads; paging and refining keep the old results dimmed instead. */
 defineProps<{ summary: string; compact?: boolean }>();
@@ -121,7 +121,7 @@ function fade(i: number) {
   }
 }
 
-// The drop at 0.7 of its size in the middle of the ring, as in the mockup (gota.svg centers it at 50% / 52%)
+// The drop at 0.7 of its size in the middle of the ring, as in the mockup (gota-gravada.svg centers it at 50% / 52%)
 .search-loading__drop {
   position: absolute;
   left: 12px;

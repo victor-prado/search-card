@@ -1468,15 +1468,15 @@
         "id": "106",
         "title": "Frontend: gota gravada no app",
         "description": "O logo, as dicas, os estados, o carregando, o diálogo Opine e o Sobre usam a gota gravada; abaixo de 32 px fica a lisa (proposta 013).",
-        "details": "- Depende dos arquivos novos de `frontend/src/assets/marca/` (tarefa 104). `simbolo*.svg` já chegam gravados: `AppLogo` (a partir de 38 px), `SearchHome`, `BrandMessage`, `FeedbackDialog` e `AboutPage` não mudam de código.\n- `gota-gravada.svg` onde a gota tem 32 px ou mais: a dica do `CardDetailPage` (34 px) e o `SearchLoading` (conferir o tamanho da gota dentro do arco). Continuam com `gota.svg` lisa: o filtro de cores (`FilterPanel`, 16 px) e o `AppLogo` abaixo de 32 px.\n- Alto contraste do Windows (`forced-colors`): a imagem continua visível, como hoje.",
+        "details": "- Depende dos arquivos novos de `frontend/src/assets/marca/` (tarefa 104). `simbolo*.svg` já chegam gravados: `AppLogo` (a partir de 38 px), `SearchHome`, `BrandMessage`, `FeedbackDialog` e `AboutPage` não mudam de código.\n- `gota-gravada.svg` onde a gota tem 32 px ou mais: a dica do `CardDetailPage` (34 px) e o `SearchLoading` (conferir o tamanho da gota dentro do arco). Continuam com `gota.svg` lisa: o filtro de cores (`FilterPanel`, 16 px) e o `AppLogo` abaixo de 32 px.\n- Alto contraste do Windows (`forced-colors`): a imagem continua visível, como hoje.\n\nFeito: `gota-gravada.svg` na dica do detalhe (34 px), no carregando (40 px, dentro do arco) e na contagem de resultados (34 px). A contagem estava como lisa no texto desta tarefa, mas no app ela tem 34 px, e a regra é gravada a partir de 32 px; o mockup do desktop já a desenha gravada (a de 30 px do mockup do celular é lisa, e o app usa 34 px nos dois). O `AppLogo` ganhou `ENGRAVED_MIN = 32`: de 32 a 37 px, a gota gravada; abaixo, a lisa; de 38 px para cima, o símbolo (já gravado desde a tarefa 104). O `FilterPanel` (16 px) continua com a lisa. Lint, typecheck, Vitest, os 138 E2E (com o `a11y.spec.ts`) passaram; conferido em prints do app (carregando, busca e detalhe, desktop e celular).",
         "testStrategy": "`npm test` e `npm run test:e2e`; conferir em 390 px e 1440 px que nenhuma gota abaixo de 32 px ficou com hachura e que o carregando continua girando (e para com `prefers-reduced-motion`).",
         "priority": "medium",
         "dependencies": [
           "104"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-11-10T12:00:00.000Z"
+        "updatedAt": "2026-11-10T16:00:00.000Z"
       },
       {
         "id": "107",
@@ -1523,9 +1523,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-10T15:00:00.000Z",
+      "lastModified": "2026-11-10T16:00:00.000Z",
       "taskCount": 109,
-      "completedCount": 101,
+      "completedCount": 102,
       "tags": [
         "master"
       ]

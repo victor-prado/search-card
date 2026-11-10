@@ -184,7 +184,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
-import gota from '@/assets/marca/gota.svg';
+import gota from '@/assets/marca/gota-gravada.svg';
 import CardFaces from '@/components/CardFaces.vue';
 import CardPrice from '@/components/CardPrice.vue';
 import CardRulings from '@/components/CardRulings.vue';
