@@ -1444,13 +1444,13 @@
         "id": "104",
         "title": "Marca: gota gravada no gerar-marca.py",
         "description": "A variação gravada da gota e do símbolo, com hachura na face da sombra e dois cortes de goiva na face clara, gerada como as outras (proposta 013).",
-        "details": "- `docs/marca/gerar-marca.py`: `gota(...)` e `simbolo(...)` ganham `gravada=True`, que troca o preenchimento da face da sombra (`#0F5240`; na apagada, `#B3BFB9`) por um `<pattern>` de hachura e acrescenta as duas goivas brancas (opacidade 0,55) na face clara, como no mockup (`<svg>` de defs no começo do `<body>` do `docs/mockup/mockup.html`). Cada SVG leva o seu `<pattern>` com id próprio, porque vai para o app como `<img>`.\n- Saídas: `simbolo.svg`, `simbolo-apagado.svg` e `simbolo-faiscas.svg` passam a ser as gravadas (são usadas a partir de 38 px); `gota.svg` continua lisa (favicon, filtro de cores, contagem de resultados) e entra uma `gota-gravada.svg` para as dicas e o carregando. `logo-mana-bem.svg` e `logo-mana-bem-fundo-escuro.svg` gravados; `favicon.svg` e os ícones do PWA (`icone-app*.svg`) lisos.\n- `docs/marca/gerar-png.mjs`: refazer os PNGs que mudarem.\n- `docs/marca/README.md`: a gota gravada na tabela de variações (a partir de 32 px; abaixo, a lisa) e a regra de que a hachura é só na face da sombra, sem mudar o certo, as cinco cores nem as cores.",
+        "details": "- `docs/marca/gerar-marca.py`: `gota(...)` e `simbolo(...)` ganham `gravada=True`, que troca o preenchimento da face da sombra (`#0F5240`; na apagada, `#B3BFB9`) por um `<pattern>` de hachura e acrescenta as duas goivas brancas (opacidade 0,55) na face clara, como no mockup (`<svg>` de defs no começo do `<body>` do `docs/mockup/mockup.html`). Cada SVG leva o seu `<pattern>` com id próprio, porque vai para o app como `<img>`.\n- Saídas: `simbolo.svg`, `simbolo-apagado.svg` e `simbolo-faiscas.svg` passam a ser as gravadas (são usadas a partir de 38 px); `gota.svg` continua lisa (favicon, filtro de cores, contagem de resultados) e entra uma `gota-gravada.svg` para as dicas e o carregando. `logo-mana-bem.svg` e `logo-mana-bem-fundo-escuro.svg` gravados; `favicon.svg` e os ícones do PWA (`icone-app*.svg`) lisos.\n- `docs/marca/gerar-png.mjs`: refazer os PNGs que mudarem.\n- `docs/marca/README.md`: a gota gravada na tabela de variações (a partir de 32 px; abaixo, a lisa) e a regra de que a hachura é só na face da sombra, sem mudar o certo, as cinco cores nem as cores.\n\nFeito: `gota()` e `simbolo()` ganharam `gravada`/`gravado`; cada SVG gravado leva o `<pattern>` (`mb-hachura`, `mb-hachura-apagada`) num `<defs>` próprio, no quadro da gota, então a hachura acompanha a escala. Gravados: `simbolo`, `simbolo-apagado`, `simbolo-faiscas`, os dois logos e o novo `gota-gravada.svg` (também em `frontend/src/assets/marca/`, ainda sem uso: entra na tarefa 106). Lisos: `gota.svg`, `favicon.svg` e os ícones do PWA, sem diff. Como o app já importa `simbolo*.svg`, o logo (a partir de 38 px), a página inicial, os estados, o Opine e o Sobre já mostram a gota gravada. PNGs refeitos: `simbolo`, os dois logos e o novo `gota-gravada.png`; os que o Chromium regravou sem mudar um pixel (favicon, gota, ícones) foram descartados. `docs/marca/README.md`: a gravada no símbolo, nas variações, nas regras rápidas e nos arquivos.",
         "testStrategy": "Rodar `python3 docs/marca/gerar-marca.py` e `node docs/marca/gerar-png.mjs`; abrir os SVGs em 16, 34, 50 e 150 px ao lado do mockup; o diff do favicon e dos ícones do PWA fica vazio.",
         "priority": "medium",
         "dependencies": [],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-11-10T12:00:00.000Z"
+        "updatedAt": "2026-11-10T14:00:00.000Z"
       },
       {
         "id": "105",
@@ -1523,9 +1523,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-10T12:00:00.000Z",
+      "lastModified": "2026-11-10T14:00:00.000Z",
       "taskCount": 109,
-      "completedCount": 99,
+      "completedCount": 100,
       "tags": [
         "master"
       ]

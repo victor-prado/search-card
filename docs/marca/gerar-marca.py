@@ -7,6 +7,11 @@ Escreve em docs/marca/svg/, frontend/src/assets/marca/ e frontend/public/icons/f
 As formas são as do mockup (docs/marca/exploracao/gerar-mockup-joinha.py). O nome "Mana Bem"
 sai em contorno, a partir da Baloo 2 800 do @fontsource do frontend: os SVGs não dependem da fonte.
 A Gota Arcana, que este script gerava antes, está em docs/marca/historico/gota-arcana.md.
+
+A gota gravada (proposta 013, tarefa 104) troca o verde chapado da face da sombra por uma hachura
+de gravura e põe dois cortes de goiva na face clara; o certo, as cinco cores e as cores não mudam.
+Vale a partir de 32 px: a gota lisa (gota.svg) fica para o favicon e os usos pequenos, e os
+ícones do PWA continuam lisos.
 """
 import os
 from fontTools.ttLib import TTFont
@@ -24,16 +29,36 @@ VERDE, FUNDO, MATA, SOL = '#1B7A5A', '#0F5240', '#0F2A24', '#F2B33D'
 VERDE_CLARO, BRANCO = '#8FD9B6', '#FFFFFF'
 # As cinco cores, na ordem da roda: branco, azul, preto, vermelho e verde
 CORES = ['#EFE3BE', '#2A6FD0', '#3B3447', '#D2373F', '#1E8C55']
+# Gota gravada: a hachura da face da sombra (fundo, traço) e os dois cortes de goiva da face clara
+HACHURA = {'mb-hachura': ('#14654A', FUNDO), 'mb-hachura-apagada': ('#B3BFB9', '#9DABA4')}
+GOIVAS = 'M28 56 Q31 46 38 37 M23 74 Q23 67 26 61'
 
 
-def gota(x, y, k, apagada=False):
-    """A gota com o certo, centrada em (x, y) com escala k (no quadro dela, 100×112, centro em 50,56)."""
+def hachura(apagada=False):
+    """O padrão da gota gravada, em diagonal, no quadro da gota: acompanha a escala dela."""
+    nome = 'mb-hachura-apagada' if apagada else 'mb-hachura'
+    fundo, traco = HACHURA[nome]
+    return (f'<defs><pattern id="{nome}" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(38)">'
+            f'<rect width="8" height="8" fill="{fundo}"/><line x1="0" y1="0" x2="0" y2="8" stroke="{traco}" stroke-width="4.4"/>'
+            '</pattern></defs>')
+
+
+def gota(x, y, k, apagada=False, gravada=False):
+    """A gota com o certo, centrada em (x, y) com escala k (no quadro dela, 100×112, centro em 50,56).
+
+    Gravada, a face da sombra vira hachura (o SVG precisa do hachura() correspondente) e a face clara
+    ganha os cortes de goiva."""
+    clara, sombra = ('#C9D3CE', '#B3BFB9') if apagada else (VERDE, FUNDO)
+    if gravada:
+        sombra = 'url(#mb-hachura-apagada)' if apagada else 'url(#mb-hachura)'
+    corpo = f'<path d="{DROP}" fill="{clara}"/>'
+    if gravada:
+        corpo += f'<path d="{GOIVAS}" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" opacity="0.55"/>'
+    corpo += f'<path d="{DROP_R}" fill="{sombra}"/>'
     if apagada:
-        corpo = (f'<path d="{DROP}" fill="#C9D3CE"/><path d="{DROP_R}" fill="#B3BFB9"/>'
-                 '<path d="M38 62 L62 62" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"/>')
+        corpo += '<path d="M38 62 L62 62" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"/>'
     else:
-        corpo = (f'<path d="{DROP}" fill="{VERDE}"/><path d="{DROP_R}" fill="{FUNDO}"/>'
-                 f'<path d="{CHECK}" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>')
+        corpo += f'<path d="{CHECK}" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>'
     return f'<g transform="translate({x} {y}) scale({k}) translate(-50 -56)">{corpo}</g>'
 
 
@@ -44,11 +69,12 @@ def pontos(contorno=BRANCO, apagado=False):
                    for i, c in enumerate(cores))
 
 
-def simbolo(contorno=BRANCO, apagado=False):
+def simbolo(contorno=BRANCO, apagado=False, gravado=False):
     """A gota com o certo e as cinco cores, no quadro 120×120."""
+    defs = hachura(apagado) if gravado else ''
     if apagado:
-        return gota(60, 50, 0.8, apagada=True) + pontos('#B3BFB9', apagado=True)
-    return gota(60, 50, 0.8) + pontos(contorno)
+        return defs + gota(60, 50, 0.8, apagada=True, gravada=gravado) + pontos('#B3BFB9', apagado=True)
+    return defs + gota(60, 50, 0.8, gravada=gravado) + pontos(contorno)
 
 
 def faiscas():
@@ -92,7 +118,7 @@ def logo(escuro=False):
     largura = round(120 + 24 + w + 4)
     base = 60 + nome.capitular / 2
     fundo = f'<rect x="-8" y="-8" width="{largura + 16}" height="136" rx="16" fill="{MATA}"/>' if escuro else ''
-    corpo = fundo + simbolo(MATA if escuro else BRANCO) + f'<g transform="translate(144 {base:.2f})">{letras}</g>'
+    corpo = fundo + simbolo(MATA if escuro else BRANCO, gravado=True) + f'<g transform="translate(144 {base:.2f})">{letras}</g>'
     vb = f'-8 -8 {largura + 16} 136' if escuro else f'-2 -2 {largura + 4} 124'
     return svg(largura + (16 if escuro else 4), 136 if escuro else 124, vb, corpo, 'Mana Bem')
 
@@ -109,10 +135,13 @@ def icone(maskable=False):
 
 
 SAIDAS = {
+    # Lisa: abaixo de 32 px (favicon, filtro de cores, contagem de resultados, logo pequeno)
     'gota.svg': svg(100, 104, '6 0 108 112', gota(60, 56, 1)),
-    'simbolo.svg': svg(120, 120, '0 0 120 120', simbolo()),
-    'simbolo-apagado.svg': svg(120, 120, '0 0 120 120', simbolo(apagado=True)),
-    'simbolo-faiscas.svg': svg(132, 132, '-6 -8 132 132', faiscas() + simbolo()),
+    # Gravados (proposta 013): a partir de 32 px
+    'gota-gravada.svg': svg(100, 104, '6 0 108 112', hachura() + gota(60, 56, 1, gravada=True)),
+    'simbolo.svg': svg(120, 120, '0 0 120 120', simbolo(gravado=True)),
+    'simbolo-apagado.svg': svg(120, 120, '0 0 120 120', simbolo(apagado=True, gravado=True)),
+    'simbolo-faiscas.svg': svg(132, 132, '-6 -8 132 132', faiscas() + simbolo(gravado=True)),
 }
 DOCS = {
     'logo-mana-bem.svg': logo(),

@@ -1,6 +1,6 @@
 # 013 — Cordel sutil
 
-**Status:** aprovada
+**Status:** em andamento
 
 ## O problema
 

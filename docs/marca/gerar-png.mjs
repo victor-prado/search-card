@@ -20,6 +20,7 @@ const SAIDAS = [
   ['favicon.svg', 16, 16, [docs('favicon-16.png'), pub('icons/favicon-16x16.png')]],
   ['favicon.svg', 32, 32, [docs('favicon-32.png'), pub('icons/favicon-32x32.png')]],
   ['gota.svg', 200, 208, [docs('gota.png')]],
+  ['gota-gravada.svg', 200, 208, [docs('gota-gravada.png')]],
   ['simbolo.svg', 480, 480, [docs('simbolo.png')]],
   ['logo-mana-bem.svg', 792, 248, [docs('logo-mana-bem.png')]],
   ['logo-mana-bem-fundo-escuro.svg', 824, 272, [docs('logo-mana-bem-fundo-escuro.png')]],

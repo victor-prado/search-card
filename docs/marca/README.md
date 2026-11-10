@@ -9,6 +9,7 @@ As telas com a marca aplicada estão em [`docs/mockup/mockup.html`](../mockup/mo
 ## O símbolo
 
 - **A gota:** verde de mata, com a face direita na sombra e um sinal de certo branco dentro, de traço grosso e pontas arredondadas.
+- **Gravada** ([proposta 013](../produto/propostas/013-cordel-sutil.md), o Cordel sutil): a partir de 32 px, a face da sombra é uma hachura em diagonal, como numa xilogravura, e a face clara tem dois cortes de goiva brancos. O certo, as cinco cores e as cores não mudam. Abaixo de 32 px, a hachura vira borrão: fica a gota lisa.
 - **As cinco cores:** bolinhas em fila embaixo da gota, na ordem da roda de cores do Magic — branco, azul, preto, vermelho e verde —, como uma nota de cinco estrelas. Contorno da cor do fundo, para separar as bolinhas da gota e umas das outras.
 
 | Cor do Magic | Hex |
@@ -24,9 +25,9 @@ Não há mascote: os estados do app usam o próprio símbolo.
 | Variação | Quando usar |
 |---|---|
 | Símbolo (gota com o certo e as cinco cores) | Logo, Sobre, ilustração do topo da busca |
-| Só a gota com o certo | Abaixo de ~38 px (favicon, logo pequeno, ao lado da contagem de resultados, dicas) |
+| Só a gota com o certo | Abaixo de ~38 px: gravada a partir de 32 px (dicas, carregando); lisa abaixo disso (favicon, logo pequeno, ao lado da contagem de resultados, filtro de cores) |
 | Gota com o arco de sol girando em volta | Carregando (para com `prefers-reduced-motion`) |
-| Gota apagada (cinza, um traço no lugar do certo, bolinhas cinza) | Sem resultado, erro, carta ou página inexistente |
+| Gota apagada (cinza, com a hachura cinza, um traço no lugar do certo, bolinhas cinza) | Sem resultado, erro, carta ou página inexistente |
 | Símbolo com faíscas de sol | Deu certo (agradecimento do "Opine") |
 | Três cartas verdes com moldura de sol + o símbolo num círculo branco | Destaque do topo da busca |
 
@@ -73,6 +74,7 @@ Todas as trocas de cor da Gota Arcana para a Joinha estão no dicionário `PALET
 - Respiro em volta do logo: no mínimo metade da altura da gota.
 - As cinco bolinhas a partir de ~38 px de altura; abaixo disso, só a gota com o certo.
 - Tamanho mínimo: 100 px de largura (logo) e 16 px (gota).
+- A gota gravada a partir de 32 px; abaixo, a lisa. O favicon e os ícones do PWA são sempre lisos.
 - Não esticar, não trocar as cores, não girar o logo nem mudar a ordem das cores.
 - No fundo escuro: nome em branco, "Bem" em verde claro (`#8FD9B6`), sol nas faíscas e no arco.
 
@@ -90,7 +92,8 @@ node docs/marca/gerar-png.mjs        # PLAYWRIGHT_CHROMIUM=/caminho/do/chrome, s
 | `svg/logo-mana-bem.svg` · `png/logo-mana-bem.png` | Logo principal (símbolo + "Mana Bem", o "Bem" em verde), fundo claro |
 | `svg/logo-mana-bem-fundo-escuro.svg` · `png/…-fundo-escuro.png` | Logo sobre a Mata fechada: nome em branco, "Bem" em verde claro |
 | `svg/simbolo.svg` · `png/simbolo.png` | A gota com o certo e as cinco cores, sem o nome |
-| `svg/gota.svg` · `png/gota.png` | Só a gota com o certo — abaixo de ~38 px |
+| `svg/gota.svg` · `png/gota.png` | Só a gota com o certo, lisa — abaixo de 32 px |
+| `svg/gota-gravada.svg` · `png/gota-gravada.png` | Só a gota com o certo, gravada — de 32 a ~38 px (dicas, carregando) |
 | `svg/simbolo-apagado.svg` | Sem resultado, erro, página inexistente |
 | `svg/simbolo-faiscas.svg` | Deu certo (agradecimento do "Opine") |
 | `svg/favicon.svg` · `png/favicon-16.png` · `png/favicon-32.png` · `png/favicon.ico` | Ícone da aba (só a gota) |
