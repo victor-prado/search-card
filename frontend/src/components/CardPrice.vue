@@ -1,5 +1,5 @@
 <template>
-  <section :aria-labelledby="`${uid}-title`" class="price">
+  <section :aria-labelledby="`${uid}-title`" class="price filete">
     <div class="price__current">
       <h2 :id="`${uid}-title`" class="price__title">Preço estimado</h2>
       <div class="price__value tabular-nums">{{ headline }}</div>

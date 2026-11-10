@@ -1,6 +1,6 @@
 <template>
-  <section :aria-labelledby="`${uid}-title`" class="legal">
-    <div class="legal__head">
+  <section :aria-labelledby="`${uid}-title`" class="legal filete">
+    <div class="legal__head filete-titulo">
       <h2 :id="`${uid}-title`" class="legal__title font-display">Formatos</h2>
       <!-- Visual only: each pill also says its status in text, for screen readers -->
       <span class="legal__legend" aria-hidden="true">

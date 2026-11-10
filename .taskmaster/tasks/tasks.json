@@ -1482,15 +1482,15 @@
         "id": "107",
         "title": "Frontend: filetes e vinheta no detalhe",
         "description": "No detalhe, o filete fino dentro dos cartões, o filete duplo sob o título das seções e a vinheta com a gota sob o nome da carta (proposta 013).",
-        "details": "- Tokens em `app.scss`: o filete (`--filete`, `#e3eee8`, afastado 5 px da borda: `box-shadow: inset 0 0 0 5px <fundo do cartão>, inset 0 0 0 6px var(--filete)`) e o do título (`border-bottom: 3px double var(--border)`, com 10 px de respiro). Uma classe utilitária (ex.: `.filete`) para não repetir a sombra.\n- Cartões com filete: as faces (`CardFaces`; a face mostrada mantém a borda verde, com o filete por dentro), `LegalityTable`, `CardRulings`, `CardPrice` e a dica das cartas de duas faces (filete `#ecd9a6` sobre o `--tip-bg`). Filete duplo sob o cabeçalho de \"Formatos\" e de \"Notas de regras\"; a primeira nota perde a linha de cima.\n- Vinheta: componente pequeno (ex.: `CardVignette.vue`) com dois filetes duplos em `--border-strong` e a gota lisa de 14 px no meio, `aria-hidden`, 132 px de largura; no desktop logo abaixo do título, no celular abaixo da linha de tipo.\n- No alto contraste do Windows, `box-shadow` some: aceitável, é decorativo; o filete duplo do título (borda) fica.\n- Só no detalhe: a busca, a página inicial e o Sobre ficam sem filetes (\"Fora desta proposta\").",
+        "details": "- Tokens em `app.scss`: o filete (`--filete`, `#e3eee8`, afastado 5 px da borda: `box-shadow: inset 0 0 0 5px <fundo do cartão>, inset 0 0 0 6px var(--filete)`) e o do título (`border-bottom: 3px double var(--border)`, com 10 px de respiro). Uma classe utilitária (ex.: `.filete`) para não repetir a sombra.\n- Cartões com filete: as faces (`CardFaces`; a face mostrada mantém a borda verde, com o filete por dentro), `LegalityTable`, `CardRulings`, `CardPrice` e a dica das cartas de duas faces (filete `#ecd9a6` sobre o `--tip-bg`). Filete duplo sob o cabeçalho de \"Formatos\" e de \"Notas de regras\"; a primeira nota perde a linha de cima.\n- Vinheta: componente pequeno (ex.: `CardVignette.vue`) com dois filetes duplos em `--border-strong` e a gota lisa de 14 px no meio, `aria-hidden`, 132 px de largura; no desktop logo abaixo do título, no celular abaixo da linha de tipo.\n- No alto contraste do Windows, `box-shadow` some: aceitável, é decorativo; o filete duplo do título (borda) fica.\n- Só no detalhe: a busca, a página inicial e o Sobre ficam sem filetes (\"Fora desta proposta\").\n\nFeito: tokens `--filete` (= `--divider`) e `--filete-tip` no `app.scss`, e duas classes globais: `.filete` (o filete por dentro, com `--filete-bg` e `--filete-color` para o cartão que não é `--surface`) e `.filete-titulo` (o filete duplo sob o título). Com filete: as faces (`CardFaces`; a face mostrada mantém a borda verde, o filete fica por dentro), `LegalityTable`, `CardRulings`, `CardPrice` e a dica do detalhe (`--tip-bg` com `--filete-tip`). Filete duplo sob o cabeçalho de \"Formatos\" e de \"Notas de regras\" (no celular, sob o título e a nota); a primeira nota perdeu a linha de cima e o cabeçalho, a margem de 8 px. Vinheta: `CardVignette.vue`, com a gota lisa de 14 px, `aria-hidden`, logo depois da linha de tipo nas cartas de uma face e do título nas outras, no desktop e no celular. Lint, typecheck, Vitest e os 138 E2E (com o `a11y.spec.ts`, também em `forcedColors`) passaram; conferido em prints do Delver e do Lightning Bolt, desktop e celular, contra o mockup.",
         "testStrategy": "`npm run lint:check`, `npm run typecheck`, `npm test`, `npm run test:e2e` (incluindo o `a11y.spec.ts` no detalhe, também com `forcedColors`); prints do detalhe em 1440 px e 390 px lado a lado com o mockup, numa carta de duas faces e numa de uma face.",
         "priority": "medium",
         "dependencies": [
           "105"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-11-10T12:00:00.000Z"
+        "updatedAt": "2026-11-10T17:00:00.000Z"
       },
       {
         "id": "108",
@@ -1523,9 +1523,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-10T16:00:00.000Z",
+      "lastModified": "2026-11-10T17:00:00.000Z",
       "taskCount": 109,
-      "completedCount": 102,
+      "completedCount": 103,
       "tags": [
         "master"
       ]

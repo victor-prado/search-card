@@ -1,6 +1,6 @@
 <template>
-  <section :aria-labelledby="`${uid}-title`" class="rulings">
-    <div class="rulings__head">
+  <section :aria-labelledby="`${uid}-title`" class="rulings filete">
+    <div class="rulings__head filete-titulo">
       <h2 :id="`${uid}-title`" class="rulings__title font-display">
         Notas de regras <span class="rulings__count">· {{ rulings.length }}</span>
       </h2>
@@ -100,7 +100,6 @@ function toggle() {
   align-items: baseline;
   justify-content: space-between;
   gap: 2px 16px;
-  margin-bottom: 8px;
 
   @media (max-width: 599px) {
     flex-direction: column;
@@ -144,6 +143,11 @@ function toggle() {
   gap: 16px;
   padding: 14px 0;
   border-top: 1px solid var(--divider);
+
+  // The double rule of the title is right above the first one
+  &:first-child {
+    border-top: 0;
+  }
 
   @media (max-width: 599px) {
     display: flex;

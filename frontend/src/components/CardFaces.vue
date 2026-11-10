@@ -3,7 +3,7 @@
     <article
       v-for="(face, i) in shownFaces"
       :key="i"
-      class="face"
+      class="face filete"
       :class="{ 'face--shown': highlight === i }"
       :aria-label="face.label ? `${face.label}: ${face.name}` : undefined"
     >

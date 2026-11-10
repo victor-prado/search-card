@@ -27,6 +27,9 @@
   --divider: #e3eee8;
   --border: #d5e4dc;
   --border-strong: #a9c2b8;
+  // Cordel sutil (proposal 013): the thin rule inside the detail's cards, and the one of the tip
+  --filete: var(--divider);
+  --filete-tip: #ecd9a6;
 
   // Text
   --text: var(--ink);
@@ -109,4 +112,19 @@ a {
 
 .text-muted {
   color: var(--text-muted);
+}
+
+// Cordel sutil (proposal 013), only on the detail: a thin rule inside a card, 5px from its edge, as
+// on the covers of cordel booklets. --filete-bg is the card's background, --filete-color the rule.
+// Decorative: forced-colors mode drops box-shadow, and that is fine.
+.filete {
+  box-shadow:
+    inset 0 0 0 5px var(--filete-bg, var(--surface)),
+    inset 0 0 0 6px var(--filete-color, var(--filete));
+}
+
+// The double rule under a section title of the detail
+.filete-titulo {
+  padding-bottom: 10px;
+  border-bottom: 3px double var(--border);
 }

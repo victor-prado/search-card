@@ -97,7 +97,7 @@
           </span>
         </div>
         <!-- The tip: the second face is one tap away -->
-        <aside v-if="images.length > 1" class="detail__tip" aria-label="Dica">
+        <aside v-if="images.length > 1" class="detail__tip filete" aria-label="Dica">
           <img :src="gota" alt="" aria-hidden="true" width="34" height="35" draggable="false" />
           <p>
             <strong>Dica:</strong> esta carta tem duas faces. Use “{{
@@ -119,6 +119,7 @@
           <div v-if="singleFaced && shownCard!.typeLine" class="detail__type">
             {{ shownCard!.typeLine }}
           </div>
+          <CardVignette />
           <div class="detail__chips">
             <span v-for="chip in chips" :key="chip" class="detail__chip tabular-nums">{{
               chip
@@ -188,6 +189,7 @@ import gota from '@/assets/marca/gota-gravada.svg';
 import CardFaces from '@/components/CardFaces.vue';
 import CardPrice from '@/components/CardPrice.vue';
 import CardRulings from '@/components/CardRulings.vue';
+import CardVignette from '@/components/CardVignette.vue';
 import LegalityTable from '@/components/LegalityTable.vue';
 import ManaCost from '@/components/ManaCost.vue';
 import RarityBadge from '@/components/RarityBadge.vue';
@@ -517,6 +519,8 @@ onBeforeUnmount(() => {
   padding: 14px 16px;
   background: var(--tip-bg);
   border-radius: 16px;
+  --filete-bg: var(--tip-bg);
+  --filete-color: var(--filete-tip);
 
   img {
     display: block;
