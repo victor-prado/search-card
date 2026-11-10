@@ -33,3 +33,4 @@ Uma vez por semana, vale olhar o feedback novo e o uso: confirma ou derruba algu
 | 010 | [Sem histórico de preço](propostas/010-sem-historico-de-preco.md) | lançada (2026-11) |
 | 011 | [Símbolos no texto da carta](propostas/011-simbolos-no-texto.md) | lançada (2026-11) |
 | 012 | [Busca avançada no detalhe da carta](propostas/012-filtros-no-detalhe.md) | lançada (2026-11) |
+| 013 | [Cordel sutil](propostas/013-cordel-sutil.md) | aprovada |
