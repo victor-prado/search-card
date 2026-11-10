@@ -1,6 +1,6 @@
 # 013 — Cordel sutil
 
-**Status:** em andamento
+**Status:** lançada (2026-11-10)
 
 ## O problema
 
@@ -51,6 +51,20 @@ mockup (`docs/mockup/mockup.html`) já tem os quatro toques:
   (o resumo de segunda, `docs/uso.md`).
 - Quem usa nota a diferença sem estranhar: o Opine traz comentário sobre o visual, e nenhum diz que
   ficou mais difícil de ler.
+
+### O que se aprendeu
+
+- **Ver antes de ler:** três rodadas de exploração em páginas com a tela de detalhe inteira, e a
+  última com cada toque ligável e um botão para comparar com a tela de hoje, foram o que decidiu o
+  estilo: as versões cheias, que pareciam boas descritas, ficaram caricatas na tela.
+- **Os versos caíram ao ler os textos de perto,** tela por tela, contra o que a explicação de cada
+  uma já diz (decisão "sem versos").
+- **Duas propostas com o mesmo número:** enquanto esta corria, a busca avançada no detalhe foi
+  lançada como 012, com as tarefas 99–103. Esta virou a 013, com as tarefas 104–109, e a branch foi
+  refeita sobre a `main`. Antes de numerar uma proposta ou uma tarefa, `git fetch` e conferir a
+  `main`, como já se faz com as migrações.
+- **Commit só de documentação no fim do push:** o Render não reconstruiu o site, nem no staging
+  nem na produção, e foi preciso o *Manual Deploy* (`docs/deploy-render.md`).
 
 ## Fora desta proposta
 
