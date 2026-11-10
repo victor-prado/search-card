@@ -1456,13 +1456,13 @@
         "id": "105",
         "title": "Frontend: tons de papel no fundo e nos cartões",
         "description": "Os tokens de fundo e de superfície passam para o tom de papel do Cordel sutil, em todas as telas (proposta 013).",
-        "details": "- `frontend/src/css/app.scss`: `--bg` `#f2f8f4` → `#f6f7ef`; `--surface` e `--surface-raised` `#ffffff` → `#fffdf7`; rever `--surface-hover` (hoje `#f0f6f2`) para continuar visível sobre o novo `--surface`. Atualizar os comentários de contraste: `--legal-outline` dá 3,03:1 no `--bg` e 3,21:1 no `--surface`; `--text-muted` 5,3:1 e 5,6:1 (decisão na proposta 013).\n- Procurar brancos e o verde-gelo escritos à mão nos componentes, no `MainLayout` e no `quasar.variables.scss` (fundo de `q-card`, `q-dialog`, `q-drawer`, campos) e trocar pelos tokens; manter `#fff` só onde é texto ou traço sobre cor (botões, o certo da gota).\n- A cor de tema do PWA (`theme_color`/`background_color` no `quasar.config.ts` e `index.html`), se for o verde-gelo, acompanha o `--bg`.",
+        "details": "- `frontend/src/css/app.scss`: `--bg` `#f2f8f4` → `#f6f7ef`; `--surface` e `--surface-raised` `#ffffff` → `#fffdf7`; rever `--surface-hover` (hoje `#f0f6f2`) para continuar visível sobre o novo `--surface`. Atualizar os comentários de contraste: `--legal-outline` dá 3,03:1 no `--bg` e 3,21:1 no `--surface`; `--text-muted` 5,3:1 e 5,6:1 (decisão na proposta 013).\n- Procurar brancos e o verde-gelo escritos à mão nos componentes, no `MainLayout` e no `quasar.variables.scss` (fundo de `q-card`, `q-dialog`, `q-drawer`, campos) e trocar pelos tokens; manter `#fff` só onde é texto ou traço sobre cor (botões, o certo da gota).\n- A cor de tema do PWA (`theme_color`/`background_color` no `quasar.config.ts` e `index.html`), se for o verde-gelo, acompanha o `--bg`.\n\nFeito: `--bg` `#f6f7ef`, `--surface` e `--surface-raised` `#fffdf7` no `app.scss`, com os comentários de contraste atualizados. `--surface-hover` (`#f0f6f2`) ficou: continua visível sobre o branco morno. Não havia branco nem verde-gelo escrito à mão nos componentes (só `#e8f5ee` do realce das sugestões e dos filtros, que fica) nem componentes de formulário do Quasar com fundo próprio. A cor do PWA acompanha: `theme-color` do `index.html` e `theme_color` do manifesto `#FFFDF7`, `background_color` `#F6F7EF`. Lint, typecheck, Vitest, os 138 E2E (com o `a11y.spec.ts` sem violações) e o `build:pwa` passaram.",
         "testStrategy": "`npm run lint:check`, `npm run typecheck`, `npm test`; `npm run test:e2e` com o `e2e/a11y.spec.ts` sem violações em nenhuma tela; prints de 1440 px e 390 px das telas do mockup comparados com o `docs/mockup/mockup.html`.",
         "priority": "medium",
         "dependencies": [],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-11-10T12:00:00.000Z"
+        "updatedAt": "2026-11-10T15:00:00.000Z"
       },
       {
         "id": "106",
@@ -1523,9 +1523,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-10T14:00:00.000Z",
+      "lastModified": "2026-11-10T15:00:00.000Z",
       "taskCount": 109,
-      "completedCount": 100,
+      "completedCount": 101,
       "tags": [
         "master"
       ]

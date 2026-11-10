@@ -12,14 +12,15 @@
   --tip-bg: #fff3d6; // tip boxes
   --danger: #d23b3b;
   --legal-banned: #b42323; // Banida: text and dashed outline, 6.6:1 on white
-  --legal-outline: #7a948b; // Não legal: the pill's outline, 3.3:1 on white (WCAG 1.4.11)
+  --legal-outline: #7a948b; // Não legal: the pill's outline, 3.2:1 on --surface, 3.03:1 on --bg (WCAG 1.4.11)
   --focus-ring: #c5ebd8;
 
-  // Surfaces
-  --bg: #f2f8f4;
-  --surface: #ffffff;
+  // Surfaces: the paper tones of the Cordel sutil (proposal 013). --bg is held at #f6f7ef so that
+  // --legal-outline stays at 3:1 on it; #f5f5ec, warmer, gave 2.98:1.
+  --bg: #f6f7ef;
+  --surface: #fffdf7;
   --surface-hover: #f0f6f2;
-  --surface-raised: #ffffff;
+  --surface-raised: #fffdf7;
   --surface-active: #dcefe4; // segmented controls, chips, DFC badge
 
   // Lines
@@ -30,7 +31,7 @@
   // Text
   --text: var(--ink);
   --text-secondary: #3f5550;
-  --text-muted: #536b65; // ≥ 4.5:1 on --bg and --surface-active
+  --text-muted: #536b65; // ≥ 4.5:1 on --bg (5.3:1), --surface (5.6:1) and --surface-active
 
   // Accents
   --accent: #14654a; // Verde escuro: buttons, links, selected state
