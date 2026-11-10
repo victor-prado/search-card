@@ -1508,21 +1508,21 @@
         "id": "109",
         "title": "Cordel sutil: documentação e lançamento",
         "description": "Arquitetura, marca e CLAUDE.md descrevem o Cordel sutil, e a proposta 013 vira lançada depois de conferida no staging (proposta 013).",
-        "details": "- `arquitetura.md` §5.1: a identidade Joinha com o Cordel sutil (o papel nos tokens, a gota gravada e onde vale, os filetes e a vinheta só no detalhe); \"Diferenças conhecidas do mockup\", se houver.\n- \"Estado atual\" do `CLAUDE.md` (Frontend): reescrever a linha da identidade, sem acrescentar parágrafo.\n- Fluxo de git do `CLAUDE.md`: uma branch `feat/...`, o CI verde, a `staging` para conferir no site de homologação e a `main` só com a aprovação do usuário; conferir que o site publicou (o backend não muda).\n- Depois de lançado: proposta 013 com o status `lançada (data)` e \"O que se aprendeu\"; índice em `docs/produto/README.md`. Quatro semanas depois, olhar a volta semanal e o Opine (\"Como saber se deu certo\").",
+        "details": "- `arquitetura.md` §5.1: a identidade Joinha com o Cordel sutil (o papel nos tokens, a gota gravada e onde vale, os filetes e a vinheta só no detalhe); \"Diferenças conhecidas do mockup\", se houver.\n- \"Estado atual\" do `CLAUDE.md` (Frontend): reescrever a linha da identidade, sem acrescentar parágrafo.\n- Fluxo de git do `CLAUDE.md`: uma branch `feat/...`, o CI verde, a `staging` para conferir no site de homologação e a `main` só com a aprovação do usuário; conferir que o site publicou (o backend não muda).\n- Depois de lançado: proposta 013 com o status `lançada (data)` e \"O que se aprendeu\"; índice em `docs/produto/README.md`. Quatro semanas depois, olhar a volta semanal e o Opine (\"Como saber se deu certo\").\n\nEm andamento: `arquitetura.md` §5.1 (o papel nos tokens, a gota gravada e onde vale, os filetes e a vinheta no detalhe, o contorno \"não legal\" em 3,2:1 no cartão) e §5.2 (`CardVignette`, `gota-gravada`); \"Estado atual\" do `CLAUDE.md` (1.198 palavras). Antes, a branch foi refeita sobre a `main`: enquanto este trabalho corria, a busca avançada no detalhe foi lançada como proposta 012 com as tarefas 99–103, então o Cordel sutil virou a proposta 013 e as tarefas 104–109, e o mockup recebeu os toques de novo, por cima das telas da busca avançada. Falta: o CI verde, a `staging` conferida no site de homologação e a `main` com a aprovação do usuário; depois, a proposta 013 `lançada (data)` e o índice.",
         "testStrategy": "O CI verde no último commit; o site de homologação conferido no celular e no desktop contra o mockup; o CLAUDE.md abaixo de 1.200 palavras (o CI avisa).",
         "priority": "low",
         "dependencies": [
           "106",
           "107"
         ],
-        "status": "pending",
+        "status": "in-progress",
         "subtasks": [],
-        "updatedAt": "2026-11-10T18:00:00.000Z"
+        "updatedAt": "2026-11-10T19:00:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-10T18:00:00.000Z",
+      "lastModified": "2026-11-10T19:00:00.000Z",
       "taskCount": 109,
       "completedCount": 103,
       "tags": [
