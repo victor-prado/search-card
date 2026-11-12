@@ -45,6 +45,16 @@ a { color: #14654A; } a:hover { color: #0F2A24; }
 .regras > summary:hover { background: #DCEFE4; }
 .regras[open] .regras__mais, .regras:not([open]) .regras__menos { display: none; }
 .regras[open] .regras__seta { transform: rotate(180deg); }
+/* Cordel em segredo (proposta 014), no detalhe: cantoneiras nos cartões, a marca curta sob os títulos e o fim de folheto */
+.cantoneiras { position: relative; }
+.cantoneiras::before { content: ""; position: absolute; inset: 6px; border: 3px double #E3EEE8; border-radius: 12px; pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) top left / 16px 16px no-repeat, linear-gradient(#000 0 0) top right / 16px 16px no-repeat, linear-gradient(#000 0 0) bottom left / 16px 16px no-repeat, linear-gradient(#000 0 0) bottom right / 16px 16px no-repeat;
+          mask: linear-gradient(#000 0 0) top left / 16px 16px no-repeat, linear-gradient(#000 0 0) top right / 16px 16px no-repeat, linear-gradient(#000 0 0) bottom left / 16px 16px no-repeat, linear-gradient(#000 0 0) bottom right / 16px 16px no-repeat; }
+.cantoneiras--dica::before { border-color: #ECD9A6; border-radius: 11px; }
+.marca::after { content: ""; display: block; width: 28px; margin-top: 6px; border-top: 3px double #A9C2B8; }
+.fim-de-folheto { display: flex; justify-content: center; align-items: center; gap: 10px; color: #A9C2B8; padding-top: 8px; }
+.fim-de-folheto::before, .fim-de-folheto::after { content: ""; width: 44px; border-top: 3px double currentColor; }
+@media (forced-colors: active) { .cantoneiras::before { display: none; } }
 </style>
 </head>
 <body>
@@ -52,7 +62,7 @@ a { color: #14654A; } a:hover { color: #0F2A24; }
 <svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs><pattern id="hachura" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(38)"><rect width="8" height="8" fill="#14654A"/><line x1="0" y1="0" x2="0" y2="8" stroke="#0F5240" stroke-width="4.4"/></pattern><pattern id="hachura-apagada" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(38)"><rect width="8" height="8" fill="#B3BFB9"/><line x1="0" y1="0" x2="0" y2="8" stroke="#9DABA4" stroke-width="4.4"/></pattern></defs></svg>
 <header class="capa">
 <h1>Mana Bem — mockup</h1>
-<p>Telas de busca, detalhe de cartas e sobre, no desktop e no mobile, e o diálogo de feedback, com a identidade visual <strong>Joinha</strong> do Mana Bem: uma gota de mana com um sinal de certo e as cinco cores embaixo, como uma nota de cinco estrelas; paleta Mata e sol (verde de mata e amarelo de sol) e títulos em Baloo 2 (<code>docs/marca/</code>). Os estados de carregando, vazio e erro usam o próprio símbolo. Por cima, os toques do <strong>Cordel sutil</strong> (<a href="../produto/propostas/013-cordel-sutil.md">proposta 013</a>): fundo e cartões no tom de papel, a gota gravada (hachura na face da sombra), filetes nos cartões do detalhe e a vinheta sob o nome da carta. Os mockups anteriores estão em <code>historico/</code>: <a href="historico/mockup-arcana.html">o da Gota Arcana</a> e <a href="historico/mockup-ze.html">o do Zé Maninha</a>. Imagens de cartas, preços, legalidade e notas de regras são ilustrativos; no app, tudo isso vem do Scryfall.</p>
+<p>Telas de busca, detalhe de cartas e sobre, no desktop e no mobile, e o diálogo de feedback, com a identidade visual <strong>Joinha</strong> do Mana Bem: uma gota de mana com um sinal de certo e as cinco cores embaixo, como uma nota de cinco estrelas; paleta Mata e sol (verde de mata e amarelo de sol) e títulos em Baloo 2 (<code>docs/marca/</code>). Os estados de carregando, vazio e erro usam o próprio símbolo. Por cima, os toques do <strong>Cordel sutil</strong> (<a href="../produto/propostas/013-cordel-sutil.md">proposta 013</a>): fundo e cartões no tom de papel, a gota gravada (hachura na face da sombra), e, no detalhe, o cordel em segredo (<a href="../produto/propostas/014-cordel-em-segredo.md">proposta 014</a>): cantoneiras nos cartões, o filete só na face mostrada, uma marca curta sob os títulos e o fim de folheto no pé da página. Os mockups anteriores estão em <code>historico/</code>: <a href="historico/mockup-arcana.html">o da Gota Arcana</a> e <a href="historico/mockup-ze.html">o do Zé Maninha</a>. Imagens de cartas, preços, legalidade e notas de regras são ilustrativos; no app, tudo isso vem do Scryfall.</p>
 <ul><li><a href="#inicio-desktop">Início — desktop</a></li><li><a href="#busca-desktop">Busca — desktop</a></li><li><a href="#detalhe-desktop">Detalhe da carta (DFC) — desktop</a> e <a href="#simbolos-texto-titulo">símbolos no texto</a></li><li><a href="#busca-avancada-desktop">Busca avançada no detalhe — desktop</a></li><li><a href="#vazio-desktop">Sem resultado — desktop</a></li><li><a href="#sobre-desktop">Sobre — desktop</a></li><li><a href="#feedback-dialogo">Opine — diálogo</a></li><li><a href="#inicio-mobile">Início — mobile</a></li><li><a href="#autocompletar-mobile">Busca + autocompletar — mobile</a></li><li><a href="#resultados-mobile">Resultados — mobile</a></li><li><a href="#filtros-mobile">Gaveta de filtros — mobile</a></li><li><a href="#detalhe-mobile">Detalhe da carta — mobile</a></li><li><a href="#busca-avancada-mobile">Busca avançada no detalhe — mobile</a></li><li><a href="#carregando-mobile">Carregando — mobile</a></li><li><a href="#vazio-mobile">Sem resultado — mobile</a></li><li><a href="#sobre-mobile">Sobre — mobile</a></li></ul>
 </header>
 
@@ -379,7 +389,7 @@ a { color: #14654A; } a:hover { color: #0F2A24; }
           Ver verso
         </button>
         <div style="font-size: 13px; line-height: 1.6; color: #3F5550">Ilustração: [ARTISTA]<br>Impressão representativa: [SET]</div>
-        <div style="display: flex; align-items: flex-start; gap: 12px; background: #FFF3D6; box-shadow: inset 0 0 0 5px #FFF3D6, inset 0 0 0 6px #ECD9A6; border-radius: 16px; padding: 14px 16px; margin-top: 8px">
+        <div class="cantoneiras cantoneiras--dica" style="display: flex; align-items: flex-start; gap: 12px; background: #FFF3D6; border-radius: 16px; padding: 14px 16px; margin-top: 8px">
           <svg width="34" height="38" aria-hidden="true" style="flex: none" viewBox="0 0 120 120"><g transform="translate(60 60) scale(0.98) translate(-50 -56)"><path d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#1B7A5A"/><path d="M28 56 Q31 46 38 37 M23 74 Q23 67 26 61" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" opacity="0.55"/><path d="M50 4 C56 16 86 46 86 70 C86 92 70 108 50 108 Z" fill="url(#hachura)"/><path d="M32 66 L45 79 L70 50" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
           <div style="font-size: 14px; line-height: 1.45"><strong>Dica:</strong> esta carta tem duas faces. Use "Ver verso" para ver a outra.</div>
         </div>
@@ -388,7 +398,6 @@ a { color: #14654A; } a:hover { color: #0F2A24; }
       <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
         <div style="display: flex; flex-direction: column; gap: 10px">
           <h1 style="margin: 0; font-family: 'Baloo 2', 'Nunito Sans', sans-serif; font-weight: 800; letter-spacing: 0; font-size: 38px; line-height: 1.05; letter-spacing: -0.5px">Delver of Secrets <span style="color: #7A948B">// Insectile Aberration</span></h1>
-          <div aria-hidden="true" style="display: flex; align-items: center; gap: 8px; width: 132px; color: #A9C2B8"><span style="flex: 1; border-top: 3px double currentColor"></span><svg width="14" height="16" viewBox="0 0 100 112" style="flex: none"><path d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#1B7A5A"/><path d="M50 4 C56 16 86 46 86 70 C86 92 70 108 50 108 Z" fill="#0F5240"/></svg><span style="flex: 1; border-top: 3px double currentColor"></span></div>
           <div style="display: flex; flex-wrap: wrap; gap: 8px">
             <span style="background: #DCEFE4; border-radius: 8px; padding: 3px 10px; font-size: 13px; font-weight: 800">Transform · DFC</span>
             <span style="background: #DCEFE4; border-radius: 8px; padding: 3px 10px; font-size: 13px; font-weight: 800">CMC 1</span>
@@ -406,7 +415,7 @@ a { color: #14654A; } a:hover { color: #0F2A24; }
         </div>
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px">
-          <div style="background: #FFFDF7; box-shadow: inset 0 0 0 5px #FFFDF7, inset 0 0 0 6px #E3EEE8; border: 2px solid #1B7A5A; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+          <div class="cantoneiras" style="background: #FFFDF7; box-shadow: inset 0 0 0 5px #FFFDF7, inset 0 0 0 6px #E3EEE8; border: 2px solid #1B7A5A; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
             <div style="display: flex; align-items: center; justify-content: space-between">
               <div style="font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #14654A">Frente</div>
               <svg width="22" height="22" viewBox="0 0 32 32" role="img" aria-label="Mana azul" style="flex: none; vertical-align: middle"><circle cx="16" cy="16" r="16" fill="#b5cde3"></circle><path transform="translate(5 5) scale(0.6875)" d="M23.11 29.095c-1.903 1.937-4.248 2.905-7.033 2.905-3.126 0-5.605-1.070-7.439-3.21-1.733-2.038-2.599-4.637-2.599-7.795 0-3.397 1.478-7.271 4.433-11.62 2.411-3.566 5.248-6.692 8.509-9.375-0.476 2.175-0.713 3.72-0.713 4.637 0 2.107 0.662 4.162 1.986 6.166 1.631 2.378 2.87 4.145 3.72 5.299 1.325 2.005 1.987 3.958 1.987 5.859 0.001 2.82-0.951 5.198-2.852 7.133zM23.058 18.216c-0.509-1.138-1.104-1.893-1.784-2.268 0.102 0.204 0.153 0.493 0.153 0.867 0 0.714-0.204 1.732-0.612 3.057l-0.662 2.038c0 1.189 0.593 1.784 1.783 1.784 1.256 0 1.885-0.833 1.885-2.497 0-0.848-0.254-1.842-0.764-2.981z" fill="#111111"></path></svg>
@@ -416,7 +425,7 @@ a { color: #14654A; } a:hover { color: #0F2A24; }
             <div style="font-size: 15px; line-height: 1.55">At the beginning of your upkeep, look at the top card of your library. You may reveal that card. If an instant or sorcery card is revealed this way, transform Delver of Secrets.</div>
             <div style="align-self: flex-end; font-weight: 800; font-size: 15px; background: #F6F7EF; border-radius: 8px; padding: 2px 10px">1/1</div>
           </div>
-          <div style="background: #FFFDF7; box-shadow: inset 0 0 0 5px #FFFDF7, inset 0 0 0 6px #E3EEE8; border: 2px solid #FFFDF7; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+          <div class="cantoneiras" style="background: #FFFDF7; border: 2px solid #FFFDF7; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
             <div style="display: flex; align-items: center; justify-content: space-between">
               <div style="font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #3F5550">Verso</div>
               <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #3F5550">Indicador de cor <span aria-label="Indicador de cor: azul" style="width: 12px; height: 12px; border-radius: 50%; background: #4A9BEA"></span></div>
@@ -430,9 +439,9 @@ a { color: #14654A; } a:hover { color: #0F2A24; }
 
         <!-- Formatos em cima das notas de regras; o preço abaixo -->
         <div style="display: flex; flex-direction: column; gap: 16px">
-        <div style="background: #FFFDF7; box-shadow: inset 0 0 0 5px #FFFDF7, inset 0 0 0 6px #E3EEE8; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
-          <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding-bottom: 10px; border-bottom: 3px double #D5E4DC">
-            <h2 style="margin: 0; font-family: 'Baloo 2', 'Nunito Sans', sans-serif; font-weight: 800; letter-spacing: 0; font-size: 22px">Formatos</h2>
+        <div class="cantoneiras" style="background: #FFFDF7; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px">
+            <h2 class="marca" style="margin: 0; font-family: 'Baloo 2', 'Nunito Sans', sans-serif; font-weight: 800; letter-spacing: 0; font-size: 22px">Formatos</h2>
             <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: #3F5550"><span style="display: inline-flex; width: 18px; height: 18px; border-radius: 50%; background: #14654A; color: #FFFFFF; align-items: center; justify-content: center"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span> legal &nbsp;<span style="display: inline-flex; width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid #7A948B; color: #536B65; align-items: center; justify-content: center"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span> não legal</span>
           </div>
           <ul style="display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none">
@@ -452,13 +461,13 @@ a { color: #14654A; } a:hover { color: #0F2A24; }
         </div>
         <!-- Notas de regras (proposta 007, ainda não no app): os rulings da Wizards, em inglês, do bulk "rulings" do Scryfall.
              Sem nota, a seção não aparece. Até 3 notas abertas; com mais, "Ver mais N notas" abre o resto. -->
-        <section aria-labelledby="regras-desktop" style="background: #FFFDF7; box-shadow: inset 0 0 0 5px #FFFDF7, inset 0 0 0 6px #E3EEE8; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 4px">
-          <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; margin-bottom: 0; padding-bottom: 10px; border-bottom: 3px double #D5E4DC">
-            <h2 id="regras-desktop" style="margin: 0; font-family: 'Baloo 2', 'Nunito Sans', sans-serif; font-weight: 800; letter-spacing: 0; font-size: 22px">Notas de regras <span style="color: #7A948B">· 5</span></h2>
+        <section class="cantoneiras" aria-labelledby="regras-desktop" style="background: #FFFDF7; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 4px">
+          <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; margin-bottom: 8px">
+            <h2 id="regras-desktop" class="marca" style="margin: 0; font-family: 'Baloo 2', 'Nunito Sans', sans-serif; font-weight: 800; letter-spacing: 0; font-size: 22px">Notas de regras <span style="color: #7A948B">· 5</span></h2>
             <span style="font-size: 13px; color: #3F5550">Da Wizards of the Coast, em inglês</span>
           </div>
           <ul style="list-style: none; margin: 0; padding: 0">
-          <li style="display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 16px; padding: 14px 0"><span style="font-size: 13px; font-weight: 800; color: #3F5550; padding-top: 2px">24 de set. de 2021</span><span lang="en" style="font-size: 15px; line-height: 1.55">You may reveal the card even if it isn't an instant or sorcery card. If you don't reveal it, Delver of Secrets doesn't transform.</span></li>
+          <li style="display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-top: 1px solid #E3EEE8"><span style="font-size: 13px; font-weight: 800; color: #3F5550; padding-top: 2px">24 de set. de 2021</span><span lang="en" style="font-size: 15px; line-height: 1.55">You may reveal the card even if it isn't an instant or sorcery card. If you don't reveal it, Delver of Secrets doesn't transform.</span></li>
           <li style="display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-top: 1px solid #E3EEE8"><span style="font-size: 13px; font-weight: 800; color: #3F5550; padding-top: 2px">24 de set. de 2021</span><span lang="en" style="font-size: 15px; line-height: 1.55">The revealed card stays on top of your library. Delver of Secrets transforms as the ability resolves.</span></li>
           <li style="display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-top: 1px solid #E3EEE8"><span style="font-size: 13px; font-weight: 800; color: #3F5550; padding-top: 2px">24 de set. de 2021</span><span lang="en" style="font-size: 15px; line-height: 1.55">The mana value of a transforming double-faced card is the mana value of its front face, so Insectile Aberration's mana value is 1.</span></li>
           </ul>
@@ -472,9 +481,9 @@ a { color: #14654A; } a:hover { color: #0F2A24; }
         </section>
         </div>
 
-        <div style="background: #FFFDF7; box-shadow: inset 0 0 0 5px #FFFDF7, inset 0 0 0 6px #E3EEE8; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+        <div class="cantoneiras" style="background: #FFFDF7; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
           <div style="display: flex; flex-direction: column; gap: 2px">
-            <div style="font-size: 13px; font-weight: 800; color: #3F5550">Preço estimado</div>
+            <div class="marca" style="font-size: 13px; font-weight: 800; color: #3F5550">Preço estimado</div>
             <div style="font-family: 'Baloo 2', 'Nunito Sans', sans-serif; font-weight: 800; letter-spacing: 0; font-size: 33px; line-height: 1.1">≈ R$ 1,06</div>
             <div style="font-size: 14px; font-weight: 700; color: #3F5550">US$ 0,21 · dólar a R$ 5,04 em 22 de out.</div>
           </div>
@@ -484,6 +493,7 @@ a { color: #14654A; } a:hover { color: #0F2A24; }
 
       </div>
     </div>
+    <div aria-hidden="true" class="fim-de-folheto"><svg width="20" height="22" viewBox="0 0 100 112" style="flex: none"><path d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#1B7A5A"/><path d="M50 4 C56 16 86 46 86 70 C86 92 70 108 50 108 Z" fill="#0F5240"/><path d="M32 66 L45 79 L70 50" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   </main>
 
   <footer style="background: #0F2A24; color: #CCE0D5; border-top: 3px solid #D89B1C">
@@ -499,7 +509,7 @@ a { color: #14654A; } a:hover { color: #0F2A24; }
      Energia ({E}) fica sem o círculo, como na carta; símbolo que a fonte não tem vira um círculo cinza com o texto. Nem o Delver nem o Raio têm símbolo no texto, daí este trecho à parte. -->
 <h3 class="tela__titulo" id="simbolos-texto-titulo" style="margin-top: 24px">Símbolos no texto — trecho do detalhe (Sol Ring, carta de uma face)</h3>
 <div class="moldura" style="width: 520px; max-width: 100%; background: #F6F7EF; padding: 24px; box-sizing: border-box; font-family: 'Nunito Sans', sans-serif; color: #0F2A24">
-  <div style="background: #FFFDF7; border-radius: 18px; padding: 18px">
+  <div class="cantoneiras" style="background: #FFFDF7; border-radius: 18px; padding: 18px">
     <p style="margin: 0; font-size: 16px; line-height: 1.55"><svg width="16" height="16" viewBox="0 0 32 32" role="img" aria-label="virar" lang="pt-BR" style="vertical-align: -3px; margin: 0 1px"><circle cx="16" cy="16" r="16" fill="#beb9b2"></circle><path transform="translate(5 5) scale(0.6875)" d="M27.263 16.227h-12.874l4.714-3.355c-1.751-1.39-3.778-2.084-6.073-2.084-1.148 0-1.936 0.219-2.356 0.656-0.423 0.439-0.635 1.232-0.635 2.379 0 3.173 1.632 6.558 4.895 10.153l-3.715 3.762c-4.323-5.258-6.482-9.956-6.482-14.097 0-2.477 0.746-4.451 2.242-5.916 1.495-1.465 3.485-2.198 5.96-2.198 3.022 0 6.316 1.15 9.883 3.445l2.763-4.713 1.678 11.967z"></path></svg>: Add <svg width="16" height="16" viewBox="0 0 32 32" role="img" aria-label="mana incolor" lang="pt-BR" style="vertical-align: -3px; margin: 0 1px"><circle cx="16" cy="16" r="16" fill="#beb9b2"></circle><path transform="translate(5 5) scale(0.6875)" d="M13.407 5.933c1.013-1.434 1.676-3.071 2.587-4.569 0.88 1.447 1.519 3.030 2.483 4.426 2.052 3.033 4.694 5.67 7.727 7.722 1.401 0.967 2.987 1.608 4.434 2.495-1.456 0.868-3.038 1.512-4.436 2.478-3.081 2.085-5.76 4.771-7.821 7.869-0.919 1.357-1.536 2.886-2.389 4.279-0.882-1.444-1.521-3.028-2.486-4.424-2.054-3.030-4.687-5.678-7.725-7.724-1.396-0.962-2.977-1.603-4.419-2.493 1.5-0.899 3.129-1.569 4.564-2.575 2.924-2.006 5.47-4.566 7.481-7.486zM7.373 15.999c3.358 2.334 6.29 5.258 8.617 8.621 2.339-3.356 5.256-6.3 8.631-8.617-3.366-2.334-6.295-5.263-8.631-8.624-2.334 3.356-5.256 6.288-8.617 8.619z"></path></svg><svg width="16" height="16" viewBox="0 0 32 32" role="img" aria-label="mana incolor" lang="pt-BR" style="vertical-align: -3px; margin: 0 1px"><circle cx="16" cy="16" r="16" fill="#beb9b2"></circle><path transform="translate(5 5) scale(0.6875)" d="M13.407 5.933c1.013-1.434 1.676-3.071 2.587-4.569 0.88 1.447 1.519 3.030 2.483 4.426 2.052 3.033 4.694 5.67 7.727 7.722 1.401 0.967 2.987 1.608 4.434 2.495-1.456 0.868-3.038 1.512-4.436 2.478-3.081 2.085-5.76 4.771-7.821 7.869-0.919 1.357-1.536 2.886-2.389 4.279-0.882-1.444-1.521-3.028-2.486-4.424-2.054-3.030-4.687-5.678-7.725-7.724-1.396-0.962-2.977-1.603-4.419-2.493 1.5-0.899 3.129-1.569 4.564-2.575 2.924-2.006 5.47-4.566 7.481-7.486zM7.373 15.999c3.358 2.334 6.29 5.258 8.617 8.621 2.339-3.356 5.256-6.3 8.631-8.617-3.366-2.334-6.295-5.263-8.631-8.624-2.334 3.356-5.256 6.288-8.617 8.619z"></path></svg>.</p>
   </div>
 </div>
@@ -599,7 +609,7 @@ a { color: #14654A; } a:hover { color: #0F2A24; }
           Ver verso
         </button>
         <div style="font-size: 13px; line-height: 1.6; color: #3F5550">Ilustração: [ARTISTA]<br>Impressão representativa: [SET]</div>
-        <div style="display: flex; align-items: flex-start; gap: 12px; background: #FFF3D6; border-radius: 16px; padding: 14px 16px; margin-top: 8px">
+        <div class="cantoneiras cantoneiras--dica" style="display: flex; align-items: flex-start; gap: 12px; background: #FFF3D6; border-radius: 16px; padding: 14px 16px; margin-top: 8px">
           <svg width="34" height="38" aria-hidden="true" style="flex: none" viewBox="0 0 120 120"><g transform="translate(60 60) scale(0.98) translate(-50 -56)"><path d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#1B7A5A"/><path d="M28 56 Q31 46 38 37 M23 74 Q23 67 26 61" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" opacity="0.55"/><path d="M50 4 C56 16 86 46 86 70 C86 92 70 108 50 108 Z" fill="url(#hachura)"/><path d="M32 66 L45 79 L70 50" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
           <div style="font-size: 14px; line-height: 1.45"><strong>Dica:</strong> esta carta tem duas faces. Use "Ver verso" para ver a outra.</div>
         </div>
@@ -625,7 +635,7 @@ a { color: #14654A; } a:hover { color: #0F2A24; }
         </div>
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px">
-          <div style="background: #FFFDF7; border: 2px solid #1B7A5A; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+          <div class="cantoneiras" style="background: #FFFDF7; box-shadow: inset 0 0 0 5px #FFFDF7, inset 0 0 0 6px #E3EEE8; border: 2px solid #1B7A5A; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
             <div style="display: flex; align-items: center; justify-content: space-between">
               <div style="font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #14654A">Frente</div>
               <svg width="22" height="22" viewBox="0 0 32 32" role="img" aria-label="Mana azul" style="flex: none; vertical-align: middle"><circle cx="16" cy="16" r="16" fill="#b5cde3"></circle><path transform="translate(5 5) scale(0.6875)" d="M23.11 29.095c-1.903 1.937-4.248 2.905-7.033 2.905-3.126 0-5.605-1.070-7.439-3.21-1.733-2.038-2.599-4.637-2.599-7.795 0-3.397 1.478-7.271 4.433-11.62 2.411-3.566 5.248-6.692 8.509-9.375-0.476 2.175-0.713 3.72-0.713 4.637 0 2.107 0.662 4.162 1.986 6.166 1.631 2.378 2.87 4.145 3.72 5.299 1.325 2.005 1.987 3.958 1.987 5.859 0.001 2.82-0.951 5.198-2.852 7.133zM23.058 18.216c-0.509-1.138-1.104-1.893-1.784-2.268 0.102 0.204 0.153 0.493 0.153 0.867 0 0.714-0.204 1.732-0.612 3.057l-0.662 2.038c0 1.189 0.593 1.784 1.783 1.784 1.256 0 1.885-0.833 1.885-2.497 0-0.848-0.254-1.842-0.764-2.981z" fill="#111111"></path></svg>
@@ -635,7 +645,7 @@ a { color: #14654A; } a:hover { color: #0F2A24; }
             <div style="font-size: 15px; line-height: 1.55">At the beginning of your upkeep, look at the top card of your library. You may reveal that card. If an instant or sorcery card is revealed this way, transform Delver of Secrets.</div>
             <div style="align-self: flex-end; font-weight: 800; font-size: 15px; background: #F6F7EF; border-radius: 8px; padding: 2px 10px">1/1</div>
           </div>
-          <div style="background: #FFFDF7; border: 2px solid #FFFDF7; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+          <div class="cantoneiras" style="background: #FFFDF7; border: 2px solid #FFFDF7; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
             <div style="display: flex; align-items: center; justify-content: space-between">
               <div style="font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #3F5550">Verso</div>
               <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #3F5550">Indicador de cor <span aria-label="Indicador de cor: azul" style="width: 12px; height: 12px; border-radius: 50%; background: #4A9BEA"></span></div>
@@ -649,9 +659,9 @@ a { color: #14654A; } a:hover { color: #0F2A24; }
 
         <!-- Formatos em cima das notas de regras; o preço abaixo -->
         <div style="display: flex; flex-direction: column; gap: 16px">
-        <div style="background: #FFFDF7; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+        <div class="cantoneiras" style="background: #FFFDF7; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
           <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px">
-            <h2 style="margin: 0; font-family: 'Baloo 2', 'Nunito Sans', sans-serif; font-weight: 800; letter-spacing: 0; font-size: 22px">Formatos</h2>
+            <h2 class="marca" style="margin: 0; font-family: 'Baloo 2', 'Nunito Sans', sans-serif; font-weight: 800; letter-spacing: 0; font-size: 22px">Formatos</h2>
             <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: #3F5550"><span style="display: inline-flex; width: 18px; height: 18px; border-radius: 50%; background: #14654A; color: #FFFFFF; align-items: center; justify-content: center"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span> legal &nbsp;<span style="display: inline-flex; width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid #7A948B; color: #536B65; align-items: center; justify-content: center"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span> não legal</span>
           </div>
           <ul style="display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none">
@@ -671,9 +681,9 @@ a { color: #14654A; } a:hover { color: #0F2A24; }
         </div>
         <!-- Notas de regras (proposta 007, ainda não no app): os rulings da Wizards, em inglês, do bulk "rulings" do Scryfall.
              Sem nota, a seção não aparece. Até 3 notas abertas; com mais, "Ver mais N notas" abre o resto. -->
-        <section aria-labelledby="regras-desktop-ba" style="background: #FFFDF7; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 4px">
+        <section class="cantoneiras" aria-labelledby="regras-desktop-ba" style="background: #FFFDF7; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 4px">
           <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; margin-bottom: 8px">
-            <h2 id="regras-desktop-ba" style="margin: 0; font-family: 'Baloo 2', 'Nunito Sans', sans-serif; font-weight: 800; letter-spacing: 0; font-size: 22px">Notas de regras <span style="color: #7A948B">· 5</span></h2>
+            <h2 id="regras-desktop-ba" class="marca" style="margin: 0; font-family: 'Baloo 2', 'Nunito Sans', sans-serif; font-weight: 800; letter-spacing: 0; font-size: 22px">Notas de regras <span style="color: #7A948B">· 5</span></h2>
             <span style="font-size: 13px; color: #3F5550">Da Wizards of the Coast, em inglês</span>
           </div>
           <ul style="list-style: none; margin: 0; padding: 0">
@@ -689,6 +699,32 @@ a { color: #14654A; } a:hover { color: #0F2A24; }
             </ul>
           </details>
         </section>
+        </div>
+
+        <div class="cantoneiras" style="background: #FFFDF7; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <div class="marca" style="font-size: 13px; font-weight: 800; color: #3F5550">Preço estimado</div>
+            <div style="font-family: 'Baloo 2', 'Nunito Sans', sans-serif; font-weight: 800; letter-spacing: 0; font-size: 33px; line-height: 1.1">≈ R$ 1,06</div>
+            <div style="font-size: 14px; font-weight: 700; color: #3F5550">US$ 0,21 · dólar a R$ 5,04 em 22 de out.</div>
+          </div>
+          <div style="font-size: 13px; color: #3F5550">Preço de hoje nos EUA (TCGplayer, via Scryfall) convertido pelo dólar do Banco Central · impressão representativa · não é preço de venda</div>
+          <a href="https://www.ligamagic.com.br/?view=cards%2Fcard&card=Delver+of+Secrets" style="color: #14654A; font-weight: 800; font-size: 14px; text-decoration: none">Ver na LigaMagic <span aria-hidden="true">↗</span></a>
+        </div>
+
+      </div>
+    </div>
+    <div aria-hidden="true" class="fim-de-folheto"><svg width="20" height="22" viewBox="0 0 100 112" style="flex: none"><path d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#1B7A5A"/><path d="M50 4 C56 16 86 46 86 70 C86 92 70 108 50 108 Z" fill="#0F5240"/><path d="M32 66 L45 79 L70 50" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </main>
+
+  <footer style="background: #0F2A24; color: #CCE0D5; border-top: 3px solid #D89B1C">
+    <div style="max-width: 1280px; margin: 0 auto; padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; font-size: 13px">
+      <span>Dados e imagens de cartas fornecidos por <a href="https://scryfall.com" style="color: #8FD9B6">Scryfall</a>.</span>
+      <span><strong>Versão beta</strong> · Mana Bem é um projeto de fã, sem vínculo com a Wizards of the Coast.</span>
+    </div>
+  </footer>
+</div>
+</div>
+</section>
 
 <section class="tela tela--desktop" id="vazio-desktop" aria-labelledby="vazio-desktop-titulo">
 <h3 class="tela__titulo" id="vazio-desktop-titulo">Sem resultado — desktop</h3>
@@ -1299,7 +1335,6 @@ a { color: #14654A; } a:hover { color: #0F2A24; }
       <div style="display: flex; flex-direction: column; gap: 2px">
         <h1 style="margin: 0; font-family: 'Baloo 2', 'Nunito Sans', sans-serif; font-weight: 800; letter-spacing: 0; font-size: 28px; line-height: 1.1">Raio</h1>
         <div style="font-size: 15px; color: #3F5550; font-weight: 600">Mágica Instantânea</div>
-        <div aria-hidden="true" style="display: flex; align-items: center; gap: 8px; width: 132px; color: #A9C2B8; margin-top: 8px"><span style="flex: 1; border-top: 3px double currentColor"></span><svg width="14" height="16" viewBox="0 0 100 112" style="flex: none"><path d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#1B7A5A"/><path d="M50 4 C56 16 86 46 86 70 C86 92 70 108 50 108 Z" fill="#0F5240"/></svg><span style="flex: 1; border-top: 3px double currentColor"></span></div>
       </div>
       <svg width="30" height="30" viewBox="0 0 32 32" role="img" aria-label="Mana vermelha" style="flex: none; vertical-align: middle"><circle cx="16" cy="16" r="16" fill="#db8664"></circle><path transform="translate(5 5) scale(0.6875)" d="M30.857 22.306c-1.393 3.322-4.16 4.983-8.304 4.983-0.759 0-1.583 0.095-2.468 0.284-1.329 0.285-1.993 0.681-1.993 1.188 0 0.158 0.11 0.339 0.332 0.545 0.221 0.206 0.412 0.308 0.569 0.308-0.791 0-0.253 0.024 1.613 0.071s3.038 0.071 3.512 0.071c-2.752 1.613-7.356 2.356-13.81 2.23-2.12-0.031-3.939-0.965-5.457-2.8-1.488-1.741-2.231-3.686-2.231-5.837 0-2.277 0.767-4.216 2.302-5.814 1.533-1.596 3.441-2.396 5.718-2.396 0.506 0 1.178 0.111 2.017 0.332s1.4 0.332 1.684 0.332c1.17 0 2.626-0.482 4.367-1.448s2.563-1.448 2.468-1.448c-0.317 3.322-1.424 5.553-3.323 6.691-1.36 0.791-2.040 1.566-2.040 2.325 0 0.475 0.285 0.855 0.854 1.14 0.443 0.222 0.933 0.333 1.471 0.333 0.823 0 1.63-0.506 2.421-1.518 0.79-1.013 1.139-1.93 1.044-2.753-0.095-0.949-0.031-2.089 0.19-3.416 0.063-0.38 0.292-0.846 0.687-1.399s0.752-0.894 1.068-1.021c0 0.284-0.103 0.759-0.309 1.423s-0.308 1.156-0.308 1.471c0 0.696 0.189 1.234 0.569 1.613 0.569-0.221 1.075-0.933 1.519-2.136 0.379-0.917 0.6-1.803 0.664-2.657-1.329-0.063-2.603-0.664-3.82-1.804s-1.827-2.373-1.827-3.701c0-0.221 0.031-0.443 0.095-0.665 0.189 0.285 0.474 0.728 0.853 1.329 0.538 0.791 0.95 1.186 1.235 1.186 0.379 0 0.569-0.396 0.569-1.186 0-1.012-0.27-1.93-0.807-2.752-0.601-0.981-1.377-1.471-2.326-1.471-0.443 0-1.108 0.238-1.992 0.712-0.887 0.474-1.694 0.712-2.42 0.712-0.222 0-1.204-0.286-2.943-0.855 3.068-0.505 4.603-0.964 4.603-1.376 0-1.075-2.104-1.804-6.311-2.183-0.412-0.031-1.171-0.095-2.278-0.19 0.126-0.158 1.028-0.332 2.706-0.522 1.423-0.157 2.42-0.237 2.989-0.237 7.529 0 12.307 3.655 14.332 10.963 0.348-0.288 0.523-0.77 0.523-1.443 0-0.866-0.253-1.957-0.759-3.272-0.191-0.513-0.491-1.283-0.902-2.309 2.594 3.306 3.892 6.438 3.892 9.394 0 1.558-0.365 2.972-1.092 4.243-0.474 0.859-1.361 1.955-2.657 3.29-1.297 1.335-2.183 2.368-2.658 3.099 1.74-0.474 2.88-0.838 3.418-1.092 1.201-0.537 2.293-1.344 3.274-2.42 0 0.412-0.174 1.030-0.522 1.852zM10.166 3.656c0 0.569-0.317 0.933-0.949 1.091l-1.234 0.19c-0.443 0.221-1.092 1.092-1.946 2.61-0.095-0.474-0.237-1.138-0.427-1.993-0.285 0.032-0.759 0.285-1.423 0.759-0.285 0.221-0.744 0.553-1.377 0.996 0.191-1.139 0.823-2.292 1.899-3.464 1.139-1.296 2.246-1.945 3.322-1.945 1.423 0 2.135 0.586 2.135 1.756zM18.424 8.022c0 0.538-0.293 0.989-0.878 1.353s-1.163 0.546-1.732 0.546c-0.759 0-1.44-0.427-2.040-1.282-0.729-1.044-1.472-1.724-2.231-2.042 0.158-0.157 0.348-0.237 0.57-0.237 0.285 0 0.766 0.221 1.447 0.664s1.115 0.665 1.306 0.665c0.158 0 0.419-0.221 0.783-0.665s0.767-0.664 1.21-0.664c1.044 0 1.566 0.554 1.566 1.661z" fill="#111111"></path></svg>
     </div>
@@ -1313,12 +1348,12 @@ a { color: #14654A; } a:hover { color: #0F2A24; }
       <div style="font-size: 13px; line-height: 1.45; color: #3F5550">Texto impresso em português: pode não ter as erratas atuais. As regras valem pelo texto Oracle, em inglês.</div>
     </div>
 
-    <div style="background: #FFFDF7; box-shadow: inset 0 0 0 5px #FFFDF7, inset 0 0 0 6px #E3EEE8; border-radius: 16px; padding: 16px; font-size: 16px; line-height: 1.5">Raio causa 3 pontos de dano a qualquer alvo.</div>
+    <div class="cantoneiras" style="background: #FFFDF7; border-radius: 16px; padding: 16px; font-size: 16px; line-height: 1.5">Raio causa 3 pontos de dano a qualquer alvo.</div>
 
     <!-- Formatos em pílulas, na ordem de sempre: legal (cheia, ✓), não legal (contorno, ✕), banida (contorno tracejado vermelho, ⊘, por extenso) e restrita (sol claro, "restrita a 1 cópia"). O status nunca depende só da cor. Historic banida e Vintage restrita aqui só para mostrar os dois estados -->
-    <div style="background: #FFFDF7; box-shadow: inset 0 0 0 5px #FFFDF7, inset 0 0 0 6px #E3EEE8; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
-      <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding-bottom: 10px; border-bottom: 3px double #D5E4DC">
-        <h2 style="margin: 0; font-family: 'Baloo 2', 'Nunito Sans', sans-serif; font-weight: 800; letter-spacing: 0; font-size: 20px">Formatos</h2>
+    <div class="cantoneiras" style="background: #FFFDF7; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px">
+        <h2 class="marca" style="margin: 0; font-family: 'Baloo 2', 'Nunito Sans', sans-serif; font-weight: 800; letter-spacing: 0; font-size: 20px">Formatos</h2>
         <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: #3F5550"><span style="display: inline-flex; width: 18px; height: 18px; border-radius: 50%; background: #14654A; color: #FFFFFF; align-items: center; justify-content: center"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span> legal &nbsp;<span style="display: inline-flex; width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid #7A948B; color: #536B65; align-items: center; justify-content: center"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span> não legal</span>
       </div>
       <ul style="display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none">
@@ -1338,19 +1373,19 @@ a { color: #14654A; } a:hover { color: #0F2A24; }
     </div>
 
     <!-- Notas de regras (proposta 007): ficam em inglês também com o Português escolhido; a Wizards não as traduz -->
-    <section aria-labelledby="regras-mobile" style="background: #FFFDF7; box-shadow: inset 0 0 0 5px #FFFDF7, inset 0 0 0 6px #E3EEE8; border-radius: 16px; padding: 16px 16px 4px; display: flex; flex-direction: column; gap: 2px">
-      <h2 id="regras-mobile" style="margin: 0; font-family: 'Baloo 2', 'Nunito Sans', sans-serif; font-weight: 800; letter-spacing: 0; font-size: 20px">Notas de regras <span style="color: #7A948B">· 2</span></h2>
-      <div style="font-size: 13px; line-height: 1.45; color: #3F5550; margin-bottom: 0; padding-bottom: 10px; border-bottom: 3px double #D5E4DC">Da Wizards of the Coast. Só existem em inglês.</div>
+    <section class="cantoneiras" aria-labelledby="regras-mobile" style="background: #FFFDF7; border-radius: 16px; padding: 16px 16px 4px; display: flex; flex-direction: column; gap: 2px">
+      <h2 id="regras-mobile" class="marca" style="margin: 0; font-family: 'Baloo 2', 'Nunito Sans', sans-serif; font-weight: 800; letter-spacing: 0; font-size: 20px">Notas de regras <span style="color: #7A948B">· 2</span></h2>
+      <div style="font-size: 13px; line-height: 1.45; color: #3F5550; margin-bottom: 8px">Da Wizards of the Coast. Só existem em inglês.</div>
       <ul style="list-style: none; margin: 0; padding: 0">
-        <li style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0"><span style="font-size: 12px; font-weight: 800; color: #3F5550">6 de jun. de 2025</span><span lang="en" style="font-size: 15px; line-height: 1.5">Lightning Bolt can target any creature, player, planeswalker or battle.</span></li>
+        <li style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-top: 1px solid #E3EEE8"><span style="font-size: 12px; font-weight: 800; color: #3F5550">6 de jun. de 2025</span><span lang="en" style="font-size: 15px; line-height: 1.5">Lightning Bolt can target any creature, player, planeswalker or battle.</span></li>
         <li style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-top: 1px solid #E3EEE8"><span style="font-size: 12px; font-weight: 800; color: #3F5550">6 de jun. de 2025</span><span lang="en" style="font-size: 15px; line-height: 1.5">If the target becomes illegal before Lightning Bolt resolves, it doesn't resolve and none of its effects happen.</span></li>
       </ul>
     </section>
 
 
-    <div style="background: #FFFDF7; box-shadow: inset 0 0 0 5px #FFFDF7, inset 0 0 0 6px #E3EEE8; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+    <div class="cantoneiras" style="background: #FFFDF7; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
           <div style="display: flex; flex-direction: column; gap: 2px">
-            <div style="font-size: 13px; font-weight: 800; color: #3F5550">Preço estimado</div>
+            <div class="marca" style="font-size: 13px; font-weight: 800; color: #3F5550">Preço estimado</div>
             <div style="font-family: 'Baloo 2', 'Nunito Sans', sans-serif; font-weight: 800; letter-spacing: 0; font-size: 28px; line-height: 1.1">≈ R$ 5,54</div>
             <div style="font-size: 14px; font-weight: 700; color: #3F5550">US$ 1,10 · dólar a R$ 5,04 em 22 de out.</div>
           </div>
@@ -1358,6 +1393,7 @@ a { color: #14654A; } a:hover { color: #0F2A24; }
           <a href="https://www.ligamagic.com.br/?view=cards%2Fcard&card=Lightning+Bolt" style="color: #14654A; font-weight: 800; font-size: 14px; text-decoration: none">Ver na LigaMagic <span aria-hidden="true">↗</span></a>
         </div>
 
+    <div aria-hidden="true" class="fim-de-folheto"><svg width="20" height="22" viewBox="0 0 100 112" style="flex: none"><path d="M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z" fill="#1B7A5A"/><path d="M50 4 C56 16 86 46 86 70 C86 92 70 108 50 108 Z" fill="#0F5240"/><path d="M32 66 L45 79 L70 50" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   </main>
 
   <footer style="margin-top: auto; background: #0F2A24; color: #CCE0D5; padding: 16px; font-size: 12px; line-height: 1.5">
