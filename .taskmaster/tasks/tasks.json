@@ -1602,7 +1602,7 @@
         "id": "116",
         "title": "Detalhe em três colunas: documentação e lançamento",
         "description": "Arquitetura descreve o detalhe em três colunas, e a proposta 015 vira lançada depois de conferida no staging (proposta 015).",
-        "details": "- `arquitetura.md` §5.1: a linha do \"Detalhe da carta — desktop\" na tabela do mockup e os itens \"Visual do mockup\" e \"Legalidade\" da tela de detalhe (três colunas a partir de 1100 px, a linha de dados no lugar dos selos, os formatos em lista no trilho).\n- \"Estado atual\" do `CLAUDE.md`: só se a linha do Frontend precisar mudar.\n- Fluxo de git do `CLAUDE.md`: uma branch `feat/...`, CI verde, a `staging` conferida no site de homologação (o último commit do push deve mexer em `frontend/`, senão *Manual Deploy* do site) e a `main` só com a aprovação do usuário.\n- Depois de lançado: proposta 015 `lançada (data)` com \"O que se aprendeu\", e o índice em `docs/produto/README.md`. Quatro semanas depois, olhar o `price_link` e o Opine (\"Como saber se deu certo\").",
+        "details": "- `arquitetura.md` §5.1: a linha do \"Detalhe da carta — desktop\" na tabela do mockup e os itens \"Visual do mockup\" e \"Legalidade\" da tela de detalhe (três colunas a partir de 1100 px, a linha de dados no lugar dos selos, os formatos em lista no trilho).\n- \"Estado atual\" do `CLAUDE.md`: só se a linha do Frontend precisar mudar.\n- Fluxo de git do `CLAUDE.md`: uma branch `feat/...`, CI verde, a `staging` conferida no site de homologação (o último commit do push deve mexer em `frontend/`, senão *Manual Deploy* do site) e a `main` só com a aprovação do usuário.\n- Depois de lançado: proposta 015 `lançada (data)` com \"O que se aprendeu\", e o índice em `docs/produto/README.md`. Quatro semanas depois, olhar o `price_link` e o Opine (\"Como saber se deu certo\").\n\nEm andamento: `arquitetura.md` §5.1 (a tabela do mockup, as três colunas, a linha de dados, os formatos em lista; o título do detalhe tem 38 px, não 44) e §5.2 (`media-query` em `composables/`); o \"Estado atual\" do `CLAUDE.md` continua valendo. Proposta 015 `em andamento`. CI verde em `18974e1` (tarefa 114, o último commit que mexe em `frontend/`); a `staging` foi para ele por fast-forward, e este commit de documentação vai depois, direto para a `staging` e a `main`, no lançamento. Falta: o usuário conferir no site de homologação e aprovar a produção; depois, a proposta `lançada (data)` com \"O que se aprendeu\" e o índice.",
         "testStrategy": "CI verde no último commit; o site de homologação conferido no desktop (1280 e 1440 px) e no celular contra o mockup; o CLAUDE.md abaixo de 1.200 palavras.",
         "priority": "low",
         "dependencies": [
@@ -1610,14 +1610,14 @@
           "114",
           "115"
         ],
-        "status": "pending",
+        "status": "in-progress",
         "subtasks": [],
-        "updatedAt": "2026-11-12T20:00:00.000Z"
+        "updatedAt": "2026-11-13T02:00:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-13T01:00:00.000Z",
+      "lastModified": "2026-11-13T02:00:00.000Z",
       "taskCount": 116,
       "completedCount": 107,
       "tags": [

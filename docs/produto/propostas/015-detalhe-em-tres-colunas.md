@@ -1,6 +1,6 @@
 # 015 — Detalhe em três colunas
 
-**Status:** aprovada
+**Status:** em andamento
 
 ## O problema
 
