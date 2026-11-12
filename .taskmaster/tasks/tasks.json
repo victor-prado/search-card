@@ -1564,13 +1564,13 @@
         "id": "113",
         "title": "Frontend: detalhe em três colunas no desktop",
         "description": "A partir de 1100 px, o detalhe vira três colunas: a carta | o texto e as notas de regras | um trilho com os formatos e o preço (proposta 015).",
-        "details": "- `CardDetailPage.vue`: a coluna da imagem passa a 280 px (a dica continua embaixo dela); a coluna do meio fica com o título, a linha de dados, o idioma, as faces e as notas de regras (`CardRulings`); um `<aside aria-label=\"Formatos e preço\">` de 260 px com `LegalityTable` e, embaixo, `CardPrice`.\n- Abaixo de 1100 px, a ordem de hoje: faces, formatos, notas, preço, numa coluna só à direita da imagem (no celular, abaixo dela). Sugestão: `display: contents` no trilho e na coluna do meio abaixo do ponto de quebra, com `order` nos filhos, para não duplicar componentes; conferir que a ordem do DOM continua fazendo sentido para o leitor de tela e o Tab (a ordem visual e a do DOM devem ser as mesmas no desktop: texto, notas, formatos, preço).\n- `CardFaces.vue`: no desktop as faces ficam uma embaixo da outra (hoje, grade de duas colunas a partir de 768 px). O cordel em segredo continua (cantoneiras, filete só na face mostrada).\n- Título de 36 px no desktop; na carta de uma face, o custo de mana logo depois do nome, não na outra ponta da linha (`detail__title-row`).\n- O fim de folheto continua no pé da página, depois das três colunas.\n- Mockup: `docs/mockup/mockup.html`, \"Detalhe da carta (DFC) — desktop\" e \"Busca avançada no detalhe — desktop\".",
+        "details": "- `CardDetailPage.vue`: a coluna da imagem passa a 280 px (a dica continua embaixo dela); a coluna do meio fica com o título, a linha de dados, o idioma, as faces e as notas de regras (`CardRulings`); um `<aside aria-label=\"Formatos e preço\">` de 260 px com `LegalityTable` e, embaixo, `CardPrice`.\n- Abaixo de 1100 px, a ordem de hoje: faces, formatos, notas, preço, numa coluna só à direita da imagem (no celular, abaixo dela). Sugestão: `display: contents` no trilho e na coluna do meio abaixo do ponto de quebra, com `order` nos filhos, para não duplicar componentes; conferir que a ordem do DOM continua fazendo sentido para o leitor de tela e o Tab (a ordem visual e a do DOM devem ser as mesmas no desktop: texto, notas, formatos, preço).\n- `CardFaces.vue`: no desktop as faces ficam uma embaixo da outra (hoje, grade de duas colunas a partir de 768 px). O cordel em segredo continua (cantoneiras, filete só na face mostrada).\n- Título de 36 px no desktop; na carta de uma face, o custo de mana logo depois do nome, não na outra ponta da linha (`detail__title-row`).\n- O fim de folheto continua no pé da página, depois das três colunas.\n- Mockup: `docs/mockup/mockup.html`, \"Detalhe da carta (DFC) — desktop\" e \"Busca avançada no detalhe — desktop\".\n\nFeito: `$detail-columns: 1100px` em `quasar.variables.scss`. No `CardDetailPage`, a coluna de informações ganhou duas caixas, `detail__text` (cabeçalho, faces, notas) e `detail__rail` (formatos, preço); a partir de 1100 px elas viram duas colunas (o trilho com 260 px, a imagem com 280 px e o título com 36 px), e abaixo disso ficam em `display: contents`, com `order` nos filhos para a ordem de antes (faces, formatos, notas, preço). O trilho é uma `div` sem marco: um `aside` dentro do `main` viraria um marco complementar aninhado. `CardFaces` empilha as faces também a partir de 1100 px. Na carta de uma face, o custo fica logo depois do nome a partir de 1100 px. O teste das notas de regras (`detail.spec.ts`) confere as três colunas no desktop e a ordem de antes no celular. Lint, typecheck, Vitest (100), o `build:pwa` e os E2E (147, com o `a11y.spec.ts`) passaram; conferido em prints do Delver e do Lightning Bolt em 1440, 1280 e 1099 px. Os formatos no trilho continuam em pílulas, e a legenda quebra embaixo do título: fica para a tarefa 115.",
         "testStrategy": "`npm run lint:check`, `npm run typecheck`, `npm test`, `npm run test:e2e` (com o `a11y.spec.ts`, também em `forcedColors`); prints do Delver (frente e verso) e do Lightning Bolt em 1440, 1280, 1099 e 390 px contra o mockup; a ordem do Tab no desktop: texto, notas, formatos, preço.",
         "priority": "medium",
         "dependencies": [],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-11-12T20:00:00.000Z"
+        "updatedAt": "2026-11-12T22:00:00.000Z"
       },
       {
         "id": "114",
@@ -1617,7 +1617,7 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-12T20:00:00.000Z",
+      "lastModified": "2026-11-12T22:00:00.000Z",
       "taskCount": 116,
       "completedCount": 107,
       "tags": [

@@ -107,76 +107,86 @@
         </aside>
       </div>
 
+      <!-- From 1100px (proposal 015): two columns of their own, the text (title, faces, rulings) and a rail
+           (formats, price). Narrower, both give way (display: contents) and the order is the one of
+           before: faces, formats, rulings, price -->
       <div class="detail__info">
-        <div>
-          <div class="detail__title-row">
-            <h1 class="detail__title font-display">
-              {{ name.front
-              }}<span v-if="name.back" class="detail__title-back"> // {{ name.back }}</span>
-            </h1>
-            <ManaCost v-if="singleFaced && card.manaCost" :cost="card.manaCost" />
-          </div>
-          <div v-if="singleFaced && shownCard!.typeLine" class="detail__type">
-            {{ shownCard!.typeLine }}
-          </div>
-          <div class="detail__chips">
-            <span v-for="chip in chips" :key="chip" class="detail__chip tabular-nums">{{
-              chip
-            }}</span>
-            <span class="detail__chip">
-              Identidade:
-              <template v-if="identity.length">
-                <i
-                  v-for="c in identity"
-                  :key="c"
-                  class="ms ms-cost ms-shadow detail__identity"
-                  :class="manaIcon(c)"
-                  aria-hidden="true"
-                ></i>
-                <span class="sr-only">{{ colorList(identity).toLowerCase() }}</span>
-              </template>
-              <template v-else>incolor</template>
-            </span>
-            <!-- The representative printing's rarity, as a chip beside the identity -->
-            <span v-if="card.rarity" class="detail__chip">
-              <RarityBadge :rarity="card.rarity" :size="13" />
-            </span>
+        <div class="detail__text">
+          <div class="detail__head">
+            <div class="detail__title-row">
+              <h1 class="detail__title font-display">
+                {{ name.front
+                }}<span v-if="name.back" class="detail__title-back"> // {{ name.back }}</span>
+              </h1>
+              <ManaCost v-if="singleFaced && card.manaCost" :cost="card.manaCost" />
+            </div>
+            <div v-if="singleFaced && shownCard!.typeLine" class="detail__type">
+              {{ shownCard!.typeLine }}
+            </div>
+            <div class="detail__chips">
+              <span v-for="chip in chips" :key="chip" class="detail__chip tabular-nums">{{
+                chip
+              }}</span>
+              <span class="detail__chip">
+                Identidade:
+                <template v-if="identity.length">
+                  <i
+                    v-for="c in identity"
+                    :key="c"
+                    class="ms ms-cost ms-shadow detail__identity"
+                    :class="manaIcon(c)"
+                    aria-hidden="true"
+                  ></i>
+                  <span class="sr-only">{{ colorList(identity).toLowerCase() }}</span>
+                </template>
+                <template v-else>incolor</template>
+              </span>
+              <!-- The representative printing's rarity, as a chip beside the identity -->
+              <span v-if="card.rarity" class="detail__chip">
+                <RarityBadge :rarity="card.rarity" :size="13" />
+              </span>
+            </div>
+
+            <!-- English (Oracle) or the official Portuguese printing (PRD §3.5) -->
+            <div v-if="translation" class="detail__language">
+              <div role="group" aria-label="Idioma do texto" class="detail__languages">
+                <button
+                  v-for="l in LANGUAGES"
+                  :key="l.value"
+                  type="button"
+                  class="detail__language-option"
+                  :aria-pressed="language === l.value"
+                  @click="setLanguage(l.value)"
+                >
+                  {{ l.label }}
+                </button>
+              </div>
+              <p class="detail__language-note">{{ languageNote }}</p>
+            </div>
+            <p v-else class="detail__language-note detail__language-note--alone">
+              Esta carta não foi impressa em português. O texto aparece em inglês, como no Oracle.
+            </p>
           </div>
 
-          <!-- English (Oracle) or the official Portuguese printing (PRD §3.5) -->
-          <div v-if="translation" class="detail__language">
-            <div role="group" aria-label="Idioma do texto" class="detail__languages">
-              <button
-                v-for="l in LANGUAGES"
-                :key="l.value"
-                type="button"
-                class="detail__language-option"
-                :aria-pressed="language === l.value"
-                @click="setLanguage(l.value)"
-              >
-                {{ l.label }}
-              </button>
-            </div>
-            <p class="detail__language-note">{{ languageNote }}</p>
-          </div>
-          <p v-else class="detail__language-note detail__language-note--alone">
-            Esta carta não foi impressa em português. O texto aparece em inglês, como no Oracle.
-          </p>
+          <CardFaces
+            class="detail__faces"
+            :card="shownCard!"
+            :highlight="images.length > 1 ? shown : undefined"
+          />
+          <CardRulings v-if="rulings.length" class="detail__rulings" :rulings="rulings" />
         </div>
 
-        <CardFaces :card="shownCard!" :highlight="images.length > 1 ? shown : undefined" />
-
-        <!-- Text, formats, rulings, price: one under the other, full width -->
-        <LegalityTable :legalities="card.legalities" />
-        <CardRulings v-if="rulings.length" :rulings="rulings" />
-
-        <CardPrice
-          :card-name="card.name"
-          :card-layout="card.layout"
-          :price-usd="card.priceUsd"
-          :price-brl="card.priceBrl"
-          :exchange-rate="card.exchangeRate"
-        />
+        <div class="detail__rail">
+          <LegalityTable class="detail__formats" :legalities="card.legalities" />
+          <CardPrice
+            class="detail__price"
+            :card-name="card.name"
+            :card-layout="card.layout"
+            :price-usd="card.priceUsd"
+            :price-brl="card.priceBrl"
+            :exchange-rate="card.exchangeRate"
+          />
+        </div>
       </div>
     </div>
 
@@ -417,6 +427,10 @@ onBeforeUnmount(() => {
     align-items: center;
     gap: 8px;
   }
+
+  @media (min-width: $detail-columns) {
+    flex-basis: 280px;
+  }
 }
 
 .detail__image {
@@ -432,6 +446,10 @@ onBeforeUnmount(() => {
 
   @media (max-width: 599px) {
     width: 250px;
+  }
+
+  @media (min-width: $detail-columns) {
+    width: 280px;
   }
 }
 
@@ -550,8 +568,54 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: 20px;
 
-  @media (max-width: 599px) {
+  // Three columns: the text and the rail side by side, each a column of its own
+  @media (min-width: $detail-columns) {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 32px;
+  }
+}
+
+// Narrower than three columns, both boxes give way and their children join the info column
+.detail__text,
+.detail__rail {
+  display: contents;
+}
+
+.detail__head {
+  order: 1;
+}
+
+.detail__faces {
+  order: 2;
+}
+
+.detail__formats {
+  order: 3;
+}
+
+.detail__rulings {
+  order: 4;
+}
+
+.detail__price {
+  order: 5;
+}
+
+@media (min-width: $detail-columns) {
+  .detail__text {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
     gap: 20px;
+  }
+
+  .detail__rail {
+    flex: 0 0 260px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
   }
 }
 
@@ -560,6 +624,11 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+
+  // A single-faced card's cost right after its name, not at the other end of the row
+  @media (min-width: $detail-columns) {
+    justify-content: flex-start;
+  }
 }
 
 .detail__title {
@@ -571,6 +640,11 @@ onBeforeUnmount(() => {
 
   @media (max-width: 599px) {
     font-size: 28px;
+    line-height: 1.1;
+  }
+
+  @media (min-width: $detail-columns) {
+    font-size: 36px;
     line-height: 1.1;
   }
 }

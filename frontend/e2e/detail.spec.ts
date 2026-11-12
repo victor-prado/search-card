@@ -63,7 +63,7 @@ test('a restricted format says so in words', async ({ page }) => {
   ).toHaveText(/^\s*Vintage · restrita a 1 cópia$/);
 });
 
-test('rulings: the first three, "Ver mais" for the rest, between the formats and the price', async ({
+test('rulings: the first three, "Ver mais" for the rest; beside the formats and the price on desktop', async ({
   page,
 }, info) => {
   await page.goto(`/cards/${CARDS.delver.id}`);
@@ -90,11 +90,20 @@ test('rulings: the first three, "Ver mais" for the rest, between the formats and
   const legality = page.getByRole('region', { name: 'Formatos' });
   const price = page.getByRole('region', { name: 'Preço estimado' });
   const [r, l, p] = await Promise.all([rulings, legality, price].map((x) => x.boundingBox()));
-  // One under the other, full width: the formats, the rulings, the price
-  expect(l!.y + l!.height).toBeLessThanOrEqual(r!.y);
-  expect(r!.y + r!.height).toBeLessThanOrEqual(p!.y);
-  expect(Math.abs(l!.width - p!.width)).toBeLessThan(2);
-  expect(Math.abs(r!.width - p!.width)).toBeLessThan(2);
+  if (info.project.name === 'desktop') {
+    // Three columns (proposal 015): the rulings in the text column, the formats and under them the
+    // price in the rail at its right
+    expect(r!.x + r!.width).toBeLessThanOrEqual(l!.x);
+    expect(l!.y + l!.height).toBeLessThanOrEqual(p!.y);
+    expect(Math.abs(l!.x - p!.x)).toBeLessThan(2);
+    expect(Math.abs(l!.width - p!.width)).toBeLessThan(2);
+  } else {
+    // One under the other, full width: the formats, the rulings, the price
+    expect(l!.y + l!.height).toBeLessThanOrEqual(r!.y);
+    expect(r!.y + r!.height).toBeLessThanOrEqual(p!.y);
+    expect(Math.abs(l!.width - p!.width)).toBeLessThan(2);
+    expect(Math.abs(r!.width - p!.width)).toBeLessThan(2);
+  }
   if (info.project.name !== 'desktop') await expect(rulings).toContainText('Só existem em inglês.');
 });
 

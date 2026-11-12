@@ -12,3 +12,7 @@ $positive: #17875a;
 $negative: #d23b3b;
 $info: #2a6fd0;
 $warning: #ffd77a;
+
+// The card detail in three columns (the card | the text and rulings | formats and price) from this
+// width (proposal 015); narrower, the text would get under ~450px
+$detail-columns: 1100px;
