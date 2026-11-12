@@ -103,12 +103,14 @@ for (const [name, card] of [
   });
 }
 
-test('detail: in Windows high contrast, the format pills keep their icons', async ({ page }) => {
+test('detail: in Windows high contrast, the formats keep their icons', async ({ page }, info) => {
   await page.emulateMedia({ forcedColors: 'active' });
   await page.goto(`/cards/${CARDS.bolt.id}`);
-  const pills = page.getByRole('region', { name: 'Formatos' }).getByRole('listitem');
-  await expect(pills.first().locator('svg')).toBeVisible();
-  await expect(pills.nth(7)).toHaveCSS('border-top-style', 'dashed');
+  const items = page.getByRole('region', { name: 'Formatos' }).getByRole('listitem');
+  await expect(items.first().locator('svg')).toBeVisible();
+  // The pills' banned outline; on desktop the list says "banida" in words, with its icon
+  if (info.project.name === 'desktop') await expect(items.nth(7).locator('svg')).toBeVisible();
+  else await expect(items.nth(7)).toHaveCSS('border-top-style', 'dashed');
   // Contrast is the system palette's job in this mode, not the page's
   await audit(page, ['color-contrast']);
 });

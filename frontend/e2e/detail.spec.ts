@@ -7,7 +7,9 @@ test.beforeEach(async ({ page }) => {
   await mockApi(page);
 });
 
-test('single-faced card: image, artist credit, price trend and legality', async ({ page }) => {
+test('single-faced card: image, artist credit, price trend and legality', async ({
+  page,
+}, info) => {
   await page.goto(`/cards/${CARDS.bolt.id}`);
 
   await expect(page).toHaveTitle(/Lightning Bolt/);
@@ -36,20 +38,31 @@ test('single-faced card: image, artist credit, price trend and legality', async 
   // others (Oathbreaker, Penny Dreadful…) that stay out
   await expect(legality.getByRole('listitem')).toHaveCount(11);
   await expect(legality.getByText('Oathbreaker')).toHaveCount(0);
+  const items = legality.getByRole('listitem');
+  if (info.project.name === 'desktop') {
+    // Three columns (proposal 015): a row per format, the status in words, the MTG Arena ones apart
+    await expect(items.nth(0)).toHaveText(/^\s*Commander:\s*legal\s*$/);
+    await expect(items.nth(2)).toHaveText(/^\s*Standard:\s*não legal\s*$/);
+    await expect(items.nth(7)).toHaveText(/^\s*Historic:\s*banida\s*$/);
+    await expect(items.nth(0).locator('svg')).toBeVisible();
+    await expect(legality.getByRole('heading', { name: 'MTG Arena' })).toBeVisible();
+    await expect(legality).toContainText('Legal em 7 de 11');
+    await expect(legality.locator('.legal__legend')).toHaveCount(0);
+    return;
+  }
   // Pills in that order: legal and not legal said in text only to screen readers (the pill has ✓ / ✕),
   // banned in words, with a dashed outline
-  const pills = legality.getByRole('listitem');
-  await expect(pills.nth(0)).toHaveText(/^\s*Commander: legal$/);
-  await expect(pills.nth(1)).toHaveText(/^\s*Pauper: legal$/);
-  await expect(pills.nth(2)).toHaveText(/^\s*Standard: não legal$/);
-  await expect(pills.nth(7)).toHaveText(/^\s*Historic · banida$/);
-  await expect(pills.nth(7)).toHaveCSS('border-top-style', 'dashed');
-  await expect(pills.nth(10)).toHaveText(/^\s*Brawl: legal$/);
-  await expect(pills.nth(0).locator('svg')).toBeVisible();
+  await expect(items.nth(0)).toHaveText(/^\s*Commander: legal$/);
+  await expect(items.nth(1)).toHaveText(/^\s*Pauper: legal$/);
+  await expect(items.nth(2)).toHaveText(/^\s*Standard: não legal$/);
+  await expect(items.nth(7)).toHaveText(/^\s*Historic · banida$/);
+  await expect(items.nth(7)).toHaveCSS('border-top-style', 'dashed');
+  await expect(items.nth(10)).toHaveText(/^\s*Brawl: legal$/);
+  await expect(items.nth(0).locator('svg')).toBeVisible();
   await expect(legality.locator('.legal__legend')).toHaveText(/legal\s+não legal/);
 });
 
-test('a restricted format says so in words', async ({ page }) => {
+test('a restricted format says so in words', async ({ page }, info) => {
   await page.route('**/api/cards/' + CARDS.delver.id, (route) =>
     route.fulfill({
       json: { ...CARDS.delver, legalities: { ...CARDS.delver.legalities, vintage: 'restricted' } },
@@ -60,7 +73,11 @@ test('a restricted format says so in words', async ({ page }) => {
 
   await expect(
     page.getByRole('region', { name: 'Formatos' }).getByRole('listitem').nth(6),
-  ).toHaveText(/^\s*Vintage · restrita a 1 cópia$/);
+  ).toHaveText(
+    info.project.name === 'desktop'
+      ? /^\s*Vintage:\s*restrita a 1 cópia\s*$/
+      : /^\s*Vintage · restrita a 1 cópia$/,
+  );
 });
 
 test('rulings: the first three, "Ver mais" for the rest; beside the formats and the price on desktop', async ({

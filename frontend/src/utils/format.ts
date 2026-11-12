@@ -24,7 +24,7 @@ export const COLOR_LABELS: Record<ColorFilterValue, string> = {
  * other formats Scryfall reports (Oathbreaker, Penny Dreadful, Old School…) are left out, to keep the
  * lists short. The API still sends every format.
  */
-export const FORMATS: ReadonlyArray<{ key: string; label: string }> = [
+export const FORMATS: ReadonlyArray<{ key: string; label: string; arena?: true }> = [
   { key: 'commander', label: 'Commander' },
   { key: 'pauper', label: 'Pauper' },
   { key: 'standard', label: 'Standard' },
@@ -32,16 +32,16 @@ export const FORMATS: ReadonlyArray<{ key: string; label: string }> = [
   { key: 'pioneer', label: 'Pioneer' },
   { key: 'legacy', label: 'Legacy' },
   { key: 'vintage', label: 'Vintage' },
-  { key: 'historic', label: 'Historic' },
-  { key: 'timeless', label: 'Timeless' },
-  { key: 'alchemy', label: 'Alchemy' },
-  { key: 'brawl', label: 'Brawl' },
+  { key: 'historic', label: 'Historic', arena: true },
+  { key: 'timeless', label: 'Timeless', arena: true },
+  { key: 'alchemy', label: 'Alchemy', arena: true },
+  { key: 'brawl', label: 'Brawl', arena: true },
 ];
 
 /** The legality table's rows: just the {@link FORMATS}, in their order, skipping any the card lacks. */
 export function shownLegalities(
   legalities: Record<string, Legality>,
-): Array<{ key: string; label: string; status: Legality }> {
+): Array<{ key: string; label: string; arena?: true; status: Legality }> {
   return FORMATS.flatMap((f) => {
     const status = legalities[f.key];
     return status ? [{ ...f, status }] : [];
@@ -200,6 +200,31 @@ export function legalityPill(status: Legality): { text: string | null; srText: s
     default:
       return { text: null, srText: ': legal' };
   }
+}
+
+/** A format row's status in the detail's list (three columns, proposal 015): always in words. */
+export function legalityStatus(status: Legality): string {
+  switch (status) {
+    case 'banned':
+      return 'banida';
+    case 'restricted':
+      return 'restrita a 1 cópia';
+    case 'not_legal':
+      return 'não legal';
+    default:
+      return 'legal';
+  }
+}
+
+/**
+ * Beside the "Formatos" title: in how many of the shown formats the card can be played (restricted
+ * counts: one copy is allowed), e.g. "Legal em 9 de 11".
+ */
+export function legalCount(legalities: Record<string, Legality>): string | null {
+  const rows = shownLegalities(legalities);
+  if (!rows.length) return null;
+  const n = rows.filter((r) => r.status === 'legal' || r.status === 'restricted').length;
+  return n ? `Legal em ${n} de ${rows.length}` : 'Não é legal em nenhum';
 }
 
 export const LEGALITY_LABELS: Record<Legality, string> = {

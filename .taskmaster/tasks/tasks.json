@@ -1588,15 +1588,15 @@
         "id": "115",
         "title": "Frontend: formatos em lista no trilho",
         "description": "No trilho do desktop, os formatos viram uma lista, uma linha por formato com o status à direita e os do MTG Arena separados; abaixo de 1100 px continuam as pílulas (proposta 015).",
-        "details": "- `LegalityTable.vue`: a partir de 1100 px, uma `<ul>` com uma linha por formato (nome à esquerda; à direita, ícone e texto: \"legal\", \"não legal\", \"banida\", \"restrita a 1 cópia\"), divisórias `--divider` entre as linhas; os de papel e os do Arena separados por um subtítulo \"MTG Arena\" (`aria-hidden`, ou duas listas com rótulo — escolher o que o axe e o leitor de tela lerem melhor). Precisa saber quais formatos são do Arena: um campo em `FORMATS` (`utils/format.ts`).\n- \"Legal em N de M\" ao lado do título \"Formatos\" (a legenda ✓/✕ some no desktop, porque cada linha diz o status por escrito); `N` conta legal e restrita.\n- Banida: texto `--legal-banned` com ⊘; restrita: o selo em sol claro com texto `--ink`; não legal: nome e status em `--text-muted`. O status nunca depende só da cor. No alto contraste, conferir que legal e não legal continuam distintos (ícone e texto).\n- Abaixo de 1100 px, as pílulas de hoje, sem mudança.\n- Testes de `utils/format.ts` para o novo campo e a contagem.",
+        "details": "- `LegalityTable.vue`: a partir de 1100 px, uma `<ul>` com uma linha por formato (nome à esquerda; à direita, ícone e texto: \"legal\", \"não legal\", \"banida\", \"restrita a 1 cópia\"), divisórias `--divider` entre as linhas; os de papel e os do Arena separados por um subtítulo \"MTG Arena\" (`aria-hidden`, ou duas listas com rótulo — escolher o que o axe e o leitor de tela lerem melhor). Precisa saber quais formatos são do Arena: um campo em `FORMATS` (`utils/format.ts`).\n- \"Legal em N de M\" ao lado do título \"Formatos\" (a legenda ✓/✕ some no desktop, porque cada linha diz o status por escrito); `N` conta legal e restrita.\n- Banida: texto `--legal-banned` com ⊘; restrita: o selo em sol claro com texto `--ink`; não legal: nome e status em `--text-muted`. O status nunca depende só da cor. No alto contraste, conferir que legal e não legal continuam distintos (ícone e texto).\n- Abaixo de 1100 px, as pílulas de hoje, sem mudança.\n- Testes de `utils/format.ts` para o novo campo e a contagem.\n\nFeito: `FORMATS` ganhou `arena: true` em Historic, Timeless, Alchemy e Brawl; `legalityStatus` (o status por escrito) e `legalCount` (\"Legal em N de M\", restrita conta; \"Não é legal em nenhum\" com zero) em `utils/format.ts`, com testes. `composables/media-query.ts`: `useMediaQuery` e `DETAIL_COLUMNS` (a mesma largura de `$detail-columns`). `LegalityTable` mostra, a partir de 1100 px, uma lista por grupo — os de papel e, sob um `h3` \"MTG Arena\", os do Arena —, cada linha com o nome, um \": \" só para leitor de tela e o status com ícone (✓, ✕, ⊘; restrita no selo em sol claro, sem ícone); a contagem no lugar da legenda. Abaixo disso, as pílulas de antes. Os E2E do detalhe e do alto contraste conferem a lista no desktop e as pílulas no celular. Lint, typecheck, Vitest (103), o `build:pwa` e os E2E (147, com o `a11y.spec.ts`) passaram; conferido em prints do Lightning Bolt com Vintage restrita, em 1280 px (também em `forcedColors`) e 1099 px.",
         "testStrategy": "Lint, typecheck, Vitest (a contagem e os formatos do Arena), os E2E com o `a11y.spec.ts` (também `forcedColors`); prints de uma carta com banida e restrita (ex.: um fixture com Vintage restrita) no desktop e no celular.",
         "priority": "medium",
         "dependencies": [
           "113"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-11-12T20:00:00.000Z"
+        "updatedAt": "2026-11-12T23:30:00.000Z"
       },
       {
         "id": "116",
@@ -1617,7 +1617,7 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-12T22:00:00.000Z",
+      "lastModified": "2026-11-12T23:30:00.000Z",
       "taskCount": 116,
       "completedCount": 107,
       "tags": [

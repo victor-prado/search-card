@@ -7,7 +7,9 @@ import {
   formatPriceBrl,
   formatPriceIn,
   formatPriceUsd,
+  legalCount,
   legalityPill,
+  legalityStatus,
   ligaMagicUrl,
   moreRulingsLabel,
   priceCurrency,
@@ -79,7 +81,7 @@ describe('formats', () => {
       { key: 'commander', label: 'Commander', status: 'legal' },
       { key: 'standard', label: 'Standard', status: 'not_legal' },
       { key: 'vintage', label: 'Vintage', status: 'restricted' },
-      { key: 'brawl', label: 'Brawl', status: 'banned' },
+      { key: 'brawl', label: 'Brawl', arena: true, status: 'banned' },
     ]);
     expect(shownLegalities({})).toEqual([]);
   });
@@ -149,5 +151,37 @@ describe('format pills', () => {
     expect(legalityPill('restricted')).toEqual({ text: ' · restrita a 1 cópia', srText: null });
     expect(legalityPill('legal')).toEqual({ text: null, srText: ': legal' });
     expect(legalityPill('not_legal')).toEqual({ text: null, srText: ': não legal' });
+  });
+});
+
+describe('format list (detail in three columns)', () => {
+  it('marks the MTG Arena formats', () => {
+    expect(FORMATS.filter((f) => f.arena).map((f) => f.key)).toEqual([
+      'historic',
+      'timeless',
+      'alchemy',
+      'brawl',
+    ]);
+  });
+
+  it('says every status in words', () => {
+    expect(legalityStatus('legal')).toBe('legal');
+    expect(legalityStatus('not_legal')).toBe('não legal');
+    expect(legalityStatus('banned')).toBe('banida');
+    expect(legalityStatus('restricted')).toBe('restrita a 1 cópia');
+  });
+
+  it('counts the shown formats where the card can be played, restricted included', () => {
+    expect(
+      legalCount({
+        commander: 'legal',
+        vintage: 'restricted',
+        standard: 'not_legal',
+        historic: 'banned',
+        oathbreaker: 'legal',
+      }),
+    ).toBe('Legal em 2 de 4');
+    expect(legalCount({ commander: 'not_legal', vintage: 'banned' })).toBe('Não é legal em nenhum');
+    expect(legalCount({ oathbreaker: 'legal' })).toBeNull();
   });
 });
