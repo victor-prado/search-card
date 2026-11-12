@@ -1523,13 +1523,13 @@
         "id": "110",
         "title": "Frontend: cantoneiras e filete só na face mostrada",
         "description": "No detalhe, os cartões trocam o filete inteiro pelas cantoneiras, e o filete fino fica só na face mostrada (proposta 014).",
-        "details": "- `app.scss`: nova classe global `.cantoneiras` (`position: relative` e um `::before` com `inset: 6px`, `border: 3px double var(--cantoneira, var(--filete))`, raio 12 px e uma máscara que só deixa quatro quadrados de 16 px nos cantos, como no `mockup.html`); `@media (forced-colors: active)` esconde o `::before`. A `.filete` fica, agora só para a face mostrada.\n- `CardFaces.vue`: `filete` só em `face--shown` (nas cartas de uma face, nenhum painel tem); `cantoneiras` em todas as faces.\n- `LegalityTable`, `CardRulings`, `CardPrice`: `filete` → `cantoneiras`.\n- A dica do `CardDetailPage`: `filete` → `cantoneiras`, com `--cantoneira: var(--filete-tip)` no lugar de `--filete-bg`/`--filete-color`.\n- Conferir que o `::before` não cobre nada clicável (`pointer-events: none`) e não muda a altura dos cartões.",
+        "details": "- `app.scss`: nova classe global `.cantoneiras` (`position: relative` e um `::before` com `inset: 6px`, `border: 3px double var(--cantoneira, var(--filete))`, raio 12 px e uma máscara que só deixa quatro quadrados de 16 px nos cantos, como no `mockup.html`); `@media (forced-colors: active)` esconde o `::before`. A `.filete` fica, agora só para a face mostrada.\n- `CardFaces.vue`: `filete` só em `face--shown` (nas cartas de uma face, nenhum painel tem); `cantoneiras` em todas as faces.\n- `LegalityTable`, `CardRulings`, `CardPrice`: `filete` → `cantoneiras`.\n- A dica do `CardDetailPage`: `filete` → `cantoneiras`, com `--cantoneira: var(--filete-tip)` no lugar de `--filete-bg`/`--filete-color`.\n- Conferir que o `::before` não cobre nada clicável (`pointer-events: none`) e não muda a altura dos cartões.\n\nFeito: `.cantoneiras` no `app.scss` (`::before` com `inset: 6px`, filete duplo de 3 px em `--cantoneira`, raio `--cantoneira-raio` 12 px, máscara de quatro quadrados de 16 px; o build põe também o `-webkit-mask`), escondida em `forced-colors: active`. Cantoneiras nas faces, nos formatos, nas notas, no preço e na dica (`--cantoneira: var(--filete-tip)`, raio 11 px). O `.filete` ficou só em `face--shown` e acompanha a face ao virar a carta; nas cartas de uma face, nenhum painel tem. Lint, typecheck, Vitest, o `build:pwa` e os 147 E2E (com o `a11y.spec.ts`, também em `forcedColors`) passaram; conferido em prints do Delver (frente e verso) e do Lightning Bolt, desktop e celular. A linha dupla dos títulos e a vinheta sob o nome ficam para a tarefa 111.",
         "testStrategy": "`npm run lint:check`, `npm run typecheck`, `npm test`, `npm run test:e2e` (o `a11y.spec.ts` no detalhe, também com `forcedColors`, onde as cantoneiras não aparecem); prints do Delver (duas faces, frente e verso mostrados) e do Lightning Bolt (uma face), em 1440 px e 390 px, lado a lado com o mockup.",
         "priority": "medium",
         "dependencies": [],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-11-12T12:00:00.000Z"
+        "updatedAt": "2026-11-12T14:00:00.000Z"
       },
       {
         "id": "111",
@@ -1563,9 +1563,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-12T12:00:00.000Z",
+      "lastModified": "2026-11-12T14:00:00.000Z",
       "taskCount": 112,
-      "completedCount": 104,
+      "completedCount": 105,
       "tags": [
         "master"
       ]

@@ -97,7 +97,7 @@
           </span>
         </div>
         <!-- The tip: the second face is one tap away -->
-        <aside v-if="images.length > 1" class="detail__tip filete" aria-label="Dica">
+        <aside v-if="images.length > 1" class="detail__tip cantoneiras" aria-label="Dica">
           <img :src="gota" alt="" aria-hidden="true" width="34" height="35" draggable="false" />
           <p>
             <strong>Dica:</strong> esta carta tem duas faces. Use “{{
@@ -519,8 +519,8 @@ onBeforeUnmount(() => {
   padding: 14px 16px;
   background: var(--tip-bg);
   border-radius: 16px;
-  --filete-bg: var(--tip-bg);
-  --filete-color: var(--filete-tip);
+  --cantoneira: var(--filete-tip);
+  --cantoneira-raio: 11px;
 
   img {
     display: block;

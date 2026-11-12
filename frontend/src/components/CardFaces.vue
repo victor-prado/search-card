@@ -3,8 +3,8 @@
     <article
       v-for="(face, i) in shownFaces"
       :key="i"
-      class="face filete"
-      :class="{ 'face--shown': highlight === i }"
+      class="face cantoneiras"
+      :class="{ 'face--shown filete': highlight === i }"
       :aria-label="face.label ? `${face.label}: ${face.name}` : undefined"
     >
       <div v-if="face.label" class="face__head">

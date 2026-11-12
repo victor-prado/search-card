@@ -1,5 +1,5 @@
 <template>
-  <section :aria-labelledby="`${uid}-title`" class="rulings filete">
+  <section :aria-labelledby="`${uid}-title`" class="rulings cantoneiras">
     <div class="rulings__head filete-titulo">
       <h2 :id="`${uid}-title`" class="rulings__title font-display">
         Notas de regras <span class="rulings__count">· {{ rulings.length }}</span>

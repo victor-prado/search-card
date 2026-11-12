@@ -114,13 +114,40 @@ a {
   color: var(--text-muted);
 }
 
-// Cordel sutil (proposal 013), only on the detail: a thin rule inside a card, 5px from its edge, as
-// on the covers of cordel booklets. --filete-bg is the card's background, --filete-color the rule.
-// Decorative: forced-colors mode drops box-shadow, and that is fine.
+// Cordel em segredo (proposal 014), only on the detail. The thin rule inside a card, 5px from its
+// edge, is left only on the face shown in the image. --filete-bg is the card's background,
+// --filete-color the rule. Decorative: forced-colors mode drops box-shadow, and that is fine.
 .filete {
   box-shadow:
     inset 0 0 0 5px var(--filete-bg, var(--surface)),
     inset 0 0 0 6px var(--filete-color, var(--filete));
+}
+
+// The corners of a double rule inside a card, 6px from its edge, as the corner ornaments of the
+// frames on cordel booklets: a 3px double border masked down to four 16px squares. --cantoneira is
+// the rule's color, --cantoneira-raio its radius. In forced-colors mode the border would take the
+// system color and stop being a whisper, so it goes.
+.cantoneiras {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border: 3px double var(--cantoneira, var(--filete));
+    border-radius: var(--cantoneira-raio, 12px);
+    pointer-events: none;
+    $corner: linear-gradient(#000 0 0);
+    mask:
+      $corner top left / 16px 16px no-repeat,
+      $corner top right / 16px 16px no-repeat,
+      $corner bottom left / 16px 16px no-repeat,
+      $corner bottom right / 16px 16px no-repeat;
+
+    @media (forced-colors: active) {
+      display: none;
+    }
+  }
 }
 
 // The double rule under a section title of the detail

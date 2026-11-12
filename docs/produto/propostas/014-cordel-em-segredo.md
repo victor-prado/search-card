@@ -1,6 +1,6 @@
 # 014 — Cordel em segredo
 
-**Status:** aprovada
+**Status:** em andamento
 
 ## O problema
 
