@@ -1559,12 +1559,66 @@
         "status": "done",
         "subtasks": [],
         "updatedAt": "2026-11-12T18:00:00.000Z"
+      },
+      {
+        "id": "113",
+        "title": "Frontend: detalhe em três colunas no desktop",
+        "description": "A partir de 1100 px, o detalhe vira três colunas: a carta | o texto e as notas de regras | um trilho com os formatos e o preço (proposta 015).",
+        "details": "- `CardDetailPage.vue`: a coluna da imagem passa a 280 px (a dica continua embaixo dela); a coluna do meio fica com o título, a linha de dados, o idioma, as faces e as notas de regras (`CardRulings`); um `<aside aria-label=\"Formatos e preço\">` de 260 px com `LegalityTable` e, embaixo, `CardPrice`.\n- Abaixo de 1100 px, a ordem de hoje: faces, formatos, notas, preço, numa coluna só à direita da imagem (no celular, abaixo dela). Sugestão: `display: contents` no trilho e na coluna do meio abaixo do ponto de quebra, com `order` nos filhos, para não duplicar componentes; conferir que a ordem do DOM continua fazendo sentido para o leitor de tela e o Tab (a ordem visual e a do DOM devem ser as mesmas no desktop: texto, notas, formatos, preço).\n- `CardFaces.vue`: no desktop as faces ficam uma embaixo da outra (hoje, grade de duas colunas a partir de 768 px). O cordel em segredo continua (cantoneiras, filete só na face mostrada).\n- Título de 36 px no desktop; na carta de uma face, o custo de mana logo depois do nome, não na outra ponta da linha (`detail__title-row`).\n- O fim de folheto continua no pé da página, depois das três colunas.\n- Mockup: `docs/mockup/mockup.html`, \"Detalhe da carta (DFC) — desktop\" e \"Busca avançada no detalhe — desktop\".",
+        "testStrategy": "`npm run lint:check`, `npm run typecheck`, `npm test`, `npm run test:e2e` (com o `a11y.spec.ts`, também em `forcedColors`); prints do Delver (frente e verso) e do Lightning Bolt em 1440, 1280, 1099 e 390 px contra o mockup; a ordem do Tab no desktop: texto, notas, formatos, preço.",
+        "priority": "medium",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-12T20:00:00.000Z"
+      },
+      {
+        "id": "114",
+        "title": "Frontend: linha de dados no lugar dos selos",
+        "description": "Sob o título do detalhe, os selos (layout, CMC, identidade, raridade) viram uma linha de texto: \"Transform · duas faces · Valor de mana 1 · Identidade (símbolo) · ◆ Comum\", em todas as larguras (proposta 015).",
+        "details": "- `CardDetailPage.vue`: `detail__chips` vira um `<p>` com os itens separados por \"·\" (`aria-hidden` nos pontos), no tom `--text-secondary`, 14 px, peso 700. A identidade com os símbolos oficiais (`ms-cost`) e o nome das cores para leitor de tela, como hoje; incolor por escrito. A raridade com o `RarityBadge`.\n- Textos: o layout como hoje (`layoutLabel`), com \"DFC\" por extenso se ficar mais claro (\"duas faces\"); \"CMC N\" vira \"Valor de mana N\", como no filtro da busca.\n- Na carta de uma face, a linha de tipo continua logo abaixo do título e a linha de dados vem depois.\n- E2E: `detail.spec.ts` procura `.detail__chip` (raridade e identidade): trocar pelos textos novos.",
+        "testStrategy": "Lint, typecheck, Vitest e os E2E (com o `a11y.spec.ts`); prints do Delver, do Lightning Bolt e de uma carta incolor no desktop e no celular.",
+        "priority": "medium",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-12T20:00:00.000Z"
+      },
+      {
+        "id": "115",
+        "title": "Frontend: formatos em lista no trilho",
+        "description": "No trilho do desktop, os formatos viram uma lista, uma linha por formato com o status à direita e os do MTG Arena separados; abaixo de 1100 px continuam as pílulas (proposta 015).",
+        "details": "- `LegalityTable.vue`: a partir de 1100 px, uma `<ul>` com uma linha por formato (nome à esquerda; à direita, ícone e texto: \"legal\", \"não legal\", \"banida\", \"restrita a 1 cópia\"), divisórias `--divider` entre as linhas; os de papel e os do Arena separados por um subtítulo \"MTG Arena\" (`aria-hidden`, ou duas listas com rótulo — escolher o que o axe e o leitor de tela lerem melhor). Precisa saber quais formatos são do Arena: um campo em `FORMATS` (`utils/format.ts`).\n- \"Legal em N de M\" ao lado do título \"Formatos\" (a legenda ✓/✕ some no desktop, porque cada linha diz o status por escrito); `N` conta legal e restrita.\n- Banida: texto `--legal-banned` com ⊘; restrita: o selo em sol claro com texto `--ink`; não legal: nome e status em `--text-muted`. O status nunca depende só da cor. No alto contraste, conferir que legal e não legal continuam distintos (ícone e texto).\n- Abaixo de 1100 px, as pílulas de hoje, sem mudança.\n- Testes de `utils/format.ts` para o novo campo e a contagem.",
+        "testStrategy": "Lint, typecheck, Vitest (a contagem e os formatos do Arena), os E2E com o `a11y.spec.ts` (também `forcedColors`); prints de uma carta com banida e restrita (ex.: um fixture com Vintage restrita) no desktop e no celular.",
+        "priority": "medium",
+        "dependencies": [
+          "113"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-12T20:00:00.000Z"
+      },
+      {
+        "id": "116",
+        "title": "Detalhe em três colunas: documentação e lançamento",
+        "description": "Arquitetura descreve o detalhe em três colunas, e a proposta 015 vira lançada depois de conferida no staging (proposta 015).",
+        "details": "- `arquitetura.md` §5.1: a linha do \"Detalhe da carta — desktop\" na tabela do mockup e os itens \"Visual do mockup\" e \"Legalidade\" da tela de detalhe (três colunas a partir de 1100 px, a linha de dados no lugar dos selos, os formatos em lista no trilho).\n- \"Estado atual\" do `CLAUDE.md`: só se a linha do Frontend precisar mudar.\n- Fluxo de git do `CLAUDE.md`: uma branch `feat/...`, CI verde, a `staging` conferida no site de homologação (o último commit do push deve mexer em `frontend/`, senão *Manual Deploy* do site) e a `main` só com a aprovação do usuário.\n- Depois de lançado: proposta 015 `lançada (data)` com \"O que se aprendeu\", e o índice em `docs/produto/README.md`. Quatro semanas depois, olhar o `price_link` e o Opine (\"Como saber se deu certo\").",
+        "testStrategy": "CI verde no último commit; o site de homologação conferido no desktop (1280 e 1440 px) e no celular contra o mockup; o CLAUDE.md abaixo de 1.200 palavras.",
+        "priority": "low",
+        "dependencies": [
+          "113",
+          "114",
+          "115"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-12T20:00:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-12T18:00:00.000Z",
-      "taskCount": 112,
+      "lastModified": "2026-11-12T20:00:00.000Z",
+      "taskCount": 116,
       "completedCount": 107,
       "tags": [
         "master"
