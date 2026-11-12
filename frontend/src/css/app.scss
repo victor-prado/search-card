@@ -150,8 +150,11 @@ a {
   }
 }
 
-// The double rule under a section title of the detail
-.filete-titulo {
-  padding-bottom: 10px;
-  border-bottom: 3px double var(--border);
+// A short double rule under a section title of the detail, as a typesetter's mark (proposal 014)
+.marca::after {
+  content: '';
+  display: block;
+  width: 28px;
+  margin-top: 6px;
+  border-top: 3px double var(--border-strong);
 }

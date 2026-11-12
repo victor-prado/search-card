@@ -119,7 +119,6 @@
           <div v-if="singleFaced && shownCard!.typeLine" class="detail__type">
             {{ shownCard!.typeLine }}
           </div>
-          <CardVignette />
           <div class="detail__chips">
             <span v-for="chip in chips" :key="chip" class="detail__chip tabular-nums">{{
               chip
@@ -180,6 +179,9 @@
         />
       </div>
     </div>
+
+    <!-- The end of the booklet (proposal 014): where cordel booklets print "fim" -->
+    <CardVignette v-if="card && !error" />
   </q-page>
 </template>
 

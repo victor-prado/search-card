@@ -1,7 +1,7 @@
 <template>
   <section :aria-labelledby="`${uid}-title`" class="price cantoneiras">
     <div class="price__current">
-      <h2 :id="`${uid}-title`" class="price__title">Preço estimado</h2>
+      <h2 :id="`${uid}-title`" class="price__title marca">Preço estimado</h2>
       <div class="price__value tabular-nums">{{ headline }}</div>
       <div v-if="inReais && exchangeRate" class="price__usd tabular-nums">
         {{ formatPriceUsd(priceUsd) }} · dólar a {{ formatPriceBrl(exchangeRate.usdBrl) }} em

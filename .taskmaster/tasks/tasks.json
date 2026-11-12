@@ -1535,15 +1535,15 @@
         "id": "111",
         "title": "Frontend: marca curta nos títulos e fim de folheto",
         "description": "A linha dupla de ponta a ponta sob os títulos do detalhe vira uma marca de 28 px, e a vinheta sai de baixo do nome da carta e vai para o pé da página (proposta 014).",
-        "details": "- `app.scss`: `.filete-titulo` sai; entra `.marca` (`::after` em bloco, 28 px de largura, `margin-top: 6px`, `border-top: 3px double var(--border-strong)`).\n- `LegalityTable` e `CardRulings`: o cabeçalho perde `filete-titulo`; o título (`h2`) ganha `marca`. Em `CardRulings`, a primeira nota volta a ter a linha de cima (sai o `&:first-child { border-top: 0 }`) e o cabeçalho volta à margem de 8 px de antes.\n- `CardPrice`: o rótulo \"Preço estimado\" (`price__title`) ganha `marca`.\n- `CardVignette` vira o fim de folheto: dois filetes duplos de 44 px com a gota lisa de 20 px no meio, centrado; no `CardDetailPage`, sai de baixo do título e vai para depois da coluna de informações, no fim da página do detalhe, antes do rodapé do layout, com o espaço de 8 px acima, como no mockup. Continua `aria-hidden`. Talvez valha renomear para `CardFolhetoEnd`/`DetailEnd`; manter o nome se ficar claro no comentário.\n- Com erro ou carregando (sem carta), o fim de folheto não aparece.",
+        "details": "- `app.scss`: `.filete-titulo` sai; entra `.marca` (`::after` em bloco, 28 px de largura, `margin-top: 6px`, `border-top: 3px double var(--border-strong)`).\n- `LegalityTable` e `CardRulings`: o cabeçalho perde `filete-titulo`; o título (`h2`) ganha `marca`. Em `CardRulings`, a primeira nota volta a ter a linha de cima (sai o `&:first-child { border-top: 0 }`) e o cabeçalho volta à margem de 8 px de antes.\n- `CardPrice`: o rótulo \"Preço estimado\" (`price__title`) ganha `marca`.\n- `CardVignette` vira o fim de folheto: dois filetes duplos de 44 px com a gota lisa de 20 px no meio, centrado; no `CardDetailPage`, sai de baixo do título e vai para depois da coluna de informações, no fim da página do detalhe, antes do rodapé do layout, com o espaço de 8 px acima, como no mockup. Continua `aria-hidden`. Talvez valha renomear para `CardFolhetoEnd`/`DetailEnd`; manter o nome se ficar claro no comentário.\n- Com erro ou carregando (sem carta), o fim de folheto não aparece.\n\nFeito: `.filete-titulo` saiu do `app.scss` e entrou `.marca` (o `::after` de 28 px em `--border-strong`), nos títulos de `LegalityTable` e `CardRulings` e no \"Preço estimado\" do `CardPrice`. Em `CardRulings`, a primeira nota voltou a ter a linha de cima e o cabeçalho, a margem de 8 px. O `CardVignette` manteve o nome e virou o fim de folheto: dois filetes duplos de 44 px com a gota lisa de 20 px, centrado, 32 px abaixo do conteúdo (24 px no celular); no `CardDetailPage`, saiu de baixo do título e foi para o fim da página, só com a carta carregada e sem erro. Lint, typecheck, Vitest, o `build:pwa` e os 147 E2E (com o `a11y.spec.ts`) passaram; conferido em prints do Delver e do Lightning Bolt, desktop e celular, e na carta inexistente (sem o fim de folheto).",
         "testStrategy": "Lint, typecheck, Vitest e os E2E com o `a11y.spec.ts`; prints do detalhe no desktop e no celular contra o mockup, olhando a marca sob \"Formatos\", \"Notas de regras\" e \"Preço estimado\" e o fim de folheto no pé da página.",
         "priority": "medium",
         "dependencies": [
           "110"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-11-12T12:00:00.000Z"
+        "updatedAt": "2026-11-12T16:00:00.000Z"
       },
       {
         "id": "112",
@@ -1563,9 +1563,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-12T14:00:00.000Z",
+      "lastModified": "2026-11-12T16:00:00.000Z",
       "taskCount": 112,
-      "completedCount": 105,
+      "completedCount": 106,
       "tags": [
         "master"
       ]
