@@ -1518,12 +1518,53 @@
         "status": "done",
         "subtasks": [],
         "updatedAt": "2026-11-10T16:00:00.000Z"
+      },
+      {
+        "id": "110",
+        "title": "Frontend: cantoneiras e filete só na face mostrada",
+        "description": "No detalhe, os cartões trocam o filete inteiro pelas cantoneiras, e o filete fino fica só na face mostrada (proposta 014).",
+        "details": "- `app.scss`: nova classe global `.cantoneiras` (`position: relative` e um `::before` com `inset: 6px`, `border: 3px double var(--cantoneira, var(--filete))`, raio 12 px e uma máscara que só deixa quatro quadrados de 16 px nos cantos, como no `mockup.html`); `@media (forced-colors: active)` esconde o `::before`. A `.filete` fica, agora só para a face mostrada.\n- `CardFaces.vue`: `filete` só em `face--shown` (nas cartas de uma face, nenhum painel tem); `cantoneiras` em todas as faces.\n- `LegalityTable`, `CardRulings`, `CardPrice`: `filete` → `cantoneiras`.\n- A dica do `CardDetailPage`: `filete` → `cantoneiras`, com `--cantoneira: var(--filete-tip)` no lugar de `--filete-bg`/`--filete-color`.\n- Conferir que o `::before` não cobre nada clicável (`pointer-events: none`) e não muda a altura dos cartões.",
+        "testStrategy": "`npm run lint:check`, `npm run typecheck`, `npm test`, `npm run test:e2e` (o `a11y.spec.ts` no detalhe, também com `forcedColors`, onde as cantoneiras não aparecem); prints do Delver (duas faces, frente e verso mostrados) e do Lightning Bolt (uma face), em 1440 px e 390 px, lado a lado com o mockup.",
+        "priority": "medium",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-12T12:00:00.000Z"
+      },
+      {
+        "id": "111",
+        "title": "Frontend: marca curta nos títulos e fim de folheto",
+        "description": "A linha dupla de ponta a ponta sob os títulos do detalhe vira uma marca de 28 px, e a vinheta sai de baixo do nome da carta e vai para o pé da página (proposta 014).",
+        "details": "- `app.scss`: `.filete-titulo` sai; entra `.marca` (`::after` em bloco, 28 px de largura, `margin-top: 6px`, `border-top: 3px double var(--border-strong)`).\n- `LegalityTable` e `CardRulings`: o cabeçalho perde `filete-titulo`; o título (`h2`) ganha `marca`. Em `CardRulings`, a primeira nota volta a ter a linha de cima (sai o `&:first-child { border-top: 0 }`) e o cabeçalho volta à margem de 8 px de antes.\n- `CardPrice`: o rótulo \"Preço estimado\" (`price__title`) ganha `marca`.\n- `CardVignette` vira o fim de folheto: dois filetes duplos de 44 px com a gota lisa de 20 px no meio, centrado; no `CardDetailPage`, sai de baixo do título e vai para depois da coluna de informações, no fim da página do detalhe, antes do rodapé do layout, com o espaço de 8 px acima, como no mockup. Continua `aria-hidden`. Talvez valha renomear para `CardFolhetoEnd`/`DetailEnd`; manter o nome se ficar claro no comentário.\n- Com erro ou carregando (sem carta), o fim de folheto não aparece.",
+        "testStrategy": "Lint, typecheck, Vitest e os E2E com o `a11y.spec.ts`; prints do detalhe no desktop e no celular contra o mockup, olhando a marca sob \"Formatos\", \"Notas de regras\" e \"Preço estimado\" e o fim de folheto no pé da página.",
+        "priority": "medium",
+        "dependencies": [
+          "110"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-12T12:00:00.000Z"
+      },
+      {
+        "id": "112",
+        "title": "Cordel em segredo: documentação e lançamento",
+        "description": "Arquitetura e CLAUDE.md descrevem o cordel em segredo no detalhe, e a proposta 014 vira lançada depois de conferida no staging (proposta 014).",
+        "details": "- `arquitetura.md` §5.1, no item \"Visual do mockup\" do detalhe: trocar o trecho dos toques do Cordel sutil (filete inteiro, filete duplo sob os títulos, vinheta sob o nome) pelo cordel em segredo (cantoneiras, filete só na face mostrada, `.marca`, fim de folheto) e o alto contraste; §5.2, o nome do componente da vinheta se mudar.\n- \"Estado atual\" do `CLAUDE.md`: só se a linha do Frontend precisar mudar (hoje diz \"identidade Joinha com o Cordel sutil\", o que continua valendo).\n- Fluxo de git do `CLAUDE.md`: CI verde, a `staging` conferida no site de homologação (lembrar do *Manual Deploy* do site se o último commit do push não mexer em `frontend/`) e a `main` só com a aprovação do usuário.\n- Depois de lançado: proposta 014 `lançada (data)` com \"O que se aprendeu\", e o índice em `docs/produto/README.md`.",
+        "testStrategy": "CI verde no último commit; o site de homologação conferido no celular e no desktop contra o mockup; o CLAUDE.md abaixo de 1.200 palavras.",
+        "priority": "low",
+        "dependencies": [
+          "110",
+          "111"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-12T12:00:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-10T16:00:00.000Z",
-      "taskCount": 109,
+      "lastModified": "2026-11-12T12:00:00.000Z",
+      "taskCount": 112,
       "completedCount": 104,
       "tags": [
         "master"
