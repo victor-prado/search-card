@@ -1549,21 +1549,21 @@
         "id": "112",
         "title": "Cordel em segredo: documentação e lançamento",
         "description": "Arquitetura e CLAUDE.md descrevem o cordel em segredo no detalhe, e a proposta 014 vira lançada depois de conferida no staging (proposta 014).",
-        "details": "- `arquitetura.md` §5.1, no item \"Visual do mockup\" do detalhe: trocar o trecho dos toques do Cordel sutil (filete inteiro, filete duplo sob os títulos, vinheta sob o nome) pelo cordel em segredo (cantoneiras, filete só na face mostrada, `.marca`, fim de folheto) e o alto contraste; §5.2, o nome do componente da vinheta se mudar.\n- \"Estado atual\" do `CLAUDE.md`: só se a linha do Frontend precisar mudar (hoje diz \"identidade Joinha com o Cordel sutil\", o que continua valendo).\n- Fluxo de git do `CLAUDE.md`: CI verde, a `staging` conferida no site de homologação (lembrar do *Manual Deploy* do site se o último commit do push não mexer em `frontend/`) e a `main` só com a aprovação do usuário.\n- Depois de lançado: proposta 014 `lançada (data)` com \"O que se aprendeu\", e o índice em `docs/produto/README.md`.",
+        "details": "- `arquitetura.md` §5.1, no item \"Visual do mockup\" do detalhe: trocar o trecho dos toques do Cordel sutil (filete inteiro, filete duplo sob os títulos, vinheta sob o nome) pelo cordel em segredo (cantoneiras, filete só na face mostrada, `.marca`, fim de folheto) e o alto contraste; §5.2, o nome do componente da vinheta se mudar.\n- \"Estado atual\" do `CLAUDE.md`: só se a linha do Frontend precisar mudar (hoje diz \"identidade Joinha com o Cordel sutil\", o que continua valendo).\n- Fluxo de git do `CLAUDE.md`: CI verde, a `staging` conferida no site de homologação (lembrar do *Manual Deploy* do site se o último commit do push não mexer em `frontend/`) e a `main` só com a aprovação do usuário.\n- Depois de lançado: proposta 014 `lançada (data)` com \"O que se aprendeu\", e o índice em `docs/produto/README.md`.\n\nEm andamento: `arquitetura.md` §5.1 (o cordel em segredo no detalhe, no lugar dos toques da 013; a gota lisa no fim de folheto) e §5.2 (`CardVignette` é o fim de folheto). O \"Estado atual\" do `CLAUDE.md` continua valendo. Para o Render reconstruir o site sem *Manual Deploy*, a `staging` vai para o commit da tarefa 111 (o último que mexe em `frontend/`) e este commit de documentação vai depois, direto para a `staging` e a `main`, no lançamento.",
         "testStrategy": "CI verde no último commit; o site de homologação conferido no celular e no desktop contra o mockup; o CLAUDE.md abaixo de 1.200 palavras.",
         "priority": "low",
         "dependencies": [
           "110",
           "111"
         ],
-        "status": "pending",
+        "status": "in-progress",
         "subtasks": [],
-        "updatedAt": "2026-11-12T12:00:00.000Z"
+        "updatedAt": "2026-11-12T17:00:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-12T16:00:00.000Z",
+      "lastModified": "2026-11-12T17:00:00.000Z",
       "taskCount": 112,
       "completedCount": 106,
       "tags": [
