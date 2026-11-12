@@ -34,4 +34,4 @@ Uma vez por semana, vale olhar o feedback novo e o uso: confirma ou derruba algu
 | 011 | [Símbolos no texto da carta](propostas/011-simbolos-no-texto.md) | lançada (2026-11) |
 | 012 | [Busca avançada no detalhe da carta](propostas/012-filtros-no-detalhe.md) | lançada (2026-11) |
 | 013 | [Cordel sutil](propostas/013-cordel-sutil.md) | lançada (2026-11) |
-| 014 | [Cordel em segredo](propostas/014-cordel-em-segredo.md) | em andamento |
+| 014 | [Cordel em segredo](propostas/014-cordel-em-segredo.md) | lançada (2026-11) |

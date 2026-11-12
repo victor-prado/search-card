@@ -1,6 +1,6 @@
 # 014 — Cordel em segredo
 
-**Status:** em andamento
+**Status:** lançada (2026-11-12)
 
 ## O problema
 
@@ -40,6 +40,19 @@ O mockup (`docs/mockup/mockup.html`, o detalhe no desktop e no celular, e o da b
   Windows.
 - Quem usa não estranha: o Opine não traz reclamação do visual do detalhe, e a volta semanal não
   cai nas quatro semanas depois do lançamento (o resumo de segunda, `docs/uso.md`).
+
+### O que se aprendeu
+
+- **Ordem dos commits no push:** desta vez a `staging` e a `main` foram primeiro para o commit da
+  tarefa 111, o último que mexe em `frontend/`, e a documentação veio depois. O Render reconstruiu
+  o site sozinho, sem o *Manual Deploy* que a 013 precisou.
+- **Push que cancela o CI:** o `ci.yml` cancela a execução em andamento quando chega um push novo
+  na mesma branch (`cancel-in-progress`). O CI da tarefa 110 foi cancelado pelo push da 111; para
+  não perder o da 111, o commit de documentação esperou numa branch local até o CI dela ficar
+  verde.
+- **O mockup estava cortado:** a tela "Busca avançada no detalhe — desktop" terminava no meio desde
+  a proposta 012, e só apareceu ao aplicar os toques nela. Vale conferir que o `mockup.html` fecha
+  todas as tags depois de editá-lo.
 
 ## Fora desta proposta
 
