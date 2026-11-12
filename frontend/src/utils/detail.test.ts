@@ -103,9 +103,9 @@ describe('card faces', () => {
   });
 
   it('names layouts', () => {
-    expect(layoutLabel('transform')).toBe('Transform · DFC');
+    expect(layoutLabel('transform')).toBe('Transform · duas faces');
     expect(layoutLabel('normal')).toBeNull();
-    expect(layoutLabel('modal_dfc')).toBe('Modal · DFC');
+    expect(layoutLabel('modal_dfc')).toBe('Modal · duas faces');
     expect(layoutLabel('double_faced_token')).toBe('Double faced token');
   });
 });

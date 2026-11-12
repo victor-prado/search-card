@@ -234,11 +234,11 @@ export const LEGALITY_LABELS: Record<Legality, string> = {
   banned: 'Banida',
 };
 
-/** The layout chip of the detail page, e.g. `Transform · DFC`; null for plain single-faced cards. */
+/** The layout in the detail's facts line, e.g. `Transform · duas faces`; null for plain single-faced cards. */
 const LAYOUT_LABELS: Record<string, string> = {
-  transform: 'Transform · DFC',
-  modal_dfc: 'Modal · DFC',
-  reversible_card: 'Reversível · DFC',
+  transform: 'Transform · duas faces',
+  modal_dfc: 'Modal · duas faces',
+  reversible_card: 'Reversível · duas faces',
   split: 'Split',
   adventure: 'Aventura',
   flip: 'Flip',

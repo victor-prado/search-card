@@ -1576,13 +1576,13 @@
         "id": "114",
         "title": "Frontend: linha de dados no lugar dos selos",
         "description": "Sob o título do detalhe, os selos (layout, CMC, identidade, raridade) viram uma linha de texto: \"Transform · duas faces · Valor de mana 1 · Identidade (símbolo) · ◆ Comum\", em todas as larguras (proposta 015).",
-        "details": "- `CardDetailPage.vue`: `detail__chips` vira um `<p>` com os itens separados por \"·\" (`aria-hidden` nos pontos), no tom `--text-secondary`, 14 px, peso 700. A identidade com os símbolos oficiais (`ms-cost`) e o nome das cores para leitor de tela, como hoje; incolor por escrito. A raridade com o `RarityBadge`.\n- Textos: o layout como hoje (`layoutLabel`), com \"DFC\" por extenso se ficar mais claro (\"duas faces\"); \"CMC N\" vira \"Valor de mana N\", como no filtro da busca.\n- Na carta de uma face, a linha de tipo continua logo abaixo do título e a linha de dados vem depois.\n- E2E: `detail.spec.ts` procura `.detail__chip` (raridade e identidade): trocar pelos textos novos.",
+        "details": "- `CardDetailPage.vue`: `detail__chips` vira um `<p>` com os itens separados por \"·\" (`aria-hidden` nos pontos), no tom `--text-secondary`, 14 px, peso 700. A identidade com os símbolos oficiais (`ms-cost`) e o nome das cores para leitor de tela, como hoje; incolor por escrito. A raridade com o `RarityBadge`.\n- Textos: o layout como hoje (`layoutLabel`), com \"DFC\" por extenso se ficar mais claro (\"duas faces\"); \"CMC N\" vira \"Valor de mana N\", como no filtro da busca.\n- Na carta de uma face, a linha de tipo continua logo abaixo do título e a linha de dados vem depois.\n- E2E: `detail.spec.ts` procura `.detail__chip` (raridade e identidade): trocar pelos textos novos.\n\nFeito: os selos viraram uma lista em linha (`detail__facts`, `<ul aria-label=\"Dados da carta\">`): o layout (`layoutLabel`, agora \"Transform · duas faces\", \"Modal · duas faces\", \"Reversível · duas faces\"), \"Valor de mana N\", \"Identidade\" com os símbolos oficiais e as cores para leitor de tela (\"Identidade incolor\" sem cor) e a raridade (`RarityBadge`), em 14 px, peso 700, `--text-secondary`. Lista em vez de parágrafo para o leitor de tela separar os dados; o \"·\" é desenhado (`content: '·' / ''`, não lido) no fim de cada item, para uma linha quebrada no celular nunca começar pelo ponto. `detail.spec.ts` confere a linha (Delver) e a identidade nela. Lint, typecheck, Vitest (103), o `build:pwa` e os E2E (147, com o `a11y.spec.ts`) passaram; conferido em prints do Delver, do Lightning Bolt e de Fire // Ice no desktop e no celular.",
         "testStrategy": "Lint, typecheck, Vitest e os E2E (com o `a11y.spec.ts`); prints do Delver, do Lightning Bolt e de uma carta incolor no desktop e no celular.",
         "priority": "medium",
         "dependencies": [],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-11-12T20:00:00.000Z"
+        "updatedAt": "2026-11-13T01:00:00.000Z"
       },
       {
         "id": "115",
@@ -1617,7 +1617,7 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-12T23:30:00.000Z",
+      "lastModified": "2026-11-13T01:00:00.000Z",
       "taskCount": 116,
       "completedCount": 107,
       "tags": [

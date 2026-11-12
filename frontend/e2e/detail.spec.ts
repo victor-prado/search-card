@@ -182,9 +182,15 @@ test('transform DFC: front and back panels, and the image flips', async ({ page 
       .getByRole('article', { name: 'Verso: Insectile Aberration' })
       .getByRole('img', { name: 'Indicador de cor: azul' }),
   ).toHaveClass(/ms-ci-u/);
-  // The representative printing's set under the image; its rarity, a chip beside the identity
+  // The representative printing's set under the image; its rarity in the facts line under the title
   await expect(page.getByText(/Impressão representativa: INR/)).not.toContainText('Comum');
-  await expect(page.locator('.detail__chip').filter({ hasText: 'Comum' })).toBeVisible();
+  const facts = page.getByRole('list', { name: 'Dados da carta' }).getByRole('listitem');
+  await expect(facts).toHaveText([
+    'Transform · duas faces',
+    'Valor de mana 1',
+    /^\s*Identidade\s*azul\s*$/,
+    /Comum/,
+  ]);
 
   const image = page.locator('img.detail__image');
   await expect(image).toHaveAttribute('src', front!.imageUrl!);
@@ -255,7 +261,10 @@ test('double-faced card: the tip explains the flip, and the identity uses the of
   await page.getByRole('button', { name: 'Ver verso' }).click();
   await expect(tip).toContainText('Use “Ver frente”');
 
-  const identity = page.locator('.detail__chip', { hasText: 'Identidade:' });
+  const identity = page
+    .getByRole('list', { name: 'Dados da carta' })
+    .getByRole('listitem')
+    .filter({ hasText: 'Identidade' });
   await expect(identity).toContainText('azul');
   await expect(identity.locator('i.ms.ms-cost.ms-u')).toBeVisible();
 });

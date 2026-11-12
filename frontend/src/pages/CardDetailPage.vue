@@ -123,13 +123,12 @@
             <div v-if="singleFaced && shownCard!.typeLine" class="detail__type">
               {{ shownCard!.typeLine }}
             </div>
-            <div class="detail__chips">
-              <span v-for="chip in chips" :key="chip" class="detail__chip tabular-nums">{{
-                chip
-              }}</span>
-              <span class="detail__chip">
-                Identidade:
+            <!-- The card's facts as one line of text, not chips that look like buttons (proposal 015) -->
+            <ul class="detail__facts" aria-label="Dados da carta">
+              <li v-for="fact in facts" :key="fact" class="tabular-nums">{{ fact }}</li>
+              <li class="detail__fact-identity">
                 <template v-if="identity.length">
+                  Identidade
                   <i
                     v-for="c in identity"
                     :key="c"
@@ -139,13 +138,11 @@
                   ></i>
                   <span class="sr-only">{{ colorList(identity).toLowerCase() }}</span>
                 </template>
-                <template v-else>incolor</template>
-              </span>
-              <!-- The representative printing's rarity, as a chip beside the identity -->
-              <span v-if="card.rarity" class="detail__chip">
-                <RarityBadge :rarity="card.rarity" :size="13" />
-              </span>
-            </div>
+                <template v-else>Identidade incolor</template>
+              </li>
+              <!-- The representative printing's rarity -->
+              <li v-if="card.rarity"><RarityBadge :rarity="card.rarity" :size="13" /></li>
+            </ul>
 
             <!-- English (Oracle) or the official Portuguese printing (PRD §3.5) -->
             <div v-if="translation" class="detail__language">
@@ -312,14 +309,14 @@ const translatedPrinting = computed(() => {
 const name = computed(() => splitCardName(shownCard.value?.name ?? ''));
 const singleFaced = computed(() => (card.value ? displayFaces(card.value).length === 1 : true));
 
-/** Layout (`Transform · DFC`) and mana value as chips under the title; identity follows them. */
-const chips = computed(() => {
+/** Layout (`Transform · duas faces`) and mana value, the line under the title; identity and rarity follow. */
+const facts = computed(() => {
   const c = card.value;
   if (!c) return [];
   return [
     layoutLabel(c.layout),
-    c.cmc != null ? `CMC ${c.cmc.toLocaleString('pt-BR')}` : null,
-  ].filter((chip): chip is string => chip != null);
+    c.cmc != null ? `Valor de mana ${c.cmc.toLocaleString('pt-BR')}` : null,
+  ].filter((fact): fact is string => fact != null);
 });
 
 /** The Wizards rulings; an older API without the field counts as none. */
@@ -661,23 +658,30 @@ onBeforeUnmount(() => {
   color: var(--text-secondary);
 }
 
-.detail__chips {
+.detail__facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.detail__chip {
-  display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px 10px;
-  border-radius: 8px;
-  background: var(--surface-active);
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 800;
+  gap: 2px 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-secondary);
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  // The separator is drawn, not read: the list already says where each fact ends. At the end of the
+  // fact before it, so a wrapped line never starts with the dot
+  li:not(:last-child)::after {
+    content: '·' / '';
+    margin-left: 4px;
+  }
 }
 
 .detail__identity {
