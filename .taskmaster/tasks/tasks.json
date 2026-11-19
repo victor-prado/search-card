@@ -1576,15 +1576,15 @@
         "id": "114",
         "title": "Marca: o nome em Sora no gerar-marca.py",
         "description": "O logo com o nome em contorno é gerado de novo com a Sora 800; a gota, o certo e as cores não mudam (proposta 015).",
-        "details": "- `docs/marca/gerar-marca.py`: `FONTE` aponta para a Sora 800 do `@fontsource` do frontend (`sora-latin-800-normal.woff2`); docstrings citam a Sora. Conferir se o espaçamento entre o símbolo e o nome continua bom com a fonte mais larga.\n- Rodar `gerar-marca.py` e `gerar-png.mjs`: mudam só os `logo-mana-bem*.svg` e os PNGs do logo; os da gota e os ícones do PWA devem sair iguais.\n- `docs/marca/README.md`: a tipografia (Sora no nome e nos títulos, e o porquê, com o link para a proposta 015); a Baloo 2 vai para o histórico da marca.",
+        "details": "- `docs/marca/gerar-marca.py`: `FONTE` aponta para a Sora 800 do `@fontsource` do frontend (`sora-latin-800-normal.woff2`); docstrings citam a Sora. Conferir se o espaçamento entre o símbolo e o nome continua bom com a fonte mais larga.\n- Rodar `gerar-marca.py` e `gerar-png.mjs`: mudam só os `logo-mana-bem*.svg` e os PNGs do logo; os da gota e os ícones do PWA devem sair iguais.\n- `docs/marca/README.md`: a tipografia (Sora no nome e nos títulos, e o porquê, com o link para a proposta 015); a Baloo 2 vai para o histórico da marca.\n\nFeito: `gerar-marca.py` lê a Sora 800 do `@fontsource` do frontend; mudaram só os `logo-mana-bem*.svg` e os PNGs do logo. Os SVGs da gota, do símbolo e dos ícones saíram iguais; os PNGs deles mudaram só pela renderização do Chromium e ficaram como estavam. O espaço entre o símbolo e o nome continua bom com a Sora. O `docs/marca/README.md` diz Sora no nome e nos títulos, com a Baloo 2 como a fonte de antes.",
         "testStrategy": "Os SVGs e PNGs da gota e dos ícones sem mudança no `git diff`; o logo novo aberto no navegador, claro e escuro.",
         "priority": "medium",
         "dependencies": [
           "113"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-11-19T12:00:00.000Z"
+        "updatedAt": "2026-11-19T12:30:00.000Z"
       },
       {
         "id": "115",
@@ -1617,9 +1617,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-19T12:20:00.000Z",
+      "lastModified": "2026-11-19T12:30:00.000Z",
       "taskCount": 116,
-      "completedCount": 108,
+      "completedCount": 109,
       "tags": [
         "master"
       ]
