@@ -1,6 +1,6 @@
 # Marca — Mana Bem (Joinha)
 
-*Pra você mandar bem no Magic.* O símbolo é uma **gota de mana com um sinal de certo**: o "manda bem" em forma de desenho. Embaixo, as cinco cores do Magic como uma nota de cinco estrelas. Nome em Sora, paleta Mata e sol.
+*Pra você mandar bem no Magic.* O símbolo é uma **gota de mana com um sinal de certo**: o "manda bem" em forma de desenho. Embaixo, as cinco cores do Magic como uma nota de cinco estrelas. Nome em Baloo 2, paleta Mata e sol.
 
 As telas com a marca aplicada estão em [`docs/mockup/mockup.html`](../mockup/mockup.html), gerado do mockup da Gota Arcana por [`exploracao/gerar-mockup-joinha.py`](exploracao/gerar-mockup-joinha.py), que registra o mapeamento de cores, letra, símbolos e textos. Depois da troca de identidade, as telas novas (página inicial, notas de regras, formatos, símbolos no texto, busca avançada no detalhe) foram editadas direto no `mockup.html`: rodar o gerador de novo apagaria essas mudanças.
 
@@ -58,7 +58,7 @@ Todas as trocas de cor da Gota Arcana para a Joinha estão no dicionário `PALET
 
 ## Tipografia
 
-- **Sora** (700/800) — nome e títulos, desde a [proposta 015](../produto/propostas/015-sora-e-busca-em-pilula.md). Geométrica e larga, com cara de app atual e o negrito de verdade nos dois pesos. O nome vai em caixa normal, com o "Bem" em verde: "Mana **Bem**". Google Fonts, licença OFL. Antes dela, a Baloo 2 (redonda e cheia; a Cinzel da Gota Arcana era séria demais para o nome).
+- **Baloo 2** (700/800) — nome e títulos. Redonda e cheia, combina com o trocadilho do nome; a Cinzel da Gota Arcana era séria demais para ele. O nome vai em caixa normal, com o "Bem" em verde: "Mana **Bem**". Google Fonts, licença OFL.
 - **Nunito Sans** — texto corrido (400) e rótulos/botões (700/800), como antes. Google Fonts, licença OFL.
 
 ## Na interface
@@ -80,7 +80,7 @@ Todas as trocas de cor da Gota Arcana para a Joinha estão no dicionário `PALET
 
 ## Arquivos
 
-Gerados por [`gerar-marca.py`](gerar-marca.py) (SVGs, também em `frontend/src/assets/marca/` e `frontend/public/icons/favicon.svg`) e [`gerar-png.mjs`](gerar-png.mjs) (PNGs e `favicon.ico`, também em `frontend/public/`). Para mudar uma forma ou cor, mude o script e rode os dois — não edite os arquivos à mão. O nome está em contorno (Sora 800 do `@fontsource` do frontend): os SVGs não dependem da fonte instalada.
+Gerados por [`gerar-marca.py`](gerar-marca.py) (SVGs, também em `frontend/src/assets/marca/` e `frontend/public/icons/favicon.svg`) e [`gerar-png.mjs`](gerar-png.mjs) (PNGs e `favicon.ico`, também em `frontend/public/`). Para mudar uma forma ou cor, mude o script e rode os dois — não edite os arquivos à mão. O nome está em contorno (Baloo 2 800 do `@fontsource` do frontend): os SVGs não dependem da fonte instalada.
 
 ```sh
 python3 docs/marca/gerar-marca.py    # precisa de fonttools e brotli

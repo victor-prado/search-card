@@ -1564,27 +1564,27 @@
         "id": "113",
         "title": "Frontend: Sora nos títulos",
         "description": "A Sora (700 e 800) entra no lugar da Baloo 2 como fonte de títulos e do nome no `AppLogo` (proposta 015).",
-        "details": "- `package.json`: `@fontsource/sora` no lugar de `@fontsource/baloo-2`.\n- `boot/fonts.ts`: importar `@fontsource/sora/700.css` e `800.css`.\n- `css/app.scss`: `--font-display: 'Sora', var(--font-sans)` e o comentário da identidade.\n- `AppLogo.vue`: o comentário cita a Sora.\n- Conferir o cache do PWA (`extendPWAGenerateSWOptions` em `quasar.config.ts`): só o subconjunto latino da Sora no pré-carregamento.\n- A Sora é mais larga que a Baloo 2: conferir que os nomes longos (\"Bonecrusher Giant // Stomp\") e o cabeçalho com o selo Beta cabem a 390 px.\n\nFeito: `@fontsource/sora` (700 e 800) no lugar do `@fontsource/baloo-2` em `package.json` e `boot/fonts.ts`; `--font-display: 'Sora'` no `app.scss`; comentários do `app.scss` e do `AppLogo`. O cache do PWA não precisou mudar: a Sora só tem os subconjuntos latino e latino estendido, como a Baloo 2. Lint, typecheck, os 100 testes do Vitest e os 147 E2E (com o `a11y.spec.ts`) passaram; nos prints a 390 px, \"Bonecrusher Giant // Stomp\" quebra em duas linhas no detalhe sem cortar, e o cabeçalho com o selo Beta cabe.",
+        "details": "- `package.json`: `@fontsource/sora` no lugar de `@fontsource/baloo-2`.\n- `boot/fonts.ts`: importar `@fontsource/sora/700.css` e `800.css`.\n- `css/app.scss`: `--font-display: 'Sora', var(--font-sans)` e o comentário da identidade.\n- `AppLogo.vue`: o comentário cita a Sora.\n- Conferir o cache do PWA (`extendPWAGenerateSWOptions` em `quasar.config.ts`): só o subconjunto latino da Sora no pré-carregamento.\n- A Sora é mais larga que a Baloo 2: conferir que os nomes longos (\"Bonecrusher Giant // Stomp\") e o cabeçalho com o selo Beta cabem a 390 px.\n\nFeito: `@fontsource/sora` (700 e 800) no lugar do `@fontsource/baloo-2` em `package.json` e `boot/fonts.ts`; `--font-display: 'Sora'` no `app.scss`; comentários do `app.scss` e do `AppLogo`. O cache do PWA não precisou mudar: a Sora só tem os subconjuntos latino e latino estendido, como a Baloo 2. Lint, typecheck, os 100 testes do Vitest e os 147 E2E (com o `a11y.spec.ts`) passaram; nos prints a 390 px, \"Bonecrusher Giant // Stomp\" quebra em duas linhas no detalhe sem cortar, e o cabeçalho com o selo Beta cabe.\n\nCancelada: a Sora chegou à homologação e o autor preferiu voltar à Baloo 2 (proposta 015, Decisões). O commit seguinte devolve os arquivos ao que eram antes desta tarefa.",
         "testStrategy": "`npm run lint:check`, `npm run typecheck`, `npm test`, `npm run test:e2e` (com o `a11y.spec.ts`) e `npm run build:pwa`; prints da página inicial, da busca e do detalhe do Bonecrusher Giant em 1440 px e 390 px, lado a lado com o mockup.",
         "priority": "medium",
         "dependencies": [],
-        "status": "done",
+        "status": "cancelled",
         "subtasks": [],
-        "updatedAt": "2026-11-19T12:20:00.000Z"
+        "updatedAt": "2026-11-19T13:30:00.000Z"
       },
       {
         "id": "114",
         "title": "Marca: o nome em Sora no gerar-marca.py",
         "description": "O logo com o nome em contorno é gerado de novo com a Sora 800; a gota, o certo e as cores não mudam (proposta 015).",
-        "details": "- `docs/marca/gerar-marca.py`: `FONTE` aponta para a Sora 800 do `@fontsource` do frontend (`sora-latin-800-normal.woff2`); docstrings citam a Sora. Conferir se o espaçamento entre o símbolo e o nome continua bom com a fonte mais larga.\n- Rodar `gerar-marca.py` e `gerar-png.mjs`: mudam só os `logo-mana-bem*.svg` e os PNGs do logo; os da gota e os ícones do PWA devem sair iguais.\n- `docs/marca/README.md`: a tipografia (Sora no nome e nos títulos, e o porquê, com o link para a proposta 015); a Baloo 2 vai para o histórico da marca.\n\nFeito: `gerar-marca.py` lê a Sora 800 do `@fontsource` do frontend; mudaram só os `logo-mana-bem*.svg` e os PNGs do logo. Os SVGs da gota, do símbolo e dos ícones saíram iguais; os PNGs deles mudaram só pela renderização do Chromium e ficaram como estavam. O espaço entre o símbolo e o nome continua bom com a Sora. O `docs/marca/README.md` diz Sora no nome e nos títulos, com a Baloo 2 como a fonte de antes.",
+        "details": "- `docs/marca/gerar-marca.py`: `FONTE` aponta para a Sora 800 do `@fontsource` do frontend (`sora-latin-800-normal.woff2`); docstrings citam a Sora. Conferir se o espaçamento entre o símbolo e o nome continua bom com a fonte mais larga.\n- Rodar `gerar-marca.py` e `gerar-png.mjs`: mudam só os `logo-mana-bem*.svg` e os PNGs do logo; os da gota e os ícones do PWA devem sair iguais.\n- `docs/marca/README.md`: a tipografia (Sora no nome e nos títulos, e o porquê, com o link para a proposta 015); a Baloo 2 vai para o histórico da marca.\n\nFeito: `gerar-marca.py` lê a Sora 800 do `@fontsource` do frontend; mudaram só os `logo-mana-bem*.svg` e os PNGs do logo. Os SVGs da gota, do símbolo e dos ícones saíram iguais; os PNGs deles mudaram só pela renderização do Chromium e ficaram como estavam. O espaço entre o símbolo e o nome continua bom com a Sora. O `docs/marca/README.md` diz Sora no nome e nos títulos, com a Baloo 2 como a fonte de antes.\n\nCancelada: a Sora chegou à homologação e o autor preferiu voltar à Baloo 2 (proposta 015, Decisões). O commit seguinte devolve os arquivos ao que eram antes desta tarefa.",
         "testStrategy": "Os SVGs e PNGs da gota e dos ícones sem mudança no `git diff`; o logo novo aberto no navegador, claro e escuro.",
         "priority": "medium",
         "dependencies": [
           "113"
         ],
-        "status": "done",
+        "status": "cancelled",
         "subtasks": [],
-        "updatedAt": "2026-11-19T12:30:00.000Z"
+        "updatedAt": "2026-11-19T13:30:00.000Z"
       },
       {
         "id": "115",
@@ -1600,26 +1600,24 @@
       },
       {
         "id": "116",
-        "title": "Sora e busca em pílula: documentação e lançamento",
-        "description": "Arquitetura e CLAUDE.md descrevem a Sora e o campo em pílula, e a proposta 015 vira lançada depois de conferida no staging (proposta 015).",
-        "details": "- `arquitetura.md` §5.1 (identidade: Sora 700/800 nos títulos; o campo de busca em pílula) e §5.2 se algo mudar.\n- \"Estado atual\" do `CLAUDE.md`: só se a linha do Frontend precisar mudar.\n- Fluxo de git do `CLAUDE.md`: CI verde, a `staging` conferida no site de homologação e a `main` só com a aprovação do usuário.\n- Depois de lançado: proposta 015 `lançada (data)` com \"O que se aprendeu\", e o índice em `docs/produto/README.md`.",
+        "title": "Busca em pílula: documentação e lançamento",
+        "description": "Arquitetura descreve o campo de busca em pílula, e a proposta 015 vira lançada depois de conferida no staging (proposta 015).",
+        "details": "- `arquitetura.md` §5.1 (o campo de busca em pílula) e §5.2 se algo mudar.\n- \"Estado atual\" do `CLAUDE.md`: só se a linha do Frontend precisar mudar.\n- Fluxo de git do `CLAUDE.md`: CI verde, a `staging` conferida no site de homologação e a `main` só com a aprovação do usuário.\n- Depois de lançado: proposta 015 `lançada (data)` com \"O que se aprendeu\", e o índice em `docs/produto/README.md`.",
         "testStrategy": "CI verde no último commit; o site de homologação conferido no celular e no desktop contra o mockup; o CLAUDE.md abaixo de 1.200 palavras.",
         "priority": "low",
         "dependencies": [
-          "113",
-          "114",
           "115"
         ],
         "status": "pending",
         "subtasks": [],
-        "updatedAt": "2026-11-19T12:00:00.000Z"
+        "updatedAt": "2026-11-19T13:30:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-19T12:45:00.000Z",
+      "lastModified": "2026-11-19T13:30:00.000Z",
       "taskCount": 116,
-      "completedCount": 110,
+      "completedCount": 108,
       "tags": [
         "master"
       ]

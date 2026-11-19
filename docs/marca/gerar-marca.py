@@ -5,7 +5,7 @@
 
 Escreve em docs/marca/svg/, frontend/src/assets/marca/ e frontend/public/icons/favicon.svg.
 As formas são as do mockup (docs/marca/exploracao/gerar-mockup-joinha.py). O nome "Mana Bem"
-sai em contorno, a partir da Sora 800 do @fontsource do frontend (proposta 015): os SVGs não dependem da fonte.
+sai em contorno, a partir da Baloo 2 800 do @fontsource do frontend: os SVGs não dependem da fonte.
 A Gota Arcana, que este script gerava antes, está em docs/marca/historico/gota-arcana.md.
 
 A gota gravada (proposta 013, tarefa 104) troca o verde chapado da face da sombra por uma hachura
@@ -19,7 +19,7 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-FONTE = os.path.join(RAIZ, 'frontend/node_modules/@fontsource/sora/files/sora-latin-800-normal.woff2')
+FONTE = os.path.join(RAIZ, 'frontend/node_modules/@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2')
 
 DROP = 'M50 4 C44 16 14 46 14 70 C14 92 30 108 50 108 C70 108 86 92 86 70 C86 46 56 16 50 4 Z'
 DROP_R = 'M50 4 C56 16 86 46 86 70 C86 92 70 108 50 108 Z'
@@ -83,7 +83,7 @@ def faiscas():
 
 
 class Nome:
-    """"Mana Bem" em contorno, na Sora 800, em caixa normal: um path por palavra, para o "Bem" em verde."""
+    """"Mana Bem" em contorno, na Baloo 2 800, em caixa normal: um path por palavra, para o "Bem" em verde."""
 
     def __init__(self, tamanho):
         self.fonte = TTFont(FONTE)
