@@ -1559,12 +1559,66 @@
         "status": "done",
         "subtasks": [],
         "updatedAt": "2026-11-12T18:00:00.000Z"
+      },
+      {
+        "id": "113",
+        "title": "Frontend: Sora nos títulos",
+        "description": "A Sora (700 e 800) entra no lugar da Baloo 2 como fonte de títulos e do nome no `AppLogo` (proposta 015).",
+        "details": "- `package.json`: `@fontsource/sora` no lugar de `@fontsource/baloo-2`.\n- `boot/fonts.ts`: importar `@fontsource/sora/700.css` e `800.css`.\n- `css/app.scss`: `--font-display: 'Sora', var(--font-sans)` e o comentário da identidade.\n- `AppLogo.vue`: o comentário cita a Sora.\n- Conferir o cache do PWA (`extendPWAGenerateSWOptions` em `quasar.config.ts`): só o subconjunto latino da Sora no pré-carregamento.\n- A Sora é mais larga que a Baloo 2: conferir que os nomes longos (\"Bonecrusher Giant // Stomp\") e o cabeçalho com o selo Beta cabem a 390 px.",
+        "testStrategy": "`npm run lint:check`, `npm run typecheck`, `npm test`, `npm run test:e2e` (com o `a11y.spec.ts`) e `npm run build:pwa`; prints da página inicial, da busca e do detalhe do Bonecrusher Giant em 1440 px e 390 px, lado a lado com o mockup.",
+        "priority": "medium",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-19T12:00:00.000Z"
+      },
+      {
+        "id": "114",
+        "title": "Marca: o nome em Sora no gerar-marca.py",
+        "description": "O logo com o nome em contorno é gerado de novo com a Sora 800; a gota, o certo e as cores não mudam (proposta 015).",
+        "details": "- `docs/marca/gerar-marca.py`: `FONTE` aponta para a Sora 800 do `@fontsource` do frontend (`sora-latin-800-normal.woff2`); docstrings citam a Sora. Conferir se o espaçamento entre o símbolo e o nome continua bom com a fonte mais larga.\n- Rodar `gerar-marca.py` e `gerar-png.mjs`: mudam só os `logo-mana-bem*.svg` e os PNGs do logo; os da gota e os ícones do PWA devem sair iguais.\n- `docs/marca/README.md`: a tipografia (Sora no nome e nos títulos, e o porquê, com o link para a proposta 015); a Baloo 2 vai para o histórico da marca.",
+        "testStrategy": "Os SVGs e PNGs da gota e dos ícones sem mudança no `git diff`; o logo novo aberto no navegador, claro e escuro.",
+        "priority": "medium",
+        "dependencies": [
+          "113"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-19T12:00:00.000Z"
+      },
+      {
+        "id": "115",
+        "title": "Frontend: campo de busca em pílula",
+        "description": "O campo de busca, na página inicial, nos resultados e no \"Buscar outra carta\" do detalhe, fica com as pontas totalmente redondas (proposta 015).",
+        "details": "- `SearchBox.vue`: `.search-box__field` com `border-radius: 999px` no desktop, no celular e no modo `compact`; o resto (seletor Nome/Texto, sugestões) não muda.\n- Conferir o anel de foco (`--focus-ring`) e o botão de limpar dentro da pílula, e que a lista de sugestões continua alinhada ao campo.",
+        "testStrategy": "Lint, typecheck, Vitest e os E2E com o `a11y.spec.ts`; prints do campo na página inicial, nos resultados e no cabeçalho do detalhe, com e sem foco, em 1440 px e 390 px.",
+        "priority": "medium",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-19T12:00:00.000Z"
+      },
+      {
+        "id": "116",
+        "title": "Sora e busca em pílula: documentação e lançamento",
+        "description": "Arquitetura e CLAUDE.md descrevem a Sora e o campo em pílula, e a proposta 015 vira lançada depois de conferida no staging (proposta 015).",
+        "details": "- `arquitetura.md` §5.1 (identidade: Sora 700/800 nos títulos; o campo de busca em pílula) e §5.2 se algo mudar.\n- \"Estado atual\" do `CLAUDE.md`: só se a linha do Frontend precisar mudar.\n- Fluxo de git do `CLAUDE.md`: CI verde, a `staging` conferida no site de homologação e a `main` só com a aprovação do usuário.\n- Depois de lançado: proposta 015 `lançada (data)` com \"O que se aprendeu\", e o índice em `docs/produto/README.md`.",
+        "testStrategy": "CI verde no último commit; o site de homologação conferido no celular e no desktop contra o mockup; o CLAUDE.md abaixo de 1.200 palavras.",
+        "priority": "low",
+        "dependencies": [
+          "113",
+          "114",
+          "115"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-19T12:00:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-12T18:00:00.000Z",
-      "taskCount": 112,
+      "lastModified": "2026-11-19T12:00:00.000Z",
+      "taskCount": 116,
       "completedCount": 107,
       "tags": [
         "master"
