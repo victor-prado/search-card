@@ -1590,13 +1590,13 @@
         "id": "115",
         "title": "Frontend: campo de busca em pílula",
         "description": "O campo de busca, na página inicial, nos resultados e no \"Buscar outra carta\" do detalhe, fica com as pontas totalmente redondas (proposta 015).",
-        "details": "- `SearchBox.vue`: `.search-box__field` com `border-radius: 999px` no desktop, no celular e no modo `compact`; o resto (seletor Nome/Texto, sugestões) não muda.\n- Conferir o anel de foco (`--focus-ring`) e o botão de limpar dentro da pílula, e que a lista de sugestões continua alinhada ao campo.",
+        "details": "- `SearchBox.vue`: `.search-box__field` com `border-radius: 999px` no desktop, no celular e no modo `compact`; o resto (seletor Nome/Texto, sugestões) não muda.\n- Conferir o anel de foco (`--focus-ring`) e o botão de limpar dentro da pílula, e que a lista de sugestões continua alinhada ao campo.\n\nFeito: `.search-box__field` com `border-radius: 999px` no `SearchBox.vue`; o celular e o modo `compact` deixaram de sobrescrever o raio, então os três ficam em pílula. O seletor Nome/Texto e as sugestões não mudaram. Lint, typecheck, os 100 testes do Vitest, os 147 E2E (com o `a11y.spec.ts`) e o `build:pwa` passaram; conferido em prints da página inicial, dos resultados com o foco no campo (o anel acompanha a pílula) e do detalhe, em 1440 px e 390 px.",
         "testStrategy": "Lint, typecheck, Vitest e os E2E com o `a11y.spec.ts`; prints do campo na página inicial, nos resultados e no cabeçalho do detalhe, com e sem foco, em 1440 px e 390 px.",
         "priority": "medium",
         "dependencies": [],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-11-19T12:00:00.000Z"
+        "updatedAt": "2026-11-19T12:45:00.000Z"
       },
       {
         "id": "116",
@@ -1617,9 +1617,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-19T12:30:00.000Z",
+      "lastModified": "2026-11-19T12:45:00.000Z",
       "taskCount": 116,
-      "completedCount": 109,
+      "completedCount": 110,
       "tags": [
         "master"
       ]

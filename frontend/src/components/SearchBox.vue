@@ -403,7 +403,7 @@ onBeforeUnmount(() => {
   padding: 0 18px;
   background: var(--surface);
   border: 2px solid var(--brand);
-  border-radius: 16px;
+  border-radius: 999px; // a pill: the field stands out from the cards and buttons (proposta 015)
 
   &:focus-within {
     border-color: var(--accent);
@@ -414,7 +414,6 @@ onBeforeUnmount(() => {
     min-height: 52px;
     gap: 10px;
     padding: 0 6px 0 14px;
-    border-radius: 14px;
   }
 }
 
@@ -554,7 +553,6 @@ onBeforeUnmount(() => {
     padding: 0 14px;
     background: var(--bg);
     border-color: var(--border);
-    border-radius: 14px;
     color: var(--text-secondary);
 
     &:focus-within {
