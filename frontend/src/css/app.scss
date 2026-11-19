@@ -1,6 +1,6 @@
 // Global styles and design tokens, from the mockup (docs/mockup/mockup.html).
 
-// Light theme of the Joinha identity (docs/marca/README.md): Mata e sol palette, Baloo 2 titles.
+// Light theme of the Joinha identity (docs/marca/README.md): Mata e sol palette, Sora titles (proposta 015).
 :root {
   // Brand
   --brand: #1b7a5a; // Verde: logo, search field border, chart line
@@ -52,7 +52,7 @@
 
   // Type
   --font-sans: 'Nunito Sans', system-ui, sans-serif;
-  --font-display: 'Baloo 2', var(--font-sans);
+  --font-display: 'Sora', var(--font-sans);
 
   // Shape and layout
   --radius-sm: 6px;

@@ -1564,13 +1564,13 @@
         "id": "113",
         "title": "Frontend: Sora nos títulos",
         "description": "A Sora (700 e 800) entra no lugar da Baloo 2 como fonte de títulos e do nome no `AppLogo` (proposta 015).",
-        "details": "- `package.json`: `@fontsource/sora` no lugar de `@fontsource/baloo-2`.\n- `boot/fonts.ts`: importar `@fontsource/sora/700.css` e `800.css`.\n- `css/app.scss`: `--font-display: 'Sora', var(--font-sans)` e o comentário da identidade.\n- `AppLogo.vue`: o comentário cita a Sora.\n- Conferir o cache do PWA (`extendPWAGenerateSWOptions` em `quasar.config.ts`): só o subconjunto latino da Sora no pré-carregamento.\n- A Sora é mais larga que a Baloo 2: conferir que os nomes longos (\"Bonecrusher Giant // Stomp\") e o cabeçalho com o selo Beta cabem a 390 px.",
+        "details": "- `package.json`: `@fontsource/sora` no lugar de `@fontsource/baloo-2`.\n- `boot/fonts.ts`: importar `@fontsource/sora/700.css` e `800.css`.\n- `css/app.scss`: `--font-display: 'Sora', var(--font-sans)` e o comentário da identidade.\n- `AppLogo.vue`: o comentário cita a Sora.\n- Conferir o cache do PWA (`extendPWAGenerateSWOptions` em `quasar.config.ts`): só o subconjunto latino da Sora no pré-carregamento.\n- A Sora é mais larga que a Baloo 2: conferir que os nomes longos (\"Bonecrusher Giant // Stomp\") e o cabeçalho com o selo Beta cabem a 390 px.\n\nFeito: `@fontsource/sora` (700 e 800) no lugar do `@fontsource/baloo-2` em `package.json` e `boot/fonts.ts`; `--font-display: 'Sora'` no `app.scss`; comentários do `app.scss` e do `AppLogo`. O cache do PWA não precisou mudar: a Sora só tem os subconjuntos latino e latino estendido, como a Baloo 2. Lint, typecheck, os 100 testes do Vitest e os 147 E2E (com o `a11y.spec.ts`) passaram; nos prints a 390 px, \"Bonecrusher Giant // Stomp\" quebra em duas linhas no detalhe sem cortar, e o cabeçalho com o selo Beta cabe.",
         "testStrategy": "`npm run lint:check`, `npm run typecheck`, `npm test`, `npm run test:e2e` (com o `a11y.spec.ts`) e `npm run build:pwa`; prints da página inicial, da busca e do detalhe do Bonecrusher Giant em 1440 px e 390 px, lado a lado com o mockup.",
         "priority": "medium",
         "dependencies": [],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-11-19T12:00:00.000Z"
+        "updatedAt": "2026-11-19T12:20:00.000Z"
       },
       {
         "id": "114",
@@ -1617,9 +1617,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-19T12:00:00.000Z",
+      "lastModified": "2026-11-19T12:20:00.000Z",
       "taskCount": 116,
-      "completedCount": 107,
+      "completedCount": 108,
       "tags": [
         "master"
       ]

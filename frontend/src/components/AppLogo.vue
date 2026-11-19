@@ -1,5 +1,5 @@
 <template>
-  <!-- The Mana Bem logo: the drop with the check and the five colors + the name in Baloo 2 (docs/marca/README.md) -->
+  <!-- The Mana Bem logo: the drop with the check and the five colors + the name in Sora (docs/marca/README.md) -->
   <span class="app-logo" :style="{ '--logo-size': `${size}px` }">
     <img
       :src="size >= SYMBOL_MIN ? simbolo : size >= ENGRAVED_MIN ? gotaGravada : gota"
