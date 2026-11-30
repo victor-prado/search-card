@@ -56,7 +56,7 @@ search-card/
 ├── src/main/kotlin/com/victor/mtgcardsearch/   # card · price · sync · common (ver §4)
 ├── src/main/resources/
 │   ├── application.properties
-│   └── db/migration/                   # V1__catalog.sql · V2__sync.sql · V3__card_stats.sql · V4__search_indexes.sql · V5__feedback.sql · V6__card_translations.sql · V7__card_translations_artist.sql · V8__card_translations_text_index.sql · V9__usage.sql · V10__exchange_rates.sql · V11__card_rulings.sql · V12__drop_price_history.sql
+│   └── db/migration/                   # V1__catalog.sql · V2__sync.sql · V3__card_stats.sql · V4__search_indexes.sql · V5__feedback.sql · V6__card_translations.sql · V7__card_translations_artist.sql · V8__card_translations_text_index.sql · V9__usage.sql · V10__exchange_rates.sql · V11__card_rulings.sql · V12__drop_price_history.sql · V13__card_printings.sql
 ├── src/test/kotlin/…                   # testes (banco searchcard_test), incl. ponta a ponta e relevância
 ├── perf/search-load.js                 # teste de carga (k6) — ver docs/performance.md
 ├── frontend/                           # Quasar (ver §5): telas de busca e de detalhe
@@ -119,7 +119,7 @@ Não existem pacotes `auth`, `user`, `collection`, `deck`, `allocation` nem `imp
 
 | Módulo | Responsabilidade principal | Tabelas |
 |---|---|---|
-| `sync` | Baixa o bulk **Oracle Cards** (uma linha por carta única, já colapsada na impressão representativa — **não** o Default Cards). Upsert em lote de cartas e faces (o preço de hoje fica em `cached_cards.price_usd`; sem histórico desde a proposta 010). Envia `User-Agent` e `Accept` em toda chamada ao Scryfall. Num segundo job, quando o arquivo muda, lê o bulk **Rulings** para guardar as notas de regras da Wizards (§4.5.3); num terceiro, no máximo semanal, o bulk **All Cards**, só para a tradução oficial em português de cada carta (§4.5.1, tarefa 35). | `cached_cards`, `card_faces`, `card_rulings`, `card_translations` |
+| `sync` | Baixa o bulk **Oracle Cards** (uma linha por carta única, já colapsada na impressão representativa — **não** o Default Cards). Upsert em lote de cartas e faces (o preço de hoje fica em `cached_cards.price_usd`; sem histórico desde a proposta 010). Envia `User-Agent` e `Accept` em toda chamada ao Scryfall. Num segundo job, quando o arquivo muda, lê o bulk **Rulings** para guardar as notas de regras da Wizards (§4.5.3); num terceiro, também quando muda, o bulk **Default Cards**, para as impressões de cada carta (§4.5.4); num quarto, no máximo semanal, o bulk **All Cards**, só para a tradução oficial em português de cada carta (§4.5.1, tarefa 35). | `cached_cards`, `card_faces`, `card_rulings`, `card_printings`, `card_translations` |
 | `card` | Autocomplete < 200 ms (`pg_trgm` sobre `name`), busca por oracle text, filtros estruturados, ordenação, detalhe com todas as faces, a tabela de legalidade crua do Scryfall, a tradução e as notas de regras. | `cached_cards`, `card_faces`, `card_translations`, `card_rulings` |
 | `price` | Leitura da cotação do dólar para os preços em reais (§4.5.2). O histórico de preço não é mais lido por ninguém (proposta 010). | `exchange_rates` |
 | `feedback` | Recebe o diálogo "Opine" (`POST /api/feedback`): valida, limita envios por IP (em memória) e grava; depois do commit, em outra thread, copia cada um para uma issue num repositório privado do GitHub (tarefa 30, `feedback/github/`). Lista os nomes aprovados à mão para os agradecimentos (`GET /api/thanks`, tarefa 32). | `feedback` |
@@ -207,7 +207,7 @@ Decisões (implementadas na tarefa 35 — `sync/service/TranslationSyncService.k
 
 - **Separado do sync do catálogo:** uma falha aqui não toca no catálogo, e o catálogo não espera o download de 401 MB. O `SyncScheduler` roda o catálogo, as notas de regras (§4.5.3) e depois as traduções, cada um no seu `try` — se o catálogo falhar, as traduções ainda rodam sobre o catálogo que já está no banco. Com o catálogo vazio, não baixa nada (`EmptyCatalog`): as traduções se ligam às cartas por `oracle_id` (FK com `ON UPDATE CASCADE`).
 - **Download fora da transação:** o arquivo é lido e as melhores impressões ficam em memória (uma por carta); só a troca da tabela (delete + insert em lote) roda numa transação curta, com um advisory lock próprio (`mtg-card-search:translations`) — não o do catálogo, que fica preso durante todo o sync dele.
-- **`sync_runs.kind`** (V6): `oracle_cards`, `rulings` (§4.5.3), `translations_pt` ou `exchange_rates` (§4.5.2). O catálogo continua pulando pelo `updated_at` do Oracle Cards; as traduções pulam pelo `finished_at` do último sucesso. `cards_upserted` = cartas com tradução, `cards_skipped` = impressões em português não usadas (de cartas fora do catálogo, sem nada traduzido ou trocadas por uma melhor).
+- **`sync_runs.kind`** (V6): `oracle_cards`, `rulings` (§4.5.3), `printings` (§4.5.4), `translations_pt` ou `exchange_rates` (§4.5.2). O catálogo continua pulando pelo `updated_at` do Oracle Cards; as traduções pulam pelo `finished_at` do último sucesso. `cards_upserted` = cartas com tradução, `cards_skipped` = impressões em português não usadas (de cartas fora do catálogo, sem nada traduzido ou trocadas por uma melhor).
 - **Por que no máximo semanal:** o sync do catálogo roda todo dia e a cada deploy (§7) — e, no plano gratuito, a cada vez que o backend acordava, várias vezes por dia —, e não pode baixar o All Cards a cada vez. O Scryfall não tem impressão em português depois de *Modern Horizons 3* (junho de 2024), então as traduções quase não mudam.
 - **Nome traduzido:** algumas impressões em português vêm com o nome em inglês (a de Delver of Secrets em MID; a de ISD traz "Investigador de Segredos"), daí a preferência pela que tem o nome diferente do inglês. Nome de carta com faces = os `printed_name` das faces unidos por ` // `.
 - **Imagem:** das impressões escolhidas, ~73% têm imagem `lowres` e ~27% só `placeholder`; nesse caso `image_url` fica nulo e o detalhe usa a imagem em inglês.
@@ -236,6 +236,16 @@ As notas de regras (rulings) da Wizards de cada carta vêm do bulk **Rulings** d
 - **Troca da tabela:** o arquivo é lido fora da transação e as notas ficam em memória; só a troca (delete + insert em lote) roda numa transação curta, com advisory lock próprio (`mtg-card-search:rulings`), como as traduções. A FK por `oracle_id` (`ON UPDATE CASCADE`) segue a carta quando a impressão representativa muda.
 - **Medido no staging em 2026-10-29** (backend gratuito, 0,1 CPU): 78.903 notas de 19.855 cartas, 803 descartadas (do Scryfall ou de cartas fora do catálogo), em 43 s com o download; a carta com mais notas tem 32. `card_rulings` ocupa 27 MB depois do primeiro sync. A memória não foi medida.
 
+### 4.5.4 Impressões (proposta 015)
+
+Todas as impressões de cada carta do catálogo vêm do bulk **Default Cards** do Scryfall (uma linha por impressão, em inglês ou na única língua em que saiu): medido em 2026-11-30, 81 MB compactado, 657 MB aberto, 120 mil linhas. Ficam em `card_printings` (V13): set, nome da edição, número, língua, data, raridade, imagem (`normal`; nas DFC, também por face, em `faces` JSONB), artista e preço em dólar (não foil). Só o detalhe vai lê-las; a busca continua em `cached_cards`.
+
+- **Quando:** no `SyncScheduler`, depois das notas de regras, num `try` próprio (`sync/service/PrintingsSyncService.kt`, `PrintingRecord.kt`, `PrintingsWriter.kt`). Pula quando o `updated_at` do bulk não é mais novo que o do último sucesso (`sync_runs.kind = printings`); com o catálogo vazio, não baixa nada. `PRINTINGS_SYNC_ENABLED` desliga.
+- **O que fica de fora:** os layouts que o catálogo ignora (§4.5), as impressões só digitais (`digital`: MTGO, Arena) e as de cartas fora do catálogo. `cards_upserted` = impressões gravadas, `cards_skipped` = linhas descartadas.
+- **Troca da tabela em streaming:** ao contrário das notas de regras e das traduções, as linhas não ficam em memória (seriam ~100 mil): a tabela é esvaziada e preenchida em lotes de 1.000 enquanto o arquivo chega, numa transação só, como o catálogo, com advisory lock próprio (`mtg-card-search:printings`). Quem lê vê as impressões anteriores até o commit, e uma falha no meio as mantém (`PrintingsSyncFailureTests`). A FK por `oracle_id` (`ON UPDATE CASCADE`) segue a carta quando a impressão representativa muda.
+- **Cartas sem impressão de papel:** 809 cartas do catálogo só existem online (Alchemy e afins) e ficam sem nenhuma linha; em ~1,9 mil a impressão representativa é digital (MTGO, Arena) e não está na tabela, embora a carta tenha outras.
+- **Medido em 2026-11-30** (jar local num só núcleo, com as opções de JVM do `Dockerfile` e heap de 358 MB): 103.973 impressões de 34.320 cartas, de 120.277 linhas, em 14 s e ~13 s de CPU — no Render, ~30 s com 0,5 CPU, por isso todo dia, quando o arquivo muda; no staging (0,1 CPU), ~2 min. Memória do processo até 418 MB, rodando só esse sync (o processo começa em ~310 MB). As terras básicas têm mais de 850 impressões cada; a mediana é 2. `card_printings` ocupa 40 MB (28 MB de dados e 13 MB de índice) depois do primeiro sync e 76 MB depois do segundo, porque a troca deixa as linhas antigas para o autovacuum, como nas traduções; sem preço não foil, 17 mil.
+
 ### 4.6 Configuração
 
 Variáveis de ambiente (todas no `.env.example`; o `application.properties` lê o `.env` local via `spring.config.import`):
@@ -253,6 +263,7 @@ Variáveis de ambiente (todas no `.env.example`; o `application.properties` lê 
 | `FEEDBACK_GITHUB_TOKEN` / `FEEDBACK_GITHUB_REPO` | Cópia de cada feedback como issue (token fine-grained só com Issues no repositório `dono/nome`); vazias, a cópia fica desligada — ver [`docs/feedback.md`](docs/feedback.md) |
 | `TRANSLATION_SYNC_ENABLED` / `TRANSLATION_SYNC_MAX_AGE` | Liga o sync das traduções em português (padrão `true`) e diz de quanto em quanto tempo, no mínimo, ele baixa o All Cards (padrão `7d`) — §4.5.1 |
 | `RULINGS_SYNC_ENABLED` | Liga o sync das notas de regras da Wizards (padrão `true`) — §4.5.3 |
+| `PRINTINGS_SYNC_ENABLED` | Liga o sync das impressões de cada carta (padrão `true`) — §4.5.4 |
 | `EXCHANGE_RATE_SYNC_ENABLED` | Liga a busca da cotação do dólar no Banco Central (padrão `true`) — §4.5.2 |
 | `USAGE_ENABLED`, `USAGE_RATE_LIMIT_MAX` / `_WINDOW`, `USAGE_REPORT_ENABLED`, `USAGE_REPORT_CRON`, `USAGE_REPORT_ON_STARTUP` | Métricas de uso e o resumo semanal (padrões: ligadas; 30 envios por IP em 10 min; resumo às segundas, 8h51 em São Paulo; desligado no staging) — [`docs/uso.md`](docs/uso.md) |
 
@@ -401,6 +412,7 @@ Schema de referência no PRD §4. Tabelas:
 | `feedback` | O que o usuário escreveu no diálogo "Opine" (as duas respostas, o nome opcional e `thanks_approved`), sem IP nem contato. Não se reconstrói | `feedback` escreve e lê os nomes aprovados; a aprovação é à mão, por SQL ([`docs/feedback.md`](docs/feedback.md)) |
 | `card_translations` | A tradução oficial em português de cada carta que tem uma (nome, tipo e texto impressos, faces em JSONB, imagem, artista, set e data da impressão escolhida), chave `(oracle_id, lang)`. Reconstruível pelo sync. ~25 mil linhas, 17 MB com índices depois do primeiro sync e ~2× isso depois dos seguintes (25 MB em produção, 2026-10-16) | `sync` escreve, `card` lê |
 | `card_rulings` | As notas de regras da Wizards de cada carta (V11): data e texto em inglês, na ordem do Scryfall, chave `(oracle_id, position)`. Reconstruível pelo sync. ~80 mil linhas de ~20 mil cartas | `sync` escreve, `card` lê |
+| `card_printings` | Cada impressão de papel de cada carta (V13): edição, número, data, raridade, imagem, artista e preço em dólar, do bulk Default Cards (§4.5.4). Reconstruível pelo sync. ~104 mil linhas, 40 MB depois do primeiro sync e ~2× isso depois dos seguintes | `sync` escreve |
 | `exchange_rates` | A PTAX de venda do dólar por dia útil (V10), para os preços em reais (§4.5.2). ~250 linhas por ano. Reconstruível pelo Banco Central | `sync` escreve, `card` lê (pelo repositório de `price`) |
 | `usage_daily` · `usage_events` · `usage_card_views` · `usage_zero_results` | Métricas de uso (V9): totais por dia (métricas e eventos do navegador) e por semana (cartas abertas; termos das buscas sem resultado, apagados depois de 8 semanas). Nenhuma coluna de IP, ID ou navegador. Não se reconstrói, mas perder é só perder histórico | `usage` escreve e lê |
 
@@ -410,7 +422,7 @@ Convenções:
 - `colors`, `color_identity` e `legalities` são JSONB armazenados exatamente como vêm do Scryfall.
 - Toda mudança de schema é uma migração Flyway nova; nunca editar uma migração já aplicada. Sempre `git pull` antes de criar uma, para não colidir números de versão entre máquinas (PRD §7).
 
-**Volume e o limite de 1 GB do Postgres:** sem o `price_history` (apagado na V12, proposta 010), que crescia ~30 mil linhas por dia e levaria o banco ao limite em cerca de um ano, as maiores tabelas são reconstruíveis pelo sync (`cached_cards`, `card_rulings`, `card_translations`) e não crescem com o tempo; as de uso crescem poucas linhas por dia.
+**Volume e o limite de 1 GB do Postgres:** sem o `price_history` (apagado na V12, proposta 010), que crescia ~30 mil linhas por dia e levaria o banco ao limite em cerca de um ano, as maiores tabelas são reconstruíveis pelo sync (`cached_cards`, `card_printings`, `card_rulings`, `card_translations`) e não crescem com o tempo; as de uso crescem poucas linhas por dia.
 
 ---
 

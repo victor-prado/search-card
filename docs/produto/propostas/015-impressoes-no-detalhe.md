@@ -1,6 +1,6 @@
 # 015 — Impressões no detalhe da carta
 
-**Status:** aprovada (2026-11-30)
+**Status:** em andamento
 
 ## O problema
 
@@ -86,5 +86,8 @@ O visual está no [mockup](../../mockup/mockup.html): "Detalhe da carta (DFC) �
 - **2026-11-30 — combobox em vez de uma seção:** a primeira prévia tinha uma seção "Impressões" entre
   as notas de regras e o preço; o combobox perto da imagem deixa claro o que muda ao escolher e não
   alonga o detalhe. A seção saiu.
+- **2026-11-30 — sync das impressões todo dia** (tarefa 113): medido, o Default Cards leva ~13 s de CPU
+  num núcleo (~30 s no Render) e a tabela, 40 MB; cabe no sync diário, quando o arquivo muda, e os preços
+  das impressões ficam tão atuais quanto o da carta. Números na arquitetura, §4.5.4.
 - **2026-11-30 — só no detalhe:** a busca segue com uma carta por resultado, para não perder o que o
   princípio 1 protege (resultados sem repetição).

@@ -5,7 +5,7 @@ import tools.jackson.databind.annotation.JsonNaming
 import java.math.BigDecimal
 import java.time.LocalDate
 
-/** One line of a bulk file (Oracle Cards or All Cards) — a Scryfall card object. Only the fields the sync uses. */
+/** One line of a bulk file (Oracle Cards, Default Cards or All Cards) — a Scryfall card object. Only the fields the sync uses. */
 @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy::class)
 data class ScryfallCard(
     val id: String,
@@ -31,6 +31,11 @@ data class ScryfallCard(
     val colorIdentity: List<String> = emptyList(),
     val rarity: String? = null,
     val set: String? = null,
+    val setName: String? = null,
+    /** Text, not a number: "51", "51s", "★12". */
+    val collectorNumber: String? = null,
+    /** Printings that only exist online (MTG Arena, MTGO). */
+    val digital: Boolean = false,
     val releasedAt: LocalDate? = null,
     val imageUris: ImageUris? = null,
     /** missing, placeholder, lowres or highres_scan. Many non-English printings only have a placeholder. */

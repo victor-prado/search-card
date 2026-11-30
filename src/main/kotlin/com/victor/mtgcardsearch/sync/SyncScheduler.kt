@@ -1,6 +1,7 @@
 package com.victor.mtgcardsearch.sync
 
 import com.victor.mtgcardsearch.sync.service.ExchangeRateSyncService
+import com.victor.mtgcardsearch.sync.service.PrintingsSyncService
 import com.victor.mtgcardsearch.sync.service.RulingsSyncService
 import com.victor.mtgcardsearch.sync.service.ScryfallSyncService
 import com.victor.mtgcardsearch.sync.service.TranslationSyncService
@@ -15,14 +16,15 @@ import java.time.Instant
 
 /**
  * Triggers the sync: daily on `sync.cron`, and once at startup when `sync.run-on-startup=true`. Each run
- * syncs the catalog, then the rulings (only when their bulk file changed), then the Portuguese translations
- * — which only download when they are older than `translation-sync.max-age`, so most runs skip them after
- * one query — and then the dollar rate.
+ * syncs the catalog, then the rulings and the printings (each only when its bulk file changed), then the
+ * Portuguese translations — which only download when they are older than `translation-sync.max-age`, so
+ * most runs skip them after one query — and then the dollar rate.
  */
 @Component
 class SyncScheduler(
     private val syncService: ScryfallSyncService,
     private val rulingsSyncService: RulingsSyncService,
+    private val printingsSyncService: PrintingsSyncService,
     private val translationSyncService: TranslationSyncService,
     private val exchangeRateSyncService: ExchangeRateSyncService,
     private val taskScheduler: TaskScheduler,
@@ -44,7 +46,7 @@ class SyncScheduler(
 
     private fun runSafely() {
         // Each already logs and records its failures in sync_runs; keep the scheduler alive for tomorrow's run.
-        // A failed catalog sync still lets the rulings and translations run: they attach to the catalog already in the database
+        // A failed catalog sync still lets the rulings, printings and translations run: they attach to the catalog already in the database
         try {
             syncService.sync()
         } catch (e: Exception) {
@@ -54,6 +56,11 @@ class SyncScheduler(
             rulingsSyncService.sync()
         } catch (e: Exception) {
             log.debug("Rulings sync failed", e)
+        }
+        try {
+            printingsSyncService.sync()
+        } catch (e: Exception) {
+            log.debug("Printings sync failed", e)
         }
         try {
             translationSyncService.sync()
