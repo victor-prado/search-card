@@ -85,9 +85,11 @@
           <span v-if="shownCard!.artist" class="detail__artist"
             >Ilustração: {{ shownCard!.artist }}</span
           >
+          <!-- With printings, the combobox below says which one the image is -->
+          <template v-if="card.printingsCount > 0" />
           <!-- The Portuguese printing's image: which printing it is (its rarity is not stored). The label
                stays visible on phones: without it the line would not say it is another printing -->
-          <span v-if="translatedPrinting" class="detail__printing detail__printing--translated"
+          <span v-else-if="translatedPrinting" class="detail__printing detail__printing--translated"
             >Impressão em português: {{ translatedPrinting }}</span
           >
           <span v-else-if="card.setCode" class="detail__printing">
@@ -96,6 +98,22 @@
             >{{ card.setCode.toUpperCase() }}
           </span>
         </div>
+        <!-- Every printing of the card (proposal 015): choosing one swaps the image, the credit and the price -->
+        <PrintingSelect
+          v-if="card.printingsCount > 0"
+          :count="card.printingsCount"
+          :title="current.title"
+          :line="current.line"
+          :thumb-url="image?.url ?? null"
+          :printings="printings"
+          :loading="printingsLoading"
+          :failed="printingsFailed"
+          :current-id="current.id"
+          class="detail__printings"
+          @open="openPrintings"
+          @retry="loadPrintings"
+          @select="selectPrinting"
+        />
         <!-- The tip: the second face is one tap away -->
         <aside v-if="images.length > 1" class="detail__tip cantoneiras" aria-label="Dica">
           <img :src="gota" alt="" aria-hidden="true" width="34" height="35" draggable="false" />
@@ -173,9 +191,10 @@
         <CardPrice
           :card-name="card.name"
           :card-layout="card.layout"
-          :price-usd="card.priceUsd"
-          :price-brl="card.priceBrl"
+          :price-usd="shownCard!.priceUsd"
+          :price-brl="shownCard!.priceBrl"
           :exchange-rate="card.exchangeRate"
+          :printing="selected ? `${selected.setName} (${selected.setCode.toUpperCase()})` : null"
         />
       </div>
     </div>
@@ -194,12 +213,14 @@ import CardRulings from '@/components/CardRulings.vue';
 import CardVignette from '@/components/CardVignette.vue';
 import LegalityTable from '@/components/LegalityTable.vue';
 import ManaCost from '@/components/ManaCost.vue';
+import PrintingSelect from '@/components/PrintingSelect.vue';
 import RarityBadge from '@/components/RarityBadge.vue';
 import BrandMessage from '@/components/BrandMessage.vue';
 import { ApiError, cardApi, isCanceled } from '@/services/api';
+import { usage } from '@/services/api/usage';
 import { useBackToSearch } from '@/composables/back-to-search';
 import { type CardLanguage, useCardLanguage } from '@/composables/card-language';
-import type { CardDetail } from '@/types/api';
+import type { CardDetail, CardPrinting } from '@/types/api';
 import {
   cardImages,
   displayFaces,
@@ -207,8 +228,23 @@ import {
   inLanguage,
   usesTranslatedImage,
 } from '@/utils/card-faces';
-import { colorList, layoutLabel, splitCardName } from '@/utils/format';
+import {
+  colorList,
+  formatPriceBrl,
+  formatPriceUsd,
+  layoutLabel,
+  splitCardName,
+} from '@/utils/format';
 import { manaIcon } from '@/utils/mana';
+import {
+  findPrinting,
+  printingLine,
+  printingParam,
+  printingPosition,
+  withPrinting,
+  type PrintingSort,
+} from '@/utils/printings';
+import { useRoute, useRouter } from 'vue-router';
 
 /**
  * Card detail screen (mockup "Detalhe da carta"): the representative image with a flip button for
@@ -259,6 +295,10 @@ async function load() {
     card.value = await cardApi.getCard(props.id, { signal: controller.signal });
     shown.value = 0;
     imageFailed.value = false;
+    printings.value = null;
+    printingsFailed.value = false;
+    // A link to a printing needs the list to show it
+    if (route.query.impressao && card.value.printingsCount > 0) void loadPrintings();
   } catch (e) {
     if (isCanceled(e)) return;
     card.value = null;
@@ -281,8 +321,16 @@ const { language, setLanguage } = useCardLanguage();
 const translation = computed(() => card.value?.translations.pt ?? null);
 /** In Portuguese: the card as printed, field by field (cost, stats, legality and price stay). */
 const inPortuguese = computed(() => language.value === 'pt' && translation.value != null);
-const shownCard = computed(() =>
+/** The card's text in the chosen language, before any other printing's image and price. */
+const textCard = computed(() =>
   card.value && inPortuguese.value ? inLanguage(card.value, 'pt') : card.value,
+);
+/**
+ * What the page shows: [textCard] with the chosen printing's image, artist and price (proposal 015).
+ * A printing's own image wins over the Portuguese one: the image always matches the printing named.
+ */
+const shownCard = computed(() =>
+  textCard.value && selected.value ? withPrinting(textCard.value, selected.value) : textCard.value,
 );
 
 const languageNote = computed(() => {
@@ -295,9 +343,93 @@ const languageNote = computed(() => {
 /** "CLB · 2022" when the Portuguese printing's image is shown. */
 const translatedPrinting = computed(() => {
   const t = translation.value;
-  if (!inPortuguese.value || !t || !usesTranslatedImage(card.value!, 'pt')) return null;
-  return [t.setCode?.toUpperCase(), t.releasedAt?.slice(0, 4)].filter(Boolean).join(' · ') || null;
+  if (selected.value || !inPortuguese.value || !t || !usesTranslatedImage(card.value!, 'pt'))
+    return null;
+  return printingLine(t.setCode, t.releasedAt) || null;
 });
+
+// ─── printings (proposal 015) ────────────────────────────
+
+const route = useRoute();
+const router = useRouter();
+/** Every paper printing, newest first; null until the combobox first opens (or a link names one). */
+const printings = ref<CardPrinting[] | null>(null);
+const printingsLoading = ref(false);
+const printingsFailed = ref(false);
+let printingsRequest: AbortController | undefined;
+
+async function loadPrintings() {
+  const c = card.value;
+  if (!c) return;
+  printingsRequest?.abort();
+  const controller = (printingsRequest = new AbortController());
+  printingsLoading.value = true;
+  printingsFailed.value = false;
+  try {
+    printings.value = await cardApi.printings(c.id, { signal: controller.signal });
+  } catch (e) {
+    if (isCanceled(e)) return;
+    printingsFailed.value = true;
+  } finally {
+    if (!controller.signal.aborted) printingsLoading.value = false;
+  }
+}
+
+function openPrintings() {
+  usage.track('printings_open');
+  if (printings.value == null && !printingsLoading.value) void loadPrintings();
+}
+
+/** The printing `?impressao=` names; null for the representative one (or an unknown value). */
+const selected = computed(() => {
+  const param = route.query.impressao;
+  const found = findPrinting(printings.value ?? [], typeof param === 'string' ? param : null);
+  return found && !found.representative ? found : null;
+});
+
+/** Choosing the representative printing drops the parameter; another one replaces it, so "back" still goes to the search. */
+function selectPrinting(p: CardPrinting, index: number, sort: PrintingSort, ptOnly: boolean) {
+  usage.track('printing_select', {
+    position: printingPosition(index),
+    sort,
+    pt_only: ptOnly ? 'true' : 'false',
+  });
+  shown.value = 0;
+  imageFailed.value = false;
+  const impressao = p.representative ? undefined : printingParam(p);
+  void router.replace({ query: { ...route.query, impressao } });
+}
+
+/** What the closed combobox says: the printing chosen, the Portuguese one shown, or the representative one. */
+const current = computed(() => {
+  const c = card.value!;
+  const p = selected.value;
+  if (p) {
+    return {
+      id: p.id,
+      title: p.setName,
+      line: [printingLine(p.setCode, p.releasedAt), priceLabel(p.priceBrl, p.priceUsd)]
+        .filter(Boolean)
+        .join(' · '),
+    };
+  }
+  if (translatedPrinting.value) {
+    return { id: null, title: 'Impressão em português', line: translatedPrinting.value };
+  }
+  const representative = printings.value?.find((r) => r.representative);
+  return {
+    id: representative?.id ?? null,
+    title: c.setName ?? 'Impressão representativa',
+    line: [printingLine(c.setCode, c.releasedAt), priceLabel(c.priceBrl, c.priceUsd)]
+      .filter(Boolean)
+      .join(' · '),
+  };
+});
+
+function priceLabel(brl: number | null, usd: number | null): string | null {
+  if (brl != null) return formatPriceBrl(brl);
+  return usd != null ? formatPriceUsd(usd) : null;
+}
 
 const name = computed(() => splitCardName(shownCard.value?.name ?? ''));
 const singleFaced = computed(() => (card.value ? displayFaces(card.value).length === 1 : true));
@@ -328,8 +460,8 @@ const shown = ref(0);
 const imageFailed = ref(false);
 const image = computed(() => images.value[shown.value] ?? images.value[0] ?? null);
 
-// Another language may bring another image: try it afresh
-watch(inPortuguese, () => (imageFailed.value = false));
+// Another language or printing may bring another image: try it afresh
+watch([inPortuguese, selected], () => (imageFailed.value = false));
 
 const imageAlt = computed(() => {
   const c = shownCard.value;
@@ -350,6 +482,7 @@ watch(card, (c) => (document.title = c ? `${c.name} · ${baseTitle}` : baseTitle
 
 onBeforeUnmount(() => {
   request?.abort();
+  printingsRequest?.abort();
   document.title = baseTitle;
 });
 </script>

@@ -11,10 +11,11 @@
     <p class="price__note">
       <template v-if="inReais">
         Preço de hoje nos EUA (TCGplayer, via Scryfall) convertido pelo dólar do Banco Central ·
-        impressão representativa · não é preço de venda
+        {{ printingNote }} · não é preço de venda
       </template>
       <template v-else>
-        Impressão representativa · atualizado diariamente · não é preço de venda
+        {{ printingNote[0]!.toUpperCase() + printingNote.slice(1) }} · atualizado diariamente · não
+        é preço de venda
       </template>
     </p>
     <!-- Only a link: the prices of Brazilian stores stay on LigaMagic (proposal 009) -->
@@ -39,7 +40,7 @@ import { formatPriceBrl, formatPriceUsd, formatShortDate, ligaMagicUrl } from '@
 
 /**
  * The price section of the detail page (mockup: "Preço estimado"): today's estimate for the
- * representative printing, with no history (proposal 010). In reais, converted from Scryfall's dollar
+ * representative printing, or the one chosen in "Impressão" (proposal 015), with no history (proposal 010). In reais, converted from Scryfall's dollar
  * by the Banco Central's rate, with the dollar beside it (proposal 009); in dollars only while there
  * is no rate.
  */
@@ -50,9 +51,14 @@ const props = defineProps<{
   priceUsd: number | null;
   priceBrl: number | null;
   exchangeRate: ExchangeRate | null;
+  /** "Innistrad (ISD)" when another printing than the representative one is shown (proposal 015). */
+  printing?: string | null;
 }>();
 
 const uid = useId();
+const printingNote = computed(() =>
+  props.printing ? `impressão de ${props.printing}` : 'impressão representativa',
+);
 const inReais = computed(() => props.priceBrl != null);
 const headline = computed(() =>
   props.priceBrl != null ? `≈ ${formatPriceBrl(props.priceBrl)}` : formatPriceUsd(props.priceUsd),
