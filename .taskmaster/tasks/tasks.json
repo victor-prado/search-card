@@ -1630,15 +1630,15 @@
         "id": "118",
         "title": "Frontend: E2E e acessibilidade das impressões",
         "description": "Proposta 015 (docs/produto/propostas/015-impressoes-no-detalhe.md). Testes de ponta a ponta do combobox, desktop e celular, com a API simulada, e o axe-core sem violações.",
-        "details": "- Capturar da API real (local, com o catálogo sincronizado) as respostas de `/printings` de Delver of Secrets (DFC), Lightning Bolt (muitas impressões, várias em português) e uma carta com uma impressão só; juntar às fixtures de `e2e/`.\n- Cenários: abrir, filtrar, ordenar por preço, só em português, escolher pelo teclado e pelo clique, a imagem e o preço trocam, a URL ganha `?impressao=`, recarregar abre na mesma, \"voltar\" vai para a busca; no celular, a gaveta.\n- `e2e/a11y.spec.ts`: o detalhe com o combobox fechado e aberto (desktop e celular), e no alto contraste do Windows.\n- Conferir que os eventos `printings_open` e `printing_select` saem com as propriedades certas.",
+        "details": "- Capturar da API real (local, com o catálogo sincronizado) as respostas de `/printings` de Delver of Secrets (DFC), Lightning Bolt (muitas impressões, várias em português) e uma carta com uma impressão só; juntar às fixtures de `e2e/`.\n- Cenários: abrir, filtrar, ordenar por preço, só em português, escolher pelo teclado e pelo clique, a imagem e o preço trocam, a URL ganha `?impressao=`, recarregar abre na mesma, \"voltar\" vai para a busca; no celular, a gaveta.\n- `e2e/a11y.spec.ts`: o detalhe com o combobox fechado e aberto (desktop e celular), e no alto contraste do Windows.\n- Conferir que os eventos `printings_open` e `printing_select` saem com as propriedades certas.\n\nFeito: fixtures `printings-*.json` das seis cartas do E2E, capturadas da API local (catálogo de 2026-11-30, com a cotação de 2026-10-22 das fixtures, 5,0383, para o preço em reais bater), e `setName`/`printingsCount` acrescentados às fixtures das cartas (o resto delas não foi recapturado). `mock-api.ts` responde `/cards/{id}/printings`, conta os pedidos e pode falhar (`failPrintings`); o `SYMBOLS_CARD` fica com `printingsCount: 0`. `e2e/printings.spec.ts` (8 cenários, desktop e mobile; o do teclado só no desktop): começa na representativa e só pede a lista ao abrir, escolher troca a imagem de cada face, o crédito e o preço e vai para a URL, recarregar mantém, voltar à representativa tira o parâmetro, filtro e \"Mais baratas\" e \"Em português\" (botão no desktop, caixa no celular), teclado (Enter abre, setas, Enter escolhe, Esc fecha, o foco volta ao combobox), Português com impressão escolhida, carta sem impressões, erro com \"Tentar de novo\", e os eventos `printings_open`/`printing_select`. `a11y.spec.ts`: a lista aberta (menu e gaveta) e no alto contraste, sem violação (espera a transição do menu terminar, senão a meia-opacidade falha o contraste). Ajustados em `detail.spec.ts` os dois testes que liam a impressão no crédito. Suíte inteira: 166 testes passaram (8 pulados, como antes), e o build do PWA.",
         "testStrategy": "npm run test:e2e verde no desktop e no mobile; nenhuma violação do axe-core.",
         "priority": "medium",
         "dependencies": [
           "117"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-11-30T12:00:00.000Z"
+        "updatedAt": "2026-11-30T22:40:00.000Z"
       },
       {
         "id": "119",
@@ -1658,9 +1658,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-30T22:00:00.000Z",
+      "lastModified": "2026-11-30T22:40:00.000Z",
       "taskCount": 119,
-      "completedCount": 112,
+      "completedCount": 113,
       "tags": [
         "master"
       ]

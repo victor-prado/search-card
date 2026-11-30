@@ -16,6 +16,7 @@
   "colorIdentity": ["R", "U"],
   "rarity": "uncommon",
   "setCode": "dmr",
+  "setName": "Dominaria Remastered",
   "releasedAt": "2023-01-13",
   "imageUrl": "https://cards.scryfall.io/normal/front/1/8/18303862-4726-4136-814f-157aa7006579.jpg?1783918420",
   "artist": "David Martin & Franz Vohwinkel",
@@ -108,5 +109,6 @@
       "releasedAt": "2001-06-04"
     }
   },
-  "rulings": []
+  "rulings": [],
+  "printingsCount": 12
 }

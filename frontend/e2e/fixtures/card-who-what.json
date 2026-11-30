@@ -16,6 +16,7 @@
   "colorIdentity": ["B", "G", "R", "U", "W"],
   "rarity": "rare",
   "setCode": "und",
+  "setName": "Unsanctioned",
   "releasedAt": "2020-02-29",
   "imageUrl": "https://cards.scryfall.io/normal/front/f/e/fea4a077-718b-44af-87be-90df61aab643.jpg?1783931321",
   "artist": "Dan Frazier",
@@ -124,5 +125,6 @@
     }
   ],
   "translations": {},
-  "rulings": []
+  "rulings": [],
+  "printingsCount": 2
 }

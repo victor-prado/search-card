@@ -156,8 +156,10 @@ test('transform DFC: front and back panels, and the image flips', async ({ page 
       .getByRole('article', { name: 'Verso: Insectile Aberration' })
       .getByRole('img', { name: 'Indicador de cor: azul' }),
   ).toHaveClass(/ms-ci-u/);
-  // The representative printing's set under the image; its rarity, a chip beside the identity
-  await expect(page.getByText(/Impressão representativa: INR/)).not.toContainText('Comum');
+  // The representative printing's set in the "Impressão" combobox (proposal 015); its rarity, a chip beside the identity
+  await expect(
+    page.getByRole('button', { name: /^Impressão · 8 no total Innistrad Remastered INR/ }),
+  ).not.toContainText('Comum');
   await expect(page.locator('.detail__chip').filter({ hasText: 'Comum' })).toBeVisible();
 
   const image = page.locator('img.detail__image');
@@ -298,7 +300,7 @@ test('mana symbols in the text and the rulings are drawn, and named in Portugues
 
 test('single-faced card in Portuguese: printed text, its own image and artist', async ({
   page,
-}, testInfo) => {
+}) => {
   const raio = CARDS.bolt.translations.pt!;
   await page.goto(`/cards/${CARDS.bolt.id}`);
   const languages = page.getByRole('group', { name: 'Idioma do texto' });
@@ -320,13 +322,12 @@ test('single-faced card in Portuguese: printed text, its own image and artist', 
   // The Portuguese printing's image goes with its own artist (another one than the English printing's)
   await expect(page.locator('img.detail__image')).toHaveAttribute('src', raio.imageUrl!);
   await expect(page.getByText(`Ilustração: ${raio.artist}`)).toBeVisible();
-  await expect(page.getByText(/Impressão em português: CLB · 2022/)).toBeVisible();
-  if (testInfo.project.name === 'mobile') {
-    // Phones: the Portuguese printing on its own line, below the artist, not wrapped after a dot
-    const artist = await page.getByText(`Ilustração: ${raio.artist}`).boundingBox();
-    const printing = await page.getByText(/Impressão em português/).boundingBox();
-    expect(printing!.y).toBeGreaterThanOrEqual(artist!.y + artist!.height - 1);
-  }
+  // Which printing that image is: the "Impressão" combobox says it (proposal 015)
+  await expect(
+    page.getByRole('button', {
+      name: /^Impressão · \d+ no total Impressão em português CLB · 2022$/,
+    }),
+  ).toBeVisible();
   // Never translated
   await expect(page.getByText('não é preço de venda')).toBeVisible();
 

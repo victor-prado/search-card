@@ -168,6 +168,28 @@ test('detail: "Busca avançada" open (panel on the desktop, sheet on phones)', a
   await audit(page);
 });
 
+test('detail: the "Impressão" list open (menu on the desktop, sheet on phones)', async ({
+  page,
+}) => {
+  await page.goto(`/cards/${CARDS.delver.id}`);
+  await page.getByRole('button', { name: /^Impressão · 8 no total/ }).click();
+  await expect(page.getByRole('listbox', { name: 'Impressões' }).getByRole('option')).toHaveCount(
+    8,
+  );
+  // The menu fades in: half transparent, its colors would fail the contrast check
+  await expect(page.locator('.q-menu, .q-dialog__inner').first()).not.toHaveClass(/q-transition/);
+  await audit(page);
+});
+
+test('detail: the "Impressão" list in Windows high contrast', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto(`/cards/${CARDS.delver.id}?impressao=mid-47`);
+  await page.getByRole('button', { name: /^Impressão · 8 no total/ }).click();
+  await expect(page.getByRole('option', { selected: true })).toContainText('Midnight Hunt');
+  // Colors are the system's in this mode: the contrast rule is not the page's to meet
+  await audit(page, ['color-contrast']);
+});
+
 test('detail: in Portuguese', async ({ page }) => {
   await page.goto(`/cards/${CARDS.delver.id}?lang=pt`);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Investigador de Segredos/);

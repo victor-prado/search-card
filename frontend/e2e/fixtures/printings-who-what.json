@@ -1,0 +1,34 @@
+[
+  {
+    "id": "fea4a077-718b-44af-87be-90df61aab643",
+    "setCode": "und",
+    "setName": "Unsanctioned",
+    "collectorNumber": "75",
+    "lang": "en",
+    "releasedAt": "2020-02-29",
+    "rarity": "rare",
+    "imageUrl": "https://cards.scryfall.io/normal/front/f/e/fea4a077-718b-44af-87be-90df61aab643.jpg?1783931321",
+    "faces": [],
+    "artist": "Dan Frazier",
+    "priceUsd": 0.3,
+    "priceBrl": 1.51,
+    "inPortuguese": false,
+    "representative": true
+  },
+  {
+    "id": "8987644d-5a31-4a4e-9a8a-3d6260ed0fd6",
+    "setCode": "unh",
+    "setName": "Unhinged",
+    "collectorNumber": "120",
+    "lang": "en",
+    "releasedAt": "2004-11-19",
+    "rarity": "rare",
+    "imageUrl": "https://cards.scryfall.io/normal/front/8/9/8987644d-5a31-4a4e-9a8a-3d6260ed0fd6.jpg?1783944235",
+    "faces": [],
+    "artist": "Dan Frazier",
+    "priceUsd": 2.19,
+    "priceBrl": 11.03,
+    "inPortuguese": false,
+    "representative": false
+  }
+]

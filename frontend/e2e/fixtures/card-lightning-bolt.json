@@ -16,6 +16,7 @@
   "colorIdentity": ["R"],
   "rarity": "uncommon",
   "setCode": "msc",
+  "setName": "Marvel Super Heroes Commander",
   "releasedAt": "2026-06-26",
   "imageUrl": "https://cards.scryfall.io/normal/front/7/6/7673784e-db4b-43a1-8d55-1bb9fc1e284f.jpg?1783903008",
   "artist": "Milivoj Ćeran",
@@ -73,5 +74,6 @@
       "publishedAt": "2024-11-08",
       "comment": "If the target becomes illegal before Lightning Bolt resolves, it doesn't resolve."
     }
-  ]
+  ],
+  "printingsCount": 70
 }

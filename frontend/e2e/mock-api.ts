@@ -7,6 +7,12 @@ import delver from './fixtures/card-delver-of-secrets.json' with { type: 'json' 
 import fireIce from './fixtures/card-fire-ice.json' with { type: 'json' };
 import bolt from './fixtures/card-lightning-bolt.json' with { type: 'json' };
 import whoWhat from './fixtures/card-who-what.json' with { type: 'json' };
+import akkiPrintings from './fixtures/printings-akki-lavarunner.json' with { type: 'json' };
+import bonecrusherPrintings from './fixtures/printings-bonecrusher-giant.json' with { type: 'json' };
+import delverPrintings from './fixtures/printings-delver-of-secrets.json' with { type: 'json' };
+import fireIcePrintings from './fixtures/printings-fire-ice.json' with { type: 'json' };
+import boltPrintings from './fixtures/printings-lightning-bolt.json' with { type: 'json' };
+import whoWhatPrintings from './fixtures/printings-who-what.json' with { type: 'json' };
 
 /**
  * Fake backend for the E2E tests: answers every `/api/...` call in the browser from fixtures captured
@@ -14,6 +20,20 @@ import whoWhat from './fixtures/card-who-what.json' with { type: 'json' };
  * call Scryfall. Card images become a 1×1 PNG.
  */
 export const CARDS = { akki, bonecrusher, delver, fireIce, bolt, whoWhat };
+
+/** Every paper printing of each card (proposal 015), captured from the real API with them. */
+export const PRINTINGS = {
+  akki: akkiPrintings,
+  bonecrusher: bonecrusherPrintings,
+  delver: delverPrintings,
+  fireIce: fireIcePrintings,
+  bolt: boltPrintings,
+  whoWhat: whoWhatPrintings,
+};
+
+const printingsById = new Map<string, unknown[]>(
+  (Object.keys(CARDS) as Array<keyof typeof CARDS>).map((k) => [CARDS[k].id, PRINTINGS[k]]),
+);
 
 /**
  * A card with mana symbols in its text, its Portuguese text and a ruling (proposal 011). Not captured:
@@ -24,6 +44,7 @@ export const CARDS = { akki, bonecrusher, delver, fireIce, bolt, whoWhat };
 export const SYMBOLS_CARD = {
   ...bolt,
   id: '5011a1b0-0000-4000-8000-000000000011',
+  printingsCount: 0,
   name: 'Sol Ring',
   manaCost: '{1}',
   typeLine: 'Artifact',
@@ -73,6 +94,10 @@ export interface MockApi {
   thanks: string[] | null;
   /** Bodies of each usage report the page sent (POST /api/usage), in order. */
   usage: { visit?: unknown; events?: { name: string; props?: Record<string, string> }[] }[];
+  /** How many times the page asked for a card's printings. */
+  printingRequests: number;
+  /** Printings answer 500 while set. */
+  failPrintings: boolean;
 }
 
 export async function mockApi(page: Page): Promise<MockApi> {
@@ -85,6 +110,8 @@ export async function mockApi(page: Page): Promise<MockApi> {
     feedbackDelay: 0,
     thanks: [],
     usage: [],
+    printingRequests: 0,
+    failPrintings: false,
   };
 
   await page.route('https://cards.scryfall.io/**', (route) =>
@@ -168,6 +195,23 @@ export async function mockApi(page: Page): Promise<MockApi> {
           });
         }
         return json(route, search(params));
+      }
+      const [, printingsOf] = path.match(/^\/cards\/([^/]+)\/printings$/) ?? [];
+      if (printingsOf && byId.has(printingsOf)) {
+        api.printingRequests++;
+        if (api.failPrintings) {
+          return route.fulfill({
+            status: 500,
+            headers: CORS,
+            contentType: 'application/problem+json',
+            body: JSON.stringify({
+              type: 'about:blank',
+              title: 'Internal Server Error',
+              status: 500,
+            }),
+          });
+        }
+        return json(route, printingsById.get(printingsOf) ?? []);
       }
       const [, id] = path.match(/^\/cards\/([^/]+)$/) ?? [];
       if (id && byId.has(id)) return json(route, byId.get(id));
