@@ -73,6 +73,24 @@ class CardApiTests(
                 ('delver-oracle', 2, DATE '2011-09-22', 'The revealed card stays on top of your library.')
             """.trimIndent(),
         ).executeUpdate()
+        // Printings as the printings sync stores them (proposal 015): the representative one, a newer one with an
+        // image per face and a promo without price; the MID one also came out in Portuguese
+        em.createNativeQuery(
+            """
+            INSERT INTO card_printings (id, oracle_id, set_code, set_name, collector_number, lang, released_at, rarity,
+                                        image_url, faces, artist, price_usd) VALUES
+                ('delver-id', 'delver-oracle', 'tst', 'Test Set', '51', 'en', DATE '2011-09-30', 'common',
+                 'https://img.test/delver.jpg', NULL, 'Test Artist', 0.33),
+                ('delver-mid', 'delver-oracle', 'mid', 'Innistrad: Midnight Hunt', '47', 'en', DATE '2021-09-24', 'uncommon',
+                 'https://img.test/mid-front.jpg',
+                 CAST('[{"faceIndex": 1, "imageUrl": "https://img.test/mid-back.jpg", "artist": "Back Artist"},
+                        {"faceIndex": 0, "imageUrl": "https://img.test/mid-front.jpg", "artist": "Front Artist"}]' AS jsonb),
+                 'Front Artist', 0.28),
+                ('delver-promo', 'delver-oracle', 'pmid', 'Midnight Hunt Promos', '47s', 'en', DATE '2021-09-24', 'uncommon',
+                 'https://img.test/promo.jpg', NULL, 'Front Artist', NULL)
+            """.trimIndent(),
+        ).executeUpdate()
+        em.createNativeQuery("UPDATE card_translations SET printings = '{mid:47,isd:51}' WHERE oracle_id = 'delver-oracle'").executeUpdate()
     }
 
     // ─── autocomplete ───────────────────────────────────────
@@ -244,6 +262,49 @@ class CardApiTests(
     @Test
     fun `detail accepts the oracle id`() {
         assertThat(mvc.get().uri("/api/cards/bolt-oracle")).hasStatusOk().bodyJson().extractingPath("$.id").isEqualTo("bolt-id")
+    }
+
+    // ─── printings (proposal 015) ───────────────────────────
+
+    @Test
+    fun `detail counts the printings and names the representative one's set`() {
+        assertThat(mvc.get().uri("/api/cards/delver-id")).hasStatusOk().bodyJson()
+            .isLenientlyEqualTo("""{"printingsCount": 3, "setCode": "tst", "setName": "Test Set"}""")
+        assertThat(mvc.get().uri("/api/cards/bolt-id")).hasStatusOk().bodyJson()
+            .isLenientlyEqualTo("""{"printingsCount": 0, "setName": null}""")
+    }
+
+    @Test
+    fun `printings come newest first, with the representative and the Portuguese ones marked`() {
+        assertThat(mvc.get().uri("/api/cards/delver-id/printings")).hasStatusOk().bodyJson().isStrictlyEqualTo(
+            """
+            [
+              {"id": "delver-mid", "setCode": "mid", "setName": "Innistrad: Midnight Hunt", "collectorNumber": "47", "lang": "en",
+               "releasedAt": "2021-09-24", "rarity": "uncommon", "imageUrl": "https://img.test/mid-front.jpg",
+               "faces": [{"index": 0, "imageUrl": "https://img.test/mid-front.jpg", "artist": "Front Artist"},
+                         {"index": 1, "imageUrl": "https://img.test/mid-back.jpg", "artist": "Back Artist"}],
+               "artist": "Front Artist", "priceUsd": 0.28, "priceBrl": 1.54, "inPortuguese": true, "representative": false},
+              {"id": "delver-promo", "setCode": "pmid", "setName": "Midnight Hunt Promos", "collectorNumber": "47s", "lang": "en",
+               "releasedAt": "2021-09-24", "rarity": "uncommon", "imageUrl": "https://img.test/promo.jpg", "faces": [],
+               "artist": "Front Artist", "priceUsd": null, "priceBrl": null, "inPortuguese": false, "representative": false},
+              {"id": "delver-id", "setCode": "tst", "setName": "Test Set", "collectorNumber": "51", "lang": "en",
+               "releasedAt": "2011-09-30", "rarity": "common", "imageUrl": "https://img.test/delver.jpg", "faces": [],
+               "artist": "Test Artist", "priceUsd": 0.33, "priceBrl": 1.82, "inPortuguese": false, "representative": true}
+            ]
+            """.trimIndent(),
+        )
+    }
+
+    @Test
+    fun `printings accept the oracle id`() {
+        assertThat(mvc.get().uri("/api/cards/delver-oracle/printings")).hasStatusOk().bodyJson()
+            .extractingPath("$[*].id").isEqualTo(listOf("delver-mid", "delver-promo", "delver-id"))
+    }
+
+    @Test
+    fun `printings of a card without any are empty, and of an unknown card 404`() {
+        assertThat(mvc.get().uri("/api/cards/bolt-id/printings")).hasStatusOk().bodyJson().isEqualTo("[]")
+        assertThat(mvc.get().uri("/api/cards/missing/printings")).hasStatus(HttpStatus.NOT_FOUND)
     }
 
     @Test

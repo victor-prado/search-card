@@ -3,7 +3,9 @@ package com.victor.mtgcardsearch.card.service
 import com.victor.mtgcardsearch.card.domain.CachedCard
 import com.victor.mtgcardsearch.card.domain.CardDetail
 import com.victor.mtgcardsearch.card.domain.CardFace
+import com.victor.mtgcardsearch.card.domain.CardPrinting
 import com.victor.mtgcardsearch.card.repository.CachedCardRepository
+import com.victor.mtgcardsearch.card.repository.CardPrintingRepository
 import com.victor.mtgcardsearch.card.repository.CardRulingRepository
 import com.victor.mtgcardsearch.card.repository.CardTranslationRepository
 import com.victor.mtgcardsearch.price.domain.ExchangeRate
@@ -14,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional
 
 /**
  * Card detail: the representative printing, all faces, the legality table, the official translations and
- * the Wizards rulings.
+ * the Wizards rulings; and, apart, every paper printing of the card (proposal 015).
  * Reads only the local catalog.
  */
 @Service
@@ -23,6 +25,7 @@ class CardDetailService(
     private val cardRepository: CachedCardRepository,
     private val translationRepository: CardTranslationRepository,
     private val rulingRepository: CardRulingRepository,
+    private val printingRepository: CardPrintingRepository,
     private val exchangeRateRepository: ExchangeRateRepository,
 ) {
 
@@ -30,10 +33,18 @@ class CardDetailService(
      * The card with Scryfall ID [id], or null. Also accepts an oracle ID, so links keep working after
      * Scryfall picks a new representative printing (which changes the card's id).
      */
-    fun getCardDetail(id: String): CardDetail? =
-        (cardRepository.findByIdOrNull(id) ?: cardRepository.findByOracleId(id))?.toDetail(exchangeRateRepository.latest())
+    fun getCardDetail(id: String): CardDetail? = find(id)?.toDetail(exchangeRateRepository.latest())
 
-    private fun CachedCard.toDetail(rate: ExchangeRate?) = CardDetail(
+    /**
+     * Every paper printing of the card with Scryfall ID (or oracle ID) [id], newest first, or null when the card
+     * does not exist. Empty for online-only cards, and before the first printings sync.
+     */
+    fun getPrintings(id: String): List<CardPrinting>? =
+        find(id)?.let { printingRepository.findByOracleId(it.oracleId, it.id) }
+
+    private fun find(id: String) = cardRepository.findByIdOrNull(id) ?: cardRepository.findByOracleId(id)
+
+    private fun CachedCard.toDetail(rate: ExchangeRate?) = printingRepository.summary(oracleId, id).let { printings -> CardDetail(
         id = id,
         oracleId = oracleId,
         name = name,
@@ -51,6 +62,7 @@ class CardDetailService(
         colorIdentity = colorIdentity,
         rarity = rarity,
         setCode = setCode,
+        setName = printings.representativeSetName,
         releasedAt = releasedAt,
         imageUrl = imageUrl,
         artist = artist,
@@ -62,7 +74,8 @@ class CardDetailService(
         faces = faces.map { it.toDetail() }, // @OrderBy faceIndex
         translations = translationRepository.findByOracleId(oracleId),
         rulings = rulingRepository.findByOracleId(oracleId),
-    )
+        printingsCount = printings.printings,
+    ) }
 
     private fun CardFace.toDetail() = CardDetail.Face(
         index = faceIndex,

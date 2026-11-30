@@ -28,6 +28,8 @@ data class CardDetail(
     /** Rarity and set of the representative printing. */
     val rarity: String?,
     val setCode: String?,
+    /** Name of the representative printing's set; null when that printing is online-only (not in card_printings). */
+    val setName: String? = null,
     val releasedAt: LocalDate?,
     val imageUrl: String?,
     /** Must stay visible next to the image (PRD §8). */
@@ -51,6 +53,11 @@ data class CardDetail(
     val translations: Map<String, Translation> = emptyMap(),
     /** Wizards rulings (proposal 007), in English as published, oldest first; empty without any. */
     val rulings: List<Ruling> = emptyList(),
+    /**
+     * How many paper printings the card has (proposal 015): the "Impressão" combobox shows the total and only
+     * loads the list (`GET /api/cards/{id}/printings`) when opened. 0 for online-only cards.
+     */
+    val printingsCount: Int = 0,
 ) {
     data class Face(
         val index: Int,

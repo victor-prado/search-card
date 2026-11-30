@@ -8,6 +8,6 @@ package com.victor.mtgcardsearch.sync.service
 object PrintingKey {
     fun of(set: String, collectorNumber: String) = "$set:$collectorNumber"
 
-    /** The same key in SQL, over card_printings columns. */
-    const val SQL = "(set_code || ':' || collector_number)"
+    /** The same key in SQL, over the card_printings row aliased [alias]. */
+    fun sql(alias: String) = "($alias.set_code || ':' || $alias.collector_number)"
 }

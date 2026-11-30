@@ -28,6 +28,7 @@ const base: CardDetail = {
   colorIdentity: ['R'],
   rarity: 'common',
   setCode: 'lea',
+  setName: 'Limited Edition Alpha',
   releasedAt: '1993-08-05',
   imageUrl: 'https://img/bolt.jpg',
   artist: 'Christopher Rush',
@@ -39,6 +40,7 @@ const base: CardDetail = {
   faces: [],
   translations: {},
   rulings: [],
+  printingsCount: 1,
 };
 
 const face = (index: number, name: string, imageUrl: string | null = null) => ({

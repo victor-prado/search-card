@@ -1,6 +1,13 @@
 import type { AxiosInstance, AxiosRequestConfig } from 'axios';
 import { http } from './http';
-import type { CardDetail, CardSuggestion, CardSummary, Page, SearchParams } from '@/types/api';
+import type {
+  CardDetail,
+  CardPrinting,
+  CardSuggestion,
+  CardSummary,
+  Page,
+  SearchParams,
+} from '@/types/api';
 
 /** Per-call options; `signal` aborts the request (e.g. when a newer autocomplete query starts). */
 export type RequestOptions = Pick<AxiosRequestConfig, 'signal'>;
@@ -49,6 +56,12 @@ export function createCardApi(client: AxiosInstance) {
     /** By Scryfall ID or oracle ID; rejects with a 404 `ApiError` if the card does not exist. */
     async getCard(id: string, options: RequestOptions = {}): Promise<CardDetail> {
       const res = await client.get<CardDetail>(cardPath(id), options);
+      return res.data;
+    },
+
+    /** Every paper printing of the card, newest first (proposal 015); 404 `ApiError` if the card does not exist. */
+    async printings(id: string, options: RequestOptions = {}): Promise<CardPrinting[]> {
+      const res = await client.get<CardPrinting[]>(`${cardPath(id)}/printings`, options);
       return res.data;
     },
   };

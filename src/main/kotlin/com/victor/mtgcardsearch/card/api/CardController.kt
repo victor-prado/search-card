@@ -1,6 +1,7 @@
 package com.victor.mtgcardsearch.card.api
 
 import com.victor.mtgcardsearch.card.domain.CardDetail
+import com.victor.mtgcardsearch.card.domain.CardPrinting
 import com.victor.mtgcardsearch.card.domain.CardSuggestion
 import com.victor.mtgcardsearch.card.domain.CardSummary
 import com.victor.mtgcardsearch.card.domain.SearchCriteria
@@ -71,4 +72,12 @@ class CardController(
         usage.viewedCard(card.id)
         return card
     }
+
+    /**
+     * Every paper printing of the card, newest first (proposal 015); 404 if the card is unknown, empty for
+     * online-only cards. Only the "Impressão" combobox asks for it, when opened: not counted as a card view.
+     */
+    @GetMapping("/{id}/printings")
+    fun printings(@PathVariable id: String): List<CardPrinting> =
+        detailService.getPrintings(id) ?: throw NotFoundException("Card '$id' not found")
 }

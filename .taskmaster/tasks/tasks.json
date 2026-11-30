@@ -1588,16 +1588,16 @@
         "id": "115",
         "title": "Backend: GET /api/cards/{id}/printings",
         "description": "Proposta 015 (docs/produto/propostas/015-impressoes-no-detalhe.md). O endpoint que o combobox chama ao abrir: todas as impressões da carta, com preço em reais e o selo de português.",
-        "details": "- `GET /api/cards/{id}/printings` (aceita o `oracle_id`, como o detalhe): `[{id, setCode, setName, collectorNumber, releasedAt, rarity, imageUrl, faces[{index, imageUrl}], artist, priceUsd, priceBrl, inPortuguese, representative}]`, da mais nova à mais antiga (a ordem por preço fica no frontend; a lista é curta). `priceBrl` pela cotação mais recente, como a busca (`PRICE_BRL_SQL`). `representative` = o `id` de `cached_cards`. 404 se a carta não existir; `[]` antes do primeiro sync das impressões.\n- O `GET /api/cards/{id}` não muda (o detalhe não fica mais pesado), a não ser por um `printingsCount` se o combobox precisar mostrar o total sem a lista — decidir junto com a tarefa 117.\n- `Cache-Control` curto, como o `/api/thanks`, se fizer sentido.\n- `usage`: contar a chamada? Não — os eventos do navegador (tarefa 116) bastam.\n- Atualizar `frontend/src/types/api.ts` e `services/api/cards.ts` (`cardApi.printings(id, signal)`), com as respostas capturadas para os E2E.\n\nNota da tarefa 113: 809 cartas do catálogo não têm impressão de papel (só online: Alchemy e afins) e ficam sem linha em `card_printings` — o endpoint devolve `[]` e o combobox não aparece. Em ~1,9 mil cartas a impressão representativa é digital (MTGO, Arena; ex.: sets me1–me4, tpr, vma, hbg) e não está na tabela: `representative` não marca nenhuma, e o combobox começa na imagem da representativa sem opção marcada — decidir aqui ou na 117 se começa na impressão de papel mais recente.",
+        "details": "- `GET /api/cards/{id}/printings` (aceita o `oracle_id`, como o detalhe): `[{id, setCode, setName, collectorNumber, releasedAt, rarity, imageUrl, faces[{index, imageUrl}], artist, priceUsd, priceBrl, inPortuguese, representative}]`, da mais nova à mais antiga (a ordem por preço fica no frontend; a lista é curta). `priceBrl` pela cotação mais recente, como a busca (`PRICE_BRL_SQL`). `representative` = o `id` de `cached_cards`. 404 se a carta não existir; `[]` antes do primeiro sync das impressões.\n- O `GET /api/cards/{id}` não muda (o detalhe não fica mais pesado), a não ser por um `printingsCount` se o combobox precisar mostrar o total sem a lista — decidir junto com a tarefa 117.\n- `Cache-Control` curto, como o `/api/thanks`, se fizer sentido.\n- `usage`: contar a chamada? Não — os eventos do navegador (tarefa 116) bastam.\n- Atualizar `frontend/src/types/api.ts` e `services/api/cards.ts` (`cardApi.printings(id, signal)`), com as respostas capturadas para os E2E.\n\nNota da tarefa 113: 809 cartas do catálogo não têm impressão de papel (só online: Alchemy e afins) e ficam sem linha em `card_printings` — o endpoint devolve `[]` e o combobox não aparece. Em ~1,9 mil cartas a impressão representativa é digital (MTGO, Arena; ex.: sets me1–me4, tpr, vma, hbg) e não está na tabela: `representative` não marca nenhuma, e o combobox começa na imagem da representativa sem opção marcada — decidir aqui ou na 117 se começa na impressão de papel mais recente.\n\nFeito: `GET /api/cards/{id}/printings` (`CardController.printings` → `CardDetailService.getPrintings` → `CardPrintingRepository`), aceita o oracle_id, 404 para carta desconhecida, `[]` sem impressões; ordem `released_at DESC`, depois set e número. `inPortuguese` por `PrintingKey.sql(\"p\") = ANY (t.printings)`; `priceBrl` como a busca. Decidido com a 117: o detalhe ganha `printingsCount` e `setName` (da representativa, `null` quando ela é só digital), para o combobox fechado mostrar o total e a edição sem pedir a lista; a lista só vem ao abrir. Sem Cache-Control e sem contar uso (não é detalhe aberto). Forest (880 impressões) em ~4 ms. Frontend: `CardPrinting`/`CardPrintingFace` em `types/api.ts`, `setName` e `printingsCount` em `CardDetail`, `cardApi.printings(id, options)` com teste. As fixtures do E2E ficam para a 118. Testes: 5 novos em `CardApiTests`.",
         "testStrategy": "./gradlew test: ordem, representativa marcada, preço em reais com e sem cotação, inPortuguese pela coluna da tarefa 114, 404 e lista vazia; teste de ponta a ponta do controller.",
         "priority": "high",
         "dependencies": [
           "113",
           "114"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-11-30T17:00:00.000Z"
+        "updatedAt": "2026-11-30T21:00:00.000Z"
       },
       {
         "id": "116",
@@ -1658,9 +1658,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-30T20:40:00.000Z",
+      "lastModified": "2026-11-30T21:00:00.000Z",
       "taskCount": 119,
-      "completedCount": 109,
+      "completedCount": 110,
       "tags": [
         "master"
       ]

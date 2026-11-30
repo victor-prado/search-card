@@ -99,6 +99,8 @@ export interface CardDetail {
   colorIdentity: Color[];
   rarity: Rarity | null;
   setCode: string | null;
+  /** Name of the representative printing's set; null when that printing is online-only (proposal 015). */
+  setName: string | null;
   releasedAt: string | null;
   imageUrl: string | null;
   artist: string | null;
@@ -120,6 +122,47 @@ export interface CardDetail {
   translations: Partial<Record<TranslationLang, CardTranslation>>;
   /** Wizards rulings (proposal 007), in English as published, oldest first; empty without any. */
   rulings: CardRuling[];
+  /**
+   * How many paper printings the card has (proposal 015); 0 for online-only cards. The list itself comes from
+   * `cardApi.printings`, only when the "Impressão" combobox opens.
+   */
+  printingsCount: number;
+}
+
+/** `GET /api/cards/{id}/printings` item (`card/domain/CardPrinting.kt`): one paper printing of a card. */
+export interface CardPrinting {
+  /** Scryfall ID of this printing. */
+  id: string;
+  setCode: string;
+  setName: string;
+  /** Text: "51", "51s", "★12". */
+  collectorNumber: string;
+  /** "en", or the only language the printing came out in. */
+  lang: string;
+  /** ISO date. */
+  releasedAt: string;
+  rarity: Rarity | null;
+  /** Scryfall's `normal` image; for transform / modal DFCs, the front's. */
+  imageUrl: string | null;
+  /** Only when the faces have their own image (transform / modal DFC); empty otherwise. */
+  faces: CardPrintingFace[];
+  /** Must stay visible next to the image (PRD §8). */
+  artist: string | null;
+  /** Non-foil; estimate only (PRD §8). */
+  priceUsd: number | null;
+  /** `priceUsd` in reais at the newest rate (proposal 009); null without a price or a rate. */
+  priceBrl: number | null;
+  /** The set also came out in Portuguese. */
+  inPortuguese: boolean;
+  /** The printing the rest of the app shows (`CardDetail.id`). */
+  representative: boolean;
+}
+
+/** A face of a printing with its own image (`CardPrinting.Face`), same `index` as in `CardDetail.faces`. */
+export interface CardPrintingFace {
+  index: number;
+  imageUrl: string;
+  artist: string | null;
 }
 
 /** One Wizards ruling of a card. */

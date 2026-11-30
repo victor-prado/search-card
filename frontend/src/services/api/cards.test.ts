@@ -108,6 +108,14 @@ describe('cardApi', () => {
     expect(url).toBe('http://api.test/api/cards/a%2Fb%3Fc');
   });
 
+  it('asks for the printings of a card under its escaped id', async () => {
+    const { api, urls } = fakeApi({ status: 200, data: [{ id: 'p1' }] });
+
+    await expect(api.printings('delver')).resolves.toEqual([{ id: 'p1' }]);
+
+    expect(urls).toEqual(['http://api.test/api/cards/delver/printings']);
+  });
+
   it('turns a problem+json 404 into an ApiError', async () => {
     const { api } = fakeApi({
       status: 404,
