@@ -68,7 +68,7 @@ search-card/
 ├── Dockerfile · .dockerignore · render.yaml   # imagem do backend (CDS) e Blueprint do Render — ver §7
 ├── .github/workflows/ci.yml            # CI (testes do backend e do frontend a cada push) — ver §7
 ├── build.gradle.kts · settings.gradle.kts · gradlew
-├── docs/mockup/mockup.html             # mockup do frontend: 15 telas + diálogo de feedback (desktop e mobile), identidade Joinha — ver §5.1
+├── docs/mockup/mockup.html             # mockup do frontend: 17 telas + diálogo de feedback (desktop e mobile), identidade Joinha — ver §5.1
 ├── docs/mockup/historico/              # mockups anteriores: mockup-arcana.html (Gota Arcana, tarefas 42–51) e mockup-ze.html (Zé Maninha, tarefas 18–41)
 ├── docs/marca/                         # identidade Joinha; a Gota Arcana e a do Zé em docs/marca/historico/
 ├── docs/banco-local.md · docs/performance.md   # banco local · medições e relevância da busca (Fase 4)

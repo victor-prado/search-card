@@ -1,0 +1,90 @@
+# 015 — Impressões no detalhe da carta
+
+**Status:** aprovada (2026-11-30)
+
+## O problema
+
+O detalhe mostra uma impressão só de cada carta, a representativa que o Scryfall escolhe. Quem quer
+ver a arte de outra edição, saber em que edições a carta saiu (e quais saíram em português) ou
+achar a versão mais barata não consegue: precisa ir ao Scryfall ou à LigaMagic.
+
+## Evidência
+
+- Intuição e pedido do autor (2026-11-30).
+- A proposta 010 já tinha explorado "trocar a edição no detalhe" e deixado para depois, porque estava
+  no "Não" da visão.
+- Não há ainda feedback do "Opine" pedindo isso; os eventos abaixo dizem se as pessoas usam.
+
+## A menor versão
+
+O visual está no [mockup](../../mockup/mockup.html): "Detalhe da carta (DFC) — desktop", "Impressões
+— combobox aberto, desktop", "Detalhe da carta — mobile" e "Impressões — gaveta, mobile".
+
+- **A busca não muda:** continua uma carta por resultado, com a imagem e o preço da impressão
+  representativa. As impressões só aparecem no detalhe.
+- **Combobox "Impressão"** logo abaixo da imagem e do crédito do artista, com o total ("Impressão ·
+  7 no total"). Fechado, mostra a impressão que está na tela: miniatura, nome da edição, código,
+  ano e preço em reais. Começa na representativa.
+- **Aberto no desktop:** uma lista sob o combobox, com um campo "Filtrar por edição ou ano…", a
+  ordem "Mais novas" (padrão) ou "Mais baratas" e o filtro "Em português". Cada opção: miniatura,
+  edição, código, ano, raridade, os selos "em português" (a edição saiu também em português) e
+  "representativa", e o preço; a escolhida com ✓. Teclado e leitor de tela como num combobox com
+  lista (`role="combobox"` + `listbox`).
+- **Aberto no celular:** uma gaveta de baixo ("Impressão · 58"), com a mesma busca, a ordem e a caixa
+  "Só as que saíram em português".
+- **Escolher uma impressão** troca a imagem, o crédito do artista, a edição e o preço (o aviso do
+  preço diz de qual impressão é). Texto Oracle, faces, formatos e notas de regras são da carta e não
+  mudam. A escolha vai para a URL como `?impressao=<set>-<número>` (`?impressao=mid-47`), com
+  `router.replace`, para um link abrir na mesma impressão; sem o parâmetro, a representativa.
+- **Português escolhido:** sem impressão escolhida, a imagem em português continua a de hoje (a da
+  tradução). Com uma impressão escolhida, vale a imagem dela, como o Scryfall a traz.
+- **Preço:** o de hoje de cada impressão, não foil, em reais (proposta 009). Sem preço, "—".
+- **Métricas** (lista fechada, proposta 008): `printings_open` ao abrir o combobox e
+  `printing_select` ao escolher uma impressão (com a posição na lista e a ordem usada).
+
+### Dados
+
+- **Impressões:** do bulk **Default Cards** do Scryfall (uma linha por impressão, em inglês ou na
+  única língua em que saiu), num job próprio no `SyncScheduler`, como as notas de regras: pula
+  quando o `updated_at` não mudou, lê fora da transação e troca a tabela numa transação curta.
+  Guarda por impressão: id do Scryfall, `oracle_id`, set, nome da edição, número, data, raridade,
+  imagem, artista e preço em dólar. Os layouts fora do catálogo (§4.5 da arquitetura) e as
+  impressões só digitais ficam de fora.
+- **"Em português":** o sync das traduções (All Cards, semanal) já lê toda linha em português; passa
+  a guardar também os sets em que cada carta saiu em português.
+- **API:** `GET /api/cards/{id}/printings`, só quando o combobox abre (o detalhe não fica mais
+  pesado). Tamanho do arquivo, tempo do sync no Render e espaço no banco: medir antes de decidir o
+  horário do job (o limite do Postgres é 1 GB).
+
+## Como saber se deu certo
+
+- `printings_open` em pelo menos 10% dos detalhes abertos, um mês depois do lançamento; e
+  `printing_select` na maioria das aberturas.
+- Se ficar perto de zero, o combobox sai e a tabela das impressões é apagada (como o histórico de
+  preço na proposta 010).
+- A busca continua respondendo em menos de um segundo (princípio 5): ela não lê a tabela nova.
+
+## Fora desta proposta
+
+- **Filtro por edição na busca e uma linha por impressão nos resultados:** continuam no "Não" da
+  visão.
+- **Preço foil e de outras moedas ou lojas.**
+- **A imagem em português de cada edição:** só a impressão da tradução tem imagem em português.
+- **Comparar impressões lado a lado** ou um gráfico de preço por edição.
+
+## Princípios da visão
+
+- **Princípio 1 (uma carta = um resultado):** muda. A busca continua devolvendo cartas, mas o
+  detalhe passa a deixar escolher a impressão. A visão diz isso no princípio, e o "navegador de
+  impressões" sai do "Não"; o filtro por edição fica.
+- **Princípio 5 (rápido e leve):** as impressões só são pedidas quando o combobox abre.
+- **Princípio 6 (Scryfall e Wizards):** a imagem de cada impressão vai sem alteração, com o crédito
+  do artista dela, e o preço continua estimativa.
+
+## Decisões
+
+- **2026-11-30 — combobox em vez de uma seção:** a primeira prévia tinha uma seção "Impressões" entre
+  as notas de regras e o preço; o combobox perto da imagem deixa claro o que muda ao escolher e não
+  alonga o detalhe. A seção saiu.
+- **2026-11-30 — só no detalhe:** a busca segue com uma carta por resultado, para não perder o que o
+  princípio 1 protege (resultados sem repetição).

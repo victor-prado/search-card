@@ -24,7 +24,8 @@ Uma busca de cartas e uma página de detalhe, numa PWA que funciona bem no celul
 - busca pelo nome, em inglês ou em português, tolerante a erro de digitação, e pelo texto da carta;
 - filtros por cor, identidade de cor, tipo, valor de mana, raridade e formato;
 - detalhe com texto Oracle (e o texto impresso em português, quando existe), faces das cartas de
-  duas faces, preço estimado e a legalidade em cada formato;
+  duas faces, preço estimado e a legalidade em cada formato, e a escolha entre as impressões da
+  carta;
 - um canal de feedback anônimo ("Opine").
 
 Está em **beta**, com as primeiras pessoas usando.
@@ -35,7 +36,8 @@ Valem para qualquer feature, nova ou antiga. Uma proposta que contrarie um deles
 por que, e mudar este documento junto.
 
 1. **Uma carta = um resultado.** A busca devolve cartas, não impressões. Cada carta tem uma imagem
-   e um preço representativos.
+   e um preço representativos; no detalhe, dá para trocar pela imagem e pelo preço de outra
+   impressão, mas o texto e a legalidade são sempre os da carta.
 2. **Só tradução oficial.** O português é o que foi impresso pela Wizards. Nada de tradução
    automática: um texto errado pode enganar numa regra.
 3. **Grátis e sem anúncio.** Consultar cartas não custa nada, sem limite.
@@ -60,8 +62,8 @@ Esta é a visão de hoje; o uso real pode mudá-la. Cada item volta a ser discut
 
 **Não**, a não ser que o feedback mostre o contrário:
 
-- **Navegador de impressões e comparação por edição**, filtro por edição — contrariam o
-  princípio 1.
+- **Filtro por edição e uma linha por impressão na busca** — contrariam o princípio 1. (Ver as
+  impressões no detalhe entrou pela [proposta 015](propostas/015-impressoes-no-detalhe.md).)
 - **Buscas salvas** — uma busca já é um link que pode ser guardado ou compartilhado.
 - **Spring Security** — sem contas, não há o que proteger. Volta a ser avaliado junto com a
   proposta de contas, que quase certamente vai precisar dele (ou de algo equivalente).
@@ -77,6 +79,12 @@ comportamento ([proposta 008](propostas/008-metricas-de-comportamento.md)) mostr
 feedback do "Opine" e o que se ouve de quem usa continuam valendo.
 
 ## Histórico
+
+- **2026-11-30** — princípio 1, "O que o Mana Bem é hoje" e o "Não": o detalhe passa a deixar
+  escolher a impressão ([proposta 015](propostas/015-impressoes-no-detalhe.md)), e o navegador de
+  impressões sai do "Não". A busca continua com uma carta por resultado; o filtro por edição
+  continua fora. Por quê: ver a arte de outra edição, as edições em português e a versão mais barata
+  é uma consulta comum de quem joga, e cabe no detalhe sem mudar a busca.
 
 - **2026-11-03** — "O que o Mana Bem é hoje": o detalhe mostra só o preço de hoje, sem a
   tendência ([proposta 010](propostas/010-sem-historico-de-preco.md)): o gráfico não mostrou uso e o

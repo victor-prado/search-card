@@ -11,8 +11,8 @@ Consulte esses dois documentos antes de implementar qualquer funcionalidade. A v
 
 ## Pontos que não podem ser esquecidos
 
-- **Escopo:** o que está dentro e fora é da [visão](docs/produto/visao.md). Hoje: busca, detalhe de carta e o feedback anônimo. Contas/login, coleção, decks e monetização são "ainda não" — só entram por uma proposta aprovada; impressões/comparação por edição, buscas salvas e Spring Security são "não". Sem proposta aprovada, não adicione tabelas de usuário nem autenticação.
-- **Uma carta = um resultado:** a ingestão usa o bulk **Oracle Cards** do Scryfall, não o Default Cards. Não há filtro por set. Cartas em português (PRD §3.5): só a tradução oficial, uma por carta, tirada do bulk **All Cards** num sync separado e no máximo semanal; nada de tradução automática.
+- **Escopo:** o que está dentro e fora é da [visão](docs/produto/visao.md). Hoje: busca, detalhe de carta e o feedback anônimo. Contas/login, coleção, decks e monetização são "ainda não" — só entram por uma proposta aprovada; filtro por set, buscas salvas e Spring Security são "não". Sem proposta aprovada, não adicione tabelas de usuário nem autenticação.
+- **Uma carta = um resultado:** a ingestão usa o bulk **Oracle Cards** do Scryfall, não o Default Cards. Outras impressões, só no detalhe (proposta 015). Cartas em português (PRD §3.5): só a tradução oficial, uma por carta, tirada do bulk **All Cards** num sync separado e no máximo semanal; nada de tradução automática.
 - **Stack:** Kotlin + Spring Boot 4.x (Spring Web, Spring Data JPA), PostgreSQL 16+ com `pg_trgm`, Flyway, Quasar (Vue 3 + TS) no frontend.
 - **Layout:** o backend fica na raiz do repo, pacote `com.victor.mtgcardsearch` (sem `_`; nome do projeto: `mtg-card-search`), organizado por feature (`card`, `price`, `sync`, `common`). O frontend vai em `frontend/`.
 - **Migrações:** SQL versionado em `src/main/resources/db/migration/`. Nunca edite uma migração já aplicada; `git pull` antes de criar uma nova.

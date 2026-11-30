@@ -1559,12 +1559,107 @@
         "status": "done",
         "subtasks": [],
         "updatedAt": "2026-11-12T18:00:00.000Z"
+      },
+      {
+        "id": "113",
+        "title": "Backend: sync das impressões (Default Cards)",
+        "description": "Proposta 015 (docs/produto/propostas/015-impressoes-no-detalhe.md). Um job novo guarda todas as impressões de cada carta do catálogo, do bulk Default Cards do Scryfall, numa tabela própria.",
+        "details": "- Antes de codar, medir o bulk `default_cards` (tamanho compactado, linhas, tempo de leitura num núcleo com as opções de JVM do `Dockerfile`, memória) e anotar em `arquitetura.md`; com isso decidir se roda todo dia (quando o `updated_at` muda) ou no máximo semanal, como as traduções.\n- Migração V13: `card_printings` — `id` (UUID do Scryfall, PK), `oracle_id` (FK para `cached_cards.oracle_id`, `ON UPDATE CASCADE` / `ON DELETE CASCADE`), `set_code`, `set_name`, `collector_number`, `released_at`, `rarity`, `image_url` (e as imagens por face, em JSONB, para as DFC), `artist`, `price_usd`; índice por `(oracle_id, released_at DESC)`.\n- `sync/service/PrintingsSyncService.kt` (+ writer), no `SyncScheduler` depois das notas de regras, num `try` próprio, como `RulingsSyncService`: pula pelo `updated_at` do último sucesso (`sync_runs.kind = printings`), não baixa nada com o catálogo vazio, lê o arquivo fora da transação e troca a tabela (delete + insert em lote) numa transação curta com advisory lock próprio (`mtg-card-search:printings`). `User-Agent` e `Accept` em toda requisição.\n- Descarta: `oracle_id` fora do catálogo, os layouts ignorados do catálogo (§4.5) e as impressões só digitais (`digital = true`). `cards_upserted` = impressões gravadas, `cards_skipped` = descartadas.\n- `PRINTINGS_SYNC_ENABLED` (padrão `true`) no `application.properties`, no `.env.example` e no `render.yaml` (desligar no staging se o plano gratuito não aguentar).\n- Medir no staging ou localmente: duração, memória do processo e espaço da tabela depois de dois syncs (o limite do Postgres é 1 GB).",
+        "testStrategy": "./gradlew test: parse de uma impressão comum, de uma DFC (imagens por face), descarte de digital/layout ignorado/fora do catálogo, pulo pelo updated_at, troca da tabela, FK acompanhando a mudança de impressão representativa.",
+        "priority": "high",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-30T12:00:00.000Z"
+      },
+      {
+        "id": "114",
+        "title": "Backend: edições em português no sync das traduções",
+        "description": "Proposta 015 (docs/produto/propostas/015-impressoes-no-detalhe.md). O sync das traduções (All Cards, semanal) passa a guardar em que edições cada carta saiu em português, para o selo \"em português\" das impressões.",
+        "details": "- `TranslationSyncService` já lê toda linha com `\"lang\":\"pt\"`: juntar por `oracle_id` o conjunto de `set` (e o `collector_number`, se for preciso casar com a impressão em inglês) das impressões em português, além da melhor impressão de hoje.\n- Migração V14 (ou junto com a V13, se as duas tarefas forem no mesmo commit): coluna `pt_sets TEXT[]` em `card_translations` (ou uma tabela `card_printing_langs`, se o casamento por set + número precisar). A V14 apaga o registro do último sync das traduções, para o próximo preencher a coluna (como fez a V7).\n- Não muda a escolha da tradução nem a busca.\n- Conferir a memória: o conjunto por carta é pequeno, mas são ~40 mil linhas em português.",
+        "testStrategy": "./gradlew test: uma carta com duas edições em português guarda as duas; a escolha da melhor impressão não muda; a coluna fica vazia sem tradução.",
+        "priority": "medium",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-30T12:00:00.000Z"
+      },
+      {
+        "id": "115",
+        "title": "Backend: GET /api/cards/{id}/printings",
+        "description": "Proposta 015 (docs/produto/propostas/015-impressoes-no-detalhe.md). O endpoint que o combobox chama ao abrir: todas as impressões da carta, com preço em reais e o selo de português.",
+        "details": "- `GET /api/cards/{id}/printings` (aceita o `oracle_id`, como o detalhe): `[{id, setCode, setName, collectorNumber, releasedAt, rarity, imageUrl, faces[{index, imageUrl}], artist, priceUsd, priceBrl, inPortuguese, representative}]`, da mais nova à mais antiga (a ordem por preço fica no frontend; a lista é curta). `priceBrl` pela cotação mais recente, como a busca (`PRICE_BRL_SQL`). `representative` = o `id` de `cached_cards`. 404 se a carta não existir; `[]` antes do primeiro sync das impressões.\n- O `GET /api/cards/{id}` não muda (o detalhe não fica mais pesado), a não ser por um `printingsCount` se o combobox precisar mostrar o total sem a lista — decidir junto com a tarefa 117.\n- `Cache-Control` curto, como o `/api/thanks`, se fizer sentido.\n- `usage`: contar a chamada? Não — os eventos do navegador (tarefa 116) bastam.\n- Atualizar `frontend/src/types/api.ts` e `services/api/cards.ts` (`cardApi.printings(id, signal)`), com as respostas capturadas para os E2E.",
+        "testStrategy": "./gradlew test: ordem, representativa marcada, preço em reais com e sem cotação, inPortuguese pela coluna da tarefa 114, 404 e lista vazia; teste de ponta a ponta do controller.",
+        "priority": "high",
+        "dependencies": [
+          "113",
+          "114"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-30T12:00:00.000Z"
+      },
+      {
+        "id": "116",
+        "title": "Backend + frontend: eventos printings_open e printing_select",
+        "description": "Proposta 015 (docs/produto/propostas/015-impressoes-no-detalhe.md). Os dois eventos que dizem se as impressões são usadas, na lista fechada e no resumo semanal.",
+        "details": "- `usage/UsageEvents.kt`, `frontend/src/utils/usage-events.ts` e `docs/uso.md` (as três listas andam juntas): `printings_open` (sem propriedades) e `printing_select` com `position` (faixas, como as outras posições) e `sort` (`newest` | `cheapest`), e `pt_only` (`true` | `false`) se o filtro estiver ligado.\n- Resumo semanal (`WeeklyReport.kt`): \"Impressões: aberto N vezes em M detalhes; X trocas de impressão.\"\n- O Sobre, em \"De onde vêm os dados\", não precisa mudar (já diz que o uso é contado só em totais) — conferir.",
+        "testStrategy": "./gradlew test (aceita e descarta propriedades fora da lista; o resumo soma); npm test.",
+        "priority": "low",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-30T12:00:00.000Z"
+      },
+      {
+        "id": "117",
+        "title": "Frontend: combobox de impressões no detalhe",
+        "description": "Proposta 015 (docs/produto/propostas/015-impressoes-no-detalhe.md). O combobox \"Impressão\" abaixo da imagem: lista no desktop, gaveta no celular; escolher troca imagem, crédito, edição e preço.",
+        "details": "Referência visual: `docs/mockup/mockup.html`, telas \"Detalhe da carta (DFC) — desktop\", \"Impressões — desktop\", \"Detalhe da carta — mobile\" e \"Impressões — mobile\".\n- `components/PrintingSelect.vue`: rótulo \"Impressão · N no total\"; fechado, miniatura `small`, nome da edição, código, ano e preço em reais (`priceCurrency`). Abre com clique, Enter, Espaço ou seta para baixo; pede `cardApi.printings` só na primeira abertura (com carregando e erro discretos) e conta `printings_open`.\n- Desktop (≥ 1024 px): lista sob o combobox, com o campo \"Filtrar por edição ou ano…\" (sem acento, `findIgnoringAccents`), \"Mais novas\" / \"Mais baratas\" / \"Em português\" e as opções (miniatura, edição, código, ano, `RarityBadge`, selos \"em português\" e \"representativa\", preço; ✓ na escolhida). Padrão de acessibilidade de combobox com listbox (`aria-expanded`, `aria-activedescendant`, setas, Home/End, Esc fecha e devolve o foco). Avaliar o `QSelect` do Quasar com `use-input` antes de fazer do zero.\n- Celular e tablet: a mesma lista numa gaveta de baixo (\"Impressão · N\", fechar no topo), com a caixa \"Só as que saíram em português\".\n- Escolher: troca a imagem (por face nas DFC, com o \"Ver verso\" funcionando), o crédito do artista, a edição e o `CardPrice` (o aviso diz \"impressão de <edição> (<código>)\"); texto, faces, formatos e notas não mudam. Conta `printing_select`. A escolha vai para a URL como `?impressao=<set>-<número>` com `router.replace` (\"voltar\" continua indo para a busca); um link com o parâmetro abre nela; parâmetro desconhecido é ignorado.\n- Português: sem impressão escolhida, a imagem e o crédito da tradução, como hoje; com uma escolhida, os dela. O crédito deixa de dizer \"Impressão representativa: …\" (a edição está no combobox).\n- O \"Ver na LigaMagic\" continua pelo nome da carta.\n- Sem impressões (antes do primeiro sync, ou lista vazia), o combobox não aparece e o crédito volta a mostrar a impressão representativa.",
+        "testStrategy": "npm test (filtro sem acento, ordem por preço com nulos no fim, leitura/escrita de ?impressao=, troca de imagem e preço); npm run lint:check e typecheck; conferir no navegador contra o mockup, em 1440 px e 390 px.",
+        "priority": "high",
+        "dependencies": [
+          "115",
+          "116"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-30T12:00:00.000Z"
+      },
+      {
+        "id": "118",
+        "title": "Frontend: E2E e acessibilidade das impressões",
+        "description": "Proposta 015 (docs/produto/propostas/015-impressoes-no-detalhe.md). Testes de ponta a ponta do combobox, desktop e celular, com a API simulada, e o axe-core sem violações.",
+        "details": "- Capturar da API real (local, com o catálogo sincronizado) as respostas de `/printings` de Delver of Secrets (DFC), Lightning Bolt (muitas impressões, várias em português) e uma carta com uma impressão só; juntar às fixtures de `e2e/`.\n- Cenários: abrir, filtrar, ordenar por preço, só em português, escolher pelo teclado e pelo clique, a imagem e o preço trocam, a URL ganha `?impressao=`, recarregar abre na mesma, \"voltar\" vai para a busca; no celular, a gaveta.\n- `e2e/a11y.spec.ts`: o detalhe com o combobox fechado e aberto (desktop e celular), e no alto contraste do Windows.\n- Conferir que os eventos `printings_open` e `printing_select` saem com as propriedades certas.",
+        "testStrategy": "npm run test:e2e verde no desktop e no mobile; nenhuma violação do axe-core.",
+        "priority": "medium",
+        "dependencies": [
+          "117"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-30T12:00:00.000Z"
+      },
+      {
+        "id": "119",
+        "title": "Impressões: documentação e lançamento",
+        "description": "Proposta 015 (docs/produto/propostas/015-impressoes-no-detalhe.md). Arquitetura e CLAUDE.md descrevem as impressões como são, e a proposta 015 vira lançada depois de conferida no staging.",
+        "details": "- `arquitetura.md`: §1 (o \"Não há navegador de impressões\" e o diagrama com o Default Cards), §2 (ingestão), §4.2 e §4.5 (o job das impressões e as medições), §4.3 (o endpoint), §4.6 (`PRINTINGS_SYNC_ENABLED`), §5.1 (o combobox e as decisões de tela) e §5.2 (o componente), §6 (`card_printings` e o volume no limite de 1 GB), §8 (o \"nada de printings\" do escopo).\n- `CLAUDE.md`: a linha \"Uma carta = um resultado\" (a ingestão passa a usar também o Default Cards) e o \"Estado atual\" (backend, frontend, migrações V1–V14), sem passar de 1.200 palavras.\n- Fluxo de git do `CLAUDE.md`: CI verde, a `staging` conferida no site de homologação (*Manual Deploy* do serviço cujo último commit não mudou), a `main` só com a aprovação do usuário.\n- Depois de lançado: proposta 015 `lançada (data)` com \"O que se aprendeu\", e o índice em `docs/produto/README.md`. Um mês depois, olhar `printings_open` no resumo semanal (o critério da proposta).",
+        "testStrategy": "CI verde no último commit; o site de homologação conferido no celular e no desktop contra o mockup; o CLAUDE.md abaixo de 1.200 palavras.",
+        "priority": "low",
+        "dependencies": [
+          "117",
+          "118"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-11-30T12:00:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-12T18:00:00.000Z",
-      "taskCount": 112,
+      "lastModified": "2026-11-30T12:00:00.000Z",
+      "taskCount": 119,
       "completedCount": 107,
       "tags": [
         "master"
