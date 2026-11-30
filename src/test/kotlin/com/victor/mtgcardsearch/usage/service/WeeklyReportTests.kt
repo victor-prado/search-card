@@ -33,6 +33,9 @@ class WeeklyReportTests {
             EventCount("advanced_filters_open", emptyMap(), 2),
             EventCount("advanced_filters_open", mapOf("from" to "home"), 4),
             EventCount("advanced_filters_open", mapOf("from" to "card"), 5),
+            EventCount("printings_open", emptyMap(), 12),
+            EventCount("printing_select", mapOf("position" to "2-5", "sort" to "newest"), 6),
+            EventCount("printing_select", mapOf("position" to "1", "sort" to "cheapest", "pt_only" to "true"), 2),
         ),
         topCards = listOf("Lightning Bolt" to 30L, "Sol Ring" to 12L),
         zeroResults = listOf(ZeroResultCount("name", "contra magica", 7)),
@@ -60,7 +63,8 @@ class WeeklyReportTests {
             .contains("1. Lightning Bolt — 30")
             .contains("trocados para português: 25; com clique em \"Ver na LigaMagic\": 4; " +
                 "com as notas de regras abertas em \"Ver mais\": 3. ")
-            .contains("Busca avançada aberta: 6 na página inicial, 5 no detalhe da carta.")
+            .contains("Busca avançada aberta: 6 na página inicial, 5 no detalhe da carta. ")
+            .contains("Impressões: escolha aberta 12 vezes (3% dos detalhes), outra impressão escolhida 8 vezes.")
     }
 
     @Test

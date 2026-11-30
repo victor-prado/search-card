@@ -55,7 +55,10 @@ data class WeeklyReport(
             "com clique em \"Ver na LigaMagic\": ${count("price_link")}; " +
             "com as notas de regras abertas em \"Ver mais\": ${count("rulings_more")}. " +
             "Busca avançada aberta: ${advancedFromHome()} na página inicial, " +
-            "${events.filter { it.name == "advanced_filters_open" }.sum("from", "card")} no detalhe da carta.")
+            "${events.filter { it.name == "advanced_filters_open" }.sum("from", "card")} no detalhe da carta. " +
+            "Impressões: escolha aberta ${count("printings_open")} vezes " +
+            "(${pct(count("printings_open"), daily.n("detail.views"))} dos detalhes), outra impressão escolhida " +
+            "${count("printing_select")} vezes.")
         appendLine()
 
         appendLine("### Termos sem resultado")

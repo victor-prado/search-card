@@ -1603,13 +1603,13 @@
         "id": "116",
         "title": "Backend + frontend: eventos printings_open e printing_select",
         "description": "Proposta 015 (docs/produto/propostas/015-impressoes-no-detalhe.md). Os dois eventos que dizem se as impressões são usadas, na lista fechada e no resumo semanal.",
-        "details": "- `usage/UsageEvents.kt`, `frontend/src/utils/usage-events.ts` e `docs/uso.md` (as três listas andam juntas): `printings_open` (sem propriedades) e `printing_select` com `position` (faixas, como as outras posições) e `sort` (`newest` | `cheapest`), e `pt_only` (`true` | `false`) se o filtro estiver ligado.\n- Resumo semanal (`WeeklyReport.kt`): \"Impressões: aberto N vezes em M detalhes; X trocas de impressão.\"\n- O Sobre, em \"De onde vêm os dados\", não precisa mudar (já diz que o uso é contado só em totais) — conferir.",
+        "details": "- `usage/UsageEvents.kt`, `frontend/src/utils/usage-events.ts` e `docs/uso.md` (as três listas andam juntas): `printings_open` (sem propriedades) e `printing_select` com `position` (faixas, como as outras posições) e `sort` (`newest` | `cheapest`), e `pt_only` (`true` | `false`) se o filtro estiver ligado.\n- Resumo semanal (`WeeklyReport.kt`): \"Impressões: aberto N vezes em M detalhes; X trocas de impressão.\"\n- O Sobre, em \"De onde vêm os dados\", não precisa mudar (já diz que o uso é contado só em totais) — conferir.\n\nFeito: `printings_open` (sem propriedades) e `printing_select` com `position` (`1`, `2-5`, `6-20`, `21+`, na lista como mostrada), `sort` (`newest` | `cheapest`) e `pt_only` (`true` | `false`), em `UsageEvents.kt`, `usage-events.ts` e `docs/uso.md`; `api_error` ganha o endpoint `printings` (`apiEndpoint` reconhece `/cards/{id}/printings`). Resumo semanal: \"Impressões: escolha aberta N vezes (X% dos detalhes), outra impressão escolhida M vezes.\" — o critério da proposta (10% dos detalhes) sai direto do resumo. O Sobre não muda: já diz que o uso é contado só em totais. Testes: `UsageEventsTests`, `WeeklyReportTests`, `behavior.test.ts`.",
         "testStrategy": "./gradlew test (aceita e descarta propriedades fora da lista; o resumo soma); npm test.",
         "priority": "low",
         "dependencies": [],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-11-30T12:00:00.000Z"
+        "updatedAt": "2026-11-30T21:20:00.000Z"
       },
       {
         "id": "117",
@@ -1658,9 +1658,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-30T21:00:00.000Z",
+      "lastModified": "2026-11-30T21:20:00.000Z",
       "taskCount": 119,
-      "completedCount": 110,
+      "completedCount": 111,
       "tags": [
         "master"
       ]

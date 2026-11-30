@@ -17,6 +17,9 @@ class UsageEventsTests {
         assertThat(UsageEvents.canonicalProps("advanced_filters_open", emptyMap())).isEqualTo("")
         assertThat(UsageEvents.canonicalProps("advanced_filters_open", mapOf("from" to "home"))).isEqualTo("from=home")
         assertThat(UsageEvents.canonicalProps("advanced_filters_open", mapOf("from" to "card"))).isEqualTo("from=card")
+        assertThat(UsageEvents.canonicalProps("printings_open", emptyMap())).isEqualTo("")
+        assertThat(UsageEvents.canonicalProps("printing_select", mapOf("sort" to "cheapest", "position" to "21+", "pt_only" to "true")))
+            .isEqualTo("position=21+;pt_only=true;sort=cheapest")
     }
 
     @Test
@@ -31,6 +34,7 @@ class UsageEventsTests {
         assertThat(UsageEvents.canonicalProps("search_outcome", mapOf("outcome" to "bought"))).isNull()
         assertThat(UsageEvents.canonicalProps("detail_lang_pt", mapOf("card" to "bolt"))).isNull()
         assertThat(UsageEvents.canonicalProps("advanced_filters_open", mapOf("from" to "results"))).isNull()
+        assertThat(UsageEvents.canonicalProps("printing_select", mapOf("position" to "3"))).isNull()
     }
 
     @Test

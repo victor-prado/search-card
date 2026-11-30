@@ -62,6 +62,7 @@ describe('buckets', () => {
     expect(apiEndpoint(`${base}/cards/search?q=bolt`)).toBe('search');
     expect(apiEndpoint('/cards/autocomplete')).toBe('autocomplete');
     expect(apiEndpoint('/cards/abc-123')).toBe('detail');
+    expect(apiEndpoint('/cards/abc-123/printings')).toBe('printings');
     expect(apiEndpoint('/feedback')).toBe('feedback');
     expect(apiEndpoint('/thanks')).toBeNull();
     expect([

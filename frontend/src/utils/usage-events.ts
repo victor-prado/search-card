@@ -27,7 +27,7 @@ export const USAGE_EVENTS = {
     display: ['browser', 'standalone'],
   },
   api_error: {
-    endpoint: ['search', 'autocomplete', 'detail', 'feedback'],
+    endpoint: ['search', 'autocomplete', 'detail', 'printings', 'feedback'],
     kind: ['network', 'timeout', '4xx', '5xx'],
   },
   // How long a search took, as the browser saw it
@@ -41,6 +41,15 @@ export const USAGE_EVENTS = {
   // The advanced filters opened: "Filtros avançados" on the home page or "Busca avançada" on the card
   // detail (proposal 012)
   advanced_filters_open: { from: ['home', 'card'] },
+  // The "Impressão" combobox opened in the detail (proposal 015)
+  printings_open: {},
+  // Another printing chosen in it: its position in the list as shown, the order used and whether only the
+  // Portuguese ones were listed
+  printing_select: {
+    position: ['1', '2-5', '6-20', '21+'],
+    sort: ['newest', 'cheapest'],
+    pt_only: ['true', 'false'],
+  },
 } as const;
 
 type Events = typeof USAGE_EVENTS;

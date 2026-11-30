@@ -30,7 +30,7 @@ object UsageEvents {
             "display" to setOf("browser", "standalone"),
         ),
         "api_error" to mapOf(
-            "endpoint" to setOf("search", "autocomplete", "detail", "feedback"),
+            "endpoint" to setOf("search", "autocomplete", "detail", "printings", "feedback"),
             "kind" to setOf("network", "timeout", "4xx", "5xx"),
         ),
         // How long a search took, as the browser saw it
@@ -44,6 +44,15 @@ object UsageEvents {
         // The advanced filters opened: "Filtros avançados" on the home page or "Busca avançada" on the
         // card detail (proposal 012). Without `from`, sent before it existed: the home page
         "advanced_filters_open" to mapOf("from" to setOf("home", "card")),
+        // The "Impressão" combobox opened in the detail (proposal 015)
+        "printings_open" to emptyMap(),
+        // Another printing chosen in it: its position in the list as shown, the order used and whether only
+        // the Portuguese ones were listed
+        "printing_select" to mapOf(
+            "position" to setOf("1", "2-5", "6-20", "21+"),
+            "sort" to setOf("newest", "cheapest"),
+            "pt_only" to setOf("true", "false"),
+        ),
     )
 
     /**
