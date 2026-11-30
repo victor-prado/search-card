@@ -19,8 +19,11 @@ class TranslationWriter(
         return names
     }
 
-    /** Replaces every [lang] translation with [translations]. Must run inside a transaction. */
-    fun replace(lang: String, translations: Collection<TranslationRecord>) {
+    /**
+     * Replaces every [lang] translation with [translations], each with the [PrintingKey]s of its card's printings
+     * in that language ([printings], by oracle_id). Must run inside a transaction.
+     */
+    fun replace(lang: String, translations: Collection<TranslationRecord>, printings: Map<String, Set<String>> = emptyMap()) {
         jdbc.update("DELETE FROM card_translations WHERE lang = ?", lang)
         translations.chunked(BATCH_SIZE).forEach { batch ->
             jdbc.batchUpdate(INSERT, batch, batch.size) { ps, t ->
@@ -35,6 +38,7 @@ class TranslationWriter(
                 ps.setString(++i, t.artist)
                 ps.setString(++i, t.setCode)
                 ps.setObject(++i, t.releasedAt?.let(Date::valueOf), Types.DATE)
+                ps.setArray(++i, ps.connection.createArrayOf("text", printings[t.oracleId].orEmpty().sorted().toTypedArray()))
             }
         }
     }
@@ -51,8 +55,8 @@ class TranslationWriter(
 
         val INSERT = """
             INSERT INTO card_translations (oracle_id, lang, printed_name, printed_type_line, printed_text, faces,
-                image_url, artist, set_code, released_at)
-            VALUES (?, ?, ?, ?, ?, CAST(? AS jsonb), ?, ?, ?, ?)
+                image_url, artist, set_code, released_at, printings)
+            VALUES (?, ?, ?, ?, ?, CAST(? AS jsonb), ?, ?, ?, ?, ?)
         """.trimIndent()
     }
 }

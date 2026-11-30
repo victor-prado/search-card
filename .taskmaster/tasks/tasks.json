@@ -1576,13 +1576,13 @@
         "id": "114",
         "title": "Backend: edições em português no sync das traduções",
         "description": "Proposta 015 (docs/produto/propostas/015-impressoes-no-detalhe.md). O sync das traduções (All Cards, semanal) passa a guardar em que edições cada carta saiu em português, para o selo \"em português\" das impressões.",
-        "details": "- `TranslationSyncService` já lê toda linha com `\"lang\":\"pt\"`: juntar por `oracle_id` o conjunto de `set` (e o `collector_number`, se for preciso casar com a impressão em inglês) das impressões em português, além da melhor impressão de hoje.\n- Migração V14 (ou junto com a V13, se as duas tarefas forem no mesmo commit): coluna `pt_sets TEXT[]` em `card_translations` (ou uma tabela `card_printing_langs`, se o casamento por set + número precisar). A V14 apaga o registro do último sync das traduções, para o próximo preencher a coluna (como fez a V7).\n- Não muda a escolha da tradução nem a busca.\n- Conferir a memória: o conjunto por carta é pequeno, mas são ~40 mil linhas em português.",
+        "details": "- `TranslationSyncService` já lê toda linha com `\"lang\":\"pt\"`: juntar por `oracle_id` o conjunto de `set` (e o `collector_number`, se for preciso casar com a impressão em inglês) das impressões em português, além da melhor impressão de hoje.\n- Migração V14 (ou junto com a V13, se as duas tarefas forem no mesmo commit): coluna `pt_sets TEXT[]` em `card_translations` (ou uma tabela `card_printing_langs`, se o casamento por set + número precisar). A V14 apaga o registro do último sync das traduções, para o próximo preencher a coluna (como fez a V7).\n- Não muda a escolha da tradução nem a busca.\n- Conferir a memória: o conjunto por carta é pequeno, mas são ~40 mil linhas em português.\n\nFeito: V14 `card_translations.printings TEXT[]` com a chave `set:número` (`PrintingKey`) de toda impressão em português da carta, também as não escolhidas; a V14 apaga o registro do último sync das traduções. Conferido no bulk de 2026-11-30: a impressão em português tem o set e o número da em inglês em 38.890 de 38.896 (as outras 6 são terras de `rex`), então a chave casa direto com `card_printings` (`PrintingKey.SQL`); 38.568 impressões ficam marcadas. Sync real local: 25.023 traduções, 1 min 6 s, memória até 431 MB (antes, 433). Teste novo em `TranslationSyncServiceTests` (as chaves de todas as impressões em português, também as não escolhidas). Sem tabela à parte: o casamento por set + número bastou.",
         "testStrategy": "./gradlew test: uma carta com duas edições em português guarda as duas; a escolha da melhor impressão não muda; a coluna fica vazia sem tradução.",
         "priority": "medium",
         "dependencies": [],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-11-30T12:00:00.000Z"
+        "updatedAt": "2026-11-30T20:40:00.000Z"
       },
       {
         "id": "115",
@@ -1658,9 +1658,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-30T17:00:00.000Z",
+      "lastModified": "2026-11-30T20:40:00.000Z",
       "taskCount": 119,
-      "completedCount": 108,
+      "completedCount": 109,
       "tags": [
         "master"
       ]

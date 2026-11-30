@@ -36,6 +36,25 @@ class TranslationSyncServiceTests(
     fun resetFake() = scryfall.reset()
 
     @Test
+    fun `keeps the key of every Portuguese printing of each card, also the ones not chosen`() {
+        catalogSync.sync()
+        sync.sync()
+
+        assertThat(
+            jdbc.queryForList(
+                """
+                SELECT c.name, array_to_string(t.printings, ',') AS printings FROM card_translations t
+                JOIN cached_cards c ON c.oracle_id = t.oracle_id ORDER BY c.name
+                """.trimIndent(),
+            ).map { it["name"] to it["printings"] },
+        ).containsExactly(
+            "Bonecrusher Giant // Stomp" to "clb:781,eld:115",
+            "Delver of Secrets // Insectile Aberration" to "isd:51,mid:47",
+            "Fire // Ice" to "apc:128",
+        )
+    }
+
+    @Test
     fun `keeps the best Portuguese printing of each catalog card`() {
         catalogSync.sync()
 

@@ -12,7 +12,8 @@ import java.time.Instant
 
 /**
  * The official Portuguese text of each card (PRD §3.5, arquitetura §4.5.1): streams Scryfall's All Cards bulk
- * file, keeps the best Portuguese printing of each catalog card and replaces card_translations with them.
+ * file, keeps the best Portuguese printing of each catalog card and replaces card_translations with them,
+ * along with the key of every printing the card had in Portuguese (the "em português" mark of proposal 015).
  *
  * Separate from [ScryfallSyncService]: it downloads ~400 MB, so it runs at most every
  * [TranslationSyncProperties.maxAge], outside the catalog's transaction, and a failure never touches the catalog.
@@ -43,15 +44,16 @@ class TranslationSyncService(
         val entry = client.getBulkDataEntry(ScryfallClient.ALL_CARDS)
         log.info("Syncing Portuguese translations from All Cards updated at {}", entry.updatedAt)
         try {
-            val (translations, printings) = client.downloadBulkFile(entry.downloadUri) { input -> pickTranslations(input, catalog) }
+            val (translations, keys, portuguesePrintings) =
+                client.downloadBulkFile(entry.downloadUri) { input -> pickTranslations(input, catalog) }
             val result = transactions.execute {
                 if (!writer.tryLock()) return@execute TranslationSyncResult.AlreadyRunning
-                writer.replace(LANG, translations)
+                writer.replace(LANG, translations, keys)
                 runs.record(
-                    startedAt, "SUCCESS", entry.updatedAt, translations.size, printings - translations.size,
+                    startedAt, "SUCCESS", entry.updatedAt, translations.size, portuguesePrintings - translations.size,
                     kind = SyncRunRepository.TRANSLATIONS,
                 )
-                TranslationSyncResult.Completed(translations.size, printings, Duration.between(startedAt, Instant.now()))
+                TranslationSyncResult.Completed(translations.size, portuguesePrintings, Duration.between(startedAt, Instant.now()))
             }
             log.info("Portuguese translations sync finished: {}", result)
             return result
@@ -66,13 +68,15 @@ class TranslationSyncService(
     }
 
     /**
-     * The best Portuguese printing of each card in [catalog], and how many Portuguese printings were read.
+     * The best Portuguese printing of each card in [catalog], the [PrintingKey] of every Portuguese printing of
+     * each one, and how many Portuguese printings were read.
      * Most of the ~550k lines are other languages: a line without the `"lang":"pt"` marker is dropped before
      * it is parsed, which is what keeps this affordable on 0.1 CPU.
      */
-    private fun pickTranslations(input: InputStream, catalog: Map<String, String>): Pair<Collection<TranslationRecord>, Int> {
+    private fun pickTranslations(input: InputStream, catalog: Map<String, String>): Picked {
         val reader = jsonMapper.readerFor(ScryfallCard::class.java)
         val best = HashMap<String, TranslationRecord>()
+        val keys = HashMap<String, MutableSet<String>>()
         var printings = 0
         input.bufferedReader(Charsets.UTF_8).useLines { lines ->
             lines.filter { LANG_MARKER in it }.forEach { line ->
@@ -80,12 +84,21 @@ class TranslationSyncService(
                 if (card.lang != LANG || card.layout in CardRecord.EXTRA_LAYOUTS) return@forEach
                 printings++
                 val englishName = card.oracleId?.let(catalog::get) ?: return@forEach
+                if (card.set != null && card.collectorNumber != null) {
+                    keys.getOrPut(card.oracleId) { HashSet() } += PrintingKey.of(card.set, card.collectorNumber)
+                }
                 val translation = TranslationRecord.from(card, englishName) ?: return@forEach
                 best.merge(translation.oracleId, translation) { a, b -> TranslationRecord.best(a, b) }
             }
         }
-        return best.values to printings
+        return Picked(best.values, keys, printings)
     }
+
+    private data class Picked(
+        val translations: Collection<TranslationRecord>,
+        val keys: Map<String, Set<String>>,
+        val read: Int,
+    )
 
     private companion object {
         const val LANG = "pt"
