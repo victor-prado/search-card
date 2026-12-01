@@ -1787,7 +1787,7 @@
         "id": "129",
         "title": "Decks de torneio: documentação e lançamento",
         "description": "Proposta 016 (docs/produto/propostas/016-decks-de-torneio.md). Arquitetura e CLAUDE.md descrevem os decks de torneio como são, e a proposta 016 vira lançada depois de conferida no staging.",
-        "details": "- `arquitetura.md`: §1 (o diagrama com o MTGO como fonte), §2 (ingestão), §3 (V15), §4.1 e §4.2 (o pacote `deck` e o job), §4.3 (os endpoints), §4.5 (uma seção nova para as listas do MTGO, com as medições), §4.6 (as variáveis), §5.1 e §5.2 (as telas e os componentes), §6 (as tabelas e o volume no limite de 1 GB), §8 (o escopo).\n- `CLAUDE.md`: o \"Estado atual\" (backend, frontend, migrações V1–V15) e a regra do Scryfall estendida à fonte dos decks, sem passar de 1.200 palavras.\n- `docs/produto/visao.md`: uma linha em \"O que o Mana Bem é hoje\" e no histórico.\n- Fluxo de git do `CLAUDE.md`: CI verde, a `staging` conferida (o host do MTGO liberado no Render), a `main` só com a aprovação do usuário.\n- Depois de lançado: proposta 016 `lançada (data)` com \"O que se aprendeu\" e o índice. Um mês depois, olhar a taxa `deck_open` / `tournament_section_view` no resumo semanal (critério: 5%).",
+        "details": "- `arquitetura.md`: §1 (o diagrama com o MTGO como fonte), §2 (ingestão), §3 (V15), §4.1 e §4.2 (o pacote `deck` e o job), §4.3 (os endpoints), §4.5 (uma seção nova para as listas do MTGO, com as medições), §4.6 (as variáveis), §5.1 e §5.2 (as telas e os componentes), §6 (as tabelas e o volume no limite de 1 GB), §8 (o escopo).\n- `CLAUDE.md`: o \"Estado atual\" (backend, frontend, migrações V1–V15) e a regra do Scryfall estendida à fonte dos decks, sem passar de 1.200 palavras.\n- `docs/produto/visao.md`: uma linha em \"O que o Mana Bem é hoje\" e no histórico.\n- Fluxo de git do `CLAUDE.md`: CI verde, a `staging` conferida (o host do MTGO liberado no Render), a `main` só com a aprovação do usuário.\n- Depois de lançado: proposta 016 `lançada (data)` com \"O que se aprendeu\" e o índice. Um mês depois, olhar a taxa `deck_open` / `tournament_section_view` no resumo semanal (critério: 5%).\n\nFeito (2026-12-01): `arquitetura.md` (§1 e o diagrama com o MTGO, §2, §3 com a V15 e as 21 telas, §4.1–§4.3 com o pacote `deck` e as duas rotas, §4.5.5 novo com as medições da primeira carga real, §4.6, §5.1 com as telas, as métricas e as decisões da seção e da página do deck, §5.2, §6 com as tabelas e o volume, §8) e o \"Estado atual\" do `CLAUDE.md` (1.198 palavras). Medido localmente: primeira carga de 139 eventos e 3.783 decks em 18 min (o tempo é do site), 346 MB de memória, `deck_cards` 16 MB por 4 semanas (~100 MB em 6 meses), `/tournaments` ~18 ms até para a Island, `/decks/{id}` ~6 ms. Falta: CI verde, staging conferido, produção com a aprovação do autor e, depois, a visão (\"O que o Mana Bem é hoje\" e histórico) e a proposta 016 `lançada` com \"O que se aprendeu\".",
         "testStrategy": "CI verde no último commit; o site de homologação conferido no celular e no desktop contra o mockup; o CLAUDE.md abaixo de 1.200 palavras.",
         "priority": "low",
         "dependencies": [
@@ -1795,7 +1795,7 @@
         ],
         "status": "in-progress",
         "subtasks": [],
-        "updatedAt": "2026-12-01T22:10:00.000Z"
+        "updatedAt": "2026-12-01T22:40:00.000Z"
       }
     ],
     "metadata": {
