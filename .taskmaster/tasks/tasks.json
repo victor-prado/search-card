@@ -1671,29 +1671,29 @@
         "id": "121",
         "title": "Mockup: seção \"Em torneios\" e página do deck",
         "description": "Proposta 016 (docs/produto/propostas/016-decks-de-torneio.md). As telas novas no mockup antes do frontend, desktop e celular, na identidade Joinha.",
-        "details": "- Em `docs/mockup/mockup.html` (o frontend segue o mockup, CLAUDE.md): no detalhe da carta, a seção \"Em torneios\" abaixo dos formatos (frequência por formato, média de cópias, \"principalmente no sideboard\", até cinco decks recentes com evento, data e colocação); a página do deck (`/decks/:id`) com deck principal e sideboard agrupados por tipo, custo em símbolos, preço por carta e total em reais, crédito e link para o MTGO.\n- Desktop e celular; estados sem dados (a seção some) e carregando.\n- Atualizar a tabela de telas do mockup em `arquitetura.md` §5.1 na tarefa de documentação.\n\nFeito (2026-12-01): quatro telas no mockup — \"Em torneios\" no detalhe (trecho do Delver of Secrets, desktop e celular) e a página do deck (desktop e celular), com os links no índice e na introdução. Lista, números e preços ilustrativos. Depois da conversa com o autor: o deck principal num cartão só, separado por tipo (duas colunas no desktop), e o sideboard em outro; sem o apelido de quem jogou; e a prévia da carta no desktop, num painel fixo ao lado da lista que troca com o mouse ou o foco num nome, como no MTGGoldfish e no mtgdecks.net (no mockup, com um script; a moldura dessa tela usa `overflow: clip` para o painel acompanhar a rolagem). Aguarda o autor conferir.",
+        "details": "- Em `docs/mockup/mockup.html` (o frontend segue o mockup, CLAUDE.md): no detalhe da carta, a seção \"Em torneios\" abaixo dos formatos (frequência por formato, média de cópias, \"principalmente no sideboard\", até cinco decks recentes com evento, data e colocação); a página do deck (`/decks/:id`) com deck principal e sideboard agrupados por tipo, custo em símbolos, preço por carta e total em reais, crédito e link para o MTGO.\n- Desktop e celular; estados sem dados (a seção some) e carregando.\n- Atualizar a tabela de telas do mockup em `arquitetura.md` §5.1 na tarefa de documentação.\n\nFeito (2026-12-01): quatro telas no mockup — \"Em torneios\" no detalhe (trecho do Delver of Secrets, desktop e celular) e a página do deck (desktop e celular), com os links no índice e na introdução. Lista, números e preços ilustrativos. Depois da conversa com o autor: o deck principal num cartão só, separado por tipo (duas colunas no desktop), e o sideboard em outro; sem o apelido de quem jogou; e a prévia da carta no desktop, num painel fixo ao lado da lista que troca com o mouse ou o foco num nome, como no MTGGoldfish e no mtgdecks.net (no mockup, com um script; a moldura dessa tela usa `overflow: clip` para o painel acompanhar a rolagem). Aprovado pelo autor em 2026-12-01.",
         "testStrategy": "Conferir o mockup no navegador em 1440 px e 390 px.",
         "priority": "medium",
         "dependencies": [
           "120"
         ],
-        "status": "review",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-12-01T18:00:00.000Z"
+        "updatedAt": "2026-12-01T19:30:00.000Z"
       },
       {
         "id": "122",
         "title": "Backend: migração V15 (tournaments, decks, deck_cards)",
         "description": "Proposta 016 (docs/produto/propostas/016-decks-de-torneio.md). As tabelas dos decks de torneio, ligadas à carta pelo oracle_id.",
-        "details": "- `git pull` antes, para não colidir o número da migração.\n- `tournaments`: id, fonte (`mtgo`), id na fonte (único por fonte), nome, tipo de evento, formato, data e URL.\n- `decks`: id, torneio (FK, `ON DELETE CASCADE`), colocação ou campanha (ex.: `5-0`), arquétipo (nulo por enquanto) e se ficou incompleto (carta que não casou). Sem coluna de piloto (princípio 4).\n- `deck_cards`: deck (FK, cascade), `oracle_id` (FK para `cached_cards`, `ON UPDATE CASCADE`, como as outras), quantidade e `sideboard` boolean; chave (deck, oracle_id, sideboard).\n- Índices: `deck_cards (oracle_id)` para a seção do detalhe e `tournaments (format, date)` para o período.",
+        "details": "- `git pull` antes, para não colidir o número da migração.\n- `tournaments`: id, fonte (`mtgo`), id na fonte (único por fonte), nome, tipo de evento, formato, data e URL.\n- `decks`: id, torneio (FK, `ON DELETE CASCADE`), colocação ou campanha (ex.: `5-0`), arquétipo (nulo por enquanto) e se ficou incompleto (carta que não casou). Sem coluna de piloto (princípio 4).\n- `deck_cards`: deck (FK, cascade), `oracle_id` (FK para `cached_cards`, `ON UPDATE CASCADE`, como as outras), quantidade e `sideboard` boolean; chave (deck, oracle_id, sideboard).\n- Índices: `deck_cards (oracle_id)` para a seção do detalhe e `tournaments (format, date)` para o período.\n\nFeito (2026-12-01): `V15__tournament_decks.sql` com `tournaments` (fonte, id na fonte único por fonte, nome, tipo, formato, data, jogadores, URL), `decks` (colocação, campanha `record`, arquétipo nulo, `incomplete`) e `deck_cards` (chave deck + sideboard + oracle_id, quantidade > 0). Ids `BIGSERIAL`: o sync só acrescenta e apaga pela retenção, então o id de um deck não muda e serve à URL. `TournamentDecksSchemaTests` (7 testes): principal e sideboard separados, FK seguindo a carta, cascata ao apagar o evento, evento único por fonte, carta fora do catálogo recusada, quantidade positiva e nenhuma coluna sobre quem jogou. `./gradlew test`: 235 testes, 0 falhas (Postgres 16 local).",
         "testStrategy": "./gradlew test: a migração aplica num banco vazio e o Flyway valida; FK segue a carta quando a impressão representativa muda.",
         "priority": "high",
         "dependencies": [
           "120"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-12-01T12:00:00.000Z"
+        "updatedAt": "2026-12-01T20:00:00.000Z"
       },
       {
         "id": "123",
@@ -1706,9 +1706,9 @@
           "120",
           "122"
         ],
-        "status": "pending",
+        "status": "in-progress",
         "subtasks": [],
-        "updatedAt": "2026-12-01T15:00:00.000Z"
+        "updatedAt": "2026-12-01T20:00:00.000Z"
       },
       {
         "id": "124",
