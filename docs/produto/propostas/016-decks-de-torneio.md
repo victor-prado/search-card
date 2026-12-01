@@ -1,6 +1,6 @@
 # 016 — Decks de torneio
 
-**Status:** aprovada
+**Status:** lançada (2026-12-01)
 
 ## O problema
 
@@ -86,6 +86,21 @@ viável (ver abaixo).
 - Se ficar perto de zero, a seção e as tabelas saem (como o histórico de preço na proposta 010).
 - Se passar bem disso, vale a página de metagame por formato (ver "Fora desta proposta").
 - O detalhe e a busca continuam rápidos (princípio 5): a busca não lê as tabelas novas.
+
+### O que se aprendeu
+
+- **O site do MTGO é lento e instável:** de meio segundo a mais de 30 s por página, às vezes mandando
+  para o índice uma página que existe. O sync passou a gravar cada evento na hora, a tentar cada
+  página duas vezes e a ler de novo nas rodadas seguintes o que falhou, enquanto está nas últimas 4
+  semanas. A primeira carga (139 eventos, 3.783 decks) levou 18 minutos, todos de espera pelo site.
+- **Os nomes casam quase sempre:** 958 de 960 numa amostra, e nenhuma carta sem par na primeira carga
+  real. O MTGO escreve as cartas de duas faces só pela frente, as split com `/` e algumas cartas de
+  Universes Beyond com o nome "Universes Within" (`Darval, Whose Web Protects`), que o Scryfall
+  resolve pelo nome impresso de uma impressão digital.
+- **Mais decks do que o estimado:** as Leagues publicam todo dia, e são ~3,8 mil decks por 4 semanas
+  nos dois formatos, não ~2,9 mil; em 6 meses, `deck_cards` deve chegar a ~100 MB.
+- **A prévia da carta mudou no mockup:** primeiro uma imagem ao lado do nome; o autor preferiu o padrão
+  dos sites de referência, um painel fixo que troca com o mouse, e só quando há largura para ele.
 
 ## Fora desta proposta
 

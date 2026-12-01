@@ -26,6 +26,8 @@ Uma busca de cartas e uma página de detalhe, numa PWA que funciona bem no celul
 - detalhe com texto Oracle (e o texto impresso em português, quando existe), faces das cartas de
   duas faces, preço estimado e a legalidade em cada formato, e a escolha entre as impressões da
   carta;
+- os decks de torneio do Magic Online (Pauper e Modern): no detalhe, em quantos decks das últimas 4
+  semanas a carta aparece, e uma página para cada deck, só de leitura;
 - um canal de feedback anônimo ("Opine").
 
 Está em **beta**, com as primeiras pessoas usando.
@@ -79,6 +81,12 @@ comportamento ([proposta 008](propostas/008-metricas-de-comportamento.md)) mostr
 feedback do "Opine" e o que se ouve de quem usa continuam valendo.
 
 ## Histórico
+
+- **2026-12-01** — "O que o Mana Bem é hoje": entram os decks de torneio do Magic Online
+  ([proposta 016](propostas/016-decks-de-torneio.md)), públicos e só de leitura, sem o nome de quem
+  jogou. Não mexe no "Ainda não": gerenciar os próprios decks continua sendo a proposta 006, com contas.
+  Por quê: saber se uma carta é jogada, e em quê, é uma consulta comum de quem joga, e hoje leva a
+  sites em inglês e com anúncios.
 
 - **2026-11-30** — princípio 1, "O que o Mana Bem é hoje" e o "Não": o detalhe passa a deixar
   escolher a impressão ([proposta 015](propostas/015-impressoes-no-detalhe.md)), e o navegador de
