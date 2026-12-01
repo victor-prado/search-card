@@ -1,6 +1,6 @@
 # 015 — Impressões no detalhe da carta
 
-**Status:** em andamento
+**Status:** lançada (2026-12-01)
 
 ## O problema
 
@@ -63,6 +63,22 @@ O visual está no [mockup](../../mockup/mockup.html): "Detalhe da carta (DFC) �
 - Se ficar perto de zero, o combobox sai e a tabela das impressões é apagada (como o histórico de
   preço na proposta 010).
 - A busca continua respondendo em menos de um segundo (princípio 5): ela não lê a tabela nova.
+
+### O que se aprendeu
+
+- **Medir antes de decidir o horário:** o Default Cards parecia pesado (657 MB aberto), mas leva ~13 s
+  de CPU num núcleo; o sync diário saiu sem discussão. Guardar as ~100 mil linhas em memória, como as
+  notas de regras, é que não cabia: a tabela é trocada em streaming, numa transação só.
+- **A impressão em português casa pelo set e pelo número** com a em inglês (38.890 de 38.896): bastou
+  uma coluna de chaves em `card_translations`, sem tabela nova.
+- **Representativa digital:** em ~1,9 mil cartas a impressão que o Scryfall escolhe é do MTGO ou do
+  Arena e não está na lista de papel; o combobox abre sem nenhuma marcada. 809 cartas só existem online
+  e ficam sem combobox.
+- **O Render só olha o último commit do push:** os commits da proposta foram para a `staging` e a `main`
+  em dois pushes (o último com backend e o último com frontend), para os dois serviços se reconstruírem
+  sozinhos.
+- **O banco gratuito do staging expirou** no meio da homologação; recriado pelo *Manual Sync* do
+  Blueprint (`docs/deploy-render.md`).
 
 ## Fora desta proposta
 

@@ -101,7 +101,7 @@ Diferenças da produção: as traduções em português ficam desligadas (`TRANS
 
 ### Quando o banco expirar
 
-O Render avisa por e-mail antes. O banco expirado fica inacessível e é apagado 14 dias depois; o backend do staging passa a falhar ao subir. Para recriar: apague o `mtg-card-search-db-staging` no painel e clique em *Manual Sync* no Blueprint, que deve criar um banco novo com o mesmo nome e apontar o `DATABASE_URL` do backend para ele (ainda não conferido: na primeira vez, confira o `DATABASE_URL` e anote aqui o que aconteceu). Faça um *Manual Deploy* do backend do staging: o Flyway cria o schema e o sync enche o catálogo. O feedback de teste e o histórico de preço do staging se perdem — não fazem falta.
+O Render avisa por e-mail antes. O banco expirado fica inacessível e é apagado 14 dias depois; o backend do staging passa a falhar ao subir. Para recriar: apague o `mtg-card-search-db-staging` no painel e clique em *Manual Sync* no Blueprint, que deve criar um banco novo com o mesmo nome e apontar o `DATABASE_URL` do backend para ele (conferido em 2026-12-01: o *Manual Sync* recriou o banco e o backend voltou a subir com ele). Faça um *Manual Deploy* do backend do staging: o Flyway cria o schema e o sync enche o catálogo. O feedback de teste e o histórico de preço do staging se perdem — não fazem falta.
 
 ### O que o staging não testa
 

@@ -1644,23 +1644,23 @@
         "id": "119",
         "title": "Impressões: documentação e lançamento",
         "description": "Proposta 015 (docs/produto/propostas/015-impressoes-no-detalhe.md). Arquitetura e CLAUDE.md descrevem as impressões como são, e a proposta 015 vira lançada depois de conferida no staging.",
-        "details": "- `arquitetura.md`: §1 (o \"Não há navegador de impressões\" e o diagrama com o Default Cards), §2 (ingestão), §4.2 e §4.5 (o job das impressões e as medições), §4.3 (o endpoint), §4.6 (`PRINTINGS_SYNC_ENABLED`), §5.1 (o combobox e as decisões de tela) e §5.2 (o componente), §6 (`card_printings` e o volume no limite de 1 GB), §8 (o \"nada de printings\" do escopo).\n- `CLAUDE.md`: a linha \"Uma carta = um resultado\" (a ingestão passa a usar também o Default Cards) e o \"Estado atual\" (backend, frontend, migrações V1–V14), sem passar de 1.200 palavras.\n- Fluxo de git do `CLAUDE.md`: CI verde, a `staging` conferida no site de homologação (*Manual Deploy* do serviço cujo último commit não mudou), a `main` só com a aprovação do usuário.\n- Depois de lançado: proposta 015 `lançada (data)` com \"O que se aprendeu\", e o índice em `docs/produto/README.md`. Um mês depois, olhar `printings_open` no resumo semanal (o critério da proposta).",
+        "details": "- `arquitetura.md`: §1 (o \"Não há navegador de impressões\" e o diagrama com o Default Cards), §2 (ingestão), §4.2 e §4.5 (o job das impressões e as medições), §4.3 (o endpoint), §4.6 (`PRINTINGS_SYNC_ENABLED`), §5.1 (o combobox e as decisões de tela) e §5.2 (o componente), §6 (`card_printings` e o volume no limite de 1 GB), §8 (o \"nada de printings\" do escopo).\n- `CLAUDE.md`: a linha \"Uma carta = um resultado\" (a ingestão passa a usar também o Default Cards) e o \"Estado atual\" (backend, frontend, migrações V1–V14), sem passar de 1.200 palavras.\n- Fluxo de git do `CLAUDE.md`: CI verde, a `staging` conferida no site de homologação (*Manual Deploy* do serviço cujo último commit não mudou), a `main` só com a aprovação do usuário.\n- Depois de lançado: proposta 015 `lançada (data)` com \"O que se aprendeu\", e o índice em `docs/produto/README.md`. Um mês depois, olhar `printings_open` no resumo semanal (o critério da proposta).\n\nFeito: arquitetura (§1 e o diagrama, §2, §3, §5.1 com as telas e as decisões do combobox, §5.2, métricas, preço e §8) e o \"Estado atual\" do `CLAUDE.md` (commit `949c240`). CI verde em `4768a41` (tarefa 116, backend e frontend) e `a2c6804` (tarefa 118); a `staging` e depois a `main` foram para esses dois commits em dois pushes, para o Render reconstruir o backend e o site sem *Manual Deploy*. No meio, o banco gratuito do staging tinha expirado: o usuário o recriou pelo *Manual Sync* do Blueprint e fez o *Manual Deploy* do backend (anotado em `docs/deploy-render.md`). O usuário conferiu o staging e aprovou a produção em 2026-12-01. Este commit (proposta 015 `lançada (2026-12-01)` com \"O que se aprendeu\", índice) foi direto para as duas. Falta, um mês depois, olhar `printings_open` no resumo semanal (critério: 10% dos detalhes).",
         "testStrategy": "CI verde no último commit; o site de homologação conferido no celular e no desktop contra o mockup; o CLAUDE.md abaixo de 1.200 palavras.",
         "priority": "low",
         "dependencies": [
           "117",
           "118"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-11-30T12:00:00.000Z"
+        "updatedAt": "2026-12-01T12:00:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-30T22:40:00.000Z",
+      "lastModified": "2026-12-01T12:00:00.000Z",
       "taskCount": 119,
-      "completedCount": 113,
+      "completedCount": 114,
       "tags": [
         "master"
       ]
