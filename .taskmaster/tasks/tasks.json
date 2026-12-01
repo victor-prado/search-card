@@ -1714,15 +1714,15 @@
         "id": "124",
         "title": "Backend: GET /api/cards/{id}/tournaments e GET /api/decks/{id}",
         "description": "Proposta 016 (docs/produto/propostas/016-decks-de-torneio.md). A seção do detalhe e a página do deck: frequência da carta por formato nas últimas 4 semanas, decks recentes e a lista de um deck.",
-        "details": "- `GET /api/cards/{id}/tournaments` (aceita o `oracle_id`, 404 se a carta não existir): por formato, `{format, deckCount, decksWithCard, share, avgCopies, mainboardShare}` no período (`period` de 4 semanas) e até 5 decks recentes `{id, event, date, placement}`; `{formats: [], decks: []}` sem dados. Não conta como detalhe aberto.\n- `GET /api/decks/{id}` (404 se não existir): torneio (nome, tipo, formato, data, URL da fonte), colocação, `incomplete`, e as cartas `{id, name, printedName, typeLine, manaCost, imageUrl, quantity, sideboard, priceUsd, priceBrl}` (`imageUrl` = a imagem `normal` da impressão representativa, para a prévia) com o total em dólar e em reais pela cotação mais recente, como a busca.\n- Novo pacote `deck` (`api` → `service` → `repository`), sem tocar na busca.\n- Medir a consulta da frequência numa carta comum em Pauper (ex.: Lightning Bolt) com o volume da tarefa 123; alvo de poucos ms, senão uma tabela resumida pelo sync.\n- Documentar os dois endpoints em `arquitetura.md` §4.3 na tarefa de documentação.",
+        "details": "- `GET /api/cards/{id}/tournaments` (aceita o `oracle_id`, 404 se a carta não existir): por formato, `{format, deckCount, decksWithCard, share, avgCopies, mainboardShare}` no período (`period` de 4 semanas) e até 5 decks recentes `{id, event, date, placement}`; `{formats: [], decks: []}` sem dados. Não conta como detalhe aberto.\n- `GET /api/decks/{id}` (404 se não existir): torneio (nome, tipo, formato, data, URL da fonte), colocação, `incomplete`, e as cartas `{id, name, printedName, typeLine, manaCost, imageUrl, quantity, sideboard, priceUsd, priceBrl}` (`imageUrl` = a imagem `normal` da impressão representativa, para a prévia) com o total em dólar e em reais pela cotação mais recente, como a busca.\n- Novo pacote `deck` (`api` → `service` → `repository`), sem tocar na busca.\n- Medir a consulta da frequência numa carta comum em Pauper (ex.: Lightning Bolt) com o volume da tarefa 123; alvo de poucos ms, senão uma tabela resumida pelo sync.\n- Documentar os dois endpoints em `arquitetura.md` §4.3 na tarefa de documentação.\n\nFeito (2026-12-01): pacote `deck` (`api` → `service` → `repository`). `GET /api/cards/{id}/tournaments` → `{since, formats[{format, deckCount, decksWithCard, share, avgCopies, mainboardShare}], decks[{id, event, eventType, format, playedOn, players, placement, record, copies}]}`: as últimas 4 semanas contando hoje (`DeckService.PERIOD_DAYS`), formatos do mais jogado ao menos, até 5 decks do evento mais novo ao mais velho e, no mesmo evento, da melhor colocação; listas vazias para carta que ninguém jogou, 404 para carta inexistente. `GET /api/decks/{id}` → `{id, event{name, eventType, format, playedOn, players, source, url}, placement, record, incomplete, cards[{id, name, printedName, typeLine, manaCost, cmc, imageUrl, quantity, sideboard, priceUsd, priceBrl}], totalUsd, totalBrl, cardsWithoutPrice, exchangeRate}`: principal antes do sideboard, por valor de mana e nome; o total soma quantidade × preço das cartas com preço. `DeckApiTests` (6). A medição da consulta com o volume real fica para a tarefa 129, com o banco do sync real.",
         "testStrategy": "./gradlew test: frequência e média com dados conhecidos, período de 4 semanas, carta sem dados, total do deck com e sem cotação, 404s; ponta a ponta dos controllers.",
         "priority": "high",
         "dependencies": [
           "123"
         ],
-        "status": "in-progress",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-12-01T21:00:00.000Z"
+        "updatedAt": "2026-12-01T21:05:00.000Z"
       },
       {
         "id": "125",
@@ -1732,9 +1732,9 @@
         "testStrategy": "./gradlew test (aceita e descarta propriedades fora da lista; o resumo soma e calcula a taxa); npm test.",
         "priority": "low",
         "dependencies": [],
-        "status": "pending",
+        "status": "in-progress",
         "subtasks": [],
-        "updatedAt": "2026-12-01T12:00:00.000Z"
+        "updatedAt": "2026-12-01T21:05:00.000Z"
       },
       {
         "id": "126",
