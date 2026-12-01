@@ -67,6 +67,8 @@ export function apiEndpoint(url: string): UsageValue<'api_error', 'endpoint'> | 
   if (path.endsWith('/cards/autocomplete')) return 'autocomplete';
   if (/\/cards\/[^/]+$/.test(path)) return 'detail';
   if (/\/cards\/[^/]+\/printings$/.test(path)) return 'printings';
+  if (/\/cards\/[^/]+\/tournaments$/.test(path)) return 'tournaments';
+  if (/\/decks\/[^/]+$/.test(path)) return 'deck';
   if (path.endsWith('/feedback')) return 'feedback';
   return null;
 }

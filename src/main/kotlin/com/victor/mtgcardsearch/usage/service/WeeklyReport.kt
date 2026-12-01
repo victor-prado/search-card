@@ -58,7 +58,10 @@ data class WeeklyReport(
             "${events.filter { it.name == "advanced_filters_open" }.sum("from", "card")} no detalhe da carta. " +
             "Impressões: escolha aberta ${count("printings_open")} vezes " +
             "(${pct(count("printings_open"), daily.n("detail.views"))} dos detalhes), outra impressão escolhida " +
-            "${count("printing_select")} vezes.")
+            "${count("printing_select")} vezes. " +
+            "Decks de torneio: seção \"Em torneios\" vista ${count("tournament_section_view")} vezes, " +
+            "deck aberto dela ${deckOpens("card")} vezes (${pct(deckOpens("card"), count("tournament_section_view"))}), " +
+            "por link direto ${deckOpens("direct")}.")
         appendLine()
 
         appendLine("### Termos sem resultado")
@@ -124,6 +127,9 @@ data class WeeklyReport(
     /** The advanced filters opened on the home page; before proposal 012 it was the only place, so no `from` counts too. */
     private fun advancedFromHome(): Long =
         events.filter { it.name == "advanced_filters_open" && it.props["from"] != "card" }.sumOf { it.count }
+
+    /** Tournament deck pages opened [from] the card detail's section or straight (proposta 016: the bar is 5% of the views). */
+    private fun deckOpens(from: String): Long = events.filter { it.name == "deck_open" }.sum("from", from)
 
     private fun List<EventCount>.sum(prop: String, value: String): Long =
         filter { it.props[prop] == value }.sumOf { it.count }

@@ -27,7 +27,7 @@ export const USAGE_EVENTS = {
     display: ['browser', 'standalone'],
   },
   api_error: {
-    endpoint: ['search', 'autocomplete', 'detail', 'printings', 'feedback'],
+    endpoint: ['search', 'autocomplete', 'detail', 'printings', 'tournaments', 'deck', 'feedback'],
     kind: ['network', 'timeout', '4xx', '5xx'],
   },
   // How long a search took, as the browser saw it
@@ -50,6 +50,11 @@ export const USAGE_EVENTS = {
     sort: ['newest', 'cheapest'],
     pt_only: ['true', 'false'],
   },
+  // The "Em torneios" section showed in the detail (proposta 016), once per card, with the format the card is
+  // most played in
+  tournament_section_view: { format: ['pauper', 'modern'] },
+  // A tournament deck page opened: from the card detail's section, or straight (a link, a reload)
+  deck_open: { from: ['card', 'direct'] },
 } as const;
 
 type Events = typeof USAGE_EVENTS;

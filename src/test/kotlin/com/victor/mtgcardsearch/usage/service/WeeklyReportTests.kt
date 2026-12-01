@@ -36,6 +36,10 @@ class WeeklyReportTests {
             EventCount("printings_open", emptyMap(), 12),
             EventCount("printing_select", mapOf("position" to "2-5", "sort" to "newest"), 6),
             EventCount("printing_select", mapOf("position" to "1", "sort" to "cheapest", "pt_only" to "true"), 2),
+            EventCount("tournament_section_view", mapOf("format" to "pauper"), 30),
+            EventCount("tournament_section_view", mapOf("format" to "modern"), 10),
+            EventCount("deck_open", mapOf("from" to "card"), 4),
+            EventCount("deck_open", mapOf("from" to "direct"), 1),
         ),
         topCards = listOf("Lightning Bolt" to 30L, "Sol Ring" to 12L),
         zeroResults = listOf(ZeroResultCount("name", "contra magica", 7)),
@@ -65,6 +69,7 @@ class WeeklyReportTests {
                 "com as notas de regras abertas em \"Ver mais\": 3. ")
             .contains("Busca avançada aberta: 6 na página inicial, 5 no detalhe da carta. ")
             .contains("Impressões: escolha aberta 12 vezes (3% dos detalhes), outra impressão escolhida 8 vezes.")
+            .contains("Decks de torneio: seção \"Em torneios\" vista 40 vezes, deck aberto dela 4 vezes (10%), por link direto 1.")
     }
 
     @Test

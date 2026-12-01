@@ -1728,13 +1728,13 @@
         "id": "125",
         "title": "Backend + frontend: eventos deck_open e tournament_section_view",
         "description": "Proposta 016 (docs/produto/propostas/016-decks-de-torneio.md). Os dois eventos que dizem se a seção é usada, na lista fechada e no resumo semanal.",
-        "details": "- `usage/UsageEvents.kt`: `tournament_section_view` (a seção apareceu no detalhe, com o formato principal) e `deck_open` (com `from` = `card` ou `direct`).\n- No resumo semanal (`UsageReportJob`), a taxa `deck_open` / `tournament_section_view`, o critério da proposta (5%).\n- `frontend/src/utils/usage-events.ts` com os dois nomes.",
+        "details": "- `usage/UsageEvents.kt`: `tournament_section_view` (a seção apareceu no detalhe, com o formato principal) e `deck_open` (com `from` = `card` ou `direct`).\n- No resumo semanal (`UsageReportJob`), a taxa `deck_open` / `tournament_section_view`, o critério da proposta (5%).\n- `frontend/src/utils/usage-events.ts` com os dois nomes.\n\nFeito (2026-12-01): `tournament_section_view` (`format`: `pauper`, `modern`) e `deck_open` (`from`: `card`, `direct`) na lista fechada (`UsageEvents.kt`, `usage-events.ts`, `docs/uso.md`), e `tournaments` e `deck` nos endpoints de `api_error` (`apiEndpoint` em `utils/behavior.ts`). O resumo semanal ganhou a linha \"Decks de torneio: seção vista N vezes, deck aberto dela N vezes (X%), por link direto N\" — o critério da proposta é 5%. O envio dos eventos fica nas tarefas 126 e 127.",
         "testStrategy": "./gradlew test (aceita e descarta propriedades fora da lista; o resumo soma e calcula a taxa); npm test.",
         "priority": "low",
         "dependencies": [],
-        "status": "in-progress",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-12-01T21:05:00.000Z"
+        "updatedAt": "2026-12-01T21:10:00.000Z"
       },
       {
         "id": "126",
@@ -1748,9 +1748,9 @@
           "124",
           "125"
         ],
-        "status": "pending",
+        "status": "in-progress",
         "subtasks": [],
-        "updatedAt": "2026-12-01T12:00:00.000Z"
+        "updatedAt": "2026-12-01T21:10:00.000Z"
       },
       {
         "id": "127",

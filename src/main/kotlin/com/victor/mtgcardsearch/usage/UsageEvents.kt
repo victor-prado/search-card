@@ -30,7 +30,7 @@ object UsageEvents {
             "display" to setOf("browser", "standalone"),
         ),
         "api_error" to mapOf(
-            "endpoint" to setOf("search", "autocomplete", "detail", "printings", "feedback"),
+            "endpoint" to setOf("search", "autocomplete", "detail", "printings", "tournaments", "deck", "feedback"),
             "kind" to setOf("network", "timeout", "4xx", "5xx"),
         ),
         // How long a search took, as the browser saw it
@@ -53,6 +53,11 @@ object UsageEvents {
             "sort" to setOf("newest", "cheapest"),
             "pt_only" to setOf("true", "false"),
         ),
+        // The "Em torneios" section showed in the detail (proposta 016), once per card, with the format the card is
+        // most played in
+        "tournament_section_view" to mapOf("format" to setOf("pauper", "modern")),
+        // A tournament deck page opened: from the card detail's section, or straight (a link, a reload)
+        "deck_open" to mapOf("from" to setOf("card", "direct")),
     )
 
     /**

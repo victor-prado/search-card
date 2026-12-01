@@ -63,6 +63,8 @@ describe('buckets', () => {
     expect(apiEndpoint('/cards/autocomplete')).toBe('autocomplete');
     expect(apiEndpoint('/cards/abc-123')).toBe('detail');
     expect(apiEndpoint('/cards/abc-123/printings')).toBe('printings');
+    expect(apiEndpoint('/cards/abc-123/tournaments')).toBe('tournaments');
+    expect(apiEndpoint('/decks/42')).toBe('deck');
     expect(apiEndpoint('/feedback')).toBe('feedback');
     expect(apiEndpoint('/thanks')).toBeNull();
     expect([

@@ -20,6 +20,9 @@ class UsageEventsTests {
         assertThat(UsageEvents.canonicalProps("printings_open", emptyMap())).isEqualTo("")
         assertThat(UsageEvents.canonicalProps("printing_select", mapOf("sort" to "cheapest", "position" to "21+", "pt_only" to "true")))
             .isEqualTo("position=21+;pt_only=true;sort=cheapest")
+        assertThat(UsageEvents.canonicalProps("tournament_section_view", mapOf("format" to "pauper"))).isEqualTo("format=pauper")
+        assertThat(UsageEvents.canonicalProps("deck_open", mapOf("from" to "card"))).isEqualTo("from=card")
+        assertThat(UsageEvents.canonicalProps("api_error", mapOf("endpoint" to "deck", "kind" to "5xx"))).isEqualTo("endpoint=deck;kind=5xx")
     }
 
     @Test
