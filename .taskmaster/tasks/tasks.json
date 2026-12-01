@@ -1654,6 +1654,148 @@
         "status": "done",
         "subtasks": [],
         "updatedAt": "2026-12-01T12:00:00.000Z"
+      },
+      {
+        "id": "120",
+        "title": "Fonte: verificar as listas de decks do MTGO",
+        "description": "Proposta 016 (docs/produto/propostas/016-decks-de-torneio.md). Antes de qualquer código: confirmar que as listas oficiais do MTGO servem como fonte, em formato, termos e volume, e registrar a decisão na proposta.",
+        "details": "- Termos de uso do mtgo.com e a Política de Conteúdo de Fãs da Wizards: pode ler as listas por um job e mostrar com crédito e link? Se não, a proposta é descartada com o motivo (fim da lista).\n- Como as listas chegam: o índice de eventos (por formato e data) e a página de cada evento; se o dado vem em JSON embutido na página ou numa URL própria. Guardar dois ou três exemplos reais (um Challenge e uma League de Pauper e de Modern) em `src/test/resources/mtgo/` como fixtures.\n- O que cada evento traz: tipo (Challenge, League, Showcase…), data, colocação ou campanha (as Leagues publicam só uma amostra dos 5-0), deck principal e sideboard, e o nome do piloto (que não será guardado).\n- Como os nomes das cartas são escritos (cartas de duas faces, split como `Fire/Ice`, acentos): quantas casariam direto com `cached_cards.name`.\n- Volume: decks por semana em Pauper e Modern, para confirmar a retenção de 6 meses no limite de 1 GB.\n- Precisa de rede liberada no ambiente de desenvolvimento e no Render para o host do MTGO.\n- Resultado: \"Decisões\" da proposta 016 com a fonte, os tipos de evento e os formatos; se o MTGO não servir, proposta `descartada` com o motivo e as tarefas 121–129 canceladas.\n\nFeito (2026-12-01): acesso, formato, volume e nomes verificados e registrados em \"Decisões\" da proposta 016; fixtures anônimas em `src/test/resources/mtgo/`. Liberados no ambiente de desenvolvimento: `mtgo.com`, `www.mtgo.com`, `company.wizards.com`, `magic.wizards.com`, `www.daybreakgames.com`. Decisão do autor (2026-12-01): seguir com o MTGO, lido direto da fonte, como o MTGGoldfish e o mtgdecks.net; registrada na proposta.",
+        "testStrategy": "A decisão escrita na proposta, com as fixtures commitadas; nenhum código de produção.",
+        "priority": "high",
+        "dependencies": [],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-12-01T15:30:00.000Z"
+      },
+      {
+        "id": "121",
+        "title": "Mockup: seção \"Em torneios\" e página do deck",
+        "description": "Proposta 016 (docs/produto/propostas/016-decks-de-torneio.md). As telas novas no mockup antes do frontend, desktop e celular, na identidade Joinha.",
+        "details": "- Em `docs/mockup/mockup.html` (o frontend segue o mockup, CLAUDE.md): no detalhe da carta, a seção \"Em torneios\" abaixo dos formatos (frequência por formato, média de cópias, \"principalmente no sideboard\", até cinco decks recentes com evento, data e colocação); a página do deck (`/decks/:id`) com deck principal e sideboard agrupados por tipo, custo em símbolos, preço por carta e total em reais, crédito e link para o MTGO.\n- Desktop e celular; estados sem dados (a seção some) e carregando.\n- Atualizar a tabela de telas do mockup em `arquitetura.md` §5.1 na tarefa de documentação.\n\nFeito (2026-12-01): quatro telas no mockup — \"Em torneios\" no detalhe (trecho do Delver of Secrets, desktop e celular) e a página do deck (desktop e celular), com os links no índice e na introdução. Lista, números e preços ilustrativos. Depois da conversa com o autor: o deck principal num cartão só, separado por tipo (duas colunas no desktop), e o sideboard em outro; sem o apelido de quem jogou; e a prévia da carta no desktop, num painel fixo ao lado da lista que troca com o mouse ou o foco num nome, como no MTGGoldfish e no mtgdecks.net (no mockup, com um script; a moldura dessa tela usa `overflow: clip` para o painel acompanhar a rolagem). Aguarda o autor conferir.",
+        "testStrategy": "Conferir o mockup no navegador em 1440 px e 390 px.",
+        "priority": "medium",
+        "dependencies": [
+          "120"
+        ],
+        "status": "review",
+        "subtasks": [],
+        "updatedAt": "2026-12-01T18:00:00.000Z"
+      },
+      {
+        "id": "122",
+        "title": "Backend: migração V15 (tournaments, decks, deck_cards)",
+        "description": "Proposta 016 (docs/produto/propostas/016-decks-de-torneio.md). As tabelas dos decks de torneio, ligadas à carta pelo oracle_id.",
+        "details": "- `git pull` antes, para não colidir o número da migração.\n- `tournaments`: id, fonte (`mtgo`), id na fonte (único por fonte), nome, tipo de evento, formato, data e URL.\n- `decks`: id, torneio (FK, `ON DELETE CASCADE`), colocação ou campanha (ex.: `5-0`), arquétipo (nulo por enquanto) e se ficou incompleto (carta que não casou). Sem coluna de piloto (princípio 4).\n- `deck_cards`: deck (FK, cascade), `oracle_id` (FK para `cached_cards`, `ON UPDATE CASCADE`, como as outras), quantidade e `sideboard` boolean; chave (deck, oracle_id, sideboard).\n- Índices: `deck_cards (oracle_id)` para a seção do detalhe e `tournaments (format, date)` para o período.",
+        "testStrategy": "./gradlew test: a migração aplica num banco vazio e o Flyway valida; FK segue a carta quando a impressão representativa muda.",
+        "priority": "high",
+        "dependencies": [
+          "120"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-12-01T12:00:00.000Z"
+      },
+      {
+        "id": "123",
+        "title": "Backend: sync das listas do MTGO",
+        "description": "Proposta 016 (docs/produto/propostas/016-decks-de-torneio.md). Um job novo no SyncScheduler lê os eventos novos do MTGO nos formatos escolhidos e grava os decks, com as cartas ligadas ao catálogo.",
+        "details": "- `sync/client/MtgoDecklistClient.kt` com o `User-Agent` do projeto e `Accept`, timeout, uma requisição por vez e uma pausa entre elas (respeito à fonte).\n- `sync/service/MtgoDecklistSyncService.kt`, num `try` próprio no `SyncScheduler`, depois dos outros jobs; `sync_runs.kind = mtgo_decklists` (`cards_upserted` = decks gravados, `cards_skipped` = descartados); advisory lock próprio (`mtg-card-search:decklists`). Com o catálogo vazio, não faz nada.\n- Só eventos novos: os que não estão em `tournaments` (id na fonte), desde a data do último sucesso menos uns dias de folga; no primeiro sync, as últimas 4 semanas.\n- Nome → `oracle_id`: casar com `cached_cards.name`, sem diferenciar maiúsculas, incluindo a frente das cartas de duas faces e a escrita do MTGO das split (o que a tarefa 120 descobrir). Carta sem par: contada, registrada no log e o deck marcado incompleto.\n- O nome do piloto é descartado na leitura.\n- Retenção: apaga torneios com mais de 6 meses (`MTGO_DECKLISTS_RETENTION`, padrão `180d`) no fim do sync.\n- Configuração: `MTGO_DECKLISTS_ENABLED` (padrão `true`) e `MTGO_DECKLISTS_FORMATS` (padrão `pauper,modern`), no `.env.example` e no `render.yaml`; liberar o host do MTGO no ambiente de desenvolvimento.\n- Medir no jar local com as opções do `Dockerfile`: tempo, CPU, memória e o tamanho das tabelas; anotar em `arquitetura.md` na tarefa de documentação.\n- Achado da tarefa 120: os Challenges trazem a colocação em `final_rank` (por `loginid`) e o formato em `format` (`CPAUPER`); as Leagues, `wins` (5-0) e o formato só no nome. O índice do mês é `www.mtgo.com/decklists/AAAA/MM`. Split vem com `/` (`Wear/Tear`); cartas de duas faces só pela frente; as versões \"Universes Within\" do MTGO (`Darval, Whose Web Protects`) só casam pelo `printed_name` das impressões digitais OM1 do Scryfall: guardar esses apelidos (do Default Cards, impressões digitais em inglês com `printed_name` diferente do nome) ou resolver pelo `/cards/named?fuzzy=` do Scryfall só os nomes que não casarem.",
+        "testStrategy": "./gradlew test com as fixtures da tarefa 120 e o cliente simulado: parse de Challenge e League, deck principal e sideboard, casamento de nomes (DFC, split, carta inexistente → incompleto), evento repetido não duplica, retenção apaga o antigo, uma falha deixa os dados anteriores e grava FAILED, nada de piloto no banco.",
+        "priority": "high",
+        "dependencies": [
+          "120",
+          "122"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-12-01T15:00:00.000Z"
+      },
+      {
+        "id": "124",
+        "title": "Backend: GET /api/cards/{id}/tournaments e GET /api/decks/{id}",
+        "description": "Proposta 016 (docs/produto/propostas/016-decks-de-torneio.md). A seção do detalhe e a página do deck: frequência da carta por formato nas últimas 4 semanas, decks recentes e a lista de um deck.",
+        "details": "- `GET /api/cards/{id}/tournaments` (aceita o `oracle_id`, 404 se a carta não existir): por formato, `{format, deckCount, decksWithCard, share, avgCopies, mainboardShare}` no período (`period` de 4 semanas) e até 5 decks recentes `{id, event, date, placement}`; `{formats: [], decks: []}` sem dados. Não conta como detalhe aberto.\n- `GET /api/decks/{id}` (404 se não existir): torneio (nome, tipo, formato, data, URL da fonte), colocação, `incomplete`, e as cartas `{id, name, printedName, typeLine, manaCost, imageUrl, quantity, sideboard, priceUsd, priceBrl}` (`imageUrl` = a imagem `normal` da impressão representativa, para a prévia) com o total em dólar e em reais pela cotação mais recente, como a busca.\n- Novo pacote `deck` (`api` → `service` → `repository`), sem tocar na busca.\n- Medir a consulta da frequência numa carta comum em Pauper (ex.: Lightning Bolt) com o volume da tarefa 123; alvo de poucos ms, senão uma tabela resumida pelo sync.\n- Documentar os dois endpoints em `arquitetura.md` §4.3 na tarefa de documentação.",
+        "testStrategy": "./gradlew test: frequência e média com dados conhecidos, período de 4 semanas, carta sem dados, total do deck com e sem cotação, 404s; ponta a ponta dos controllers.",
+        "priority": "high",
+        "dependencies": [
+          "123"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-12-01T17:30:00.000Z"
+      },
+      {
+        "id": "125",
+        "title": "Backend + frontend: eventos deck_open e tournament_section_view",
+        "description": "Proposta 016 (docs/produto/propostas/016-decks-de-torneio.md). Os dois eventos que dizem se a seção é usada, na lista fechada e no resumo semanal.",
+        "details": "- `usage/UsageEvents.kt`: `tournament_section_view` (a seção apareceu no detalhe, com o formato principal) e `deck_open` (com `from` = `card` ou `direct`).\n- No resumo semanal (`UsageReportJob`), a taxa `deck_open` / `tournament_section_view`, o critério da proposta (5%).\n- `frontend/src/utils/usage-events.ts` com os dois nomes.",
+        "testStrategy": "./gradlew test (aceita e descarta propriedades fora da lista; o resumo soma e calcula a taxa); npm test.",
+        "priority": "low",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-12-01T12:00:00.000Z"
+      },
+      {
+        "id": "126",
+        "title": "Frontend: seção \"Em torneios\" no detalhe",
+        "description": "Proposta 016 (docs/produto/propostas/016-decks-de-torneio.md). A seção abaixo dos formatos, como no mockup, pedida depois que o detalhe carrega.",
+        "details": "- Componente `CardTournaments`: pede `GET …/tournaments` depois do detalhe (o detalhe não espera), sem dados não aparece, sem esqueleto que empurre a página.\n- Por formato: \"Em 23% dos decks de Pauper · 3,1 cópias em média\", e \"principalmente no sideboard\" quando for o caso; até cinco decks com evento, data (`formatFullDate`) e colocação, cada um levando a `/decks/:id`.\n- Crédito: \"Listas do Magic Online, publicadas pela Wizards\" com link.\n- Com o Português escolhido, a seção não muda. Conta `tournament_section_view` uma vez por carta.\n- `services/api/decks.ts` e os tipos em `types/api.ts`.",
+        "testStrategy": "npm test (texto da frequência, sideboard, sem dados); lint:check e typecheck; conferir no navegador contra o mockup em 1440 e 390 px.",
+        "priority": "high",
+        "dependencies": [
+          "121",
+          "124",
+          "125"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-12-01T12:00:00.000Z"
+      },
+      {
+        "id": "127",
+        "title": "Frontend: página do deck",
+        "description": "Proposta 016 (docs/produto/propostas/016-decks-de-torneio.md). A rota /decks/:id com a lista do deck, o preço em reais e o link para a fonte.",
+        "details": "- `DeckPage` na rota `/decks/:id`: evento, formato, data e colocação; o deck principal num cartão, separado por tipo (criatura, mágica instantânea…; duas colunas no desktop), e o sideboard em outro, embaixo, com quantidade, nome (e o nome em português em tom secundário, como na busca), custo com `ManaCost` e preço; total em reais e o aviso de preço estimado (proposta 009).\n- Cada carta leva ao detalhe. Deck incompleto: aviso de que alguma carta não foi reconhecida.\n- Crédito e \"Ver no MTGO ↗\". \"Voltar\" como no detalhe (`back-to-search`), para a carta de onde veio. Título da aba com o evento.\n- 404 com o mesmo padrão de \"Carta não encontrada\". Conta `deck_open`.\n- Página Sobre, \"De onde vêm os dados\": as listas de torneio vêm do Magic Online, sem o nome de quem jogou.\n- Prévia da carta (desktop, ≥ 1024 px): no topo da coluna da direita, acima do preço do deck e de \"De onde vem esta lista\"; a coluna inteira acompanha a rolagem (`position: sticky`), e a imagem tem 260 px para ela caber na tela; como no MTGGoldfish e no mtgdecks.net, com a imagem `normal` do Scryfall sem alteração. Começa na carta de onde a pessoa veio (ou na primeira do deck) e troca com o mouse sobre um nome ou o foco no link; a imagem de cada carta só é pedida quando aparece. Decorativo para o leitor de tela (o link já diz o nome). Sem largura para a coluna ao lado da lista (600 px da lista + 24 + 320 da coluna; no celular, no tablet ou numa janela estreita), a coluna desce para baixo da lista sem a prévia e sem ficar presa: decidir pela largura disponível (container query ou o `QResizeObserver`), não por um tamanho de tela fixo, e não pedir as imagens nesse caso.",
+        "testStrategy": "npm test (agrupamento por tipo, total, o painel começa na carta de origem e troca com hover e foco; sem largura para a coluna, a prévia não aparece); lint:check e typecheck; conferir no navegador contra o mockup em 1440 e 390 px.",
+        "priority": "high",
+        "dependencies": [
+          "121",
+          "124",
+          "125"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-12-01T19:00:00.000Z"
+      },
+      {
+        "id": "128",
+        "title": "Frontend: E2E e acessibilidade dos decks",
+        "description": "Proposta 016 (docs/produto/propostas/016-decks-de-torneio.md). Testes de ponta a ponta da seção e da página do deck, desktop e celular, com a API simulada, e o axe-core sem violações.",
+        "details": "- Respostas capturadas da API real (como os outros E2E) para uma carta jogada e uma sem dados, e para um deck.\n- Do detalhe para o deck e de volta; o deck aberto por link direto; deck inexistente.\n- `e2e/a11y.spec.ts` com as telas novas.",
+        "testStrategy": "npm run test:e2e verde no desktop e no mobile; nenhuma violação do axe-core.",
+        "priority": "medium",
+        "dependencies": [
+          "126",
+          "127"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-12-01T12:00:00.000Z"
+      },
+      {
+        "id": "129",
+        "title": "Decks de torneio: documentação e lançamento",
+        "description": "Proposta 016 (docs/produto/propostas/016-decks-de-torneio.md). Arquitetura e CLAUDE.md descrevem os decks de torneio como são, e a proposta 016 vira lançada depois de conferida no staging.",
+        "details": "- `arquitetura.md`: §1 (o diagrama com o MTGO como fonte), §2 (ingestão), §3 (V15), §4.1 e §4.2 (o pacote `deck` e o job), §4.3 (os endpoints), §4.5 (uma seção nova para as listas do MTGO, com as medições), §4.6 (as variáveis), §5.1 e §5.2 (as telas e os componentes), §6 (as tabelas e o volume no limite de 1 GB), §8 (o escopo).\n- `CLAUDE.md`: o \"Estado atual\" (backend, frontend, migrações V1–V15) e a regra do Scryfall estendida à fonte dos decks, sem passar de 1.200 palavras.\n- `docs/produto/visao.md`: uma linha em \"O que o Mana Bem é hoje\" e no histórico.\n- Fluxo de git do `CLAUDE.md`: CI verde, a `staging` conferida (o host do MTGO liberado no Render), a `main` só com a aprovação do usuário.\n- Depois de lançado: proposta 016 `lançada (data)` com \"O que se aprendeu\" e o índice. Um mês depois, olhar a taxa `deck_open` / `tournament_section_view` no resumo semanal (critério: 5%).",
+        "testStrategy": "CI verde no último commit; o site de homologação conferido no celular e no desktop contra o mockup; o CLAUDE.md abaixo de 1.200 palavras.",
+        "priority": "low",
+        "dependencies": [
+          "128"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-12-01T12:00:00.000Z"
       }
     ],
     "metadata": {

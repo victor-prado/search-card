@@ -1,6 +1,6 @@
 # 016 — Decks de torneio
 
-**Status:** ideia
+**Status:** aprovada
 
 ## O problema
 
@@ -30,10 +30,14 @@ deixa "deck público" fora dela).
 - Até cinco decks recentes com a carta: evento, data e colocação, cada um com um link para a lista.
 - Sem dados no período, a seção não aparece. Isso vale para a maioria das cartas.
 
-**Página do deck** (`/decks/:id`): a lista do deck principal e a do sideboard, agrupadas por tipo,
-com o custo em símbolos de mana (como na busca) e o preço estimado de cada carta e do deck inteiro,
-em reais (proposta 009). Cada carta leva ao detalhe dela. A página traz um link para a fonte
-original e o crédito dela.
+**Página do deck** (`/decks/:id`): o deck principal num cartão, com as cartas separadas por tipo, e
+o sideboard em outro, com o custo em símbolos de mana (como na busca) e o preço estimado de cada carta
+e do deck inteiro, em reais (proposta 009). Cada carta leva ao detalhe dela. No desktop, um painel
+fixo ao lado da lista mostra a imagem da carta, como no MTGGoldfish e no mtgdecks.net: começa na
+carta de onde a pessoa veio e troca quando o mouse passa sobre um nome (ou o teclado chega nele), e
+acompanha a rolagem da página. Quando a tela não tem largura para essa coluna ao lado da lista (no
+celular, no tablet ou numa janela estreita), não há prévia, e o toque abre o detalhe. A página traz
+um link para a fonte original e o crédito dela.
 
 **Escopo inicial:** uma fonte só e dois formatos. Pauper e Modern são candidatos, porque são muito
 jogados no Brasil e têm listas publicadas com frequência. A decisão depende de qual fonte for
@@ -93,6 +97,12 @@ viável (ver abaixo).
 - Exportar a lista (para o MTGO, o Arena ou texto) e copiar um deck para "meus decks", que depende
   da proposta 006.
 - Os decks dentro da busca de cartas: a busca continua devolvendo cartas (princípio 1).
+- **O apelido de quem jogou**, que o MTGGoldfish e o mtgdecks.net mostram. É o nome de usuário que o
+  próprio MTGO publica, quase sempre um nick, e ajuda a reconhecer jogadores e streamers. Mas é dado
+  pessoal (também pela LGPD, mesmo público) e contraria o princípio 4 como ele está escrito hoje.
+  Se voltar, uma proposta muda o princípio 4 e traz o apelido só na página do deck, sem busca nem
+  página por jogador, e com retirada a pedido pelo "Opine".
+- A prévia da carta em outras listas (a busca, as impressões): fica para depois, se for usada aqui.
 
 ## Princípios da visão
 
@@ -112,3 +122,44 @@ aprovada, "O que o Mana Bem é hoje" ganha uma linha ao lançar.
 - **2026-12-01:** proposta criada a pedido do autor, separada da 006 porque não depende de contas.
   Começa pelo detalhe da carta, e não pela página de metagame, para medir o interesse com pouco
   trabalho. A primeira tarefa, se aprovada, é verificar as fontes.
+- **2026-12-01:** aprovada pelo autor, com as listas oficiais do Magic Online (mtgo.com) como fonte
+  e Pauper e Modern como formatos iniciais. Virou as tarefas 120–129 no Taskmaster. A primeira
+  (tarefa 120) confere os termos, o formato das páginas e o volume antes de qualquer código; se o
+  MTGO não servir, a proposta é descartada com o motivo.
+- **2026-12-01, verificação do MTGO (tarefa 120):**
+  - **Acesso:** o índice `www.mtgo.com/decklists` mostra só os eventos mais recentes, e
+    `www.mtgo.com/decklists/AAAA/MM` lista todos os do mês (o arquivo vai até 2015). Cada evento tem
+    uma página (`/decklist/<nome>-<data><id>`) com os dados num JSON embutido
+    (`window.MTGO.decklists.data`), sem API. Não há `robots.txt`.
+  - **O que vem:** nos Challenges, o formato (`CPAUPER`), a data, os decks e a colocação final
+    (`final_rank`, por jogador); nas Leagues, uma amostra de 10 decks 5-0 por publicação, sem o
+    formato (sai do nome do evento). Cada carta traz nome, quantidade e se é do sideboard. O nome e
+    o id do jogador vêm junto e são descartados na leitura.
+  - **Volume** (novembro de 2026): Pauper, 18 Challenges 32, 10 Challenges 16 e 30 Leagues, ~1.000
+    decks no mês; Modern, ~1.900. Com 28,5 linhas por deck, 6 meses dos dois formatos dão ~18 mil
+    decks e ~500 mil linhas em `deck_cards`, umas dezenas de MB: cabe no limite de 1 GB.
+  - **Nomes:** de 960 nomes distintos numa amostra de 10 eventos, 927 casam com o nome inteiro do
+    Oracle Cards, 30 pela frente da carta de duas faces e 1 com o `/` das split (`Wear/Tear`). Dois não
+    casam: são os nomes das versões "Universes Within" do MTGO (`Darval, Whose Web Protects` = Spider-Man,
+    Web-Slinger), que o Scryfall guarda no `printed_name` da impressão digital (set OM1). O sync das
+    impressões descarta as digitais, então esses nomes precisam de uma tabela de apelidos (tarefa 123).
+  - **Termos:** o MTGO é operado pela Daybreak Games. Os termos dela (atualizados em 2026-07-13)
+    permitem sites de fãs não comerciais que compartilham "informações sobre os jogos", e citações
+    com um link de volta. Mas proíbem "rotinas de programação" que "minerem ou raspem" dados, numa
+    lista sobre código malicioso, e não há API pública do MTGO. A Política de Conteúdo de Fãs da
+    Wizards cobre o uso das cartas e da marca (grátis, com o aviso de projeto não oficial), não a
+    leitura automática. Agregadores como o MTGGoldfish e o mtgdecks.net leem essas listas há anos.
+    O risco parece baixo para um job sem fins comerciais, uma vez por dia, com uma pausa entre as
+    páginas, crédito e link, mas a leitura dos termos é do autor.
+  - **Exemplos para os testes:** `src/test/resources/mtgo/` (um Challenge e uma League de Pauper e um
+    Challenge de Modern com os nomes difíceis), cortados e com os jogadores trocados por nomes falsos.
+- **2026-12-01, termos:** o autor decidiu seguir com o MTGO, lido direto da fonte, como fazem há
+  anos o MTGGoldfish e o mtgdecks.net, que além disso são monetizados (o Mana Bem não é, princípio
+  3). Para pesar pouco no site: um sync por dia, só os eventos novos, uma página por vez com uma
+  pausa entre elas, o `User-Agent` do projeto, e crédito com um link para cada evento. As listas
+  dos dois agregadores não são usadas: só o método.
+- **2026-12-01, mockup (tarefa 121):** o deck principal num cartão só, separado por tipo, e o
+  sideboard em outro. O apelido de quem jogou fica de fora por enquanto (anotado em "Fora desta
+  proposta"). Entra a prévia da carta na página do deck, no desktop, no padrão dos sites de
+  referência: um painel fixo que troca de carta com o mouse, em vez de uma imagem que abre ao lado
+  do nome.
