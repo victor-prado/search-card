@@ -1740,7 +1740,7 @@
         "id": "126",
         "title": "Frontend: seção \"Em torneios\" no detalhe",
         "description": "Proposta 016 (docs/produto/propostas/016-decks-de-torneio.md). A seção abaixo dos formatos, como no mockup, pedida depois que o detalhe carrega.",
-        "details": "- Componente `CardTournaments`: pede `GET …/tournaments` depois do detalhe (o detalhe não espera), sem dados não aparece, sem esqueleto que empurre a página.\n- Por formato: \"Em 23% dos decks de Pauper · 3,1 cópias em média\", e \"principalmente no sideboard\" quando for o caso; até cinco decks com evento, data (`formatFullDate`) e colocação, cada um levando a `/decks/:id`.\n- Crédito: \"Listas do Magic Online, publicadas pela Wizards\" com link.\n- Com o Português escolhido, a seção não muda. Conta `tournament_section_view` uma vez por carta.\n- `services/api/decks.ts` e os tipos em `types/api.ts`.",
+        "details": "- Componente `CardTournaments`: pede `GET …/tournaments` depois do detalhe (o detalhe não espera), sem dados não aparece, sem esqueleto que empurre a página.\n- Por formato: \"Em 23% dos decks de Pauper · 3,1 cópias em média\", e \"principalmente no sideboard\" quando for o caso; até cinco decks com evento, data (`formatFullDate`) e colocação, cada um levando a `/decks/:id`.\n- Crédito: \"Listas do Magic Online, publicadas pela Wizards\" com link.\n- Com o Português escolhido, a seção não muda. Conta `tournament_section_view` uma vez por carta.\n- `services/api/decks.ts` e os tipos em `types/api.ts`.\n\nFeito (2026-12-01): `CardTournaments` abaixo dos formatos, pedido depois do detalhe (o detalhe não espera; uma falha só esconde a seção). Por formato, a barra, \"27% dos decks · 3,5 cópias em média\" e \"principalmente no sideboard\" quando menos da metade das cópias está no principal; até cinco decks com evento, data, colocação (\"4º de 44 jogadores\") ou campanha (\"5-0\") e as cópias, cada um abrindo `/decks/:id?carta=`. Conta `tournament_section_view` com o formato mais jogado. Conferido com o Lightning Bolt do sync real (Pauper 27%, Modern 22%).",
         "testStrategy": "npm test (texto da frequência, sideboard, sem dados); lint:check e typecheck; conferir no navegador contra o mockup em 1440 e 390 px.",
         "priority": "high",
         "dependencies": [
@@ -1748,9 +1748,9 @@
           "124",
           "125"
         ],
-        "status": "in-progress",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-12-01T21:10:00.000Z"
+        "updatedAt": "2026-12-01T21:45:00.000Z"
       },
       {
         "id": "127",
@@ -1779,9 +1779,9 @@
           "126",
           "127"
         ],
-        "status": "pending",
+        "status": "in-progress",
         "subtasks": [],
-        "updatedAt": "2026-12-01T12:00:00.000Z"
+        "updatedAt": "2026-12-01T21:45:00.000Z"
       },
       {
         "id": "129",

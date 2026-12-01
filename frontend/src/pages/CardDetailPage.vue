@@ -186,6 +186,12 @@
 
         <!-- Text, formats, rulings, price: one under the other, full width -->
         <LegalityTable :legalities="card.legalities" />
+        <!-- Tournament decks (proposta 016): only when the card was played lately -->
+        <CardTournaments
+          v-if="tournaments && tournaments.formats.length"
+          :tournaments="tournaments"
+          :card-id="card.id"
+        />
         <CardRulings v-if="rulings.length" :rulings="rulings" />
 
         <CardPrice
@@ -210,17 +216,18 @@ import gota from '@/assets/marca/gota-gravada.svg';
 import CardFaces from '@/components/CardFaces.vue';
 import CardPrice from '@/components/CardPrice.vue';
 import CardRulings from '@/components/CardRulings.vue';
+import CardTournaments from '@/components/CardTournaments.vue';
 import CardVignette from '@/components/CardVignette.vue';
 import LegalityTable from '@/components/LegalityTable.vue';
 import ManaCost from '@/components/ManaCost.vue';
 import PrintingSelect from '@/components/PrintingSelect.vue';
 import RarityBadge from '@/components/RarityBadge.vue';
 import BrandMessage from '@/components/BrandMessage.vue';
-import { ApiError, cardApi, isCanceled } from '@/services/api';
+import { ApiError, cardApi, deckApi, isCanceled } from '@/services/api';
 import { usage } from '@/services/api/usage';
 import { useBackToSearch } from '@/composables/back-to-search';
 import { type CardLanguage, useCardLanguage } from '@/composables/card-language';
-import type { CardDetail, CardPrinting } from '@/types/api';
+import type { CardDetail, CardPrinting, CardTournaments as Tournaments } from '@/types/api';
 import {
   cardImages,
   displayFaces,
@@ -248,7 +255,8 @@ import { useRoute, useRouter } from 'vue-router';
 
 /**
  * Card detail screen (mockup "Detalhe da carta"): the representative image with a flip button for
- * double-faced cards, every face's rules text, the formats (legality), the Wizards rulings and today's estimated price.
+ * double-faced cards, every face's rules text, the formats (legality), the tournament decks (proposta 016), the
+ * Wizards rulings and today's estimated price.
  */
 const props = defineProps<{ id: string }>();
 
@@ -299,6 +307,8 @@ async function load() {
     printingsFailed.value = false;
     // A link to a printing needs the list to show it
     if (route.query.impressao && card.value.printingsCount > 0) void loadPrintings();
+    // After the card, not before it: the section comes below the formats
+    void loadTournaments(card.value.id);
   } catch (e) {
     if (isCanceled(e)) return;
     card.value = null;
@@ -309,6 +319,28 @@ async function load() {
 }
 
 watch(() => props.id, load, { immediate: true });
+
+// ─── tournament decks (proposta 016) ───────────────────────
+
+/** How much the card is played in tournaments; null until it loads, or when it fails (the section just stays away). */
+const tournaments = ref<Tournaments | null>(null);
+let tournamentsRequest: AbortController | undefined;
+
+async function loadTournaments(id: string) {
+  tournamentsRequest?.abort();
+  const controller = (tournamentsRequest = new AbortController());
+  tournaments.value = null;
+  try {
+    const t = await deckApi.cardTournaments(id, { signal: controller.signal });
+    tournaments.value = t;
+    // Once per card shown, with the format it is most played in
+    const top = t.formats[0]?.format;
+    if (top === 'pauper' || top === 'modern')
+      usage.track('tournament_section_view', { format: top });
+  } catch {
+    // Canceled by another card, or failed: the section is extra, the page goes on without it
+  }
+}
 
 // ─── language: English (Oracle) or the official Portuguese printing ───
 
@@ -483,6 +515,7 @@ watch(card, (c) => (document.title = c ? `${c.name} · ${baseTitle}` : baseTitle
 onBeforeUnmount(() => {
   request?.abort();
   printingsRequest?.abort();
+  tournamentsRequest?.abort();
   document.title = baseTitle;
 });
 </script>
