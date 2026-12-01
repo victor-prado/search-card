@@ -53,6 +53,20 @@ class ScryfallClient(builder: RestClient.Builder, properties: ScryfallProperties
             body.use(reader)
         }
 
+    /**
+     * The card Scryfall finds for [name] (`GET /cards/named?fuzzy=`), or null when it finds none. Only for the few
+     * names the tournament decks write differently from the catalog, like the Magic Online's "Universes Within"
+     * names of Universes Beyond cards, which Scryfall keeps as the `printed_name` of a digital printing (proposta 016).
+     */
+    fun cardNamed(name: String): NamedCard? =
+        restClient.get().uri { it.path("/cards/named").queryParam("fuzzy", name).build() }.exchange { request, response ->
+            when {
+                response.statusCode.value() == 404 -> null
+                response.statusCode.isError -> throw ScryfallApiException("${request.method} ${request.uri}", response)
+                else -> response.bodyTo(NamedCard::class.java)
+            }
+        }
+
     companion object {
         /** One entry per unique card, already collapsed to its representative printing (PRD §4). */
         const val ORACLE_CARDS = "oracle_cards"
@@ -81,6 +95,14 @@ data class BulkDataEntry(
 )
 
 internal data class BulkDataList(val data: List<BulkDataEntry>)
+
+/** The fields of `GET /cards/named` the tournament decks use. */
+data class NamedCard(
+    @JsonProperty("oracle_id") val oracleId: String?,
+    val name: String,
+    /** The name printed on this printing when it differs from the Oracle name; null otherwise. */
+    @JsonProperty("printed_name") val printedName: String? = null,
+)
 
 class ScryfallApiException(message: String) : RuntimeException(message) {
 

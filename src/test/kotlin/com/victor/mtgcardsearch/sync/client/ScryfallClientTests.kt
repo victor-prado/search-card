@@ -125,6 +125,29 @@ class ScryfallClientTests(
             .hasMessageContaining("404")
     }
 
+    @Test
+    fun `finds a card by a name the catalog writes another way`() {
+        server.expect(requestTo("https://api.scryfall.test/cards/named?fuzzy=Darval,%20Whose%20Web%20Protects"))
+            .andExpect(header(HttpHeaders.USER_AGENT, USER_AGENT))
+            .andRespond(
+                withSuccess(
+                    """{"object":"card","oracle_id":"505231d8","name":"Spider-Man, Web-Slinger","printed_name":"Darval, Whose Web Protects","set":"om1"}""",
+                    MediaType.APPLICATION_JSON,
+                ),
+            )
+
+        assertThat(client.cardNamed("Darval, Whose Web Protects"))
+            .isEqualTo(NamedCard("505231d8", "Spider-Man, Web-Slinger", "Darval, Whose Web Protects"))
+    }
+
+    @Test
+    fun `a name Scryfall does not find is no card, not an error`() {
+        server.expect(requestTo("https://api.scryfall.test/cards/named?fuzzy=Not%20a%20Card"))
+            .andRespond(withStatus(HttpStatus.NOT_FOUND).contentType(MediaType.APPLICATION_JSON).body("""{"object":"error","status":404}"""))
+
+        assertThat(client.cardNamed("Not a Card")).isNull()
+    }
+
     companion object {
         const val USER_AGENT = "mtg-card-search/test"
         const val ACCEPT = "application/json;q=0.9,*/*;q=0.8"

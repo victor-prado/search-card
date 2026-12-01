@@ -1,6 +1,7 @@
 package com.victor.mtgcardsearch.sync
 
 import com.victor.mtgcardsearch.sync.service.ExchangeRateSyncService
+import com.victor.mtgcardsearch.sync.service.MtgoDecklistSyncService
 import com.victor.mtgcardsearch.sync.service.PrintingsSyncService
 import com.victor.mtgcardsearch.sync.service.RulingsSyncService
 import com.victor.mtgcardsearch.sync.service.ScryfallSyncService
@@ -18,7 +19,7 @@ import java.time.Instant
  * Triggers the sync: daily on `sync.cron`, and once at startup when `sync.run-on-startup=true`. Each run
  * syncs the catalog, then the rulings and the printings (each only when its bulk file changed), then the
  * Portuguese translations — which only download when they are older than `translation-sync.max-age`, so
- * most runs skip them after one query — and then the dollar rate.
+ * most runs skip them after one query — then the dollar rate, and last the Magic Online tournament decks.
  */
 @Component
 class SyncScheduler(
@@ -27,6 +28,7 @@ class SyncScheduler(
     private val printingsSyncService: PrintingsSyncService,
     private val translationSyncService: TranslationSyncService,
     private val exchangeRateSyncService: ExchangeRateSyncService,
+    private val decklistSyncService: MtgoDecklistSyncService,
     private val taskScheduler: TaskScheduler,
     @Value("\${sync.run-on-startup:false}") private val runOnStartup: Boolean,
 ) {
@@ -71,6 +73,11 @@ class SyncScheduler(
             exchangeRateSyncService.sync()
         } catch (e: Exception) {
             log.debug("Exchange rate sync failed", e)
+        }
+        try {
+            decklistSyncService.sync()
+        } catch (e: Exception) {
+            log.debug("MTGO decklist sync failed", e)
         }
     }
 }
