@@ -208,6 +208,94 @@ export interface ExchangeRate {
   usdBrl: number;
 }
 
+/** The "Em torneios" section of the detail (proposta 016, `deck/domain/Decks.kt`). */
+export interface CardTournaments {
+  /** ISO date: the first day of the last 4 weeks. */
+  since: string;
+  /** Formats with a deck with the card in the period, most played first; empty when nobody played it. */
+  formats: FormatShare[];
+  /** The newest decks with the card, at most five. */
+  decks: DeckSummary[];
+}
+
+export interface FormatShare {
+  /** Scryfall's key: `pauper`, `modern`. */
+  format: string;
+  deckCount: number;
+  decksWithCard: number;
+  /** 0 to 1. */
+  share: number;
+  /** Copies per deck that has the card. */
+  avgCopies: number;
+  /** 0 to 1: the part of those copies in the main deck. */
+  mainboardShare: number;
+}
+
+export interface DeckSummary {
+  id: number;
+  event: string;
+  eventType: string;
+  format: string;
+  /** ISO date. */
+  playedOn: string;
+  /** Null in a League. */
+  players: number | null;
+  /** The final rank in a Challenge; null in a League. */
+  placement: number | null;
+  /** `5-0`. */
+  record: string | null;
+  /** Copies of the card asked about. */
+  copies: number;
+}
+
+/** A tournament deck (`GET /decks/{id}`). Nothing about who played. */
+export interface DeckDetail {
+  id: number;
+  event: Tournament;
+  placement: number | null;
+  record: string | null;
+  /** Some card of the list did not match the catalog and is missing. */
+  incomplete: boolean;
+  /** Main deck first, then the sideboard; by mana value and name. */
+  cards: DeckCard[];
+  totalUsd: number;
+  /** Null without a rate. */
+  totalBrl: number | null;
+  /** Cards without a price, left out of the totals. */
+  cardsWithoutPrice: number;
+  exchangeRate: ExchangeRate | null;
+}
+
+export interface Tournament {
+  name: string;
+  eventType: string;
+  format: string;
+  /** ISO date. */
+  playedOn: string;
+  players: number | null;
+  /** `mtgo`. */
+  source: string;
+  /** The event page at the source. */
+  url: string;
+}
+
+export interface DeckCard {
+  /** Scryfall ID of the representative printing: the card detail route. */
+  id: string;
+  name: string;
+  printedName: string | null;
+  typeLine: string | null;
+  manaCost: string | null;
+  cmc: number | null;
+  /** Scryfall's `normal` image, for the preview. */
+  imageUrl: string | null;
+  quantity: number;
+  sideboard: boolean;
+  /** One copy; estimate only. */
+  priceUsd: number | null;
+  priceBrl: number | null;
+}
+
 /** Paged response (`common/api/PageResponse.kt`). */
 export interface Page<T> {
   content: T[];

@@ -116,6 +116,11 @@
         brasileiras pode ser diferente, e não são preço de venda. As notas de regras de cada carta
         são da Wizards of the Coast, também pelo Scryfall, e ficam em inglês, como ela publica.
       </p>
+      <!-- Tournament decks (proposta 016) -->
+      <p>
+        Os decks de torneio vêm das listas que o Magic Online publica no site dele, de Pauper e
+        Modern, sem o nome de quem jogou.
+      </p>
       <!-- Usage metrics (proposals 003 and 008): what the app counts, said plainly -->
       <p>
         Para saber se o app está ajudando e onde melhorar, ele conta visitas e buscas: só totais,
