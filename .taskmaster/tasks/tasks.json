@@ -1772,16 +1772,16 @@
         "id": "128",
         "title": "Frontend: E2E e acessibilidade dos decks",
         "description": "Proposta 016 (docs/produto/propostas/016-decks-de-torneio.md). Testes de ponta a ponta da seção e da página do deck, desktop e celular, com a API simulada, e o axe-core sem violações.",
-        "details": "- Respostas capturadas da API real (como os outros E2E) para uma carta jogada e uma sem dados, e para um deck.\n- Do detalhe para o deck e de volta; o deck aberto por link direto; deck inexistente.\n- `e2e/a11y.spec.ts` com as telas novas.",
+        "details": "- Respostas capturadas da API real (como os outros E2E) para uma carta jogada e uma sem dados, e para um deck.\n- Do detalhe para o deck e de volta; o deck aberto por link direto; deck inexistente.\n- `e2e/a11y.spec.ts` com as telas novas.\n\nFeito (2026-12-01): `e2e/decks.spec.ts` (6 testes, desktop e celular) com fixtures capturados da API local depois do sync real do MTGO — os torneios do Lightning Bolt, uma Pauper League e um Pauper Challenge com ele (preço em reais preenchido a R$ 5,04, sem cotação no banco local): a seção, a carta sem seção, ir ao deck e voltar com os eventos `tournament_section_view` e `deck_open`, o deck por link direto com o preço, deck inexistente, e a prévia com mouse e teclado (no celular, nenhuma imagem pedida). `a11y.spec.ts` ganhou a seção, o deck e o deck inexistente; o axe achou o contraste da contagem nos subtítulos (o verde-acinzentado do título), trocado por `--text-muted`. Suíte E2E inteira: 184 passaram, 8 pulados como antes; lint, typecheck, Vitest (113) e build do PWA ok.",
         "testStrategy": "npm run test:e2e verde no desktop e no mobile; nenhuma violação do axe-core.",
         "priority": "medium",
         "dependencies": [
           "126",
           "127"
         ],
-        "status": "in-progress",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-12-01T21:45:00.000Z"
+        "updatedAt": "2026-12-01T22:10:00.000Z"
       },
       {
         "id": "129",
@@ -1793,9 +1793,9 @@
         "dependencies": [
           "128"
         ],
-        "status": "pending",
+        "status": "in-progress",
         "subtasks": [],
-        "updatedAt": "2026-12-01T12:00:00.000Z"
+        "updatedAt": "2026-12-01T22:10:00.000Z"
       }
     ],
     "metadata": {

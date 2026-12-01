@@ -1,0 +1,78 @@
+{
+  "since": "2026-11-04",
+  "formats": [
+    {
+      "format": "pauper",
+      "deckCount": 1249,
+      "decksWithCard": 320,
+      "share": 0.256,
+      "avgCopies": 3.6,
+      "mainboardShare": 1.0
+    },
+    {
+      "format": "modern",
+      "deckCount": 2370,
+      "decksWithCard": 602,
+      "share": 0.254,
+      "avgCopies": 3.5,
+      "mainboardShare": 1.0
+    }
+  ],
+  "decks": [
+    {
+      "id": 6749,
+      "event": "Pauper League",
+      "eventType": "league",
+      "format": "pauper",
+      "playedOn": "2026-12-01",
+      "players": null,
+      "placement": null,
+      "record": "5-0",
+      "copies": 4
+    },
+    {
+      "id": 6737,
+      "event": "Modern League",
+      "eventType": "league",
+      "format": "modern",
+      "playedOn": "2026-12-01",
+      "players": null,
+      "placement": null,
+      "record": "5-0",
+      "copies": 2
+    },
+    {
+      "id": 6742,
+      "event": "Modern League",
+      "eventType": "league",
+      "format": "modern",
+      "playedOn": "2026-12-01",
+      "players": null,
+      "placement": null,
+      "record": "5-0",
+      "copies": 4
+    },
+    {
+      "id": 6746,
+      "event": "Modern League",
+      "eventType": "league",
+      "format": "modern",
+      "playedOn": "2026-12-01",
+      "players": null,
+      "placement": null,
+      "record": "5-0",
+      "copies": 4
+    },
+    {
+      "id": 6713,
+      "event": "Modern Last Chance",
+      "eventType": "other",
+      "format": "modern",
+      "playedOn": "2026-12-01",
+      "players": 77,
+      "placement": null,
+      "record": "3-2",
+      "copies": 4
+    }
+  ]
+}

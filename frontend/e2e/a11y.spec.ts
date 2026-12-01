@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { CARDS, SYMBOLS_CARD, mockApi } from './mock-api';
+import { CARDS, DECKS, SYMBOLS_CARD, mockApi } from './mock-api';
 
 // Accessibility audit (axe-core, WCAG 2.1 A/AA) of every screen of the mockup, desktop and mobile.
 // Serious and critical violations fail the test; the report lists each rule and the offending nodes.
@@ -126,6 +126,24 @@ test('detail: in Windows high contrast, the symbols in the text stay visible', a
     .evaluate((el) => getComputedStyle(el).backgroundColor);
   expect(color).not.toBe(background);
   await audit(page, ['color-contrast']);
+});
+
+test('detail: the tournament decks of a card (proposta 016)', async ({ page }) => {
+  await page.goto(`/cards/${CARDS.bolt.id}`);
+  await expect(page.getByRole('region', { name: 'Em torneios' })).toBeVisible();
+  await audit(page);
+});
+
+test('tournament deck, opened from a card (with the preview on the desktop)', async ({ page }) => {
+  await page.goto(`/decks/${DECKS.league.id}?carta=${CARDS.bolt.id}`);
+  await expect(page.getByRole('region', { name: 'Preço estimado do deck' })).toBeVisible();
+  await audit(page);
+});
+
+test('tournament deck: unknown', async ({ page }) => {
+  await page.goto('/decks/123456789');
+  await expect(page.getByRole('heading', { name: 'Deck não encontrado' })).toBeVisible();
+  await audit(page);
 });
 
 test('detail: every ruling open', async ({ page }) => {

@@ -13,6 +13,9 @@ import delverPrintings from './fixtures/printings-delver-of-secrets.json' with {
 import fireIcePrintings from './fixtures/printings-fire-ice.json' with { type: 'json' };
 import boltPrintings from './fixtures/printings-lightning-bolt.json' with { type: 'json' };
 import whoWhatPrintings from './fixtures/printings-who-what.json' with { type: 'json' };
+import boltTournaments from './fixtures/tournaments-lightning-bolt.json' with { type: 'json' };
+import leagueDeck from './fixtures/deck-league.json' with { type: 'json' };
+import challengeDeck from './fixtures/deck-challenge.json' with { type: 'json' };
 
 /**
  * Fake backend for the E2E tests: answers every `/api/...` call in the browser from fixtures captured
@@ -64,6 +67,15 @@ export const SYMBOLS_CARD = {
     },
   ],
 };
+
+/**
+ * Tournament decks (proposta 016), captured from the API after a real Magic Online sync: Lightning Bolt's section
+ * and two decks with it, a Pauper League (the first of the section) and a Pauper Challenge. The local database had
+ * no dollar rate, so the prices in reais were filled at a fixed R$ 5,04. Every other card was not played.
+ */
+export const TOURNAMENTS = { bolt: boltTournaments };
+export const DECKS = { league: leagueDeck, challenge: challengeDeck };
+const decksById = new Map<string, unknown>(Object.values(DECKS).map((d) => [String(d.id), d]));
 
 const byId = new Map<string, unknown>(
   [...Object.values(CARDS), SYMBOLS_CARD].map((c) => [c.id, c]),
@@ -213,6 +225,13 @@ export async function mockApi(page: Page): Promise<MockApi> {
         }
         return json(route, printingsById.get(printingsOf) ?? []);
       }
+      const [, tournamentsOf] = path.match(/^\/cards\/([^/]+)\/tournaments$/) ?? [];
+      if (tournamentsOf && byId.has(tournamentsOf)) {
+        if (tournamentsOf === bolt.id) return json(route, boltTournaments);
+        return json(route, { since: boltTournaments.since, formats: [], decks: [] });
+      }
+      const [, deckId] = path.match(/^\/decks\/([^/]+)$/) ?? [];
+      if (deckId && decksById.has(deckId)) return json(route, decksById.get(deckId));
       const [, id] = path.match(/^\/cards\/([^/]+)$/) ?? [];
       if (id && byId.has(id)) return json(route, byId.get(id));
       return route.fulfill({

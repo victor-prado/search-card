@@ -523,7 +523,8 @@ onBeforeUnmount(() => {
 }
 
 .deck__count {
-  color: #7a948b;
+  // Not the title's green grey: in the small subtitles it would fall under 4.5:1
+  color: var(--text-muted);
 }
 
 .deck__incomplete {
