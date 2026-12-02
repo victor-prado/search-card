@@ -37,3 +37,4 @@ Uma vez por semana, vale olhar o feedback novo e o uso: confirma ou derruba algu
 | 014 | [Cordel em segredo](propostas/014-cordel-em-segredo.md) | lançada (2026-11) |
 | 015 | [Impressões no detalhe da carta](propostas/015-impressoes-no-detalhe.md) | lançada (2026-12) |
 | 016 | [Decks de torneio](propostas/016-decks-de-torneio.md) | lançada (2026-12) |
+| 017 | [Commander competitivo (TopDeck.gg)](propostas/017-commander-competitivo-topdeck.md) | ideia |
