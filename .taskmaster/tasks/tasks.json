@@ -1796,13 +1796,141 @@
         "status": "done",
         "subtasks": [],
         "updatedAt": "2026-12-01T23:30:00.000Z"
+      },
+      {
+        "id": "130",
+        "title": "Fonte: verificar a API do TopDeck.gg",
+        "description": "Proposta 017 (docs/produto/propostas/017-commander-competitivo-topdeck.md). Antes de qualquer código: confirmar que a API do TopDeck.gg serve como fonte de decks de cEDH, em acesso, termos, formato e volume, e registrar a decisão na proposta.",
+        "details": "- Termos da API (`topdeck.gg/api/docs`, `topdeck.gg/docs/tournaments-v2`): uso grátis num projeto sem anúncio, o crédito e o link pedidos (onde e com que texto), se pode guardar as listas no banco e por quanto tempo.\n- Acesso: se precisa de chave e como pedir; a chave nunca vai para o repositório nem para o `.env.example` com valor (variável nova, ex. `TOPDECK_API_KEY`, no Render como segredo). Limites de requisição por rota.\n- O que vem: filtro por jogo, formato (cEDH vs. Commander casual) e datas; torneios encerrados; classificação (colocação, campanha, número de jogadores); a lista de cada deck — como o comandante, o parceiro e o companheiro aparecem, e as 99. O nome do jogador vem junto e será descartado na leitura.\n- Nomes das cartas: quantos casam com `cached_cards.name` direto e pelas regras do `MtgoCardNames` (frente das DFC, split com `/`).\n- Volume: torneios e decks de cEDH por semana com listas públicas; linhas por deck (~100); estimar `deck_cards` em 4 semanas e na retenção, contra o limite de 1 GB (arquitetura §6) com os ~100 MB da proposta 016 — decidir se o cEDH tem retenção própria, menor.\n- Guardar respostas reais anônimas (sem nome de jogador) em `src/test/resources/topdeck/` como fixtures.\n- Rede: liberar o host da API no ambiente de desenvolvimento e confirmar que o Render alcança.\n- Resultado: \"Decisões\" da proposta 017 com a fonte, o filtro de formato, a retenção e o crédito; se o TopDeck.gg não servir, proposta `descartada` com o motivo e as tarefas 131–138 canceladas.",
+        "testStrategy": "A decisão escrita na proposta, com as fixtures commitadas; nenhum código de produção.",
+        "priority": "high",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-12-07T12:00:00.000Z"
+      },
+      {
+        "id": "131",
+        "title": "Mockup: Commander em \"Em torneios\" e o comandante na página do deck",
+        "description": "Proposta 017 (docs/produto/propostas/017-commander-competitivo-topdeck.md). As telas novas no `docs/mockup/mockup.html`, desktop e celular, antes do frontend.",
+        "details": "- Seção \"Em torneios\" no detalhe com a linha de Commander: \"Em 18% dos decks de cEDH\" (sem média de cópias) e \"Mais com: Kinnan, Rograkh e Thrasios, Tymna\"; junto das linhas de Pauper e Modern, na ordem do mais jogado.\n- A mesma seção numa carta que **é** comandante: em quantos decks ela comanda e a melhor colocação recente.\n- Os decks recentes de Commander com o comandante no lugar do formato.\n- Página de um deck de cEDH: o cartão do comandante (e do parceiro ou companheiro) no topo, com a imagem, antes do deck principal; \"De onde vem esta lista\" com o crédito e o link para o torneio no TopDeck.gg.\n- Identidade Joinha e as regras de `CLAUDE.md` (Baloo 2, paleta Mata e sol, sem mascote); a imagem do comandante sem alteração, com o crédito do artista.",
+        "testStrategy": "O mockup abre no navegador com as telas novas, desktop e celular, e os links entre elas funcionam.",
+        "priority": "medium",
+        "dependencies": [
+          "130"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-12-07T12:00:00.000Z"
+      },
+      {
+        "id": "132",
+        "title": "Backend: migração V16 (comandante em deck_cards)",
+        "description": "Proposta 017 (docs/produto/propostas/017-commander-competitivo-topdeck.md). O esquema dos decks de torneio passa a guardar o comandante e o formato Commander.",
+        "details": "- `git pull` antes; `V16__deck_commanders.sql` (nome a confirmar): coluna em `deck_cards` que marca comandante, parceiro e companheiro (ex. `role` com `main` / `sideboard` / `commander` / `companion`, ou um booleano `commander` ao lado de `sideboard` — decidir pelo que a fonte entrega, tarefa 130).\n- Índice para \"comandantes que mais usam a carta\" e \"decks que a carta comanda\" nas últimas 4 semanas, se o plano de consulta pedir.\n- `tournaments.source = 'topdeck'` e `format = 'commander'` cabem nas colunas atuais; conferir constraints/checks.\n- Teste da migração no `searchcard_test`.",
+        "testStrategy": "./gradlew test verde; a migração aplica num banco com a V15 e dados de decks do MTGO.",
+        "priority": "high",
+        "dependencies": [
+          "130"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-12-07T12:00:00.000Z"
+      },
+      {
+        "id": "133",
+        "title": "Backend: sync do TopDeck.gg",
+        "description": "Proposta 017 (docs/produto/propostas/017-commander-competitivo-topdeck.md). Um job novo no `SyncScheduler`, depois do MTGO, que lê pela API os torneios de cEDH das últimas 4 semanas e grava em `tournaments`, `decks` e `deck_cards`.",
+        "details": "- `sync/client/TopDeckClient.kt` e `sync/service/TopDeckSyncService.kt`: num `try` próprio, com catálogo vazio não faz nada; `sync_runs.kind = topdeck_decklists` (`cards_upserted` = decks, `cards_skipped` = linhas sem par).\n- Lê só os torneios que ainda não estão no banco (chave `(source, source_id)`), com a pausa que os limites pedem, `User-Agent` e `Accept` do projeto e a chave da API, se houver; timeout e uma segunda tentativa, como o MTGO.\n- Cada torneio gravado na hora, numa transação curta; retenção própria do cEDH se a tarefa 130 decidir.\n- Nome → carta pelo `MtgoCardNames` (renomear para algo neutro, se fizer sentido); o comandante, o parceiro e o companheiro marcados na coluna da V16. **Nada de quem jogou** é guardado.\n- Variáveis: `TOPDECK_DECKLISTS_ENABLED`, a chave (segredo) e a retenção; `.env.example` sem valores, `render.yaml` com a chave como `sync: false`.\n- Testes com as fixtures da tarefa 130 (parse, casamento de nomes, comandante, descarte do jogador, falhas da API).",
+        "testStrategy": "./gradlew test verde; uma carga local real registrada no commit (torneios, decks, tempo, memória, tamanho de deck_cards).",
+        "priority": "high",
+        "dependencies": [
+          "130",
+          "132"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-12-07T12:00:00.000Z"
+      },
+      {
+        "id": "134",
+        "title": "Backend: Commander em /tournaments e /decks/{id}",
+        "description": "Proposta 017 (docs/produto/propostas/017-commander-competitivo-topdeck.md). Os dois endpoints da proposta 016 passam a trazer o que o Commander pede.",
+        "details": "- `GET /api/cards/{id}/tournaments`: no formato `commander`, `share` sem `avgCopies`/`mainboardShare` (ou nulos), os três comandantes que mais usam a carta (pares de parceiros como um só, \"Thrasios, Tymna\") quando ela não é comandante, e, quando é, em quantos decks ela comanda e a melhor colocação recente; nos decks recentes, o comandante no lugar do formato.\n- `GET /api/decks/{id}`: o comandante, o parceiro e o companheiro à parte das outras cartas (com a imagem), e `event.source = topdeck` com a URL do torneio para o crédito.\n- Os números de cópias continuam só para Pauper e Modern; o contrato atual não quebra.\n- Medir o tempo das consultas com a Island e com um comandante popular.",
+        "testStrategy": "./gradlew test verde, com testes de controller e de repositório para uma carta jogada, uma que é comandante e uma de parceiros; tempos anotados.",
+        "priority": "high",
+        "dependencies": [
+          "133"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-12-07T12:00:00.000Z"
+      },
+      {
+        "id": "135",
+        "title": "Frontend: Commander na seção \"Em torneios\"",
+        "description": "Proposta 017 (docs/produto/propostas/017-commander-competitivo-topdeck.md). A linha de Commander no `CardTournaments`, como no mockup.",
+        "details": "- Tipos em `types/api.ts` e funções em `utils/decks.ts` para os campos novos, com testes no Vitest.\n- \"Em 18% dos decks de cEDH\", \"Mais com: …\" (cada comandante um link para a carta), a versão da carta que é comandante, e os decks recentes com o comandante.\n- Crédito visível ao TopDeck.gg na seção, como os termos pedem, além do texto do MTGO.\n- Métricas: acrescentar `commander` aos valores de `format` do `tournament_section_view` em `usage/UsageEvents.kt` e no `usage-events` do frontend.",
+        "testStrategy": "npm run lint:check, typecheck e test verdes; conferido contra o mockup em 1440 px e 390 px.",
+        "priority": "high",
+        "dependencies": [
+          "131",
+          "134"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-12-07T12:00:00.000Z"
+      },
+      {
+        "id": "136",
+        "title": "Frontend: o comandante na página do deck",
+        "description": "Proposta 017 (docs/produto/propostas/017-commander-competitivo-topdeck.md). O cartão do comandante no topo do `DeckPage`, como no mockup, e o crédito ao TopDeck.gg.",
+        "details": "- Cartão do comandante (e parceiro ou companheiro) antes do deck principal, com a imagem `normal` sem alteração e o crédito do artista; o resto da página (tipos, preço, prévia) igual. O preço do deck inclui o comandante.\n- \"De onde vem esta lista\" com o TopDeck.gg e o link para o torneio.\n- Página Sobre, \"De onde vêm os dados\": o TopDeck.gg ao lado do Magic Online.",
+        "testStrategy": "npm run lint:check, typecheck e test verdes; conferido contra o mockup em 1440 px e 390 px.",
+        "priority": "high",
+        "dependencies": [
+          "131",
+          "134"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-12-07T12:00:00.000Z"
+      },
+      {
+        "id": "137",
+        "title": "Frontend: E2E e acessibilidade do Commander",
+        "description": "Proposta 017 (docs/produto/propostas/017-commander-competitivo-topdeck.md). Testes de ponta a ponta das telas novas, desktop e celular, com a API simulada, e o axe-core sem violações.",
+        "details": "- Fixtures de `/tournaments` e `/decks/{id}` capturadas da API local (uma carta jogada no cEDH, um comandante, um deck com parceiros) em `e2e/`.\n- Cenários: a linha de Commander, \"Mais com\" leva à carta, a carta comandante, abrir um deck de cEDH, o cartão do comandante, o crédito e o link ao TopDeck.gg, o evento `tournament_section_view` com `format=commander`.\n- `e2e/a11y.spec.ts`: a seção e a página do deck de cEDH, desktop e celular, e no alto contraste do Windows.",
+        "testStrategy": "npm run test:e2e verde no desktop e no mobile; nenhuma violação do axe-core.",
+        "priority": "medium",
+        "dependencies": [
+          "135",
+          "136"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-12-07T12:00:00.000Z"
+      },
+      {
+        "id": "138",
+        "title": "Commander competitivo: documentação e lançamento",
+        "description": "Proposta 017 (docs/produto/propostas/017-commander-competitivo-topdeck.md). Arquitetura e CLAUDE.md descrevem o TopDeck.gg como fonte, e a proposta 017 vira lançada depois de conferida no staging.",
+        "details": "- `arquitetura.md`: o diagrama de §1 com o TopDeck.gg, §2, §3 (V16), §4.2, §4.3 (os campos novos), uma seção §4.5.6 com o sync e as medições, §4.6 (as variáveis), §5.1 e §5.2, §6 (o volume no limite de 1 GB), §8.\n- `CLAUDE.md`: o \"Estado atual\" e a regra de fontes (o TopDeck.gg só no job de sync), sem passar de 1.200 palavras.\n- `docs/produto/visao.md`: Commander competitivo em \"O que o Mana Bem é hoje\" e no histórico.\n- Fluxo de git do `CLAUDE.md`: CI verde, a chave e o host liberados no Render, a `staging` conferida, a `main` só com a aprovação do usuário.\n- Depois de lançado: proposta 017 `lançada (data)` com \"O que se aprendeu\" e o índice. Um mês depois, olhar `tournament_section_view` com `format=commander` e a taxa `deck_open` no resumo semanal; perto de zero, desligar o sync e apagar as linhas de Commander.",
+        "testStrategy": "CI verde no último commit; o site de homologação conferido no celular e no desktop contra o mockup; o CLAUDE.md abaixo de 1.200 palavras.",
+        "priority": "low",
+        "dependencies": [
+          "137"
+        ],
+        "status": "pending",
+        "subtasks": [],
+        "updatedAt": "2026-12-07T12:00:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-12-01T12:00:00.000Z",
-      "taskCount": 119,
-      "completedCount": 114,
+      "lastModified": "2026-12-07T12:00:00.000Z",
+      "taskCount": 138,
+      "completedCount": 124,
       "tags": [
         "master"
       ]

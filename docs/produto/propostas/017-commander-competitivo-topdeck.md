@@ -1,6 +1,6 @@
 # 017 — Commander competitivo (TopDeck.gg)
 
-**Status:** ideia
+**Status:** aprovada
 
 ## O problema
 
@@ -99,3 +99,7 @@ A visão não muda: Commander competitivo é mais um formato dos decks de tornei
   API pública e grátis e cobre o Commander competitivo, que o MTGO não cobre; Melee.gg (API por
   pedido) e LigaMagic (sem API) ficam para depois. O autor pode querer esperar o primeiro mês de uso
   da seção "Em torneios" (o critério da 016) antes de aprovar.
+- **2026-12-07:** aprovada pelo autor, com o TopDeck.gg como fonte e só o cEDH, sem esperar o
+  primeiro mês de uso da seção "Em torneios". Virou as tarefas 130–138 no Taskmaster. A primeira
+  (tarefa 130) confere os termos, a chave, os limites, o formato das listas e o volume antes de
+  qualquer código; se o TopDeck.gg não servir, a proposta é descartada com o motivo.
