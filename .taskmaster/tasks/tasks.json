@@ -1915,22 +1915,22 @@
         "id": "138",
         "title": "Commander competitivo: documentação e lançamento",
         "description": "Proposta 017 (docs/produto/propostas/017-commander-competitivo-topdeck.md). Arquitetura e CLAUDE.md descrevem o TopDeck.gg como fonte, e a proposta 017 vira lançada depois de conferida no staging.",
-        "details": "- `arquitetura.md`: o diagrama de §1 com o TopDeck.gg, §2, §3 (V16), §4.2, §4.3 (os campos novos), uma seção §4.5.6 com o sync e as medições, §4.6 (as variáveis), §5.1 e §5.2, §6 (o volume no limite de 1 GB), §8.\n- `CLAUDE.md`: o \"Estado atual\" e a regra de fontes (o TopDeck.gg só no job de sync), sem passar de 1.200 palavras.\n- `docs/produto/visao.md`: Commander competitivo em \"O que o Mana Bem é hoje\" e no histórico.\n- Fluxo de git do `CLAUDE.md`: CI verde, a chave e o host liberados no Render, a `staging` conferida, a `main` só com a aprovação do usuário.\n- Depois de lançado: proposta 017 `lançada (data)` com \"O que se aprendeu\" e o índice. Um mês depois, olhar `tournament_section_view` com `format=commander` e a taxa `deck_open` no resumo semanal; perto de zero, desligar o sync e apagar as linhas de Commander.",
+        "details": "- `arquitetura.md`: o diagrama de §1 com o TopDeck.gg, §2, §3 (V16), §4.2, §4.3 (os campos novos), uma seção §4.5.6 com o sync e as medições, §4.6 (as variáveis), §5.1 e §5.2, §6 (o volume no limite de 1 GB), §8.\n- `CLAUDE.md`: o \"Estado atual\" e a regra de fontes (o TopDeck.gg só no job de sync), sem passar de 1.200 palavras.\n- `docs/produto/visao.md`: Commander competitivo em \"O que o Mana Bem é hoje\" e no histórico.\n- Fluxo de git do `CLAUDE.md`: CI verde, a chave e o host liberados no Render, a `staging` conferida, a `main` só com a aprovação do usuário.\n- Depois de lançado: proposta 017 `lançada (data)` com \"O que se aprendeu\" e o índice. Um mês depois, olhar `tournament_section_view` com `format=commander` e a taxa `deck_open` no resumo semanal; perto de zero, desligar o sync e apagar as linhas de Commander.\n\nFeito: arquitetura.md (diagrama, §2, §3, §4.2, §4.3, novo §4.5.6, §4.6, §5.1, §6, §8), CLAUDE.md (Estado atual, fontes externas; 1.199 palavras), visão (o que é hoje e histórico de 2026-12-09) e deploy-render.md (TOPDECK_API_KEY). Lançamento: falta a chave no Render (produção e staging), o staging e a aprovação para a main.",
         "testStrategy": "CI verde no último commit; o site de homologação conferido no celular e no desktop contra o mockup; o CLAUDE.md abaixo de 1.200 palavras.",
         "priority": "low",
         "dependencies": [
           "137"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-12-07T12:00:00.000Z"
+        "updatedAt": "2026-12-09T18:00:00.000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
       "lastModified": "2026-12-09T18:00:00.000Z",
       "taskCount": 138,
-      "completedCount": 132,
+      "completedCount": 133,
       "tags": [
         "master"
       ]

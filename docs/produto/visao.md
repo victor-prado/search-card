@@ -26,8 +26,9 @@ Uma busca de cartas e uma página de detalhe, numa PWA que funciona bem no celul
 - detalhe com texto Oracle (e o texto impresso em português, quando existe), faces das cartas de
   duas faces, preço estimado e a legalidade em cada formato, e a escolha entre as impressões da
   carta;
-- os decks de torneio do Magic Online (Pauper e Modern): no detalhe, em quantos decks das últimas 4
-  semanas a carta aparece, e uma página para cada deck, só de leitura;
+- os decks de torneio do Magic Online (Pauper e Modern) e do Commander competitivo (cEDH, pelo
+  TopDeck.gg): no detalhe, em quantos decks das últimas 4 semanas a carta aparece (no Commander, também
+  como comandante e com que comandantes), e uma página para cada deck, só de leitura;
 - um canal de feedback anônimo ("Opine").
 
 Está em **beta**, com as primeiras pessoas usando.
@@ -81,6 +82,12 @@ comportamento ([proposta 008](propostas/008-metricas-de-comportamento.md)) mostr
 feedback do "Opine" e o que se ouve de quem usa continuam valendo.
 
 ## Histórico
+
+- **2026-12-09** — "O que o Mana Bem é hoje": entram os decks de Commander competitivo (cEDH) do
+  TopDeck.gg ([proposta 017](propostas/017-commander-competitivo-topdeck.md)), de torneios com 16 ou
+  mais jogadores, das últimas 4 semanas, públicos e só de leitura, sem o nome de quem jogou. Não mexe
+  no "Ainda não": gerenciar os próprios decks continua sendo a proposta 006. Por quê: o Commander é o
+  formato mais jogado no Brasil, e o Magic Online não tem as listas dele.
 
 - **2026-12-01** — "O que o Mana Bem é hoje": entram os decks de torneio do Magic Online
   ([proposta 016](propostas/016-decks-de-torneio.md)), públicos e só de leitura, sem o nome de quem

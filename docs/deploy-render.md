@@ -44,6 +44,8 @@ O Actions nunca publica nada: quem faz o deploy continua sendo o Render.
 
    O backend também lê `FEEDBACK_GITHUB_TOKEN` e `FEEDBACK_GITHUB_REPO` (cópia do feedback em issues do GitHub); podem ficar vazias — ver [`feedback.md`](feedback.md).
 
+   E lê `TOPDECK_API_KEY`, a chave da API do TopDeck.gg para os decks de cEDH (proposta 017, `arquitetura.md` §4.5.6), também `sync: false`, na produção e no staging: gerada (grátis) na conta do TopDeck.gg, entra crua, sem `Bearer`. Vazia, o sync dos decks de cEDH fica desligado e o resto funciona; preenchida depois, vale no próximo deploy do backend, e o primeiro sync lê as 4 semanas inteiras (~4 min).
+
    O Render só usa o nome puro (`<nome>.onrender.com`) quando ele está livre em toda a plataforma; senão acrescenta um sufixo. Foi o caso do backend: `mtg-card-search.onrender.com` é de outro serviço (responde `{"detail":"Not Found"}`), e o nosso ficou em `mtg-card-search-lt1p.onrender.com`. Numa instância nova do Blueprint, confira as URLs reais e corrija as duas variáveis no passo 4. Clique em *Apply*.
 3. **Acompanhar o primeiro deploy** (aba *Logs* do `mtg-card-search`):
    - o build da imagem leva alguns minutos;
