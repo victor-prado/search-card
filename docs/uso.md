@@ -63,7 +63,7 @@ A lista fechada — o backend descarta o resto. Fica em `usage/UsageEvents.kt` e
 | `rulings_more` | — | As notas de regras do detalhe são lidas além das três primeiras? (proposta 007) |
 | `printings_open` | — | A escolha de impressão do detalhe é aberta? (proposta 015: o critério é pelo menos 10% dos detalhes) |
 | `printing_select` | `position` na lista como mostrada: `1`, `2-5`, `6-20`, `21+`; `sort`: `newest`, `cheapest`; `pt_only`: `true`, `false` | Quem abre escolhe outra impressão? A mais barata, uma em português, uma recente? |
-| `tournament_section_view` | `format`: `pauper`, `modern` (o formato em que a carta é mais jogada) | Quantas vezes a seção "Em torneios" aparece no detalhe? Uma vez por carta aberta (proposta 016) |
+| `tournament_section_view` | `format`: `pauper`, `modern`, `commander` (o formato em que a carta é mais jogada; `commander` é o cEDH do TopDeck.gg, proposta 017) | Quantas vezes a seção "Em torneios" aparece no detalhe? Uma vez por carta aberta (proposta 016) |
 | `deck_open` | `from`: `card` (pela seção "Em torneios" do detalhe), `direct` (por um link ou recarregando a página) | Quem vê a seção abre os decks? (proposta 016: o critério é pelo menos 5% das vezes em que a seção aparece) |
 | `advanced_filters_open` | `from`: `home` ("Filtros avançados" na página inicial), `card` ("Busca avançada" no detalhe, proposta 012); sem `from`, os enviados antes de 2026-11, todos da página inicial | Quem chega abre os filtros avançados ou só digita? E no detalhe, alguém começa uma busca nova com filtros? |
 

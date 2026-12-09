@@ -1,9 +1,33 @@
-import type { DeckCard, FormatShare } from '@/types/api';
+import type { CardRef, DeckCard, FormatShare } from '@/types/api';
 
 /**
- * The texts and groups of the tournament decks (proposta 016): the "Em torneios" section of the detail and the
- * deck page.
+ * The texts and groups of the tournament decks (propostas 016 e 017): the "Em torneios" section of the detail and
+ * the deck page.
  */
+
+/** Scryfall's key of Commander: the cEDH decks of TopDeck.gg (proposta 017). */
+export const COMMANDER = 'commander';
+
+/**
+ * A commander as players call it, in the "Mais com" of the detail: the front face, up to the comma
+ * (`Kinnan, Bonder Prodigy` → `Kinnan`; `Tymna the Weaver` stays whole).
+ */
+export function commanderShortName(name: string): string {
+  return name.split(' // ')[0]!.split(',')[0]!.trim();
+}
+
+/** A commander or a pair: `Kinnan`, `Rograkh e Thrasios`. */
+export function commandersLabel(cards: readonly CardRef[]): string {
+  return cards.map((c) => commanderShortName(c.name)).join(' e ');
+}
+
+/** Where the decks of the formats shown come from, for the note under the title. */
+export function tournamentSources(formats: readonly Pick<FormatShare, 'format'>[]): string {
+  const cedh = formats.some((f) => f.format === COMMANDER);
+  const mtgo = formats.some((f) => f.format !== COMMANDER);
+  if (cedh && mtgo) return 'no Magic Online e no TopDeck.gg';
+  return cedh ? 'no TopDeck.gg' : 'no Magic Online';
+}
 
 const decimal = new Intl.NumberFormat('pt-BR', {
   maximumFractionDigits: 1,
@@ -16,9 +40,9 @@ export function sharePercent(share: number): string {
   return pct === 0 && share > 0 ? 'menos de 1%' : `${pct}%`;
 }
 
-/** `23% dos decks`. */
-export function shareLabel(share: number): string {
-  return `${sharePercent(share)} dos decks`;
+/** `23% dos decks`; in Commander, `23% dos decks de cEDH`. */
+export function shareLabel(share: number, format?: string): string {
+  return `${sharePercent(share)} dos decks${format === COMMANDER ? ' de cEDH' : ''}`;
 }
 
 /** `1 cópia`, `4 cópias`. */
@@ -90,13 +114,18 @@ const copies = (cards: readonly DeckCard[]) => cards.reduce((n, c) => n + c.quan
 
 /** The main deck split into [CARD_GROUPS] (only those it has), keeping the API's order inside each. */
 export function mainDeckGroups(cards: readonly DeckCard[]): CardGroup[] {
-  const main = cards.filter((c) => !c.sideboard);
+  const main = cards.filter((c) => !c.sideboard && !c.commander);
   return CARD_GROUPS.flatMap((g) => {
     const inGroup = main.filter((c) => cardGroup(c.typeLine) === g.key);
     return inGroup.length
       ? [{ key: g.key, label: g.label, count: copies(inGroup), cards: inGroup }]
       : [];
   });
+}
+
+/** The commanders of a Commander deck (one or two), apart from the main deck. */
+export function commanders(cards: readonly DeckCard[]): DeckCard[] {
+  return cards.filter((c) => c.commander);
 }
 
 export function sideboard(cards: readonly DeckCard[]): CardGroup | null {

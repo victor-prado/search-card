@@ -2,7 +2,9 @@
   <section :aria-labelledby="`${uid}-title`" class="tournaments cantoneiras">
     <div class="tournaments__head">
       <h2 :id="`${uid}-title`" class="tournaments__title font-display marca">Em torneios</h2>
-      <p class="tournaments__note">Últimas 4 semanas no Magic Online</p>
+      <p class="tournaments__note">
+        Últimas 4 semanas {{ tournamentSources(tournaments.formats) }}
+      </p>
     </div>
 
     <ul class="tournaments__formats">
@@ -11,9 +13,38 @@
         <span class="tournaments__bar" aria-hidden="true">
           <span class="tournaments__bar-fill" :style="{ width: `${barWidth(f.share)}%` }" />
         </span>
-        <span class="tournaments__share">
+        <span v-if="f.format === COMMANDER" class="tournaments__share">
+          <strong class="tabular-nums">{{ sharePercent(f.share) }}</strong>
+          dos decks de cEDH
+        </span>
+        <span v-else class="tournaments__share">
           <strong class="tabular-nums">{{ sharePercent(f.share) }}</strong>
           dos decks · {{ formatShareDetail(f) }}
+        </span>
+        <span
+          v-if="f.format === COMMANDER && (f.commanding || f.commanders.length)"
+          class="tournaments__commander"
+        >
+          <span v-if="f.commanding">
+            Comandante em
+            <strong class="tabular-nums">{{ sharePercent(f.commanding.share) }}</strong> dos decks ·
+            melhor resultado:
+            <router-link :to="deckRoute(f.commanding.best.id)" class="tournaments__link">{{
+              deckResult(f.commanding.best)
+            }}</router-link>
+          </span>
+          <span v-if="f.commanders.length">
+            {{ f.commanding ? 'Nas 99 de outros, mais com' : 'Mais com' }}
+            <template v-for="(pick, i) in f.commanders" :key="i">
+              <span v-if="i > 0" aria-hidden="true"> · </span>
+              <template v-for="(c, j) in pick.cards" :key="c.id">
+                <template v-if="j > 0"> e </template>
+                <router-link :to="cardRoute(c.id)" class="tournaments__link">{{
+                  commanderShortName(c.name)
+                }}</router-link>
+              </template>
+            </template>
+          </span>
         </span>
       </li>
     </ul>
@@ -28,7 +59,7 @@
               >{{ formatShortDate(d.playedOn) }} · {{ deckResult(d) }}</span
             >
           </span>
-          <span class="tournaments__deck-copies">{{ copiesLabel(d.copies) }}</span>
+          <span class="tournaments__deck-copies">{{ deckSide(d) }}</span>
           <svg
             width="18"
             height="18"
@@ -47,24 +78,40 @@
       </li>
     </ul>
 
-    <p class="tournaments__source">
-      Listas publicadas no site do Magic Online, sem o nome de quem jogou. Por enquanto, só Pauper e
-      Modern.
+    <p v-if="hasCommander" class="tournaments__source">
+      Listas publicadas no site do Magic Online (Pauper e Modern) e no TopDeck.gg (cEDH, torneios
+      com 16 ou mais jogadores), sem o nome de quem jogou. Dados de cEDH fornecidos por
+      <a href="https://topdeck.gg" target="_blank" rel="noopener" class="tournaments__link"
+        >TopDeck.gg</a
+      >.
+    </p>
+    <p v-else class="tournaments__source">
+      Listas publicadas no site do Magic Online, sem o nome de quem jogou.
     </p>
   </section>
 </template>
 
 <script setup lang="ts">
-import { useId } from 'vue';
+import { computed, useId } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
-import type { CardTournaments } from '@/types/api';
-import { copiesLabel, deckResult, formatShareDetail, sharePercent } from '@/utils/decks';
+import type { CardTournaments, DeckSummary } from '@/types/api';
+import {
+  COMMANDER,
+  commanderShortName,
+  commandersLabel,
+  copiesLabel,
+  deckResult,
+  formatShareDetail,
+  sharePercent,
+  tournamentSources,
+} from '@/utils/decks';
 import { formatLabel, formatShortDate } from '@/utils/format';
 
 /**
- * The "Em torneios" section of the card detail (proposta 016, mockup): in how many decks of the last 4 weeks of
- * Magic Online events the card shows up, by format, and its newest decks, each opening the deck page. The page
- * shows it only when the card was played.
+ * The "Em torneios" section of the card detail (propostas 016 e 017, mockup): in how many decks of the last 4 weeks
+ * of Magic Online events (Pauper, Modern) and TopDeck.gg cEDH events the card shows up, by format, and its newest
+ * decks, each opening the deck page. In Commander, with which commanders it is played and, for a commander, how
+ * much it leads decks. The page shows it only when the card was played.
  */
 const props = defineProps<{
   tournaments: CardTournaments;
@@ -76,6 +123,18 @@ const uid = useId();
 
 /** A sliver for a share that rounds to zero, so the bar never looks empty next to a number. */
 const barWidth = (share: number) => Math.max(Math.round(share * 100), share > 0 ? 1 : 0);
+
+const hasCommander = computed(() => props.tournaments.formats.some((f) => f.format === COMMANDER));
+
+/** Right of a deck: the copies; in Commander (always one), who leads it, or `comandante` when the card does. */
+function deckSide(d: DeckSummary): string {
+  if (d.format !== COMMANDER || !d.commanders.length) return copiesLabel(d.copies);
+  return d.commanders.some((c) => c.id === props.cardId)
+    ? 'comandante'
+    : `com ${commandersLabel(d.commanders)}`;
+}
+
+const cardRoute = (id: string): RouteLocationRaw => ({ name: 'card', params: { id } });
 
 const deckRoute = (id: number): RouteLocationRaw => ({
   name: 'deck',
@@ -142,7 +201,7 @@ const deckRoute = (id: number): RouteLocationRaw => ({
   display: grid;
   grid-template-columns: 96px minmax(120px, 1fr) minmax(0, 1.4fr);
   align-items: center;
-  gap: 16px;
+  gap: 6px 16px;
   padding: 12px 0;
   border-top: 1px solid var(--divider);
   font-size: 15px;
@@ -161,6 +220,43 @@ const deckRoute = (id: number): RouteLocationRaw => ({
     .tournaments__share {
       text-align: right;
     }
+
+    .tournaments__commander {
+      grid-row: 3;
+      grid-column: 1 / -1;
+      font-size: 13px;
+    }
+  }
+}
+
+// Commander: the commanders it is played with, and how much it leads, under the bar and the numbers
+.tournaments__commander {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+
+  strong {
+    color: var(--text);
+  }
+}
+
+.tournaments__link {
+  font-weight: 800;
+  color: var(--accent);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 2px;
   }
 }
 
@@ -242,8 +338,10 @@ const deckRoute = (id: number): RouteLocationRaw => ({
 }
 
 .tournaments__deck-copies {
+  max-width: 40%;
   font-weight: 700;
-  white-space: nowrap;
+  text-align: right;
+  text-wrap: balance;
 }
 
 .tournaments__deck-arrow {

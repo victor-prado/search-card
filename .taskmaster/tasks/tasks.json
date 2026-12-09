@@ -1870,16 +1870,16 @@
         "id": "135",
         "title": "Frontend: Commander na seção \"Em torneios\"",
         "description": "Proposta 017 (docs/produto/propostas/017-commander-competitivo-topdeck.md). A linha de Commander no `CardTournaments`, como no mockup.",
-        "details": "- Tipos em `types/api.ts` e funções em `utils/decks.ts` para os campos novos, com testes no Vitest.\n- \"Em 18% dos decks de cEDH\", \"Mais com: …\" (cada comandante um link para a carta), a versão da carta que é comandante, e os decks recentes com o comandante.\n- Crédito visível ao TopDeck.gg na seção, como os termos pedem, além do texto do MTGO.\n- Métricas: acrescentar `commander` aos valores de `format` do `tournament_section_view` em `usage/UsageEvents.kt` e no `usage-events` do frontend.",
+        "details": "- Tipos em `types/api.ts` e funções em `utils/decks.ts` para os campos novos, com testes no Vitest.\n- \"Em 18% dos decks de cEDH\", \"Mais com: …\" (cada comandante um link para a carta), a versão da carta que é comandante, e os decks recentes com o comandante.\n- Crédito visível ao TopDeck.gg na seção, como os termos pedem, além do texto do MTGO.\n- Métricas: acrescentar `commander` aos valores de `format` do `tournament_section_view` em `usage/UsageEvents.kt` e no `usage-events` do frontend.\n\nFeito: CardTournaments mostra a linha do Commander (\"dos decks de cEDH\", comandante em N%, melhor resultado, \"Mais com\" / \"Nas 99 de outros, mais com\"), os decks recentes com \"comandante\" ou \"com X\" e o crédito ao TopDeck.gg; utils em decks.ts com testes; evento tournament_section_view aceita commander.",
         "testStrategy": "npm run lint:check, typecheck e test verdes; conferido contra o mockup em 1440 px e 390 px.",
         "priority": "high",
         "dependencies": [
           "131",
           "134"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-12-07T12:00:00.000Z"
+        "updatedAt": "2026-12-09T18:00:00.000Z"
       },
       {
         "id": "136",
@@ -1930,7 +1930,7 @@
       "version": "1.0.0",
       "lastModified": "2026-12-09T18:00:00.000Z",
       "taskCount": 138,
-      "completedCount": 129,
+      "completedCount": 130,
       "tags": [
         "master"
       ]

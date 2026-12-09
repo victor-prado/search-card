@@ -186,7 +186,7 @@
 
         <!-- Text, formats, rulings, price: one under the other, full width -->
         <LegalityTable :legalities="card.legalities" />
-        <!-- Tournament decks (proposta 016): only when the card was played lately -->
+        <!-- Tournament decks (propostas 016 e 017): only when the card was played lately -->
         <CardTournaments
           v-if="tournaments && tournaments.formats.length"
           :tournaments="tournaments"
@@ -335,7 +335,7 @@ async function loadTournaments(id: string) {
     tournaments.value = t;
     // Once per card shown, with the format it is most played in
     const top = t.formats[0]?.format;
-    if (top === 'pauper' || top === 'modern')
+    if (top === 'pauper' || top === 'modern' || top === 'commander')
       usage.track('tournament_section_view', { format: top });
   } catch {
     // Canceled by another card, or failed: the section is extra, the page goes on without it

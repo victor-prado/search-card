@@ -55,7 +55,7 @@ object UsageEvents {
         ),
         // The "Em torneios" section showed in the detail (proposta 016), once per card, with the format the card is
         // most played in
-        "tournament_section_view" to mapOf("format" to setOf("pauper", "modern")),
+        "tournament_section_view" to mapOf("format" to setOf("pauper", "modern", "commander")),
         // A tournament deck page opened: from the card detail's section, or straight (a link, a reload)
         "deck_open" to mapOf("from" to setOf("card", "direct")),
     )

@@ -208,7 +208,7 @@ export interface ExchangeRate {
   usdBrl: number;
 }
 
-/** The "Em torneios" section of the detail (proposta 016, `deck/domain/Decks.kt`). */
+/** The "Em torneios" section of the detail (propostas 016 e 017, `deck/domain/Decks.kt`). */
 export interface CardTournaments {
   /** ISO date: the first day of the last 4 weeks. */
   since: string;
@@ -219,16 +219,41 @@ export interface CardTournaments {
 }
 
 export interface FormatShare {
-  /** Scryfall's key: `pauper`, `modern`. */
+  /** Scryfall's key: `pauper`, `modern`, `commander` (cEDH, from TopDeck.gg). */
   format: string;
   deckCount: number;
   decksWithCard: number;
   /** 0 to 1. */
   share: number;
-  /** Copies per deck that has the card. */
+  /** Copies per deck that has the card (always about 1 in Commander, where it is not shown). */
   avgCopies: number;
   /** 0 to 1: the part of those copies in the main deck. */
   mainboardShare: number;
+  /** Commander only: the commanders most often leading the decks with the card among the 99, at most three. */
+  commanders: CommanderPick[];
+  /** Commander only: the decks the card leads itself; null when none. */
+  commanding: Commanding | null;
+}
+
+/** A card by its detail route and English name. */
+export interface CardRef {
+  id: string;
+  name: string;
+}
+
+/** A commander, or a pair (partners, a background), and the decks it leads among those with the card. */
+export interface CommanderPick {
+  /** One or two, in alphabetical order. */
+  cards: CardRef[];
+  decks: number;
+}
+
+export interface Commanding {
+  decks: number;
+  /** 0 to 1, of the format's decks. */
+  share: number;
+  /** The deck it led with the best placement. */
+  best: DeckSummary;
 }
 
 export interface DeckSummary {
@@ -246,6 +271,8 @@ export interface DeckSummary {
   record: string | null;
   /** Copies of the card asked about. */
   copies: number;
+  /** The commander, or the two, of a Commander deck; empty in the other formats. */
+  commanders: CardRef[];
 }
 
 /** A tournament deck (`GET /decks/{id}`). Nothing about who played. */
@@ -256,7 +283,7 @@ export interface DeckDetail {
   record: string | null;
   /** Some card of the list did not match the catalog and is missing. */
   incomplete: boolean;
-  /** Main deck first, then the sideboard; by mana value and name. */
+  /** The commanders first, then the main deck, then the sideboard; by mana value and name. */
   cards: DeckCard[];
   totalUsd: number;
   /** Null without a rate. */
@@ -273,7 +300,7 @@ export interface Tournament {
   /** ISO date. */
   playedOn: string;
   players: number | null;
-  /** `mtgo`. */
+  /** `mtgo` or `topdeck`. */
   source: string;
   /** The event page at the source. */
   url: string;
@@ -291,6 +318,8 @@ export interface DeckCard {
   imageUrl: string | null;
   quantity: number;
   sideboard: boolean;
+  /** The commander, or one of the two, of a Commander deck. */
+  commander: boolean;
   /** One copy; estimate only. */
   priceUsd: number | null;
   priceBrl: number | null;

@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import type { DeckCard } from '@/types/api';
 import {
   cardGroup,
+  commanderShortName,
+  commanders,
+  commandersLabel,
   copiesLabel,
   deckPlace,
   deckResult,
@@ -11,10 +14,17 @@ import {
   shareLabel,
   sharePercent,
   sideboard,
+  tournamentSources,
   twoColumns,
 } from './decks';
 
-const card = (name: string, typeLine: string, quantity: number, isSideboard = false): DeckCard => ({
+const card = (
+  name: string,
+  typeLine: string,
+  quantity: number,
+  isSideboard = false,
+  isCommander = false,
+): DeckCard => ({
   id: name,
   name,
   printedName: null,
@@ -24,6 +34,7 @@ const card = (name: string, typeLine: string, quantity: number, isSideboard = fa
   imageUrl: null,
   quantity,
   sideboard: isSideboard,
+  commander: isCommander,
   priceUsd: null,
   priceBrl: null,
 });
@@ -38,6 +49,25 @@ describe('the "Em torneios" texts', () => {
     expect(formatShareDetail({ avgCopies: 3.6, mainboardShare: 1 })).toBe('3,6 cópias em média');
     expect(formatShareDetail({ avgCopies: 2, mainboardShare: 0.25 })).toBe(
       '2,0 cópias em média · principalmente no sideboard',
+    );
+  });
+
+  it('commanders and the cEDH share', () => {
+    expect(shareLabel(0.09, 'commander')).toBe('9% dos decks de cEDH');
+    expect(shareLabel(0.09, 'modern')).toBe('9% dos decks');
+    expect(commanderShortName('Kinnan, Bonder Prodigy')).toBe('Kinnan');
+    expect(commanderShortName('Tymna the Weaver')).toBe('Tymna the Weaver');
+    expect(commanderShortName('Esika, God of the Tree // The Prismatic Bridge')).toBe('Esika');
+    expect(
+      commandersLabel([
+        { id: 'a', name: 'Rograkh, Son of Rohgahh' },
+        { id: 'b', name: 'Thrasios, Triton Hero' },
+      ]),
+    ).toBe('Rograkh e Thrasios');
+    expect(tournamentSources([{ format: 'modern' }])).toBe('no Magic Online');
+    expect(tournamentSources([{ format: 'commander' }])).toBe('no TopDeck.gg');
+    expect(tournamentSources([{ format: 'commander' }, { format: 'pauper' }])).toBe(
+      'no Magic Online e no TopDeck.gg',
     );
   });
 
@@ -83,6 +113,19 @@ describe('the deck list', () => {
     expect(sideboard(cards)).toMatchObject({ label: 'Sideboard', count: 3 });
     expect(sideboard(cards.filter((c) => !c.sideboard))).toBeNull();
     expect(deckSize(cards)).toEqual({ main: 30, side: 3 });
+  });
+
+  it('keeps the commanders out of the main deck groups', () => {
+    const cards = [
+      card('Kinnan, Bonder Prodigy', 'Legendary Creature — Human Druid', 1, false, true),
+      card('Birds of Paradise', 'Creature — Bird', 1),
+      card('Island', 'Basic Land — Island', 98),
+    ];
+    expect(commanders(cards).map((c) => c.name)).toEqual(['Kinnan, Bonder Prodigy']);
+    expect(mainDeckGroups(cards).map((g) => [g.label, g.count])).toEqual([
+      ['Criaturas', 1],
+      ['Terrenos', 98],
+    ]);
   });
 
   it('balances two columns', () => {
