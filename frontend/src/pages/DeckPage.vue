@@ -47,13 +47,17 @@
           >
         </h1>
         <div class="deck__chips">
-          <span class="deck__chip">{{ formatLabel(deck.event.format) }}</span>
+          <span class="deck__chip">{{
+            isCommander ? 'Commander (cEDH)' : formatLabel(deck.event.format)
+          }}</span>
           <span class="deck__chip">{{ formatFullDate(deck.event.playedOn) }}</span>
           <span v-if="deck.event.players" class="deck__chip"
             >{{ deck.event.players }} jogadores</span
           >
           <span class="deck__chip tabular-nums"
-            >{{ size.main }} cartas · {{ size.side }} no sideboard</span
+            >{{ size.main }} cartas<template v-if="size.side">
+              · {{ size.side }} no sideboard</template
+            ></span
           >
         </div>
       </div>
@@ -64,10 +68,65 @@
         <div class="deck__lists">
           <!-- Without room beside the lists, the price comes first, under the title -->
           <DeckPrice v-if="!showPreview" :deck="deck" />
+          <!-- Commander (proposta 017): the commander, or the two, with the image, before the main deck -->
+          <section
+            v-if="leaders.length"
+            :aria-labelledby="`${uid}-leaders`"
+            class="deck__card deck__card--leaders cantoneiras"
+          >
+            <h2 :id="`${uid}-leaders`" class="deck__card-title font-display marca">
+              {{ leaders.length === 1 ? 'Comandante' : 'Comandantes' }}
+              <span v-if="leaders.length > 1" class="deck__count">· {{ leaders.length }}</span>
+            </h2>
+            <ul class="deck__leaders">
+              <li
+                v-for="c2 in leaders"
+                :key="c2.id"
+                class="deck__leader"
+                :class="{ 'deck__leader--origin': c2.id === originId }"
+              >
+                <img
+                  v-if="c2.imageUrl"
+                  :src="c2.imageUrl"
+                  alt=""
+                  width="488"
+                  height="680"
+                  loading="lazy"
+                  decoding="async"
+                  class="deck__leader-image"
+                />
+                <span class="deck__name">
+                  <router-link
+                    :to="{ name: 'card', params: { id: c2.id } }"
+                    class="deck__link deck__leader-name"
+                    @mouseenter="preview(c2)"
+                    @focus="preview(c2)"
+                    >{{ c2.name }}</router-link
+                  >
+                  <span v-if="c2.id === originId" class="sr-only">
+                    (a carta de onde você veio)</span
+                  >
+                  <span
+                    v-if="translatedName(c2.name, c2.printedName)"
+                    lang="pt-BR"
+                    class="deck__name-pt"
+                    >{{ c2.printedName }}</span
+                  >
+                </span>
+                <span class="deck__leader-line">
+                  <ManaCost v-if="c2.manaCost" :cost="c2.manaCost" class="deck__cost" />
+                  <span class="deck__price tabular-nums"
+                    ><span class="sr-only">{{ currencyLabel }} </span
+                    >{{ formatPrice(priceIn(c2, currency)) }}</span
+                  >
+                </span>
+              </li>
+            </ul>
+          </section>
           <!-- The main deck in one card, split by kind of card (two columns when there is room) -->
           <section :aria-labelledby="`${uid}-main`" class="deck__card cantoneiras">
             <h2 :id="`${uid}-main`" class="deck__card-title font-display marca">
-              Deck principal <span class="deck__count">· {{ size.main }}</span>
+              Deck principal <span class="deck__count">· {{ size.main - leaderCount }}</span>
             </h2>
             <p v-if="deck.incomplete" class="deck__incomplete">
               Alguma carta desta lista não foi reconhecida e ficou de fora.
@@ -187,12 +246,29 @@
 
           <section :aria-labelledby="`${uid}-source`" class="deck__card cantoneiras">
             <h2 :id="`${uid}-source`" class="deck__small-title marca">De onde vem esta lista</h2>
-            <p class="deck__source">
+            <template v-if="fromTopDeck">
+              <p class="deck__source">
+                Publicada no TopDeck.gg, a plataforma de torneios usada no Commander competitivo.
+                Não guardamos o nome de quem jogou.
+              </p>
+              <p class="deck__credit">
+                Dados fornecidos por
+                <a
+                  href="https://topdeck.gg"
+                  target="_blank"
+                  rel="noopener"
+                  class="deck__credit-link"
+                  >TopDeck.gg</a
+                >.
+              </p>
+            </template>
+            <p v-else class="deck__source">
               Publicada no site do Magic Online, o Magic: The Gathering digital da Wizards of the
               Coast e da Daybreak Games. Não guardamos o nome de quem jogou.
             </p>
             <a :href="deck.event.url" target="_blank" rel="noopener noreferrer" class="deck__mtgo">
-              Ver no Magic Online<span aria-hidden="true" class="deck__mtgo-arrow">↗</span
+              {{ fromTopDeck ? 'Ver o torneio no TopDeck.gg' : 'Ver no Magic Online'
+              }}<span aria-hidden="true" class="deck__mtgo-arrow">↗</span
               ><span class="sr-only"> (abre em outra aba)</span>
             </a>
           </section>
@@ -214,7 +290,15 @@ import ManaCost from '@/components/ManaCost.vue';
 import { ApiError, deckApi, isCanceled } from '@/services/api';
 import { usage } from '@/services/api/usage';
 import type { DeckCard, DeckDetail } from '@/types/api';
-import { deckPlace, deckSize, mainDeckGroups, sideboard, twoColumns } from '@/utils/decks';
+import {
+  COMMANDER,
+  commanders,
+  deckPlace,
+  deckSize,
+  mainDeckGroups,
+  sideboard,
+  twoColumns,
+} from '@/utils/decks';
 import {
   formatFullDate,
   formatLabel,
@@ -228,7 +312,8 @@ import {
 /**
  * A tournament deck (proposta 016, mockup "Deck de torneio"): the event and how the deck did, the main deck in one
  * card split by kind of card, the sideboard in another, the price per copy and of the whole deck, and where the
- * list comes from. With room beside the lists, a preview of the card under the mouse, as on MTGGoldfish and
+ * list comes from. A cEDH deck from TopDeck.gg (proposta 017, mockup "Deck de cEDH") shows its commanders first,
+ * with their images, has no sideboard and credits TopDeck.gg. With room beside the lists, a preview of the card under the mouse, as on MTGGoldfish and
  * mtgdecks.net; without it (phones, tablets, a narrow window), no preview: a tap opens the card.
  */
 const props = defineProps<{ id: string }>();
@@ -250,7 +335,7 @@ function describe(e: unknown) {
     return {
       title: 'Deck não encontrado',
       detail:
-        'O link pode estar errado, ou o torneio já saiu da lista (guardamos os últimos 6 meses).',
+        'O link pode estar errado, ou o torneio já saiu da lista (guardamos os últimos 6 meses do Magic Online e as últimas 4 semanas de cEDH).',
       retry: false,
     };
   }
@@ -295,6 +380,10 @@ const place = computed(() => (deck.value ? deckPlace(deck.value) : null));
 const size = computed(() => deckSize(deck.value?.cards ?? []));
 const groups = computed(() => mainDeckGroups(deck.value?.cards ?? []));
 const side = computed(() => sideboard(deck.value?.cards ?? []));
+const isCommander = computed(() => deck.value?.event.format === COMMANDER);
+const fromTopDeck = computed(() => deck.value?.event.source === 'topdeck');
+const leaders = computed(() => commanders(deck.value?.cards ?? []));
+const leaderCount = computed(() => leaders.value.reduce((n, c) => n + c.quantity, 0));
 
 // ─── layout: the preview column only fits from 944 px (600 of lists + 24 + 320) ───
 
@@ -410,6 +499,71 @@ onBeforeUnmount(() => {
 .deck__message {
   max-width: 720px;
   margin: 8px auto 0;
+}
+
+// ─── commanders (proposta 017) ───
+
+.deck__leaders {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 160px));
+  gap: 16px;
+  margin: 0;
+  padding: 0 0 18px;
+  list-style: none;
+
+  @media (max-width: 599px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-bottom: 14px;
+  }
+}
+
+.deck__leader {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.deck__leader-image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 488 / 680;
+  border-radius: 4.75% / 3.5%;
+  box-shadow: 0 6px 12px rgba(26, 16, 53, 0.22);
+}
+
+.deck__leader-name {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.deck__leader--origin {
+  padding: 6px;
+  margin: -6px;
+  background: var(--surface-active);
+  border-radius: 10px;
+}
+
+.deck__leader-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.deck__credit {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.deck__credit-link {
+  font-weight: 800;
+  color: var(--accent);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
 }
 
 // ─── title ───

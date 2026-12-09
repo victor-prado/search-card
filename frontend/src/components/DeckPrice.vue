@@ -18,7 +18,8 @@ import { formatPriceBrl, formatPriceUsd, formatShortDate } from '@/utils/format'
 
 /**
  * The price of a whole tournament deck (proposta 016): the sum of today's price of each card's representative
- * printing, sideboard included, in reais (proposal 009); in dollars only while there is no rate. An estimate.
+ * printing, sideboard (or commanders) included, in reais (proposal 009); in dollars only while there is no rate. An
+ * estimate.
  */
 const props = defineProps<{ deck: DeckDetail }>();
 
@@ -36,7 +37,8 @@ const note = computed(() => {
     ? `${d.cardsWithoutPrice} ${d.cardsWithoutPrice === 1 ? 'carta sem preço ficou' : 'cartas sem preço ficaram'} de fora`
     : null;
   return [
-    'Soma dos preços de hoje nos EUA (TCGplayer, via Scryfall) da impressão representativa de cada carta, com o sideboard' +
+    'Soma dos preços de hoje nos EUA (TCGplayer, via Scryfall) da impressão representativa de cada carta, ' +
+      (d.cards.some((c) => c.commander) ? 'com os comandantes' : 'com o sideboard') +
       (d.totalBrl != null ? ', convertida pelo dólar do Banco Central' : ''),
     'preço por cópia ao lado de cada carta',
     missing,

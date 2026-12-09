@@ -1885,16 +1885,16 @@
         "id": "136",
         "title": "Frontend: o comandante na página do deck",
         "description": "Proposta 017 (docs/produto/propostas/017-commander-competitivo-topdeck.md). O cartão do comandante no topo do `DeckPage`, como no mockup, e o crédito ao TopDeck.gg.",
-        "details": "- Cartão do comandante (e parceiro ou companheiro) antes do deck principal, com a imagem `normal` sem alteração e o crédito do artista; o resto da página (tipos, preço, prévia) igual. O preço do deck inclui o comandante.\n- \"De onde vem esta lista\" com o TopDeck.gg e o link para o torneio.\n- Página Sobre, \"De onde vêm os dados\": o TopDeck.gg ao lado do Magic Online.",
+        "details": "- Cartão do comandante (e parceiro ou companheiro) antes do deck principal, com a imagem `normal` sem alteração e o crédito do artista; o resto da página (tipos, preço, prévia) igual. O preço do deck inclui o comandante.\n- \"De onde vem esta lista\" com o TopDeck.gg e o link para o torneio.\n- Página Sobre, \"De onde vêm os dados\": o TopDeck.gg ao lado do Magic Online.\n\nFeito: DeckPage com o cartão dos comandantes (imagem, custo, preço) antes do deck principal, selo \"Commander (cEDH)\", origem e crédito do TopDeck.gg com o link do torneio; DeckPrice soma os comandantes; Sobre cita o TopDeck.gg. Conferido com o banco local em 1440 e 390 px.",
         "testStrategy": "npm run lint:check, typecheck e test verdes; conferido contra o mockup em 1440 px e 390 px.",
         "priority": "high",
         "dependencies": [
           "131",
           "134"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-12-07T12:00:00.000Z"
+        "updatedAt": "2026-12-09T18:00:00.000Z"
       },
       {
         "id": "137",
@@ -1930,7 +1930,7 @@
       "version": "1.0.0",
       "lastModified": "2026-12-09T18:00:00.000Z",
       "taskCount": 138,
-      "completedCount": 130,
+      "completedCount": 131,
       "tags": [
         "master"
       ]

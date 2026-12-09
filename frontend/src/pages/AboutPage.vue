@@ -116,10 +116,12 @@
         brasileiras pode ser diferente, e não são preço de venda. As notas de regras de cada carta
         são da Wizards of the Coast, também pelo Scryfall, e ficam em inglês, como ela publica.
       </p>
-      <!-- Tournament decks (proposta 016) -->
+      <!-- Tournament decks (propostas 016 e 017) -->
       <p>
         Os decks de torneio vêm das listas que o Magic Online publica no site dele, de Pauper e
-        Modern, sem o nome de quem jogou.
+        Modern, e, os de Commander competitivo (cEDH), do
+        <a href="https://topdeck.gg" target="_blank" rel="noopener">TopDeck.gg</a>, de torneios com
+        16 ou mais jogadores; sem o nome de quem jogou.
       </p>
       <!-- Usage metrics (proposals 003 and 008): what the app counts, said plainly -->
       <p>
