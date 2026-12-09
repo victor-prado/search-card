@@ -1827,15 +1827,15 @@
         "id": "132",
         "title": "Backend: migração V16 (comandante em deck_cards)",
         "description": "Proposta 017 (docs/produto/propostas/017-commander-competitivo-topdeck.md). O esquema dos decks de torneio passa a guardar o comandante e o formato Commander.",
-        "details": "- `git pull` antes; `V16__deck_commanders.sql` (nome a confirmar): coluna em `deck_cards` que marca comandante, parceiro e companheiro (ex. `role` com `main` / `sideboard` / `commander` / `companion`, ou um booleano `commander` ao lado de `sideboard` — decidir pelo que a fonte entrega, tarefa 130).\n- Índice para \"comandantes que mais usam a carta\" e \"decks que a carta comanda\" nas últimas 4 semanas, se o plano de consulta pedir.\n- `tournaments.source = 'topdeck'` e `format = 'commander'` cabem nas colunas atuais; conferir constraints/checks.\n- Teste da migração no `searchcard_test`.",
+        "details": "- `git pull` antes; `V16__deck_commanders.sql` (nome a confirmar): coluna em `deck_cards` que marca comandante, parceiro e companheiro (ex. `role` com `main` / `sideboard` / `commander` / `companion`, ou um booleano `commander` ao lado de `sideboard` — decidir pelo que a fonte entrega, tarefa 130).\n- Índice para \"comandantes que mais usam a carta\" e \"decks que a carta comanda\" nas últimas 4 semanas, se o plano de consulta pedir.\n- `tournaments.source = 'topdeck'` e `format = 'commander'` cabem nas colunas atuais; conferir constraints/checks.\n- Teste da migração no `searchcard_test`.\n\nFeito (2026-12-09): `V16__deck_commanders.sql` acrescenta `deck_cards.commander` (booleano, padrão false; o comandante é uma linha do principal, sem sideboard no Commander), o índice parcial `idx_deck_cards_commanders (deck_id) WHERE commander` e `idx_tournaments_source_date (source, played_on)` para a retenção por fonte. Não há companheiro: o TopDeck.gg só separa `Commanders` e `Mainboard`. `source = topdeck`, `format = commander` e `event_type = tournament` cabem nas colunas da V15. Teste em `TournamentDecksSchemaTests`.",
         "testStrategy": "./gradlew test verde; a migração aplica num banco com a V15 e dados de decks do MTGO.",
         "priority": "high",
         "dependencies": [
           "130"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-12-07T12:00:00.000Z"
+        "updatedAt": "2026-12-09T18:00:00.000Z"
       },
       {
         "id": "133",
@@ -1930,7 +1930,7 @@
       "version": "1.0.0",
       "lastModified": "2026-12-09T18:00:00.000Z",
       "taskCount": 138,
-      "completedCount": 126,
+      "completedCount": 127,
       "tags": [
         "master"
       ]

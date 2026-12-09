@@ -11,7 +11,7 @@ import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.transaction.annotation.Transactional
 
 /**
- * The V15 tables of the tournament decks (proposta 016, tarefa 122), before the sync that fills them (tarefa 123):
+ * The V15 tables of the tournament decks (proposta 016, tarefa 122), and the commander mark of V16 (proposta 017), before the sync that fills them (tarefa 123):
  * a deck is tied to its event and to the catalog cards, and follows a card when its representative printing changes.
  * Each test rolls back.
  */
@@ -58,6 +58,15 @@ class TournamentDecksSchemaTests(@Autowired private val jdbc: JdbcTemplate) {
             listOf("oracle-counterspell", true, 1),
         )
         assertThat(jdbc.queryForObject("SELECT incomplete FROM decks WHERE id = ?", Boolean::class.java, deck)).isFalse()
+    }
+
+    @Test
+    fun `a card is not a commander unless marked, as in the Commander decks of V16`() {
+        assertThat(jdbc.queryForList("SELECT DISTINCT commander FROM deck_cards WHERE deck_id = ?", Boolean::class.java, deck)).containsExactly(false)
+
+        jdbc.update("UPDATE deck_cards SET commander = true WHERE deck_id = ? AND oracle_id = 'oracle-delver'", deck)
+
+        assertThat(jdbc.queryForList("SELECT oracle_id FROM deck_cards WHERE deck_id = ? AND commander", String::class.java, deck)).containsExactly("oracle-delver")
     }
 
     @Test
