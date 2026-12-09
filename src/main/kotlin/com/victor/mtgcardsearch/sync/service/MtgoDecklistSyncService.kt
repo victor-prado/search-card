@@ -94,7 +94,7 @@ class MtgoDecklistSyncService(
                 val oracleIds = event.decks.flatMap { d -> d.cards.map { it.name } }.distinct().associateWith(names::oracleId)
                 unknown += oracleIds.filterValues { it == null }.keys
                 // Each event in its own short transaction: a long first load interrupted halfway keeps what it read
-                val inserted = transactions.execute { writer.insert(SOURCE, event, oracleIds::get) }!!
+                val inserted = transactions.execute { writer.insert(SOURCE, event.matched(oracleIds::get)) }!!
                 if (inserted.decks > 0) events++
                 decks += inserted.decks
                 skippedCards += inserted.skippedCards
@@ -104,7 +104,7 @@ class MtgoDecklistSyncService(
             if (pages.size >= MIN_PAGES_FOR_OUTAGE && failed == pages.size) throw MtgoApiException("All ${pages.size} MTGO event pages failed")
 
             val deleted = transactions.execute {
-                writer.deleteBefore(oldestKept).also {
+                writer.deleteBefore(SOURCE, oldestKept).also {
                     runs.record(startedAt, "SUCCESS", null, decks, skippedCards, kind = SyncRunRepository.MTGO_DECKLISTS)
                 }
             }!!

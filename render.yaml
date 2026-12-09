@@ -76,6 +76,10 @@ services:
         sync: false
       - key: FEEDBACK_GITHUB_REPO
         sync: false
+      # The cEDH decks of TopDeck.gg (proposta 017): the key of the author's account, a secret; off while empty.
+      # sync: false is only asked when a Blueprint is created: on this existing one, set it by hand in the Dashboard
+      - key: TOPDECK_API_KEY
+        sync: false
 
   # Frontend: Quasar PWA, built and served from Render's CDN
   - type: web
@@ -151,6 +155,9 @@ services:
       # one, set it by hand in the Dashboard (docs/deploy-render.md). No FEEDBACK_GITHUB_*: feedback sent
       # on staging stays in the staging database
       - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      # The same TopDeck.gg key as production, set by hand in the Dashboard; off while empty
+      - key: TOPDECK_API_KEY
         sync: false
 
   - type: web

@@ -1841,16 +1841,16 @@
         "id": "133",
         "title": "Backend: sync do TopDeck.gg",
         "description": "Proposta 017 (docs/produto/propostas/017-commander-competitivo-topdeck.md). Um job novo no `SyncScheduler`, depois do MTGO, que lê pela API os torneios de cEDH das últimas 4 semanas e grava em `tournaments`, `decks` e `deck_cards`.",
-        "details": "- `sync/client/TopDeckClient.kt` e `sync/service/TopDeckSyncService.kt`: num `try` próprio, com catálogo vazio não faz nada; `sync_runs.kind = topdeck_decklists` (`cards_upserted` = decks, `cards_skipped` = linhas sem par).\n- Lê só os torneios que ainda não estão no banco (chave `(source, source_id)`), com a pausa que os limites pedem, `User-Agent` e `Accept` do projeto e a chave da API, se houver; timeout e uma segunda tentativa, como o MTGO.\n- Cada torneio gravado na hora, numa transação curta; só torneios com 16+ jogadores (`participantMin`) e retenção própria de 4 semanas (tarefa 130).\n- Carta pelo `oracle_id` que o `deckObj` já traz (só as do catálogo; as outras marcam o deck como incompleto); `Stickers` e `Attractions` ignorados; o comandante, o parceiro e o companheiro marcados na coluna da V16. **Nada de quem jogou** é guardado.\n- Variáveis: `TOPDECK_DECKLISTS_ENABLED`, a chave (segredo) e a retenção; `.env.example` sem valores, `render.yaml` com a chave como `sync: false`.\n- Testes com as fixtures da tarefa 130 (parse, casamento de nomes, comandante, descarte do jogador, falhas da API).",
+        "details": "- `sync/client/TopDeckClient.kt` e `sync/service/TopDeckSyncService.kt`: num `try` próprio, com catálogo vazio não faz nada; `sync_runs.kind = topdeck_decklists` (`cards_upserted` = decks, `cards_skipped` = linhas sem par).\n- Lê só os torneios que ainda não estão no banco (chave `(source, source_id)`), com a pausa que os limites pedem, `User-Agent` e `Accept` do projeto e a chave da API, se houver; timeout e uma segunda tentativa, como o MTGO.\n- Cada torneio gravado na hora, numa transação curta; só torneios com 16+ jogadores (`participantMin`) e retenção própria de 4 semanas (tarefa 130).\n- Carta pelo `oracle_id` que o `deckObj` já traz (só as do catálogo; as outras marcam o deck como incompleto); `Stickers` e `Attractions` ignorados; o comandante, o parceiro e o companheiro marcados na coluna da V16. **Nada de quem jogou** é guardado.\n- Variáveis: `TOPDECK_DECKLISTS_ENABLED`, a chave (segredo) e a retenção; `.env.example` sem valores, `render.yaml` com a chave como `sync: false`.\n- Testes com as fixtures da tarefa 130 (parse, casamento de nomes, comandante, descarte do jogador, falhas da API).\n\nFeito (2026-12-09): `TopDeckClient` (`POST /v2/tournaments`, `EDH`, `participantMin`, chave no `Authorization`, a resposta lida um evento por vez), `TopDeckEventRecord` (descarta ligas, eventos de equipe e quem jogou; a colocação é a ordem da classificação; `record` = vitórias-derrotas-empates; `Stickers` e `Attractions` fora), `TopDeckSyncService` (depois do MTGO no `SyncScheduler`; dois dias por busca, 13 s entre buscas, uma segunda tentativa depois de 30 s; olha 7 dias para trás, ou as 4 semanas sem sucesso no período; cada evento numa transação curta; `sync_runs.kind = topdeck_decklists`). `DecklistWriter` passou a gravar um `DeckEvent` neutro (o MTGO converte com `MtgoEventRecord.matched`) e a retenção é por fonte. Variáveis `TOPDECK_DECKLISTS_ENABLED`, `TOPDECK_API_KEY` (vazia = desligado; `sync: false` no `render.yaml`, produção e staging), `TOPDECK_MIN_PLAYERS`, `TOPDECK_DECKLISTS_RETENTION`. Testes: `TopDeckEventRecordTests`, `TopDeckSyncServiceTests`. Carga real local (catálogo de 2026-12-09, `bootRun` sem as opções de JVM do Dockerfile): 314 torneios e 7.051 decks em ~4 min (14 buscas), nenhuma carta fora do catálogo; processo até 457 MB; `deck_cards` com 687 mil linhas ocupa 122 MB.",
         "testStrategy": "./gradlew test verde; uma carga local real registrada no commit (torneios, decks, tempo, memória, tamanho de deck_cards).",
         "priority": "high",
         "dependencies": [
           "130",
           "132"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-12-07T12:00:00.000Z"
+        "updatedAt": "2026-12-09T18:00:00.000Z"
       },
       {
         "id": "134",
@@ -1930,7 +1930,7 @@
       "version": "1.0.0",
       "lastModified": "2026-12-09T18:00:00.000Z",
       "taskCount": 138,
-      "completedCount": 127,
+      "completedCount": 128,
       "tags": [
         "master"
       ]

@@ -5,6 +5,7 @@ import com.victor.mtgcardsearch.sync.service.MtgoDecklistSyncService
 import com.victor.mtgcardsearch.sync.service.PrintingsSyncService
 import com.victor.mtgcardsearch.sync.service.RulingsSyncService
 import com.victor.mtgcardsearch.sync.service.ScryfallSyncService
+import com.victor.mtgcardsearch.sync.service.TopDeckSyncService
 import com.victor.mtgcardsearch.sync.service.TranslationSyncService
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
@@ -19,7 +20,7 @@ import java.time.Instant
  * Triggers the sync: daily on `sync.cron`, and once at startup when `sync.run-on-startup=true`. Each run
  * syncs the catalog, then the rulings and the printings (each only when its bulk file changed), then the
  * Portuguese translations — which only download when they are older than `translation-sync.max-age`, so
- * most runs skip them after one query — then the dollar rate, and last the Magic Online tournament decks.
+ * most runs skip them after one query — then the dollar rate, and last the tournament decks: the Magic Online and then TopDeck.gg.
  */
 @Component
 class SyncScheduler(
@@ -29,6 +30,7 @@ class SyncScheduler(
     private val translationSyncService: TranslationSyncService,
     private val exchangeRateSyncService: ExchangeRateSyncService,
     private val decklistSyncService: MtgoDecklistSyncService,
+    private val topDeckSyncService: TopDeckSyncService,
     private val taskScheduler: TaskScheduler,
     @Value("\${sync.run-on-startup:false}") private val runOnStartup: Boolean,
 ) {
@@ -78,6 +80,11 @@ class SyncScheduler(
             decklistSyncService.sync()
         } catch (e: Exception) {
             log.debug("MTGO decklist sync failed", e)
+        }
+        try {
+            topDeckSyncService.sync()
+        } catch (e: Exception) {
+            log.debug("TopDeck.gg decklist sync failed", e)
         }
     }
 }

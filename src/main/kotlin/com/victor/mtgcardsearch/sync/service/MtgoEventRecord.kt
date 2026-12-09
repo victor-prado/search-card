@@ -19,6 +19,15 @@ data class MtgoEventRecord(
     val url: String,
     val decks: List<MtgoDeckRecord>,
 ) {
+    /** The event as the writer stores it, with each card name matched by [oracleIds]; a name without a match is left out. */
+    fun matched(oracleIds: (String) -> String?) = DeckEvent(
+        sourceId, name, eventType, format, playedOn, players, url,
+        decks.map { deck ->
+            val lines = deck.cards.mapNotNull { card -> oracleIds(card.name)?.let { DeckLine(it, card.sideboard, card.quantity) } }
+            DeckEntry(deck.placement, deck.record, lines, missing = deck.cards.size - lines.size)
+        },
+    )
+
     companion object {
         /** `pauper-challenge-32-2026-11-3012859891`: the date, then the event id glued to it. */
         private val PAGE_DATE = Regex("""-(\d{4}-\d{2}-\d{2})\d*$""")

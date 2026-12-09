@@ -11,7 +11,7 @@ import java.time.ZoneOffset
  * The sync_runs log: one row per sync that ran (skipped syncs are not recorded), for each [kind] of sync:
  * [CATALOG] (Oracle Cards), [RULINGS] (the Wizards rulings), [PRINTINGS] (every printing, from Default
  * Cards), [TRANSLATIONS] (the Portuguese text from All Cards), [EXCHANGE_RATES] (the Banco Central's
- * dollar rate) or [MTGO_DECKLISTS] (the Magic Online tournament decks).
+ * dollar rate), [MTGO_DECKLISTS] (the Magic Online tournament decks) or [TOPDECK_DECKLISTS] (the cEDH decks of TopDeck.gg).
  */
 @Repository
 class SyncRunRepository(private val jdbc: JdbcTemplate) {
@@ -64,5 +64,6 @@ class SyncRunRepository(private val jdbc: JdbcTemplate) {
         const val TRANSLATIONS = "translations_pt"
         const val EXCHANGE_RATES = "exchange_rates"
         const val MTGO_DECKLISTS = "mtgo_decklists"
+        const val TOPDECK_DECKLISTS = "topdeck_decklists"
     }
 }
