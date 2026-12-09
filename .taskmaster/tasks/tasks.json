@@ -1813,15 +1813,15 @@
         "id": "131",
         "title": "Mockup: Commander em \"Em torneios\" e o comandante na página do deck",
         "description": "Proposta 017 (docs/produto/propostas/017-commander-competitivo-topdeck.md). As telas novas no `docs/mockup/mockup.html`, desktop e celular, antes do frontend.",
-        "details": "- Seção \"Em torneios\" no detalhe com a linha de Commander: \"Em 18% dos decks de cEDH\" (sem média de cópias) e \"Mais com: Kinnan, Rograkh e Thrasios, Tymna\"; junto das linhas de Pauper e Modern, na ordem do mais jogado.\n- A mesma seção numa carta que **é** comandante: em quantos decks ela comanda e a melhor colocação recente.\n- Os decks recentes de Commander com o comandante no lugar do formato.\n- Página de um deck de cEDH: o cartão do comandante (e do parceiro ou companheiro) no topo, com a imagem, antes do deck principal; \"De onde vem esta lista\" com o crédito e o link para o torneio no TopDeck.gg.\n- Identidade Joinha e as regras de `CLAUDE.md` (Baloo 2, paleta Mata e sol, sem mascote); a imagem do comandante sem alteração, com o crédito do artista.",
+        "details": "- Seção \"Em torneios\" no detalhe com a linha de Commander: \"Em 18% dos decks de cEDH\" (sem média de cópias) e \"Mais com: Kinnan, Rograkh e Thrasios, Tymna\"; junto das linhas de Pauper e Modern, na ordem do mais jogado.\n- A mesma seção numa carta que **é** comandante: em quantos decks ela comanda e a melhor colocação recente.\n- Os decks recentes de Commander com o comandante no lugar do formato.\n- Página de um deck de cEDH: o cartão do comandante (e do parceiro ou companheiro) no topo, com a imagem, antes do deck principal; \"De onde vem esta lista\" com o crédito e o link para o torneio no TopDeck.gg.\n- Identidade Joinha e as regras de `CLAUDE.md` (Baloo 2, paleta Mata e sol, sem mascote); a imagem do comandante sem alteração, com o crédito do artista.\n\nFeito (2026-12-09): quatro telas novas no `docs/mockup/mockup.html` (25 no total), com o índice: \"Em torneios com Commander\" (desktop e celular: Lightning Bolt, jogada no Modern e no cEDH, com \"Mais com Magda · Ral · Etali\" e os decks recentes revezando os formatos; Kinnan, um comandante, com \"Comandante em 8% dos decks · melhor resultado\" e \"Nas 99 de outros, mais com …\") e \"Deck de cEDH\" (desktop e celular: o cartão \"Comandantes\" com as imagens antes do deck principal, \"100 cartas\", e \"De onde vem esta lista\" com \"Dados fornecidos por TopDeck.gg\" e o link para o torneio). Um par de parceiros vira \"Rograkh e Thrasios\"; o nome vai só até a vírgula. O texto de fonte das telas da 016 perdeu o \"Por enquanto, só Pauper e Modern\". Conferido por prints de 1440 e 390 px.",
         "testStrategy": "O mockup abre no navegador com as telas novas, desktop e celular, e os links entre elas funcionam.",
         "priority": "medium",
         "dependencies": [
           "130"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-12-07T12:00:00.000Z"
+        "updatedAt": "2026-12-09T18:00:00.000Z"
       },
       {
         "id": "132",
@@ -1928,9 +1928,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-12-09T15:00:00.000Z",
+      "lastModified": "2026-12-09T18:00:00.000Z",
       "taskCount": 138,
-      "completedCount": 125,
+      "completedCount": 126,
       "tags": [
         "master"
       ]
