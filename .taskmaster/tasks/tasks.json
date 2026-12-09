@@ -1900,16 +1900,16 @@
         "id": "137",
         "title": "Frontend: E2E e acessibilidade do Commander",
         "description": "Proposta 017 (docs/produto/propostas/017-commander-competitivo-topdeck.md). Testes de ponta a ponta das telas novas, desktop e celular, com a API simulada, e o axe-core sem violações.",
-        "details": "- Fixtures de `/tournaments` e `/decks/{id}` capturadas da API local (uma carta jogada no cEDH, um comandante, um deck com parceiros) em `e2e/`.\n- Cenários: a linha de Commander, \"Mais com\" leva à carta, a carta comandante, abrir um deck de cEDH, o cartão do comandante, o crédito e o link ao TopDeck.gg, o evento `tournament_section_view` com `format=commander`.\n- `e2e/a11y.spec.ts`: a seção e a página do deck de cEDH, desktop e celular, e no alto contraste do Windows.",
+        "details": "- Fixtures de `/tournaments` e `/decks/{id}` capturadas da API local (uma carta jogada no cEDH, um comandante, um deck com parceiros) em `e2e/`.\n- Cenários: a linha de Commander, \"Mais com\" leva à carta, a carta comandante, abrir um deck de cEDH, o cartão do comandante, o crédito e o link ao TopDeck.gg, o evento `tournament_section_view` com `format=commander`.\n- `e2e/a11y.spec.ts`: a seção e a página do deck de cEDH, desktop e celular, e no alto contraste do Windows.\n\nFeito: fixtures capturadas da API local depois do sync real (Kinnan, Bonder Prodigy: carta, seção e o primeiro deck dela, onde é a comandante), com os preços em reais a R$ 5,04; cenários de seção e página do deck de cEDH, com o crédito e o evento tournament_section_view format=commander; axe nos dois, e a página do deck no alto contraste. Suíte E2E inteira: 194 passaram.",
         "testStrategy": "npm run test:e2e verde no desktop e no mobile; nenhuma violação do axe-core.",
         "priority": "medium",
         "dependencies": [
           "135",
           "136"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-12-07T12:00:00.000Z"
+        "updatedAt": "2026-12-09T18:00:00.000Z"
       },
       {
         "id": "138",
@@ -1930,7 +1930,7 @@
       "version": "1.0.0",
       "lastModified": "2026-12-09T18:00:00.000Z",
       "taskCount": 138,
-      "completedCount": 131,
+      "completedCount": 132,
       "tags": [
         "master"
       ]

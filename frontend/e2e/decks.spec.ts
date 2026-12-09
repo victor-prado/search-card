@@ -110,3 +110,75 @@ test('the card preview follows the mouse and the keyboard, only with room beside
   await page.getByRole('link', { name: side.name, exact: true }).last().focus();
   await expect(preview).toHaveAttribute('src', side.imageUrl!);
 });
+
+// Commander (proposta 017): cEDH decks from TopDeck.gg, captured after a real sync.
+
+test('a commander shows how often it leads, with whom it is played and the credit to TopDeck.gg', async ({
+  page,
+}) => {
+  await mockApi(page);
+  await page.goto(`/cards/${CARDS.kinnan.id}`);
+
+  const s = section(page);
+  await expect(s).toContainText('Últimas 4 semanas no TopDeck.gg');
+  const commander = s.getByRole('listitem').filter({ hasText: 'dos decks de cEDH' });
+  await expect(commander).toContainText(/Commander\s*23%\s*dos decks de cEDH/);
+  await expect(commander).toContainText('Comandante em 8% dos decks · melhor resultado:');
+  await expect(commander.getByRole('link', { name: '1º de 72 jogadores' })).toHaveAttribute(
+    'href',
+    `/decks/${TOURNAMENTS.kinnan.formats[0]!.commanding!.best.id}?carta=${CARDS.kinnan.id}`,
+  );
+  await expect(commander).toContainText('Nas 99 de outros, mais com');
+  await expect(commander.getByRole('link', { name: 'Sisay' })).toBeVisible();
+
+  const first = s.getByRole('link', { name: /Hobby Quest/ });
+  await expect(first).toContainText('comandante');
+  await expect(s.getByRole('link', { name: /com Thrasios e Tymna the Weaver/ })).toBeVisible();
+  await expect(s.getByRole('link', { name: 'TopDeck.gg' })).toHaveAttribute(
+    'href',
+    'https://topdeck.gg',
+  );
+});
+
+test('a cEDH deck: the commander apart, its price counted and the link to the tournament', async ({
+  page,
+}) => {
+  await page.clock.install();
+  const api = await mockApi(page);
+  await page.goto(`/cards/${CARDS.kinnan.id}`);
+
+  await section(page)
+    .getByRole('link', { name: /Hobby Quest/ })
+    .click();
+  await expect(page).toHaveURL(new RegExp(`/decks/${DECKS.cedh.id}\\?carta=${CARDS.kinnan.id}$`));
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Hobby Quest · 4º lugar/);
+  await expect(page.getByText('Commander (cEDH)', { exact: true })).toBeVisible();
+  await expect(page.getByText('100 cartas', { exact: true })).toBeVisible();
+
+  const leaders = page.getByRole('region', { name: 'Comandante' });
+  await expect(leaders.getByRole('link', { name: /Kinnan, Bonder Prodigy/ })).toBeVisible();
+  await expect(page.getByRole('region', { name: /Deck principal/ })).toContainText('99');
+  await expect(
+    page.getByRole('region', { name: /Deck principal/ }).getByRole('link', { name: /Kinnan/ }),
+  ).toHaveCount(0);
+  await expect(page.getByRole('region', { name: /Sideboard/ })).toHaveCount(0);
+
+  await expect(page.getByRole('region', { name: 'Preço estimado do deck' })).toContainText(
+    'com os comandantes',
+  );
+  await expect(page.getByRole('link', { name: /Ver o torneio no TopDeck.gg/ })).toHaveAttribute(
+    'href',
+    DECKS.cedh.event.url,
+  );
+  await expect(page.getByText(/Dados fornecidos por/)).toBeVisible();
+
+  await page.clock.runFor(31_000);
+  await expect
+    .poll(() => api.usage.flatMap((report) => report.events ?? []))
+    .toEqual(
+      expect.arrayContaining([
+        { name: 'tournament_section_view', props: { format: 'commander' } },
+        { name: 'deck_open', props: { from: 'card' } },
+      ]),
+    );
+});

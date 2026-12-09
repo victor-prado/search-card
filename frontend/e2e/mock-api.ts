@@ -16,13 +16,17 @@ import whoWhatPrintings from './fixtures/printings-who-what.json' with { type: '
 import boltTournaments from './fixtures/tournaments-lightning-bolt.json' with { type: 'json' };
 import leagueDeck from './fixtures/deck-league.json' with { type: 'json' };
 import challengeDeck from './fixtures/deck-challenge.json' with { type: 'json' };
+import kinnan from './fixtures/card-kinnan-bonder-prodigy.json' with { type: 'json' };
+import kinnanPrintings from './fixtures/printings-kinnan-bonder-prodigy.json' with { type: 'json' };
+import kinnanTournaments from './fixtures/tournaments-kinnan.json' with { type: 'json' };
+import cedhDeck from './fixtures/deck-cedh.json' with { type: 'json' };
 
 /**
  * Fake backend for the E2E tests: answers every `/api/...` call in the browser from fixtures captured
  * from the real API (full catalog), so the tests need neither the backend nor the database and never
  * call Scryfall. Card images become a 1×1 PNG.
  */
-export const CARDS = { akki, bonecrusher, delver, fireIce, bolt, whoWhat };
+export const CARDS = { akki, bonecrusher, delver, fireIce, bolt, whoWhat, kinnan };
 
 /** Every paper printing of each card (proposal 015), captured from the real API with them. */
 export const PRINTINGS = {
@@ -32,6 +36,7 @@ export const PRINTINGS = {
   fireIce: fireIcePrintings,
   bolt: boltPrintings,
   whoWhat: whoWhatPrintings,
+  kinnan: kinnanPrintings,
 };
 
 const printingsById = new Map<string, unknown[]>(
@@ -72,9 +77,13 @@ export const SYMBOLS_CARD = {
  * Tournament decks (proposta 016), captured from the API after a real Magic Online sync: Lightning Bolt's section
  * and two decks with it, a Pauper League (the first of the section) and a Pauper Challenge. The local database had
  * no dollar rate, so the prices in reais were filled at a fixed R$ 5,04. Every other card was not played.
+ *
+ * Commander (proposta 017), captured the same way after a real TopDeck.gg sync: Kinnan, Bonder Prodigy (only cEDH,
+ * commander of some decks and in the 99 of others) and the first deck of its section, where it is the commander.
+ * That database had no printings yet, so Kinnan has none here.
  */
-export const TOURNAMENTS = { bolt: boltTournaments };
-export const DECKS = { league: leagueDeck, challenge: challengeDeck };
+export const TOURNAMENTS = { bolt: boltTournaments, kinnan: kinnanTournaments };
+export const DECKS = { league: leagueDeck, challenge: challengeDeck, cedh: cedhDeck };
 const decksById = new Map<string, unknown>(Object.values(DECKS).map((d) => [String(d.id), d]));
 
 const byId = new Map<string, unknown>(
@@ -228,6 +237,7 @@ export async function mockApi(page: Page): Promise<MockApi> {
       const [, tournamentsOf] = path.match(/^\/cards\/([^/]+)\/tournaments$/) ?? [];
       if (tournamentsOf && byId.has(tournamentsOf)) {
         if (tournamentsOf === bolt.id) return json(route, boltTournaments);
+        if (tournamentsOf === kinnan.id) return json(route, kinnanTournaments);
         return json(route, { since: boltTournaments.since, formats: [], decks: [] });
       }
       const [, deckId] = path.match(/^\/decks\/([^/]+)$/) ?? [];

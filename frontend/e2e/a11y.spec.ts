@@ -140,6 +140,26 @@ test('tournament deck, opened from a card (with the preview on the desktop)', as
   await audit(page);
 });
 
+test('detail: a commander in cEDH (proposta 017)', async ({ page }) => {
+  await page.goto(`/cards/${CARDS.kinnan.id}`);
+  await expect(page.getByRole('region', { name: 'Em torneios' })).toBeVisible();
+  await audit(page);
+});
+
+test('cEDH deck, with its commander', async ({ page }) => {
+  await page.goto(`/decks/${DECKS.cedh.id}?carta=${CARDS.kinnan.id}`);
+  await expect(page.getByRole('region', { name: 'Comandante' })).toBeVisible();
+  await audit(page);
+});
+
+test('cEDH deck in Windows high contrast', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto(`/decks/${DECKS.cedh.id}?carta=${CARDS.kinnan.id}`);
+  await expect(page.getByRole('region', { name: 'Comandante' })).toBeVisible();
+  // Colors are the system's in this mode: the contrast rule is not the page's to meet
+  await audit(page, ['color-contrast']);
+});
+
 test('tournament deck: unknown', async ({ page }) => {
   await page.goto('/decks/123456789');
   await expect(page.getByRole('heading', { name: 'Deck não encontrado' })).toBeVisible();

@@ -1,0 +1,125 @@
+{
+  "since": "2026-11-12",
+  "formats": [
+    {
+      "format": "commander",
+      "deckCount": 7051,
+      "decksWithCard": 1585,
+      "share": 0.225,
+      "avgCopies": 1.0,
+      "mainboardShare": 1.0,
+      "commanders": [
+        {
+          "cards": [
+            { "id": "5a293c45-1e73-4527-be2f-2dcd5c47b610", "name": "Sisay, Weatherlight Captain" }
+          ],
+          "decks": 345
+        },
+        {
+          "cards": [
+            { "id": "a4fab67f-00c2-4125-9262-d21a29411797", "name": "Rograkh, Son of Rohgahh" },
+            { "id": "21e27b91-c7f1-4709-aa0d-8b5d81b22a0a", "name": "Thrasios, Triton Hero" }
+          ],
+          "decks": 205
+        },
+        {
+          "cards": [
+            { "id": "21e27b91-c7f1-4709-aa0d-8b5d81b22a0a", "name": "Thrasios, Triton Hero" },
+            { "id": "bc7cbe9b-324e-42b8-94e2-36e91cb32163", "name": "Tymna the Weaver" }
+          ],
+          "decks": 176
+        }
+      ],
+      "commanding": {
+        "decks": 546,
+        "share": 0.077,
+        "best": {
+          "id": 6115,
+          "event": "KNICKERBOCKER CUP—DOOM cEDH",
+          "eventType": "tournament",
+          "format": "commander",
+          "playedOn": "2026-12-05",
+          "players": 72,
+          "placement": 1,
+          "record": "4-2-1",
+          "copies": 1,
+          "commanders": []
+        }
+      }
+    }
+  ],
+  "decks": [
+    {
+      "id": 6975,
+      "event": "CDH  Hobby Quest",
+      "eventType": "tournament",
+      "format": "commander",
+      "playedOn": "2026-12-09",
+      "players": 16,
+      "placement": 4,
+      "record": "1-2-2",
+      "copies": 1,
+      "commanders": [
+        { "id": "63cda4a0-0dff-4edb-ae67-a2b7e2971350", "name": "Kinnan, Bonder Prodigy" }
+      ]
+    },
+    {
+      "id": 6972,
+      "event": "Magic Stronghold cEDH Tuesday",
+      "eventType": "tournament",
+      "format": "commander",
+      "playedOn": "2026-12-09",
+      "players": 22,
+      "placement": 16,
+      "record": "0-1-2",
+      "copies": 1,
+      "commanders": [
+        { "id": "21e27b91-c7f1-4709-aa0d-8b5d81b22a0a", "name": "Thrasios, Triton Hero" },
+        { "id": "bc7cbe9b-324e-42b8-94e2-36e91cb32163", "name": "Tymna the Weaver" }
+      ]
+    },
+    {
+      "id": 7009,
+      "event": "European Qualifier JupiAlcobendas",
+      "eventType": "tournament",
+      "format": "commander",
+      "playedOn": "2026-12-08",
+      "players": 46,
+      "placement": 3,
+      "record": "3-1-3",
+      "copies": 1,
+      "commanders": [
+        { "id": "a4fab67f-00c2-4125-9262-d21a29411797", "name": "Rograkh, Son of Rohgahh" },
+        { "id": "21e27b91-c7f1-4709-aa0d-8b5d81b22a0a", "name": "Thrasios, Triton Hero" }
+      ]
+    },
+    {
+      "id": 7013,
+      "event": "European Qualifier JupiAlcobendas",
+      "eventType": "tournament",
+      "format": "commander",
+      "playedOn": "2026-12-08",
+      "players": 46,
+      "placement": 7,
+      "record": "2-3-1",
+      "copies": 1,
+      "commanders": [
+        { "id": "63cda4a0-0dff-4edb-ae67-a2b7e2971350", "name": "Kinnan, Bonder Prodigy" }
+      ]
+    },
+    {
+      "id": 7018,
+      "event": "European Qualifier JupiAlcobendas",
+      "eventType": "tournament",
+      "format": "commander",
+      "playedOn": "2026-12-08",
+      "players": 46,
+      "placement": 12,
+      "record": "2-4-0",
+      "copies": 1,
+      "commanders": [
+        { "id": "63cda4a0-0dff-4edb-ae67-a2b7e2971350", "name": "Kinnan, Bonder Prodigy" }
+      ]
+    }
+  ]
+}
