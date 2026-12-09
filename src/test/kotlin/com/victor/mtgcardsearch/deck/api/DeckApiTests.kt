@@ -24,6 +24,9 @@ import java.time.ZoneOffset
  *
  * Pauper, in the period: four decks, three with Delver (4, 4 and 2 copies, the last two in the sideboard) and two
  * with Counterspell. Modern: one deck, without Delver. An older Pauper deck with Delver is out of the period.
+ *
+ * Commander (proposta 017), from TopDeck.gg: five decks, three with Rhystic Study — two led by Kinnan, one by the
+ * pair Thrasios and Tymna. Kinnan leads three, the best a 1st place among 64; the other 1st place had 20 players.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -54,6 +57,73 @@ class DeckApiTests(
         deck("sideboard", league, record = "5-0", cards = listOf("island" to 20), side = listOf("delver" to 2))
         deck("modern", modern, placement = 1, cards = listOf("counterspell" to 3))
         deck("old", old, placement = 1, cards = listOf("delver" to 4))
+
+        card("kinnan", "Kinnan, Bonder Prodigy", "Legendary Creature — Human Druid", "{G}{U}", 2, "1.50")
+        card("thrasios", "Thrasios, Triton Hero", "Legendary Creature — Merfolk Wizard", "{G}{U}", 2, "1.00")
+        card("tymna", "Tymna the Weaver", "Legendary Creature — Human Cleric", "{1}{W}{B}", 3, "2.00")
+        card("rhystic", "Rhystic Study", "Enchantment", "{2}{U}", 3, "40.00")
+        val open = event("brainstorm-open", "cEDH Open", "tournament", "commander", "2026-11-28", 64, source = "topdeck")
+        val weekly = event("weekly", "cEDH Weekly", "tournament", "commander", "2026-11-20", 20, source = "topdeck")
+        deck("kinnan-1", open, placement = 1, record = "5-0-2", commanders = listOf("kinnan"), cards = listOf("rhystic" to 1, "island" to 10))
+        deck("partners-5", open, placement = 5, commanders = listOf("thrasios", "tymna"), cards = listOf("rhystic" to 1))
+        deck("kinnan-9", open, placement = 9, commanders = listOf("kinnan"), cards = listOf("rhystic" to 1))
+        deck("partners-20", open, placement = 20, commanders = listOf("thrasios", "tymna"), cards = listOf("island" to 8))
+        deck("kinnan-weekly", weekly, placement = 1, commanders = listOf("kinnan"), cards = listOf("island" to 9))
+    }
+
+    @Test
+    fun `in Commander, a card says with which commanders it is played`() {
+        val body = assertThat(mvc.get().uri("/api/cards/id-rhystic/tournaments")).hasStatusOk().bodyJson()
+
+        body.isLenientlyEqualTo(
+            """
+            {"formats": [{"format": "commander", "deckCount": 5, "decksWithCard": 3, "share": 0.600,
+                          "commanders": [{"cards": [{"id": "id-kinnan", "name": "Kinnan, Bonder Prodigy"}], "decks": 2},
+                                         {"cards": [{"id": "id-thrasios", "name": "Thrasios, Triton Hero"},
+                                                    {"id": "id-tymna", "name": "Tymna the Weaver"}], "decks": 1}],
+                          "commanding": null}]}
+            """.trimIndent(),
+        )
+        body.extractingPath("$.decks[*].id").isEqualTo(listOf("kinnan-1", "partners-5", "kinnan-9").map { deckIds[it]!!.toInt() })
+        body.extractingPath("$.decks[1].commanders[*].name").isEqualTo(listOf("Thrasios, Triton Hero", "Tymna the Weaver"))
+    }
+
+    @Test
+    fun `in Commander, a commander says how many decks it leads and its best placement`() {
+        assertThat(mvc.get().uri("/api/cards/id-kinnan/tournaments")).hasStatusOk().bodyJson()
+            .isLenientlyEqualTo(
+                """
+                {"formats": [{"format": "commander", "deckCount": 5, "decksWithCard": 3, "share": 0.600, "commanders": [],
+                              "commanding": {"decks": 3, "share": 0.600,
+                                             "best": {"id": ${deckIds["kinnan-1"]}, "event": "cEDH Open", "placement": 1, "players": 64,
+                                                      "record": "5-0-2", "playedOn": "2026-11-28"}}}]}
+                """.trimIndent(),
+            )
+    }
+
+    @Test
+    fun `the newest decks take turns between the formats, so a daily cEDH event does not hide the others`() {
+        val daily = event("daily", "cEDH Daily", "tournament", "commander", "2026-12-01", 16, source = "topdeck")
+        (1..5).forEach { deck("daily-$it", daily, placement = it, commanders = listOf("kinnan"), cards = listOf("island" to 9)) }
+
+        assertThat(mvc.get().uri("/api/cards/id-island/tournaments")).bodyJson()
+            .extractingPath("$.decks[*].format").isEqualTo(listOf("commander", "commander", "pauper", "pauper", "pauper"))
+    }
+
+    @Test
+    fun `the other formats have no commanders`() {
+        assertThat(mvc.get().uri("/api/cards/id-delver/tournaments")).bodyJson()
+            .isLenientlyEqualTo("""{"formats": [{"format": "pauper", "commanders": [], "commanding": null}]}""")
+        assertThat(mvc.get().uri("/api/cards/id-delver/tournaments")).bodyJson().extractingPath("$.decks[0].commanders").isEqualTo(emptyList<Any>())
+    }
+
+    @Test
+    fun `a Commander deck lists its commanders first, and points to TopDeck_gg`() {
+        val body = assertThat(mvc.get().uri("/api/decks/${deckIds["partners-5"]}")).hasStatusOk().bodyJson()
+
+        body.extractingPath("$.cards[*].name").isEqualTo(listOf("Thrasios, Triton Hero", "Tymna the Weaver", "Rhystic Study"))
+        body.extractingPath("$.cards[*].commander").isEqualTo(listOf(true, true, false))
+        body.isLenientlyEqualTo("""{"event": {"source": "topdeck", "format": "commander", "url": "https://topdeck.gg/event/brainstorm-open"}}""")
     }
 
     @Test
@@ -107,12 +177,12 @@ class DeckApiTests(
                            "source": "mtgo", "url": "https://www.mtgo.com/decklist/11345_2026-11-25"},
                  "cards": [
                    {"id": "id-island", "name": "Island", "printedName": null, "typeLine": "Basic Land — Island", "manaCost": null, "cmc": 0.00,
-                    "imageUrl": "https://cards.scryfall.io/normal/island.jpg", "quantity": 17, "sideboard": false, "priceUsd": null, "priceBrl": null},
+                    "imageUrl": "https://cards.scryfall.io/normal/island.jpg", "quantity": 17, "sideboard": false, "commander": false, "priceUsd": null, "priceBrl": null},
                    {"id": "id-delver", "name": "Delver of Secrets // Insectile Aberration", "printedName": null,
                     "typeLine": "Creature — Human Wizard // Creature — Human Insect", "manaCost": "{U}", "cmc": 1.00,
-                    "imageUrl": "https://cards.scryfall.io/normal/delver.jpg", "quantity": 4, "sideboard": false, "priceUsd": 0.33, "priceBrl": 1.82},
+                    "imageUrl": "https://cards.scryfall.io/normal/delver.jpg", "quantity": 4, "sideboard": false, "commander": false, "priceUsd": 0.33, "priceBrl": 1.82},
                    {"id": "id-counterspell", "name": "Counterspell", "printedName": "Contramágica", "typeLine": "Instant", "manaCost": "{U}{U}", "cmc": 2.00,
-                    "imageUrl": "https://cards.scryfall.io/normal/counterspell.jpg", "quantity": 1, "sideboard": true, "priceUsd": 2.00, "priceBrl": 11.00}
+                    "imageUrl": "https://cards.scryfall.io/normal/counterspell.jpg", "quantity": 1, "sideboard": true, "commander": false, "priceUsd": 2.00, "priceBrl": 11.00}
                  ],
                  "totalUsd": 3.32, "totalBrl": 18.26, "cardsWithoutPrice": 1,
                  "exchangeRate": {"date": "2026-11-30", "usdBrl": 5.5000}}
@@ -134,14 +204,16 @@ class DeckApiTests(
         "id-$key", "oracle-$key", name, typeLine, manaCost, cmc, "https://cards.scryfall.io/normal/$key.jpg", priceUsd,
     )
 
-    private fun event(sourceId: String, name: String, type: String, format: String, day: String, players: Int?) = jdbc.queryForObject(
-        """
-        INSERT INTO tournaments (source, source_id, name, event_type, format, played_on, players, url)
-        VALUES ('mtgo', ?, ?, ?, ?, ?::date, ?, ?) RETURNING id
-        """.trimIndent(),
-        Long::class.java,
-        sourceId, name, type, format, day, players, "https://www.mtgo.com/decklist/$sourceId",
-    )!!
+    private fun event(sourceId: String, name: String, type: String, format: String, day: String, players: Int?, source: String = "mtgo") =
+        jdbc.queryForObject(
+            """
+            INSERT INTO tournaments (source, source_id, name, event_type, format, played_on, players, url)
+            VALUES (?, ?, ?, ?, ?, ?::date, ?, ?) RETURNING id
+            """.trimIndent(),
+            Long::class.java,
+            source, sourceId, name, type, format, day, players,
+            if (source == "mtgo") "https://www.mtgo.com/decklist/$sourceId" else "https://topdeck.gg/event/$sourceId",
+        )!!
 
     private fun deck(
         key: String,
@@ -150,12 +222,16 @@ class DeckApiTests(
         record: String? = null,
         cards: List<Pair<String, Int>>,
         side: List<Pair<String, Int>> = emptyList(),
+        commanders: List<String> = emptyList(),
     ) {
         val id = jdbc.queryForObject(
             "INSERT INTO decks (tournament_id, placement, record) VALUES (?, ?, ?) RETURNING id",
             Long::class.java, event, placement, record,
         )!!
         deckIds[key] = id
+        commanders.forEach { card ->
+            jdbc.update("INSERT INTO deck_cards (deck_id, oracle_id, sideboard, quantity, commander) VALUES (?, ?, false, 1, true)", id, "oracle-$card")
+        }
         (cards.map { it to false } + side.map { it to true }).forEach { (card, sideboard) ->
             jdbc.update(
                 "INSERT INTO deck_cards (deck_id, oracle_id, sideboard, quantity) VALUES (?, ?, ?, ?)",

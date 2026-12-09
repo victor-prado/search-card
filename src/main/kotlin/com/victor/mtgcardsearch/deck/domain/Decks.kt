@@ -27,6 +27,37 @@ data class FormatShare(
     val avgCopies: BigDecimal,
     /** The part of those copies in the main deck, from 0 to 1, two decimals: low means "mostly in the sideboard". */
     val mainboardShare: BigDecimal,
+    /**
+     * Commander only (proposta 017): the commanders most often leading the decks that have the card among the other
+     * 99, at most three, most decks first. Empty in the other formats.
+     */
+    val commanders: List<CommanderPick> = emptyList(),
+    /** Commander only: the decks the card leads, as the commander or one of two; null in the other formats and when it leads none. */
+    val commanding: Commanding? = null,
+)
+
+/** A card by its detail route and English name. */
+data class CardRef(
+    /** Scryfall ID of the representative printing: the card detail route. */
+    val id: String,
+    val name: String,
+)
+
+/** A commander, or a pair (partners, a background), and how many decks it leads among those that have the card. */
+data class CommanderPick(
+    /** One card, or two in alphabetical order. */
+    val cards: List<CardRef>,
+    val decks: Int,
+)
+
+/** How much a card is played as a commander in the period. */
+data class Commanding(
+    /** Decks the card leads. */
+    val decks: Int,
+    /** [decks] / the format's deck count, from 0 to 1, three decimals. */
+    val share: BigDecimal,
+    /** The deck it led with the best placement (most players first on a tie, then the newest). */
+    val best: DeckSummary,
 )
 
 /** A deck in a list: the event it was played in and how it did. */
@@ -44,6 +75,8 @@ data class DeckSummary(
     val record: String?,
     /** Copies of the card asked about, main deck and sideboard. */
     val copies: Int,
+    /** The commander, or the two, of a Commander deck (proposta 017), in alphabetical order; empty in the other formats. */
+    val commanders: List<CardRef> = emptyList(),
 )
 
 /** The deck page (`/decks/:id`). Nothing about who played (princípio 4). */
@@ -54,7 +87,7 @@ data class DeckDetail(
     val record: String?,
     /** Some card of the list did not match the catalog and is missing here. */
     val incomplete: Boolean,
-    /** Main deck first, then the sideboard; by mana value and name within each. */
+    /** The commanders first, then the main deck, then the sideboard; by mana value and name within each. */
     val cards: List<DeckCard>,
     /** Sum of quantity × price of the cards that have one, main deck and sideboard; estimate only (PRD §8). */
     val totalUsd: BigDecimal,
@@ -71,7 +104,7 @@ data class Tournament(
     val format: String,
     val playedOn: LocalDate,
     val players: Int?,
-    /** `mtgo`. */
+    /** `mtgo` or `topdeck`. */
     val source: String,
     /** The event page at the source, for the credit and the link. */
     val url: String,
@@ -90,6 +123,8 @@ data class DeckCard(
     val imageUrl: String?,
     val quantity: Int,
     val sideboard: Boolean,
+    /** The commander, or one of the two, of a Commander deck (proposta 017); these come first. */
+    val commander: Boolean,
     /** Price of one copy (representative printing, non-foil); null when Scryfall has none. */
     val priceUsd: BigDecimal?,
     val priceBrl: BigDecimal?,

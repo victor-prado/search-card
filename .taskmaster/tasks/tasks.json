@@ -1856,15 +1856,15 @@
         "id": "134",
         "title": "Backend: Commander em /tournaments e /decks/{id}",
         "description": "Proposta 017 (docs/produto/propostas/017-commander-competitivo-topdeck.md). Os dois endpoints da proposta 016 passam a trazer o que o Commander pede.",
-        "details": "- `GET /api/cards/{id}/tournaments`: no formato `commander`, `share` sem `avgCopies`/`mainboardShare` (ou nulos), os três comandantes que mais usam a carta (pares de parceiros como um só, \"Thrasios, Tymna\") quando ela não é comandante, e, quando é, em quantos decks ela comanda e a melhor colocação recente; nos decks recentes, o comandante no lugar do formato.\n- `GET /api/decks/{id}`: o comandante, o parceiro e o companheiro à parte das outras cartas (com a imagem), e `event.source = topdeck` com a URL do torneio para o crédito.\n- Os números de cópias continuam só para Pauper e Modern; o contrato atual não quebra.\n- Medir o tempo das consultas com a Island e com um comandante popular.",
+        "details": "- `GET /api/cards/{id}/tournaments`: no formato `commander`, `share` sem `avgCopies`/`mainboardShare` (ou nulos), os três comandantes que mais usam a carta (pares de parceiros como um só, \"Thrasios, Tymna\") quando ela não é comandante, e, quando é, em quantos decks ela comanda e a melhor colocação recente; nos decks recentes, o comandante no lugar do formato.\n- `GET /api/decks/{id}`: o comandante, o parceiro e o companheiro à parte das outras cartas (com a imagem), e `event.source = topdeck` com a URL do torneio para o crédito.\n- Os números de cópias continuam só para Pauper e Modern; o contrato atual não quebra.\n- Medir o tempo das consultas com a Island e com um comandante popular.\n\nFeito (2026-12-09): `FormatShare` ganha `commanders` (até três comandantes ou pares, `[{cards:[{id,name}], decks}]`, dos decks que têm a carta nas 99) e `commanding` (`{decks, share, best}` quando a carta comanda decks; `best` = o deck com a melhor colocação, mais jogadores no empate, depois o mais novo), só no formato `commander`; `DeckSummary.commanders` e `DeckCard.commander` (os comandantes vêm primeiro na lista do deck). Os decks recentes passam a revezar entre os formatos (até 5 de cada na consulta, escolhidos um de cada formato por vez, do mais jogado): com torneio de cEDH quase todo dia, os cinco mais novos de Lightning Bolt seriam todos de cEDH. `avgCopies` e `mainboardShare` continuam no Commander (sempre ~1), e a tela não os mostra. Tempos locais com 7 mil decks de cEDH e sem os do MTGO: Island 35 ms, Kinnan 33 ms, Rhystic Study 109 ms, Sol Ring (98% dos decks) 117 ms. Testes em `DeckApiTests`.",
         "testStrategy": "./gradlew test verde, com testes de controller e de repositório para uma carta jogada, uma que é comandante e uma de parceiros; tempos anotados.",
         "priority": "high",
         "dependencies": [
           "133"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-12-07T12:00:00.000Z"
+        "updatedAt": "2026-12-09T18:00:00.000Z"
       },
       {
         "id": "135",
@@ -1930,7 +1930,7 @@
       "version": "1.0.0",
       "lastModified": "2026-12-09T18:00:00.000Z",
       "taskCount": 138,
-      "completedCount": 128,
+      "completedCount": 129,
       "tags": [
         "master"
       ]
