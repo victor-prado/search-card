@@ -103,3 +103,35 @@ A visão não muda: Commander competitivo é mais um formato dos decks de tornei
   primeiro mês de uso da seção "Em torneios". Virou as tarefas 130–138 no Taskmaster. A primeira
   (tarefa 130) confere os termos, a chave, os limites, o formato das listas e o volume antes de
   qualquer código; se o TopDeck.gg não servir, a proposta é descartada com o motivo.
+- **2026-12-09, verificação do TopDeck.gg (tarefa 130):**
+  - **Acesso:** a API (`https://topdeck.gg/api`, v2) pede uma chave grátis, criada no portal de
+    desenvolvedor com a conta do autor, no header `Authorization` sem prefixo; sem ela, `401`. A
+    chave fica fora do repositório: no ambiente de desenvolvimento, como segredo de rede, e no
+    Render, como variável secreta. Os torneios encerrados vêm de `POST /v2/tournaments` com
+    `game`, `format` e datas (`start`/`end` em segundos, ou `last` em dias).
+  - **Termos** ([Developer Terms](https://topdeck.gg/developer-terms), de 2026-10-27): a API é
+    grátis; os dados públicos dos eventos podem ser mostrados com crédito e link visíveis para o
+    TopDeck.gg onde aparecem ("Data provided by TopDeck.gg"); guardar só o que a feature usa e
+    "cachear com responsabilidade"; nada de vender os dados, publicidade, perfil de jogador ou
+    scraping. Sem sugerir parceria com eles.
+  - **Limites:** 5 pedidos por minuto na busca de torneios, 50 na leitura de um torneio e 1 milhão
+    de documentos por dia. A busca de 4 semanas de `EDH` tem 80 MB numa resposta só; o sync diário
+    pede só os últimos dias.
+  - **Formato:** `EDH` é o Commander competitivo (o casual é `Casual EDH`, outro formato). Nem
+    todo torneio se chama cEDH: dos 572 com listas em 4 semanas, 334 dizem cEDH no nome.
+  - **O que vem:** por torneio, nome, data, número de jogadores e corte; a classificação na ordem
+    final (`standings`), com vitórias, empates e derrotas; as listas só depois do fim. Em 68% dos
+    jogadores, a lista estruturada (`deckObj`): `Commanders` e `Mainboard`, cada carta com a
+    quantidade e o **`oracle_id` do Scryfall** (nenhuma linha sem ele em 800 mil) — não precisa
+    casar nomes. `leader` traz o comandante, os parceiros como `"A / B"` em ordem alfabética
+    (2.506 dos 8.256 decks). `Stickers` e `Attractions` são ignorados. O nome e o id do jogador,
+    a origem da lista (Moxfield) e o endereço do evento são descartados na leitura.
+  - **Volume:** em 4 semanas, 572 torneios com listas, 8.256 decks e 800 mil linhas (~100 por
+    deck), 7× o MTGO; nos 180 dias da 016, ~750 MB, acima do que cabe no 1 GB.
+  - Fixtures anônimas (dois torneios, sem nomes, ids nem local) em `src/test/resources/topdeck/`.
+  - Liberados no ambiente de desenvolvimento: `topdeck.gg`, `www.topdeck.gg`.
+- **2026-12-09, decisões do autor depois da verificação:** entram os torneios `EDH` com **16 ou
+  mais jogadores** (314 torneios e ~7 mil decks em 4 semanas, ~100 MB) e ficam **4 semanas**, o
+  período da seção "Em torneios"; depois disso, o link de um deck de cEDH vira "Deck não
+  encontrado". O MTGO continua com 180 dias.
+

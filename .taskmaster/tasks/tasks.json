@@ -1801,13 +1801,13 @@
         "id": "130",
         "title": "Fonte: verificar a API do TopDeck.gg",
         "description": "Proposta 017 (docs/produto/propostas/017-commander-competitivo-topdeck.md). Antes de qualquer código: confirmar que a API do TopDeck.gg serve como fonte de decks de cEDH, em acesso, termos, formato e volume, e registrar a decisão na proposta.",
-        "details": "- Termos da API (`topdeck.gg/api/docs`, `topdeck.gg/docs/tournaments-v2`): uso grátis num projeto sem anúncio, o crédito e o link pedidos (onde e com que texto), se pode guardar as listas no banco e por quanto tempo.\n- Acesso: se precisa de chave e como pedir; a chave nunca vai para o repositório nem para o `.env.example` com valor (variável nova, ex. `TOPDECK_API_KEY`, no Render como segredo). Limites de requisição por rota.\n- O que vem: filtro por jogo, formato (cEDH vs. Commander casual) e datas; torneios encerrados; classificação (colocação, campanha, número de jogadores); a lista de cada deck — como o comandante, o parceiro e o companheiro aparecem, e as 99. O nome do jogador vem junto e será descartado na leitura.\n- Nomes das cartas: quantos casam com `cached_cards.name` direto e pelas regras do `MtgoCardNames` (frente das DFC, split com `/`).\n- Volume: torneios e decks de cEDH por semana com listas públicas; linhas por deck (~100); estimar `deck_cards` em 4 semanas e na retenção, contra o limite de 1 GB (arquitetura §6) com os ~100 MB da proposta 016 — decidir se o cEDH tem retenção própria, menor.\n- Guardar respostas reais anônimas (sem nome de jogador) em `src/test/resources/topdeck/` como fixtures.\n- Rede: liberar o host da API no ambiente de desenvolvimento e confirmar que o Render alcança.\n- Resultado: \"Decisões\" da proposta 017 com a fonte, o filtro de formato, a retenção e o crédito; se o TopDeck.gg não servir, proposta `descartada` com o motivo e as tarefas 131–138 canceladas.",
+        "details": "- Termos da API (`topdeck.gg/api/docs`, `topdeck.gg/docs/tournaments-v2`): uso grátis num projeto sem anúncio, o crédito e o link pedidos (onde e com que texto), se pode guardar as listas no banco e por quanto tempo.\n- Acesso: se precisa de chave e como pedir; a chave nunca vai para o repositório nem para o `.env.example` com valor (variável nova, ex. `TOPDECK_API_KEY`, no Render como segredo). Limites de requisição por rota.\n- O que vem: filtro por jogo, formato (cEDH vs. Commander casual) e datas; torneios encerrados; classificação (colocação, campanha, número de jogadores); a lista de cada deck — como o comandante, o parceiro e o companheiro aparecem, e as 99. O nome do jogador vem junto e será descartado na leitura.\n- Nomes das cartas: quantos casam com `cached_cards.name` direto e pelas regras do `MtgoCardNames` (frente das DFC, split com `/`).\n- Volume: torneios e decks de cEDH por semana com listas públicas; linhas por deck (~100); estimar `deck_cards` em 4 semanas e na retenção, contra o limite de 1 GB (arquitetura §6) com os ~100 MB da proposta 016 — decidir se o cEDH tem retenção própria, menor.\n- Guardar respostas reais anônimas (sem nome de jogador) em `src/test/resources/topdeck/` como fixtures.\n- Rede: liberar o host da API no ambiente de desenvolvimento e confirmar que o Render alcança.\n- Resultado: \"Decisões\" da proposta 017 com a fonte, o filtro de formato, a retenção e o crédito; se o TopDeck.gg não servir, proposta `descartada` com o motivo e as tarefas 131–138 canceladas.\n\nFeito (2026-12-09): API, termos, limites, formato e volume verificados e registrados em \"Decisões\" da proposta 017; fixture anônima `src/test/resources/topdeck/edh-tournaments.json` (dois torneios). A chave foi criada pelo autor e está como segredo de rede do ambiente de desenvolvimento (header `Authorization`, sem prefixo). As cartas vêm com o `oracle_id` do Scryfall, então não há casamento de nomes. Decisão do autor: torneios `EDH` com 16+ jogadores, retenção de 4 semanas.",
         "testStrategy": "A decisão escrita na proposta, com as fixtures commitadas; nenhum código de produção.",
         "priority": "high",
         "dependencies": [],
-        "status": "pending",
+        "status": "done",
         "subtasks": [],
-        "updatedAt": "2026-12-07T12:00:00.000Z"
+        "updatedAt": "2026-12-09T15:00:00.000Z"
       },
       {
         "id": "131",
@@ -1841,7 +1841,7 @@
         "id": "133",
         "title": "Backend: sync do TopDeck.gg",
         "description": "Proposta 017 (docs/produto/propostas/017-commander-competitivo-topdeck.md). Um job novo no `SyncScheduler`, depois do MTGO, que lê pela API os torneios de cEDH das últimas 4 semanas e grava em `tournaments`, `decks` e `deck_cards`.",
-        "details": "- `sync/client/TopDeckClient.kt` e `sync/service/TopDeckSyncService.kt`: num `try` próprio, com catálogo vazio não faz nada; `sync_runs.kind = topdeck_decklists` (`cards_upserted` = decks, `cards_skipped` = linhas sem par).\n- Lê só os torneios que ainda não estão no banco (chave `(source, source_id)`), com a pausa que os limites pedem, `User-Agent` e `Accept` do projeto e a chave da API, se houver; timeout e uma segunda tentativa, como o MTGO.\n- Cada torneio gravado na hora, numa transação curta; retenção própria do cEDH se a tarefa 130 decidir.\n- Nome → carta pelo `MtgoCardNames` (renomear para algo neutro, se fizer sentido); o comandante, o parceiro e o companheiro marcados na coluna da V16. **Nada de quem jogou** é guardado.\n- Variáveis: `TOPDECK_DECKLISTS_ENABLED`, a chave (segredo) e a retenção; `.env.example` sem valores, `render.yaml` com a chave como `sync: false`.\n- Testes com as fixtures da tarefa 130 (parse, casamento de nomes, comandante, descarte do jogador, falhas da API).",
+        "details": "- `sync/client/TopDeckClient.kt` e `sync/service/TopDeckSyncService.kt`: num `try` próprio, com catálogo vazio não faz nada; `sync_runs.kind = topdeck_decklists` (`cards_upserted` = decks, `cards_skipped` = linhas sem par).\n- Lê só os torneios que ainda não estão no banco (chave `(source, source_id)`), com a pausa que os limites pedem, `User-Agent` e `Accept` do projeto e a chave da API, se houver; timeout e uma segunda tentativa, como o MTGO.\n- Cada torneio gravado na hora, numa transação curta; só torneios com 16+ jogadores (`participantMin`) e retenção própria de 4 semanas (tarefa 130).\n- Carta pelo `oracle_id` que o `deckObj` já traz (só as do catálogo; as outras marcam o deck como incompleto); `Stickers` e `Attractions` ignorados; o comandante, o parceiro e o companheiro marcados na coluna da V16. **Nada de quem jogou** é guardado.\n- Variáveis: `TOPDECK_DECKLISTS_ENABLED`, a chave (segredo) e a retenção; `.env.example` sem valores, `render.yaml` com a chave como `sync: false`.\n- Testes com as fixtures da tarefa 130 (parse, casamento de nomes, comandante, descarte do jogador, falhas da API).",
         "testStrategy": "./gradlew test verde; uma carga local real registrada no commit (torneios, decks, tempo, memória, tamanho de deck_cards).",
         "priority": "high",
         "dependencies": [
@@ -1928,9 +1928,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-12-07T12:00:00.000Z",
+      "lastModified": "2026-12-09T15:00:00.000Z",
       "taskCount": 138,
-      "completedCount": 124,
+      "completedCount": 125,
       "tags": [
         "master"
       ]
