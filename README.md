@@ -1,15 +1,45 @@
-# search-card
+<p align="center">
+  <img src="docs/marca/png/logo-mana-bem.png" alt="Mana Bem" width="396">
+</p>
 
-Busca e consulta de cartas de Magic: The Gathering — oracle text, imagem e preço representativos, legalidade em todos os formatos e preço estimado. Uma carta, um resultado; sem conta, sem anúncios. Dados do [Scryfall](https://scryfall.com).
+<p align="center"><strong>Pra você mandar bem no Magic.</strong><br>
+Busca de cartas de Magic: The Gathering pensada para quem joga no Brasil, também em português.</p>
 
-- **Backend:** Kotlin + Spring Boot 4.x, PostgreSQL 16+ (`pg_trgm`), Flyway
-- **Frontend:** Quasar (Vue 3 + TypeScript), PWA
-
-Visão do produto em [docs/produto/visao.md](docs/produto/visao.md) (propostas por feature em [docs/produto/](docs/produto/README.md)) · arquitetura em [arquitetura.md](arquitetura.md).
-
-> **Em desenvolvimento:** o backend está pronto — baixa o catálogo do Scryfall para o Postgres local (passo 9) e serve a API de busca. O frontend (passo 10) tem as telas de busca e de detalhe. Da Fase 4, os testes e o tuning estão feitos ([`docs/performance.md`](docs/performance.md)), e o deploy no Render está descrito em [`render.yaml`](render.yaml) — passo a passo em [`docs/deploy-render.md`](docs/deploy-render.md). No ar em <https://mtg-card-search-web.onrender.com> (API em <https://mtg-card-search-lt1p.onrender.com/api>).
+<p align="center"><a href="https://manabem.com.br"><strong>manabem.com.br</strong></a> · em beta, com usuários reais</p>
 
 ---
+
+## O que é
+
+Consultar uma carta de Magic hoje passa por sites em inglês, cheios de anúncios ou com sintaxe própria, e quem joga no Brasil lembra muitas cartas pelo nome em português e não acha por ele. O Mana Bem é uma PWA, feita para o celular, que resolve isso:
+
+- **Busca pelo nome ou pelo texto da carta, em inglês ou português**, sem acento e tolerante a erro de digitação ("raio" acha Lightning Bolt, "contramagica" acha Counterspell).
+- **Filtros** por cor, identidade de cor (Commander), tipo, valor de mana, raridade e formato.
+- **Detalhe da carta:** texto Oracle e o texto impresso em português, faces das cartas de duas faces, legalidade nos formatos, notas de regras da Wizards, as impressões de cada carta e o preço estimado em reais.
+- **Em torneios:** em quantos decks do Magic Online (Pauper e Modern) a carta aparece, e a página de cada deck.
+- **Grátis, sem anúncio e sem conta.** Não guarda dado pessoal: as métricas de uso são só totais.
+
+Uma carta é um resultado: a busca devolve cartas, não impressões. Só a tradução oficial da Wizards, nunca tradução automática.
+
+## Por dentro
+
+| | |
+|---|---|
+| **Backend** | Kotlin + Spring Boot 4, Spring Data JPA, Flyway |
+| **Banco** | PostgreSQL 16+ com `pg_trgm` e `unaccent`: a busca bilíngue responde na casa dos 20 ms ([medições](docs/performance.md)) |
+| **Frontend** | Quasar (Vue 3 + TypeScript), PWA que funciona em conexão ruim |
+| **Dados** | Sync diário dos *bulk files* do [Scryfall](https://scryfall.com) em streaming (o All Cards tem 3 GB aberto), cotação do dólar pela PTAX do Banco Central e as listas de decks do Magic Online. A busca do usuário nunca chama serviço externo |
+| **Qualidade** | Testes de backend com Postgres real, Vitest, E2E com Playwright no desktop e no celular, e acessibilidade (WCAG 2.1 AA, axe-core) em todas as telas |
+| **Entrega** | CI no GitHub Actions a cada push; deploy no Render só com o CI verde, passando antes por um ambiente de homologação |
+
+## Como o projeto é feito
+
+Cada funcionalidade começa como uma **proposta escrita**, com o problema, as alternativas e a decisão, antes de virar código: estão em [`docs/produto/propostas/`](docs/produto/propostas/), sob a [visão do produto](docs/produto/visao.md). A [arquitetura](arquitetura.md) descreve como o sistema é hoje, e as decisões de tela seguem um [mockup](docs/mockup/mockup.html) e uma [identidade visual](docs/marca/README.md) próprios.
+
+O desenvolvimento é feito com o [Claude Code](https://claude.com/claude-code) como par de programação: eu defino o produto, escrevo e aprovo as propostas, tomo as decisões e reviso; ele escreve boa parte do código comigo. As instruções que ele segue estão no [`CLAUDE.md`](CLAUDE.md), e as tarefas, no Taskmaster (`.taskmaster/`).
+
+Feito por **Victor do Prado Rosa** — [LinkedIn](https://www.linkedin.com/in/victor-do-prado-rosa-1129b5102/). Mana Bem é um projeto de fã, não oficial: Magic: The Gathering é da Wizards of the Coast, e os dados e imagens das cartas vêm do Scryfall.
+
 
 ## Configurando o ambiente de desenvolvimento
 
